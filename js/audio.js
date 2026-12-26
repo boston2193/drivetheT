@@ -2,7 +2,7 @@
 // every train, played a touch deeper and louder on the Red Line. Station announcements are a chime plus text on screen.
 // The 1800s' motors are a real recording too (a magnetic pickup of the traction drive, cleaned up and given back its body).
 // Each table maps seconds in sounds/motor1800.m4a to the drive's frequency, so the game can play the moment that matches its speed.
-import{realBuzz}from './buzzsaw.js';import{oldTrain}from './oldtrain.js';import{storm}from './storm.js';import{passing}from './passing.js';import{DOOR,DELAY}from './doorsound.js';import{clatter}from './clatter.js';
+import{realBuzz}from './buzzsaw.js';import{oldTrain}from './oldtrain.js';import{storm}from './storm.js';import{passing}from './passing.js';import{DOOR,DELAY}from './doorsound.js';import{clatter}from './clatter.js';import{mumbled}from './mumble.js';
 const HZ=1/.425; // drive frequency per mph
 const ACC=[[3.4,0],[9.27,31.4],[10.29,38],[11.32,43.1],[12.34,48.8],[13.36,54.3],[14.38,57.3],[15.4,59],[16.4,59.6],[40.5,59.8]],FAST=[[46.4,76.4],[47.36,79.7],[48.38,82.9],[49.4,85.7],[50.42,88.7],[51.45,91.3],[52.47,93.2],[54,95]];
 const BRK=[[[66,58],[69.07,57.3],[70.6,54.7],[71.62,49.5],[73.15,44],[74.68,38.5],[76.22,31.8],[77.75,26.1],[79.3,20.6],[84,0]],[[128,58],[133.6,56.8],[135.15,54.3],[136.68,49.6],[138.22,44.5],[140.77,39.8],[143.33,35.7],[145.37,32.8],[146.9,25.7],[147.9,20.5],[151,0]],[[160,58],[167.66,56.8],[169.2,53.4],[171.24,47.8],[173.79,45.2],[176.35,40.5],[177.88,37],[179.41,30.6],[180.94,22.5],[185.5,0]],
@@ -62,14 +62,12 @@ export class Sound{
   // button: the P.A. button in the cab, which chimes on every fleet
   // k = the stop to mumble about after it
   paChime(loud,button,k){if(this.on&&(button||this.fleet<1800)){this.old.pa(this.c.currentTime,loud);if(k!=null)this.mumble(k,1.75)}}
-  // the announcement itself, through a speaker from 1969: you can tell which stop it is, if you already know. The words are a computer's, buried on purpose (sounds/pa.wav, one line per stop from Harvard on)
-  async mumble(k,wait=0){const q=[[0,1.453],[1.553,1.325],[2.977,2.161],[5.238,2.416],[7.754,3.566],[11.42,4.158],[15.678,3.867],[19.645,1.383]][k-1];if(!q||!this.on)return;const c=this.c,t=c.currentTime+wait+.05;this.paB??=fetch('sounds/pa.wav').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).catch(()=>null);const b=await this.paB;if(!b||!this.on)return;
-    const old=this.fleet<1800,F=(type,f,Q=.7)=>{const e=c.createBiquadFilter();e.type=type;e.frequency.value=f;e.Q.value=Q;return e},s=c.createBufferSource(),sh=c.createWaveShaper(),g=c.createGain(),m=c.createGain(),r=(old?.80:.88)+Math.random()*.07,cur=new Float32Array(513),T0=Math.max(t,c.currentTime+.02),len=q[1]/r;for(let i=0;i<513;i++){const x=i/256-1;cur[i]=Math.tanh(x*(old?9:5))*.8}
-    s.buffer=b;s.playbackRate.value=r;sh.curve=cur;const chain=[s,F('highpass',240),F('lowpass',old?620:1000,.5),sh,F('bandpass',old?520:760,.8),F('lowpass',old?820:1500),m,g];for(let i=0;i<chain.length-1;i++)chain[i].connect(chain[i+1]);g.connect(this.bus);g.gain.value=old?.62:.50;
-    // the cable is loose: it dips in and out, but never on the first word
-    m.gain.setValueAtTime(1,T0);for(let x=.7+Math.random()*.4;x<len;x+=.28+Math.random()*.55){m.gain.setTargetAtTime(.22+Math.random()*.3,T0+x,.018);m.gain.setTargetAtTime(1,T0+x+.06+Math.random()*.12,.03)}
-    // a tiled tunnel's worth of echo
-    for(const[d,k2]of[[.061,.30],[.113,.22],[.187,.13]]){const e=c.createDelay(.5),h=c.createGain();e.delayTime.value=d;h.gain.value=k2;g.connect(e);e.connect(h);h.connect(this.bus)}s.start(T0,q[0],q[1]);this.said=[k,T0,len]}
+  // the announcement itself, through a speaker from 1969: somebody talking fast, with the right number of syllables and no words (mumble.js)
+  mumble(k,wait=0){if(!this.on)return;const c=this.c,M=mumbled(c.sampleRate,k);if(!M)return;const b=c.createBuffer(1,M.data.length,c.sampleRate);b.copyToChannel(M.data,0);
+    const old=this.fleet<1800,F=(type,f,Q=.7)=>{const e=c.createBiquadFilter();e.type=type;e.frequency.value=f;e.Q.value=Q;return e},s=c.createBufferSource(),sh=c.createWaveShaper(),g=c.createGain(),cur=new Float32Array(513),T0=c.currentTime+wait+.05;for(let i=0;i<513;i++){const x=i/256-1;cur[i]=Math.tanh(x*(old?4:2.6))*.8}
+    s.buffer=b;sh.curve=cur;const chain=[s,F('highpass',230),F('lowpass',old?1000:1400,.5),sh,F('bandpass',old?620:800,.6),F('lowpass',old?1250:1900),g];for(let i=0;i<chain.length-1;i++)chain[i].connect(chain[i+1]);g.connect(this.bus);g.gain.value=old?.50:.32;
+    // a tiled tunnel's worth of echo, short enough to leave the gaps between syllables
+    for(const[d,k2]of[[.047,.20],[.093,.11]]){const e=c.createDelay(.5),h=c.createGain();e.delayTime.value=d;h.gain.value=k2;g.connect(e);e.connect(h);h.connect(this.bus)}s.start(T0);this.said=[k,T0,M.len]}
   // the door chime button: each fleet's own recorded chime, without moving the doors
   bellButton(){if(!this.on)return;if(this.fleet<1800)this.old.ding(this.c.currentTime,this.fleet);else if(this.fleet==1900)this.play('warn',1);else this.doorChime()}
   // the Red Comet, across the platform: the operator's own words from the user's recording, with the train pulling away under them
