@@ -178,6 +178,9 @@ A herd item with `off` set is not drawn: Beacon Street's moving cars used `off` 
 - Longfellow: a gutter strip closes the gap between the stones and the curb (js/bridge.js).
 - clips/1500-harvard-hop.mp4: recorded from the game. The test tab drops to 1 picture a second in the background, so recordings run the loop by hand (G.hold=true, MessageChannel, captureStream(0) + requestFrame).
 
+- 1500 loudness: LEVEL was 2.7 and ran into the limiter all the time (every bang squashed flat). Now 1.45 in js/oldtrain.js, with SQUEAL and CURVE raised to match, so the brakes keep their level; the 1500s still measure about 2.5 times the 1700s.
+- Trailer: clips/drive-the-t-trailer.mp4 (44 s). tools/record.js records a shot from a ?dev page (motor and rolling sound included: `K.tick`), tools/film.swift checks and joins clips. The older clips/1500-harvard-hop.mp4 was recorded WITHOUT the running sound.
+
 OPEN
 1. Not judged by the user yet: Park Street after their drawing, the dark bends, Type 7 HVAC, everything in the evening and night rounds above.
 2. The checks above.
