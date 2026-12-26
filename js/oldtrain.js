@@ -5,11 +5,11 @@ import{CUT,STOP,RELEASE}from './real1700.js';
 const K={1700:{flats:[[0,1],[.13,.5],[.31,.7],[.52,.85],[.78,.45]],thud:.34,eek:.10,rate:1,roll:.52,take:.60,air:.8,bell:1},
   // "make the 1500s even worse" (user, 26 Dec): ten bad wheels, more squeaks, loose panels (shake); the brake squeal they love stays exactly as loud as it was
   1500:{flats:[[0,1],[.07,.6],[.16,.85],[.27,.5],[.38,.9],[.47,.6],[.58,1],[.70,.75],[.81,.9],[.92,.55]],thud:.66,eek:.34,rate:.88,roll:1,take:.86,air:1.1,bell:.8,loose:1}};
-const SQUEAL={1500:[.757,.93],1700:[.72,1],1800:[.50,1.05],1900:[.32,1.12]};// how loud and how high the brakes squeal
+const SQUEAL={1500:[1.41,.93],1700:[.72,1],1800:[.50,1.05],1900:[.32,1.12]};// how loud and how high the brakes squeal
 // flanges howling round a curve: how loud, how high, and how much of the curve they howl for
 // the 1700s and 1500s howl round every bend, almost without a break (user, 26 Dec)
-const CURVE={1500:[1.52,1.05,.97],1700:[1.45,1.14,.95],1800:[.85,1.22,.66],1900:[.60,1.30,.55]};
-const LEVEL={1500:2.7,1700:1.4};// everything an old train does, against 1.2 for the rest: the 1500s are the loudest thing on the line
+const CURVE={1500:[2.1,1.05,.97],1700:[1.45,1.14,.95],1800:[.85,1.22,.66],1900:[.60,1.30,.55]};
+const LEVEL={1500:1.45,1700:1.4};// everything an old train does, against 1.2 for the rest. The 1500s are the loudest thing on the line by their ten bad wheels; at 2.7 they ran into the limiter all the time and every bang was squashed flat (SQUEAL and CURVE make up for the difference)
 const TURN=2.2;// metres per wheel turn
 export function oldTrain(c,bus){
   const out=c.createGain(),top=c.createGain();top.gain.value=1.2;{let q=out;for(const[t,f,Q,g]of[['peaking',480,.8,-1]]){const e=c.createBiquadFilter();e.type=t;e.frequency.value=f;e.Q.value=Q;e.gain.value=g;q.connect(e);q=e}q.connect(top).connect(bus)}
