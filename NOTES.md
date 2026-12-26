@@ -174,7 +174,7 @@ A herd item with `off` set is not drawn: Beacon Street's moving cars used `off` 
 - Rough track: js/rough.js scatters bad spots (hop, dip, kick, sway, chat) through the tunnels and the D branch, new every ride; the big hop just south of Harvard is always there, for northbound trains too. js/sway.js = springs per fleet. The user does not want constant lurching: calm rides, lurches at bad spots. Type 8s and 1500s suffer most. Riders comment (`gripe`).
 - Scenes: js/scenes.js. A scene is an ORDINARY ride that starts just before the event: cab view, all controls, all views. The user rejected the film version (cameras, bars, slow motion); do not bring it back. A beat is [seconds or test, action].
 - Holidays come with the snow: js/noel.js (makes things), js/festive.js (where). Only the holiday train itself wears lights: on Green one trolley coming the other way, and your own only in the holiday scene (`star`); on Red only the 1900 that runs late November to New Year. Never lights on other trains.
-- Muffled announcements after the chime: `mumble` in js/audio.js, sounds/pa.wav (made with the Mac's own voice).
+- Announcements after the chime (1500s and 1700s): `js/mumble.js` makes fast talking with the right number of syllables per stop and no words (the user asked for this instead of a spoken voice). `tools/mumblecheck.js` counts the syllables through the speaker effect. `sounds/pa.wav`, the old spoken version, is no longer used by the game.
 - Longfellow: a gutter strip closes the gap between the stones and the curb (js/bridge.js).
 - clips/1500-harvard-hop.mp4: recorded from the game. The test tab drops to 1 picture a second in the background, so recordings run the loop by hand (G.hold=true, MessageChannel, captureStream(0) + requestFrame).
 
