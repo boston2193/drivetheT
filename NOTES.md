@@ -1,0 +1,184 @@
+# Red Line game: where it stands (25 Dec 2026)
+
+Kendall/MIT to Park Street over the Longfellow is drivable in four fleets (1900, 1800, 1700, 1500), in sunset or midday.
+Relaxed by design: the train keeps to the limit and stops itself at the marker; no score, no clock.
+
+## Files
+- js/drive.js: movement. `cruise` is the automatic system (smooth, one brake application per stop).
+- js/interior.js: passenger car interiors for every fleet. js/cab.js: driver's cabs. js/train.js, js/fleets.js: car bodies.
+- js/bridge.js: Longfellow, lookout bays (BAYS), Charles/MGH. js/life.js: walkers, cyclists, photographers, boats.
+- js/tunnel.js: tunnels, stations, crossovers before Park (JOINTS), speed signs (SIGNS). js/city.js: skyline and land.
+- js/audio.js: sound. Tables ACC/FAST/BRK (1800) and ACC19 + MOT (1900) say which second of the recording matches which speed.
+
+## Sounds made from the user's recordings (sounds/originals)
+- GLt7 horn -> horn.wav (tools/clean_horn.py); one horn for all, Red Line slightly deeper and louder.
+- Recording 10 (1800 motors, pickup) -> motor1800.m4a. Recording 11 (1900 motors, Davis-Alewife) -> motor1900.m4a.
+- Recording 12 (platform) -> chime1800.wav; its pull-away is the brightness reference for the 1800.
+- tools/clean_motor.js does the motors (`clean`) and chime (`chime`). 1900 speed scale (2.6 Hz per mph) is an estimate.
+- CRRC door chime -> doors1900.wav (tools/cut1900doors.js; js/doorsound.js): the user's real clip, opening / waiting beep / whole closing sequence; doors wait 2.2 s (DELAY).
+- js/oldtrain.js: 1700/1500 play ONLY the user's Recording 13 (user: "actual sounds, not mockups"): whole pull-in timed to the stop, whole pull-out, door chime, dump, rolling loop, single wheel thumps and squeaks, standing sound. EQ at the top takes out the phone's boxiness. 1500 = same clip, lower, louder, rougher.
+- js/buzzsaw.js: 1800 braking buzz, still generated. F was rejected ("dryer cycle end"). G (in the game), H (more hiss), I (deeper) follow the regenerative-braking pulse pattern measured in Recording 10, 66-84 s: it steps through patterns as the train slows, cuts out near 3 mph. Set by BUZZ in js/audio.js.
+- Recording 13 (1700 pulling in, doors, pulling out) -> real1700.wav, cut by tools/cut1700.js; cut points in js/real1700.js.
+- Master controller: drum in js/cab.js for 1500/1700, after a Boston Globe photo of car 01632.
+- Resolution scaling in game.js: never below 1 dot per pixel, recovers after 6 smooth seconds.
+- Rails and air on the newer trains, the 1800 buzz, passing trains and ear pressure are still synthesised.
+
+- js/passing.js: meeting another train (roar, slam, wheels car by car) and, on 1700/1500 in tunnels, ears plugging and popping. game.js `rendezvous` times one meeting mid-tunnel after Charles.
+
+## Waiting for / later
+- SOUND IS ON HOLD: the user calls all current recordings placeholders (they sound like induction recordings) and will record properly on the T from 4 Jan 2027. Do not fine-tune before then; swap the new files in.
+- Rain mode is in (see below). Next: leaks in tunnels and stations, some you drive through; grimy tunnels (dirt on some lights, stalactites, water damage, stains). Go all out on Green Line tunnels later.
+- When the new recordings come: motors for every fleet, 1800 braking buzz, a real 1500, passing trains.
+- Broadway; then the Green Line C branch with Beacon St running.
+
+Test page: tools/serve.py, http://localhost:8123/index.html (?dev adds test hooks, tools/check.js makes contact sheets).
+
+## 24 Dec, later: cabs and interiors from the user's photos
+- 1500/1600/1700 cab (all identical, per the user): desk in js/cab.js, `pale` branch, after their photo of car 01632. Drum controller R0 .135 m in the middle, button box at the left, red mushroom = emergency brake.
+- js/interior.js `style`: 0 = 1500/1700 (gray, purple speckled seats, steel armrests, wear via `WORN` in js/fleets.js), 1 = 1800 (cream, confetti fabric, wide light panels), 2 = 1900 (white, red seats, yellow poles, screens). Signs share one picture (`TILE`).
+- Tests: tools/inside.js (stills), tools/ride.js (all fleets, no drawing, 1-2 minutes). D.dist() counts to the front of the stop mark, about 64 m past stops[k].s.
+- tools/mix.js renders the game's real sound for any trip to a file (from the page /tools/); tools/stoplive.js runs one full live stop per fleet.
+
+## 24 Dec, night: rain mode
+- On/off: Rainstorm button on the menu, Rain button or R during the ride (`setRain` in game.js), ?rain in the address. Works with sunset and midday (`stormsunset`, `stormday` in js/env.js, own sky `DOME`).
+- js/rain.js: falling rain (two layers, two far curtains), splashes, drips off the Charles canopy and tunnel mouths, lightning, drops on windows (`GlassPass` copies the picture and bends it), wiper clearing (`ages`), wet ground (`wet()` on the shared materials), river (`stormWater`). Shared settings in `W`. Rain only falls between the portals, not in your car or under the canopies.
+- js/storm.js: rain, wind and thunder sound, all made up (no recording yet). js/life.js `weather`: umbrellas, fewer people, boats go home.
+- Loading screen jokes: JOKES / LINES at the top of game.js. The user's three always show; ?dev skips the waiting.
+- Tests: tools/rainshots.js (stills), tools/stormsound.js (levels), tools/stoplive.js takes (fleet, true) for a stop in the rain.
+
+## 24 Dec, later still: clearer old trains, grime and leaks, mishaps, test mode
+- 1700/1500: tools/cut1700.js `clear` evens out the user's Recording 13 (still the only source); horn skips the compressor (js/audio.js `hd`). All of it is waiting for the user's recordings from 4 Jan 2027.
+- js/grime.js: `LEAKS` (places in track metres; `pour` = across your track at 7716, 9106, 9372), dirt shader on every underground material, stalactites, buckets. The user says Park is NOT that bad in real life: `nt` keeps 9590-9730 clean. Kendall and the tunnels stay grimy.
+- js/gags.js `Gags`: the rider in the red jacket who won't hold on (45% of rides, `RIDE.fall`) and the surprise red signal (15%, `RIDE.red`, places in `SPOTS`), complaints in `GRIPES`/`CONTROL`/`COOL`/`WITNESS`. Never counts against the driver. Pulling the emergency brake yourself also throws people.
+- Test mode (menu button or ?test): both promised once per ride, warnings from `notice()`, split screen drawn by `paint` in js/game.js (cab and seat drawn in turn into #split). Camera button leaves and re-enters the split.
+- Tests: tools/gagtest.js `gagRide` (stills at chosen moments). The self-driving train closes doors only after the lean-out, which runs with drawing, so a whole fast-forwarded ride must also call K.paint.
+- Speed: people are drawn through `Nearby` (js/people.js): fine models within 24 m of the camera, plain ones to 300 m, nobody beyond. The original crowd meshes are only the data. tools/speed.js counts triangles (bridge cab 9.9 M, was 19.8 M). In split view both halves share the cab's shadows (`env.hold`).
+- 24 Dec fixes after the user's first test: seat view turns to the aisle by the shorter way from wherever you look and dragging takes over (`seatAim`, `grab`), leaning out recentres first, chase view drags the right way; glass dries in about 6-9 s with the wiper (js/rain.js `wiping`); cab controls work in split view (`ccam`, `cabW`). Test: tools/fixtest.js.
+
+## 24 Dec, last: Beacon Street (Green Line C), scenery only
+- beacon.html, code in js/beacon/: core (route `Route`, mesh collector `Buf`, 110 m `Blocks`), street, houses, trees, herd (near/far versions), things (stops, wires, lamps, signals, gardens, cars, walkers), trolley, main (views, controls, light). Map data from tools/build_beacon.py -> data/beacon.json. s = metres along the outbound track, w = metres to its right (north).
+- Views: Trolley (W/S, Space), Walk, Fly; stops along the bottom; Midday / Sunset (`beaconday`, `beaconsunset` in js/env.js; `cap` keeps the sky from blinding); H hides the buttons.
+- From the user: the bank on the right between Brandon Hall and Washington Sq is tall and full of tall trees (raised 3 m in `Route`, trees in `buildTrees`). Houses added on side streets where the map has holes (`tris.filled`).
+- js/bricks.js: one old-brick texture for Beacon Street and for Beacon Hill (js/city.js facades).
+- Big tunnel waterfalls only in rain. New 1800 desk in js/cab.js from the user's photo of 01815.
+- Tests: beacon.html?dev and tools/beaconshots.js. Next: drive a real trolley here, rain, Green Line tunnels.
+
+## 24 Dec, after the user's second test
+- Doors like real life: the train stops, the operator leans out (`lookout` in js/game.js), a gloved hand works a raised flat panel under the side window (js/cab.js `doorBtn`, `reach`). Park (`parkStreet`, `parkStep`): right open, look, walk, left open, walk back, check, right shut, walk, left shut. Chime only just before closing. Pilot light DOORS SHUT.
+- On-screen buttons are hidden with a mouse, shown on touch. Buttons that switch something stay lit (`LIT` in js/cab.js, fed by `c.on` in `hud`); blue AUTO lamp above the gauges.
+- V = wide view, platform and door panel together (`WIDE` in js/game.js).
+- Graphics slider on the menu: js/gfx.js `LEVELS` (textures and light only, nothing removed; also used by beacon.html).
+- Sound: real1700.wav re-cut without the frequency gating that sounded underwater (tools/cut1700.js); crossover in js/clatter.js, level `xg` in js/audio.js. Only measured, never heard by Claude.
+- Random places for falls, red signals and waterfalls; train ads `PRAISE` in js/interior.js; js/cvs.js; clear windows at Charles/MGH in js/bridge.js; 1500-1800 seats neutral gray.
+- Beacon Street: every stop has its own look (`LOOK` in js/beacon/things.js) and its place comes from `STOPS` (platform middles; only Coolidge Corner and Englewood are staggered). Heights corrected by `FIX` in tools/build_beacon.py. More trees, Washington Square block in things.js.
+- Tests: tools/redshots.js (`run`, `sheet`). A fast-forwarded ride still waits 2.2 real seconds before the end screen.
+
+## 25 Dec: whole Red Line Porter to Broadway, Green Line tunnel, C and D branches
+- Red Line: js/line.js builds the tunnel piece by piece as the train moves; stations in `PLAT` (js/tunnel.js): Porter, Harvard, Central, Kendall, Charles, Park, Downtown Crossing, South Station, Broadway (left doors). "Start at" on the menu (`setFrom`, stored as redline.from). Track spacing `SEP` in js/track.js. Harvard was moved about 120 m to fit the map. Porter is simplified (level platforms).
+- Doors only from the panel under the side window; "Automatic doors" on the menu is separate from AUTO. 1900 beeps every 2 s while the doors are open (`waiting` in js/audio.js, runs on the sound clock, so it is silent in a tab that was never clicked). Pilot light DOORS OPEN is off when shut. Signals: js/signals.js `BLOCKS`. Control messages: js/control.js.
+- Green tunnel: js/green/gtrack.js (track, `DEEP` stations, `DEPTH`), tube.js (tunnel and stations, built piece by piece), deep.js (people, passing trolleys; used by both branches). Beacon s = tunnel s - 4437.87. data/green.json. Tunnel depths, station colours and some layouts are estimates.
+- C branch: beacon.html, starts at Government Center. js/beacon/stops.js holds platforms, signs, shelters (`later` = rebuilt stops whose shelters are not up yet). The old `LOOK` text above is out of date.
+- D branch: dline.html, js/green/dmain.js (views, controls), dscene.js (tracks, bridges, stops, houses, ponds, woods). Data: tools/build_dline.py <folder with elevD.txt, bldD.json, roadD.json, route.json, pond.json> -> data/dline.json. Real curves, ground heights, bridges, building outlines; house colours, shelters and trees are invented. Yards at Reservoir and Riverside are simplified.
+- Green pages: no automatic station stops.
+- Checked 25 Dec: hand-door rides on 1700 (Porter to Broadway), 1500 (Central to Broadway), 1800 (Porter to Park) and 1900 (Charles to Broadway), all sped up; both Green rides end to end; all stop buttons; phone layout. Not done: a whole Red Line ride at real speed, listening to any sound.
+- Tests: tools/doortest.js `handRide`, tools/liveride.js, tools/beaconshots.js (works on both Green pages).
+
+## 25 Dec, evening: satire first, real sounds, Green Line stations and trolleys
+The user's direction now: satire over strict simulation, relatable jokes, special events RARE.
+- Jokes: js/satire.js (all lines: rider talk, PA asides, countdown boards `COUNT`/`COUNT_G`, report card, `NOPE` = Type 10 answers, `DESK` = Green cab buttons). js/critters.js (goose on the bridge, tree/couch/squirrel), js/clock.js (countdown signs), js/gags.js `RIDE` = odds per ride. Test mode promises them.
+- The Red Comet: `cometStep` in js/game.js, 18% of rides (raised by request 2026-12-26), at Central, Kendall, Charles or Park: old train across the platform, the user's recording (sounds/comet1.wav, comet2.wav), it leaves while the operator talks. Claude cannot hear: which of the two clips has the exact words of the caption is unknown.
+- Sounds: tools/realvid.js cuts sounds/originals/cuts/*.wav (from the user's videos "red line trains", "harvard sq 1700" and the Red Comet recording) into real1700.wav (cut table in js/real1700.js, incl. `roll15` = real 1500, `idle` = air whirl at 2:41, `many` = Park's door bells, `pa` = PA chime), buzz1800.wav, comet1/2.wav. tools/greenvid.js -> green.wav (Green Line, only stretches with one kind of trolley). Tools: tools/spec.js (sound pictures), tools/satiretest.js, tools/comettest.js.
+- Green stations: js/green/gov.js (Government Center wedge), js/green/hall.js (`HALLS`: Park + four tracks + Boylston, and Kenmore; layout tables in metres along / beside our track). Kenmore: C/D outside, B ramp inside, ends in a black portal. Pleasant Street bricked up. Cutouts and paint from js/nooks.js. Column places, stairs, colours partly estimated.
+- Ride speed under ground: `pace` in js/green/deep.js (25 m/s between stations, 6 through them; W/S scale it).
+- Trolleys: js/beacon/trolley.js `SPEC` (Types 7, 8, 9). Cabs js/green/cab.js, picker/sound/talk shared by both pages in js/green/ride.js, sound js/green/sound.js. Choice stored as greenline.type; ?type=7|8|9. Menu part: js/menu.js. No Type 10 model on purpose.
+- Checked: both Green rides sped up, stills of all stations and trolleys, all four Red fleets with tools/ride.js. Not checked: anything by ear, a whole ride at real speed.
+- Left: real shelters at C stops, rain on the C branch, stopping a trolley at stations yourself, new recordings from 4 Jan 2027.
+References only, never copied: estacions.albertguillaumes.cat, Wikimedia Commons photos, OpenStreetMap.
+
+## Sounds, 2026-12-25 late evening (queue finished and tested in the game)
+- Voices: `out` ends before "next Alewife train arrives in 14 minutes"; `roll15` is 5.8 s; comet2.wav is not played. A voice scan of real1700.wav finds nothing.
+- Red Comet muffles from 5.2 s and is silent by 7.1 s ("next stop, Downtown Crossing" is at 7.3 s).
+- P.A. and door chime buttons: audio.js paChime(loud,true) / bellButton.
+- Brakes: oldtrain.js brakes(), cuts brk0-3 (Charles x2, JFK, Recording 13), all fleets, SQUEAL = loudness and pitch per fleet.
+- Crossovers: clatter.js, all recorded now: hits x0-x5 and stretch xbed from the Red Comet recording at 11.4-13.0, 17.2 and 21.2 s (user: "one second later" than the first try at 10.6 s). NOT 42-53 s: that is another train arriving at Park with announcements over it. If the user says the crossovers are elsewhere, change x* in tools/realvid.js.
+- 1900 doors: opening sound shortened to leave out a tone after the whir.
+- Not-a-train check: every file in sounds/ was scanned (voices, and Apple's sound labels). Scans can miss quiet things; the user's ears decide. Standing rule: scan every new recording before it goes in. Wanted exceptions: Red Comet operator, chimes.
+Tools: tools/voicescan (v2 = voices, say = offline speech-to-text, tags = names every sound, sq = squeals, spg = picture of a sound); tools/mixcheck.js (offline loudness of a stop and of the crossovers).
+
+## 25 Dec, night: stations from photos, detailed trolleys, new trolley cabs
+
+- js/stationlooks.js: Downtown Crossing (dark and dank), Broadway, South Station, Central and the others, matched to photos.
+- Red Line: weather buttons at the top (#sky), auto doors button in the cab, fewer door cycles at Park, 1800 buzz down to 5 mph, more curve squeal
+  (CURVE in js/oldtrain.js), quieter when creeping past a standing train (js/passing.js).
+- js/green/park.js: Park Street's Green Line level (zone flag pk in js/green/hall.js). Steel columns, herringbone pavers, dark ceiling, mosaic, shops.
+  Arlington, Copley and Hynes have the green posts and white beam (mid / low in js/green/tube.js), from the user's Riverside to Government Center front-view video.
+- js/beacon/trolley3d.js: the detailed trolleys (CAR table: windows, doors, nose per type). js/beacon/trolley.js keeps the plain ones for further than 75 m (T.LOD).
+- js/green/cab.js: cabs from photos. The 8 working buttons are at BT; the click areas in js/green/ride.js hit() must match. The rocker switches (DUD) do nothing.
+- Type 8 motors: sounds/motor8.m4a (MOT[8] in js/audio.js). Recorded by Ebara Express, @VVVF_tokyu2000, not by the user: ask or credit before the game is made public.
+  The front-view video (Kevin HLD) was only looked at; nothing from it is in the game.
+- Switches: FROGS in js/green/ride.js; a Type 8 is hit and shaken hardest. Boylston curve: SQ in js/green/sound.js sets how loud, it bypasses the limiter through its own soft clip.
+- Tests: tools/deepshots.js (underground pictures), tools/trolleyshots.js (trolleys, cabs), tools/greenears.js (loudness), tools/greendrive.js (rides itself from stop to stop), tools/tunnelshots.js (free camera underground).
+
+## 26 Dec: queue finished, Green interiors and stations redone from the user's drawing and photos
+
+- Same layout, keys and cameras on Green as on Red: green.css, js/green/page.js, cams.js, run.js. D signals and traffic are connected. Gongs are varied real ones, door alarm is two-tone.
+- Interiors of Types 7/8/9: js/green/saloon.js, fronts after the user's sketch (shots/draw-cab-above.png). Moving doors: js/green/doors.js (7 and 8 fold in two, 9 slides out).
+- Government Center (js/green/gov.js): speckled terrazzo with long slanting joints, dark ceiling blades, riveted pale columns, triple ad screens, steel elevators, Blue Line signs. Arlington (`dk` in js/green/tube.js): dark ceiling, square lights, ARLINGTON band and lit adverts between the tracks. Copley: gates with glass flaps, round booth (js/exits.js, `flap`, `booth`). Park (js/green/park.js): walls, double lights across, ad boards, taken from the photo page the user opened.
+- 1800 buzzsaw: holds 2.4-4.8 s with gaps of about half a second, unbroken from 12 mph down to 5 (js/buzzsaw.js). Bursts of 1-2 s with equal gaps were "too intermittent" (user).
+- draw.html: drawing board; draw.html?set=park = Park Street sheets. Drawings are saved as shots/draw-*.png (the user's, keep).
+- Checked: Type 9 on C (Government Center to Hawes St) and Type 7 on D (Boylston to Reservoir) sped up, no errors, stops within 0.3 m; all keys on C; manual W/S/Space; doors and farebox by eye; Red page loads to its menu. In ?dev the page looks blurry until B.G.hold3=false: that is only the warm-up picture.
+- NOT checked: anything by ear, touch layout, drag lever, Red rides on four fleets through the rebuilt stations, wrong-side doors, end of line, Fly/Walk.
+
+## 26 Dec, afternoon: Park Street from the user's drawing, dark bends, wall markings
+- Park Street (js/green/hall.js tables, js/green/park.js building): follows shots/draw-park-above.png. Outer track D (north half) and E (south half), inner track B (north) and C (south), fence nobody may cross, loop track, inbound platform, track 4, side platform with shops, track crossing, passage to the Orange Line. Real stairwells in the floor: red tile = Red Line, green = passage under the tracks. `st` rows = [s, across, kind, direction, width, slant, half length].
+- The C branch runs on the inner track at Park (`inner` in hall.js, used by js/green/deep.js), doors on the RIGHT, stops at 872; the D stays on the outer track, doors left, 824.
+- js/green/works.js: the bends between Government Center and Park: `murk` = how dark, `WALLS` partitions (link, ply, block), `EQUIP`, `SIGNS`, two bays in the wall (`bayR`, `bayL`).
+- Green walls have NO graffiti (user: they are markings of leaks): `markMat` and `oldTile` (crumbling white tile) in js/nooks.js. Same on the Red Line, without the old tile (user: it has no spray paint at all).
+- Type 7: all you hear is the HVAC, loud and constant; motors almost silent (user). `hv` in js/green/sound.js, made from the stretch `roll7` of the user's video.
+- tools/tunnelshots.js: setup(), then tun([...]) for a free camera underground, places([...]) for pictures.
+
+2026-12-26, evening round (Red and Green)
+- js/drive.js: `up()` is one push of W (says why nothing happens; at a platform with unopened doors the second push leaves). `slick`/`sand` = slippery rails in snow or rain above ground, X or the desk button held = sand; self-driving sands for itself and skips a platform it slid past. `free`/`wild` = Green only: one more W at Power 5 ignores the limit. `lock` = derailed.
+- Center and front doors are separate (user): `R.w`, `R.k` {c,f} in js/green/run.js.
+- js/green/stops.js: FIRST CAR STOP HERE at every Green stop (never on Red) and working door mirrors underground. No clear photo of the real mirror was found.
+- Type 8 derails about 1 time in 8 when over the limit on a switch: `R.derail` in run.js, the chance in ride.js.
+- js/fog.js: the windshield fogs in snow, defroster clears it. js/green/works.js `hvPipe`: the yellow 13,800V pipe by Kenmore. js/green/hall.js `PART`/`junction`: where the D leaves the C, S 4424 to 4488.
+- Curve squeal on every tight curve (`squeal` in ride.js, up to .64, Boylston 1). Measured on Type 7: none .157, .42 .215, .64 .267, Boylston .351, horn .526.
+- `rbox` in js/green/cab.js = boxes with rounded edges.
+
+Snow plows (asked for 2026-12-26, "plows on roads"): js/plow.js builds the truck. In snow some of the moving cars turn into plows and back (`swapPlows`): every 8th on Beacon Street, every 7th on the side streets and the D line's roads, 4 on the Longfellow (js/bridge.js, where cars now also keep their distance). The blue of a plow's paint carries its speed to the powder shader.
+A herd item with `off` set is not drawn: Beacon Street's moving cars used `off` for their sway and were invisible until this day; it is `sway` now.
+
+2026-12-26, night (all asked for by the user)
+- One tap of W is one power step on both lines; the display and the cab lever show the lever, not the motor effort (`D.notch`).
+- Brookline Hills: `school()` in js/green/dlook.js, S 7364 to 7412 (`SCHOOL`), the platforms start right after it, so the stop sits at 7456 (moved in dscene.js). `roofed(s)` in dmain.js keeps snow and slippery rails out from under it.
+- Slow zone S 8764 to 9300 at 10 mph, with `XOVER` crossovers and `LEADS` into the yard (dlook.js, drawn by `crawl()`); `YARDFROGS` makes the clatter. Takes a self-driven trolley about 2 min 15 s.
+- Reservoir Yard: 8 tracks in `YARD`, vehicles in `yard()`: wire car, work train, tamper, rail truck. Trolleys stored there are in `park` (dscene.js). Extra trees from Beaconsfield to the yard are in dscene.js.
+- Type 7 pull: `cv` (speed up to which full power holds) and `glide` (share of rolling drag) in LEGS, js/green/run.js. 0 to 38 mph on the level-ish test stretch at S 15960: Type 7 14.5 s, Type 9 26 s, Type 8 38 s.
+- js/green/payers.js: `consist()` = which trolleys run together (7 with 8 always, a lone 8 now and then, 9s single or double, never a lone 7; own train too), `payers()` = people who board at the front door and sometimes pay, `walk`/`inCar` = walking in the passenger view with the arrow keys. The Red Line has its own `stroll` in js/game.js (one car, no doorways).
+- The cab interior hangs on the operator's eyes and is about 1.4 m ahead of the outside model: anything seen from the cab must be placed in the cab's frame (see `rig.inside` in payers.js).
+
+2026-12-26, later
+- "Next stop Porter" was in the Harvard clip (h), 22.1 to 24.3 s, under the 1700's release. It is cut out of `out` (the `hole` in tools/realvid.js; `out` is now 14.9 s). thud0 to thud2 were its syllables and thud3 a beep: all four are real wheel hits now (a 90.83, 91.55, 91.78, b 137.21). The automatic voice scan does NOT catch a quiet voice like this: look at tools/voicescan/spg pictures too (stacked short bars around 400 to 2500 Hz that glide = a voice).
+- The 1700s and 1500s howl on every bend (`CURVE`, js/oldtrain.js); tools/curvecheck.js measures it. Sharp bend: 1700 +3.3 dB over the rolling sound (was 1.2), 1500 +2.1 (was .6).
+- Left-hand platforms (Broadway) with automatic doors: the operator finishes crossing the cab before pressing (`lookout` in js/game.js).
+
+2026-12-26, evening (user: "ive pulled to the stop marker, sometimes short of it, and it says ive passed it. make the sign the stop marker")
+- Green: FIRST CAR STOP HERE stands at p.s+12 (js/green/stops.js), beside the front corner of the cab when stopped at the stop point (p.s+9). It used to be 14.4, so the trolley always settled short of it.
+- js/drive.js `skip`: a second W at an unopened platform lets the train roll, and the stop only counts as passed just after `past`, when the doors can no longer be opened. Stopping again sooner clears it. Same on Red.
+- Door view (js/green/cams.js): keeps to the side of the stop you are at until you leave, and faces front before changing sides. It used to swing to the next stop's side as the doors shut (Kenmore, Park, Government Center).
+- tools/stopcheck.js tries every Green stop by hand.
+- Overshooting a little is fine (user: "its hard"): `past` in js/drive.js, `atMark()` everywhere a stop is judged. Doors open up to 12 m past the marker on Red, 18 m on Green (its platforms run on further). On Red nobody uses doors that are past the platform end (`doorsOn` in js/game.js). tools/overshoot.js checks every stop in seconds.
+
+2026-12-26, late night (all asked for by the user)
+- Rough track: js/rough.js scatters bad spots (hop, dip, kick, sway, chat) through the tunnels and the D branch, new every ride; the big hop just south of Harvard is always there, for northbound trains too. js/sway.js = springs per fleet. The user does not want constant lurching: calm rides, lurches at bad spots. Type 8s and 1500s suffer most. Riders comment (`gripe`).
+- Scenes: js/scenes.js. A scene is an ORDINARY ride that starts just before the event: cab view, all controls, all views. The user rejected the film version (cameras, bars, slow motion); do not bring it back. A beat is [seconds or test, action].
+- Holidays come with the snow: js/noel.js (makes things), js/festive.js (where). Only the holiday train itself wears lights: on Green one trolley coming the other way, and your own only in the holiday scene (`star`); on Red only the 1900 that runs late November to New Year. Never lights on other trains.
+- Muffled announcements after the chime: `mumble` in js/audio.js, sounds/pa.wav (made with the Mac's own voice).
+- Longfellow: a gutter strip closes the gap between the stones and the curb (js/bridge.js).
+- clips/1500-harvard-hop.mp4: recorded from the game. The test tab drops to 1 picture a second in the background, so recordings run the loop by hand (G.hold=true, MessageChannel, captureStream(0) + requestFrame).
+
+OPEN
+1. Not judged by the user yet: Park Street after their drawing, the dark bends, Type 7 HVAC, everything in the evening and night rounds above.
+2. The checks above.
+Later: C shelters, rain on the C branch, the user's own recordings from 4 Jan 2027.
