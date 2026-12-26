@@ -1,0 +1,11 @@
+import*as T from'three';import{Buf}from'../beacon/core.js';import{rng}from'../geo.js';import{rider}from'../beacon/trolley3d.js';
+// The people who put trolleys back on the rails. They have done this before, and they brought chairs.
+export function repairCrew(scene){let g=null,up=0;
+  const build=()=>{const b=new Buf(),r=rng(41),V=[[.62,.30,.02],[.44,.52,.03]],who=(x,z,sit,face,i)=>{rider(b,r,x,0,z,sit,face,V[i%2]);const hh=sit?.55:.92;b.add(new T.SphereGeometry(.118,12,7,0,6.29,0,1.62),new T.Matrix4().makeTranslation(x,hh+.725,z),i%3?[.72,.62,.05]:[.75,.75,.74]);b.box(x,hh+.715,z,.27,.018,.30,-face,i%3?[.72,.62,.05]:[.75,.75,.74]);for(const y of[.10,.30])b.bar([x-.17,hh+y,z-.135],[x+.17,hh+y,z-.135],.012,[.75,.76,.74],4)},
+    chair=(x,z,f)=>{const c=Math.cos(f),s=Math.sin(f),P=(a,y,e)=>[x+a*c-e*s*-1*0+e*s,y,z+a*s*1-e*c],K=[.03,.10,.22];b.box(x,.42,z,.46,.03,.44,-f,K);for(const a of[-.22,.22]){b.bar(P(a,0,.22),P(a,.90,-.24),.014,[.5,.51,.52],5);b.bar(P(a,0,-.24),P(a,.44,.20),.014,[.5,.51,.52],5)}const m=P(0,.56,-.24);b.box(m[0],m[1],m[2],.46,.30,.03,-f,K)},
+    cone=(x,z)=>{b.box(x,0,z,.36,.03,.36,0,[.65,.13,.02]);b.bar([x,.03,z],[x,.70,z],.14,[.80,.17,.02],12,.03);b.bar([x,.36,z],[x,.48,z],.092,[.8,.8,.8],12,.072)};
+    who(3.35,-.9,true,-1.9,0);chair(3.35,-.9,-1.9);who(3.9,.55,true,-1.35,1);chair(3.9,.55,-1.35);who(2.45,-2.1,false,-1.7,2);who(2.75,2.4,false,-2.5,3);who(4.4,-2.6,false,-1.1,4);
+    // the jack, a toolbox, coffee on an upturned crate, and cones
+    b.box(1.62,0,-1.0,.42,.12,.34,0,[.55,.05,.03]);b.bar([1.62,.12,-1.0],[1.62,.44,-1.0],.07,[.55,.56,.57],10);b.bar([1.75,.16,-1.0],[2.35,.62,-1.35],.018,[.5,.05,.03],5);b.box(2.6,0,-.55,.55,.24,.26,.3,[.55,.04,.03]);b.box(3.55,0,-.2,.38,.34,.38,.2,[.06,.16,.36]);for(const x of[-.09,.08])b.bar([3.55+x,.34,-.2+x],[3.55+x,.46,-.2+x],.035,[.85,.45,.12],9,.042);for(const[x,z]of[[2.0,-4.6],[2.6,-3.9],[3.4,-3.7],[2.1,4.4]])cone(x,z);
+    const m=new T.Mesh(b.geometry(),new T.MeshStandardMaterial({roughness:.75,vertexColors:true}));m.castShadow=m.receiveShadow=true;const q=new T.Group();q.add(m);q.visible=false;scene.add(q);return q};
+  return{get group(){return g},step(on,where,dt){if(on&&!up){g??=build();const[p,y]=where();g.position.set(p[0],p[1]-.02,p[2]);g.rotation.y=y;g.visible=true;up=1;this.t=0}else if(!on&&up){this.t+=dt;if(this.t>12){g.visible=false;up=0}}}}}
