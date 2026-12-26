@@ -1,0 +1,64 @@
+import * as T from 'three';
+import{rng}from './geo.js';
+// Every surface is generated here: colour, normal and roughness come from one height function.
+const SZ=512;
+function lattice(per,seed){const r=rng(seed),a=new Float32Array(per*per);for(let i=0;i<a.length;i++)a[i]=r();
+  return(x,y)=>{const X=x*per,Y=y*per,i=Math.floor(X),j=Math.floor(Y),f=X-i,g=Y-j,u=f*f*(3-2*f),w=g*g*(3-2*g),m=q=>((q%per)+per)%per,A=m(i),B=m(i+1),C=m(j)*per,D=m(j+1)*per;
+    return(a[C+A]*(1-u)+a[C+B]*u)*(1-w)+(a[D+A]*(1-u)+a[D+B]*u)*w}}
+export function fbm(per,oct,seed,gain=.5){const L=[];for(let o=0;o<oct;o++)L.push(lattice(per<<o,seed+o*17));
+  return(x,y)=>{let s=0,a=1,t=0;for(const l of L){s+=l(x,y)*a;t+=a;a*=gain}return s/t}}
+function cells(per,seed){const r=rng(seed),p=[];for(let i=0;i<per*per;i++)p.push([r(),r(),r()]);const m=q=>((q%per)+per)%per;
+  return(x,y)=>{const X=x*per,Y=y*per,i=Math.floor(X),j=Math.floor(Y);let a=9,b=9,id=0;
+    for(let q=-1;q<2;q++)for(let w=-1;w<2;w++){const c=p[m(j+w)*per+m(i+q)],d=Math.hypot(i+q+c[0]-X,j+w+c[1]-Y);if(d<a){b=a;a=d;id=c[2]}else if(d<b)b=d}return[a,b,id]}}
+export function surface(fn,{size=SZ,bump=2,srgb=true}={}){
+  const H=new Float32Array(size*size),C=new Uint8Array(size*size*4),R=new Uint8Array(size*size*4),N=new Uint8Array(size*size*4);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const k=j*size+i,[h,r,g,b,ro,me=0]=fn((i+.5)/size,(j+.5)/size);H[k]=h;
+    const e=v=>Math.max(0,Math.min(255,255*(srgb?Math.pow(Math.max(v,0),1/2.2):v)));C.set([e(r),e(g),e(b),255],k*4);R.set([255,ro*255,me*255,255],k*4)}
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const g=(a,b)=>H[((j+b+size)%size)*size+(i+a+size)%size];
+    const x=(g(-1,0)-g(1,0))*bump*size/64,y=(g(0,-1)-g(0,1))*bump*size/64,l=1/Math.hypot(x,y,1);N.set([(x*l*.5+.5)*255,(y*l*.5+.5)*255,(l*.5+.5)*255,255],(j*size+i)*4)}
+  const mk=(d,s)=>{const t=new T.DataTexture(d,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=16;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
+  return{map:mk(C,srgb),normalMap:mk(N),roughnessMap:mk(R),metalnessMap:null};
+}
+const mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+export function makeMaterials(){
+  const f1=fbm(4,6,1),f2=fbm(16,5,2),f3=fbm(3,4,3),f4=fbm(64,3,4),st=cells(26,5),st2=cells(48,9);
+  const std=(s,o={})=>new T.MeshStandardMaterial({...s,roughness:1,metalness:0,vertexColors:true,...o});
+  const course=(rows,cols,joint)=>(x,y)=>{const r=Math.floor(y*rows),fx=x*cols+(r%2)*.5,c=Math.floor(fx)%cols,u=fx-Math.floor(fx),w=y*rows-r;
+    const e=Math.min(Math.min(u,1-u)/cols,Math.min(w,1-w)/rows);return[ss(joint*.3,joint,e),((Math.sin(r*91.7+c*37.3)*43758.5)%1+1)%1]};
+  const gb=course(6,3,.012),bk=course(16,6,.006),pv=course(4,4,.006);
+  return{
+    granite:std(surface((x,y)=>{const[e,id]=gb(x,y),n=f2(x,y),g=f4(x,y),s=f1(x,y),k=mix(.22,(.40+id*.13)*(.72+.56*n)*(.86+.3*g)*(.8+.4*s),e);return[e*.5+n*.28+g*.07,k*1.03,k*.985,k*.9,.86-.1*g]},{bump:1.6})),
+    concrete:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),s=ss(.5,.75,f3(x,y*.35)),k=(.44+.16*n+.05*g)*(1-.25*s);return[n*.25+g*.05,k*1.02,k*.98,k*.91,.88]},{bump:.4})),
+    asphalt:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.075+.05*n+.045*g*g;return[g*.12+c*.05,k,k*.99,k*.97,.86-.12*n]},{bump:1.4})),
+    paving:std(surface((x,y)=>{const[e,id]=pv(x,y),n=f1(x,y),g=f4(x,y),k=mix(.24,.42+.1*id+.12*n+.05*g,e);return[e*.2+g*.04,k*1.03,k*.98,k*.88,.85]},{bump:1.2})),
+    ballast:std(surface((x,y)=>{const[a,b,id]=st(x,y),[a2,b2,i2]=st2(x,y),h=ss(0,.35,b-a),n=f1(x,y),k=(.13+.2*id)*(.35+.75*h)*(.7+.6*n);return[h*(.5+.5*id)+.2*ss(0,.3,b2-a2),k*1.12,k*.98,k*.8,.93]},{bump:3})),
+    wood:std(surface((x,y)=>{const g=f2(x*.12%1,y),h=f4(x*.25%1,y),c=ss(.62,.7,f2(x*.06,y*1)),k=(.1+.12*g+.05*h)*(1-.5*c);return[g*.4-c*.4+h*.1,k*1.15,k*.92,k*.7,.9]},{bump:1.6})),
+    grass:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.55+.6*g*c+.4*n;return[g*.4,.17*k,.24*k,.07*k,1]},{bump:2})),
+    ground:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),k=.22+.12*n+.04*g;return[g*.1,k,k*.98,k*.92,.92]},{bump:.8})),
+    iron:new T.MeshStandardMaterial({color:0x14161a,roughness:.42,metalness:.35,vertexColors:true}),
+    ochre:new T.MeshStandardMaterial({color:0x7a5526,roughness:.5,metalness:.3,vertexColors:true}),
+    girder:std(surface((x,y)=>{const n=f1(x,y),r=ss(.62,.8,f2(x,y)),k=.8+.4*n;return[n*.1,mix(.12*k,.17,r*.3),mix(.165*k,.10,r*.3),mix(.15*k,.06,r*.3),.62+.2*r]},{bump:.5})),
+    steel:new T.MeshStandardMaterial({color:0xaeb2b8,roughness:.28,metalness:1,vertexColors:true}),
+    rust:new T.MeshStandardMaterial({color:0x3a2519,roughness:.85,metalness:.25,vertexColors:true}),
+    paint:new T.MeshStandardMaterial({color:0xffffff,roughness:.7,vertexColors:true}),
+    copper:std(surface((x,y)=>{const n=f1(x,y),r=ss(.6,.78,f2(x,y*.4)),k=.75+.5*n;return[n*.2,mix(.2*k,.2,r*.7),mix(.42*k,.1,r*.7),mix(.32*k,.05,r*.7),.75]},{bump:.8})),
+    brick:std(surface((x,y)=>{const[e,id]=bk(x,y),n=f2(x,y),k=mix(.3,1,e);return[e*.3+n*.1,mix(.3,.3+.14*id,e)*(.7+.5*n),mix(.27,.12+.05*id,e)*(.7+.5*n),mix(.23,.08+.03*id,e)*(.7+.5*n),.9]},{bump:1})),
+  };
+}
+export function waterNormals(){
+  const a=fbm(5,6,31,.55),b=fbm(9,5,77,.5),s=512;
+  const t=surface((x,y)=>{const h=1-Math.abs(a(x,y)*2-1);return[h*.6+b(x,y)*.4,0,0,0,0]},{size:s,bump:.9}).normalMap;return t;
+}
+// thin repeating railings drawn as alpha textures (mip-mapped, so they fade cleanly with distance)
+export function railTexture(kind){
+  const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle=g.strokeStyle='#fff';
+  if(kind=='picket')for(let i=0;i<20;i++){g.fillRect(i*25.6+9,18,7,238);g.beginPath();g.arc(i*25.6+12.5,16,6,0,7);g.fill()}
+  else{g.lineWidth=11;for(let i=0;i<8;i++){const x=i*64+32;for(const y of[60,128,196]){g.beginPath();g.arc(x,y,25,0,7);g.stroke()}g.fillRect(i*64-4,0,8,256);g.beginPath();g.moveTo(x-28,94);g.lineTo(x+28,94);g.moveTo(x-28,162);g.lineTo(x+28,162);g.stroke()}g.fillRect(0,0,512,14);g.fillRect(0,242,512,14)}
+  const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=16;return t;
+}
+export function leafTexture(){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=rng(4);
+  for(let i=0;i<330;i++){const a=r()*6.28,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,l=.55+.45*r();g.save();g.translate(x,y);g.rotate(r()*6.28);
+    g.fillStyle=`rgb(${l*118|0},${l*134|0},${l*62|0})`;g.beginPath();g.ellipse(0,0,11+r()*5,5+r()*3,0,0,7);g.fill();g.restore()}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;
+}

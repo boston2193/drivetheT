@@ -1,0 +1,20 @@
+// Rain, wind and thunder. There is no recording of a storm yet, so these are made here from noise and thousands of tiny drop hits.
+export function storm(c,out){
+  const sr=c.sampleRate,buf=(sec,fn)=>{const b=c.createBuffer(2,Math.ceil(sec*sr),sr);for(let k=0;k<2;k++)fn(b.getChannelData(k));return b},R=Math.random;
+  // every drop is a short dull tick; many overlapping ones make the roof drum. The tail wraps to the start so the loop has no seam.
+  // A small set of different hits is made once and scattered, which takes a moment instead of a second.
+  const drops=(sec,rate,f0,f1,d0,d1,noisy)=>{const H=Array.from({length:60},()=>{const f=f0*Math.pow(f1/f0,R()),d=d0+(d1-d0)*R(),h=new Float32Array(Math.floor(d*6*sr));let l=0;for(let i=0;i<h.length;i++){const q=i/sr;l+=((R()*2-1)-l)*.5;h[i]=Math.exp(-q/d)*Math.min(1,i/8)*(Math.sin(6.283*f*q*(1-.10*q/d))*(1-noisy)+l*noisy*2)}return h});
+    return buf(sec,x=>{const n=x.length;for(let j=0;j<sec*rate;j++){const a=Math.floor(R()*n),h=H[Math.floor(R()*60)],g=(.05+Math.pow(R(),5))*(R()<.5?-1:1);for(let i=0;i<h.length;i++)x[(a+i)%n]+=g*h[i]}let p=0;for(const v of x)p=Math.max(p,Math.abs(v));for(let i=0;i<n;i++)x[i]*=.9/p})};
+  const pink=buf(6,x=>{let a=0,b=0,d=0;for(let i=0;i<x.length;i++){const w=R()*2-1;a=.997*a+w*.03;b=.963*b+w*.07;d=.57*d+w*.25;x[i]=(a+b+d+w*.08)*.8}const s=4000;for(let i=0;i<s;i++){const u=i/s;x[i]=x[i]*u+x[x.length-s+i]*(1-u)}});
+  const loop=(b,filters,rate=1,trim=0)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopEnd=b.duration-trim;s.playbackRate.value=rate;g.gain.value=0;let q=s;const F=filters.map(([t,f,Q,G])=>{const e=c.createBiquadFilter();e.type=t;e.frequency.value=f;e.Q.value=Q;if(G)e.gain.value=G;q.connect(e);q=e;return e});q.connect(g).connect(out);s.start(0,R()*b.duration*.8);return{s,g:g.gain,F}};
+  const pt=4000/sr,roof=drops(5,1500,190,1100,.004,.016,.55),tick=drops(4,420,1500,5200,.0012,.004,.45);
+  const L={roof:loop(roof,[['lowpass',2600,.5]]),deep:loop(roof,[['lowpass',420,.7]],.55),pane:loop(tick,[['highpass',900,.5]]),hiss:loop(pink,[['highpass',1500,.4],['lowpass',9500,.4]],1,pt),body:loop(pink,[['bandpass',620,.35]],.9,pt),wind:loop(pink,[['bandpass',320,.8]],.7,pt),howl:loop(pink,[['bandpass',560,4.5]],.8,pt)};
+  const LOUD=2.3,S=(p,x,t,k=.2)=>p.setTargetAtTime(x,t,k);
+  return{L,update({k,gust,open,where,v,leak=0}){const t=c.currentTime,A=k*open*LOUD,cab=where=='cab',seat=where=='seat',ins=cab||seat,g=.55+.6*gust,sp=Math.min(1,v/12);
+      const lk=leak>.02?.035:.2;S(L.roof.g,A*g*(ins?.34:.03)+leak*(ins?1.5:.5),t,lk);S(L.deep.g,A*g*(ins?.40:.05)+leak*(ins?1.3:.3),t,lk);S(L.pane.g,A*(ins?(cab?.13+.20*sp:.11+.07*gust):.05)*g+leak*(ins?.9:.3),t,lk);
+      S(L.hiss.g,A*g*(ins?.045:.26)+leak*.25,t,lk);S(L.body.g,A*g*(ins?.07:.17),t);S(L.wind.g,A*(ins?.42:.62)*(.18+1.25*gust*gust),t,.35);S(L.wind.F[0].frequency,190+430*gust,t,.4);S(L.howl.g,A*(ins?.22:.16)*gust**3,t,.4);S(L.howl.F[0].frequency,380+420*gust,t,.5)},
+    // far thunder is a low roll; near thunder starts with a crack
+    thunder(d,open=1,ins=true){const t=c.currentTime+.35+d*1.5,len=4.5+d*.9,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=pink;s.loop=true;s.playbackRate.value=.42;f.type='lowpass';f.frequency.setValueAtTime(Math.max(140,900-d*260),t);f.frequency.exponentialRampToValueAtTime(75,t+len*.8);const pk=(2.9/(.8+d*.45))*(ins?.75:1)*Math.max(.06,open);
+      g.gain.setValueAtTime(0,t);let q=t;g.gain.linearRampToValueAtTime(pk,q+=.05+d*.14);for(let i=0;i<7;i++){const e=1-i/8;g.gain.linearRampToValueAtTime(pk*e*(.25+.25*R()),q+=.12+.22*R());g.gain.linearRampToValueAtTime(pk*e*(.5+.45*R()),q+=.08+.25*R())}g.gain.linearRampToValueAtTime(0,t+len);s.connect(f).connect(g).connect(out);s.start(t,R()*4);s.stop(t+len+.05);
+      if(d<1.5){const a=c.createBufferSource(),h=c.createBiquadFilter(),b=c.createGain();a.buffer=pink;h.type='bandpass';h.frequency.value=ins?700:1500;h.Q.value=.4;b.gain.setValueAtTime(0,t);b.gain.linearRampToValueAtTime(pk*.9,t+.012);b.gain.exponentialRampToValueAtTime(.001,t+.5);a.connect(h).connect(b).connect(out);a.start(t,R()*4,.6)}}};
+}

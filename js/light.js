@@ -1,0 +1,41 @@
+import * as T from 'three';
+// Underground lighting. Hundreds of tunnel lamps are too many for live lights, so each vertex stores the light that
+// reaches it plus its main direction (static scenery), or a whole car shares one sample (moving things).
+export const NS=12;
+const DYN=`{vec4 qw=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+qw=instanceMatrix*qw;
+#endif
+qw=modelMatrix*qw;float W=0.;vQL=vec3(0.);vec3 qd=vec3(0.);vQS=0.;for(int i=0;i<${NS};i++){vec3 r=qw.xyz-uQP[i].xyz;float w=1./(2.+dot(r,r));w*=w;W+=w;vQL+=uQL[i]*w;qd+=uQD[i]*w;vQS+=uQP[i].w*w;}vQL/=W;vQS/=W;vQD=(viewMatrix*vec4(qd/W,0.)).xyz;}`;
+const BEGIN=()=>T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= qS*qS;');
+const END=`#include <lights_fragment_end>
+{ float dl=min(length(vQD),1.);vec3 Ld=normalize(vQD+1e-5);float nl=clamp(dot(normal,Ld),0.,1.);vec3 dc=diffuseColor.rgb*(1.-metalnessFactor)*.3183;
+  reflectedLight.directDiffuse+=vQL*(dl*nl+(1.-dl)*.45)*dc;reflectedLight.directSpecular+=vQL*nl*dl*BRDF_GGX(Ld,geometryViewDir,normal,material);
+  reflectedLight.indirectDiffuse+=vQL*.2*dc;reflectedLight.indirectSpecular+=vQL*.05*mix(vec3(.04),diffuseColor.rgb,metalnessFactor); }`;
+export function patch(m,dyn,more){
+  m.onBeforeCompile=s=>{
+    if(dyn)Object.assign(s.uniforms,dyn);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQL;varying vec3 vQD;varying float vQS;'+(dyn?'uniform vec4 uQP['+NS+'];uniform vec3 uQL['+NS+'];uniform vec3 uQD['+NS+'];':'attribute vec3 aL;attribute vec4 aD;'))
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(dyn?DYN:'vQL=aL;vQS=aD.w;vQD=(viewMatrix*vec4(aD.xyz,0.)).xyz;'));
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQL;varying vec3 vQD;varying float vQS;')
+      .replace('#include <lights_fragment_begin>','float qS=vQS;\n'+BEGIN()).replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\nirradiance*=qS;radiance*=qS;\n#endif').replace('#include <lights_fragment_end>',END);
+    more&&more(s);
+  };
+  m.customProgramCacheKey=()=>'q'+(dyn?'d':'b')+(more?more.toString().length:'');return m;
+}
+export const bakedMat=(m,o={})=>patch(Object.assign(m.clone(),o),null);
+// Moving things: light sampled at up to NS points along the train, blended per vertex by distance.
+export const dynU=()=>({uQP:{value:Array.from({length:NS},()=>new T.Vector4(0,-1e4,0,1))},uQL:{value:Array.from({length:NS},()=>new T.Vector3())},uQD:{value:Array.from({length:NS},()=>new T.Vector3(0,1,0))}});
+export function sample(U,i,x,y,z,lamps,yo=0){const o=lamps.at(x,y+yo,z,TMP),k=lamps.sky(x,z);U.uQP.value[i].set(x,y,z,k);const f=(1-k)*.7;U.uQL.value[i].set(o[0]+f,o[1]+f*.92,o[2]+f*.8);U.uQD.value[i].set(o[3],o[4],o[5]);return k}
+const TMP=[];
+const R=17,CELL=17;
+export class Lamps{
+  constructor(sky){this.g=new Map();this.sky=sky;this.n=0}
+  add(p,c){const k=Math.floor(p[0]/CELL)+','+Math.floor(p[2]/CELL);(this.g.get(k)||this.g.set(k,[]).get(k)).push([p[0],p[1],p[2],c[0],c[1],c[2]]);this.n++}
+  at(x,y,z,o=[0,0,0,0,0,0]){let r=0,g=0,b=0,X=0,Y=0,Z=0,W=0;const i=Math.floor(x/CELL),j=Math.floor(z/CELL);
+    for(let a=i-1;a<=i+1;a++)for(let c=j-1;c<=j+1;c++){const l=this.g.get(a+','+c);if(l)for(const q of l){const dx=q[0]-x,dy=q[1]-y,dz=q[2]-z,d2=dx*dx+dy*dy+dz*dz;if(d2>R*R)continue;const f=1-d2/(R*R),k=f*f/(d2+1.2),d=Math.sqrt(d2)+.01,w=k*(q[3]+q[4]+q[5]);r+=q[3]*k;g+=q[4]*k;b+=q[5]*k;X+=dx/d*w;Y+=dy/d*w;Z+=dz/d*w;W+=w}}
+    W=W||1;o[0]=r;o[1]=g;o[2]=b;o[3]=X/W;o[4]=Y/W;o[5]=Z/W;return o}
+  bake(root){root.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const P=m.geometry.attributes.position,n=P.count,L=new Float32Array(n*3),D=new Float32Array(n*4),o=[];let px=1e9,py=1e9,pz=1e9;
+      for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.abs(x-px)+Math.abs(y-py)+Math.abs(z-pz)>.06){this.at(x,y,z,o);o[6]=this.sky(x,z);px=x;py=y;pz=z}L[i*3]=o[0];L[i*3+1]=o[1];L[i*3+2]=o[2];D[i*4]=o[3];D[i*4+1]=o[4];D[i*4+2]=o[5];D[i*4+3]=o[6]}
+      m.geometry.setAttribute('aL',new T.BufferAttribute(L,3));m.geometry.setAttribute('aD',new T.BufferAttribute(D,4))});return root}
+}

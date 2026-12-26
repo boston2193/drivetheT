@@ -1,0 +1,55 @@
+import * as T from 'three';
+import{Sky}from 'three/addons/objects/Sky.js';
+import{EffectComposer}from 'three/addons/postprocessing/EffectComposer.js';
+import{RenderPass}from 'three/addons/postprocessing/RenderPass.js';
+import{UnrealBloomPass}from 'three/addons/postprocessing/UnrealBloomPass.js';
+import{OutputPass}from 'three/addons/postprocessing/OutputPass.js';
+import{ShaderPass}from 'three/addons/postprocessing/ShaderPass.js';
+// Times of day: sun compass bearing + elevation, light colours, haze, exposure.
+export const TIMES={
+  sunset:{az:262,el:8.5,sun:0xffc07e,power:8.5,hemi:.35,fog:0xc7ab98,dens:.00015,exp:.54,lit:.07,ray:2.0,mie:.0035,cov:.36,lamp:2.5,env:.75},
+  day:{az:205,el:46,sun:0xfff1dc,power:11,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.36,lit:.03,ray:1.1,mie:.003,cov:.45,lamp:0,env:.8},
+  // Beacon Street runs west, so its midday sun stands off to the left and lights the north side of the street
+  beaconday:{az:158,el:52,sun:0xfff0da,power:9,hemi:.3,fog:0xa9bfd4,dens:.00016,exp:.40,lit:.03,cap:1.9,ray:1.25,mie:.0016,cov:.40,lamp:0,env:1.9,amb:0xb8a282,ambk:2.6},
+  beaconsunset:{az:285,el:10,sun:0xffb568,power:9,hemi:.35,fog:0xc9ae9a,dens:.00022,exp:.52,lit:.07,cap:2.6,ray:2.0,mie:.0022,cov:.38,lamp:2.5,env:1.9},
+  // storms: no sun to speak of, one heavy grey sky, and air thick enough to hide the far skyline between gusts
+  stormsunset:{az:262,el:58,sun:0xa8b4c4,power:.42,hemi:.35,fog:0x59606a,dens:.00105,exp:1.5,lit:.30,lamp:9,env:1.25,storm:1,zen:0x262b33,warm:.55,amb:0x59606a,ambk:1},
+  stormday:{az:205,el:62,sun:0xc6d0da,power:1.1,hemi:.35,fog:0x8b949b,dens:.00095,exp:.86,lit:.24,lamp:5,env:1.15,storm:1,zen:0x4a5159,warm:0,amb:0x8b949b,ambk:1},
+  // snow: a low white sky with no shadows to speak of, bright ground, and the far end of everything gone soft
+  snowday:{az:205,el:58,sun:0xe6ecf4,power:1.5,hemi:.35,fog:0xc3cad2,dens:.0021,exp:.98,lit:.18,lamp:3,env:1.35,storm:1,zen:0xa9b2bd,warm:0,amb:0xc3cad2,ambk:1},
+  snowsunset:{az:262,el:50,sun:0xb9c2dc,power:.45,hemi:.35,fog:0x5f6678,dens:.0026,exp:1.45,lit:.42,lamp:10,env:1.1,storm:1,zen:0x3a4152,warm:.35,amb:0x5f6678,ambk:1},
+  dusk:{az:285,el:.6,sun:0xff8a5a,power:.8,hemi:.7,fog:0x4a4560,dens:.0002,exp:1.0,lit:.42,ray:2.8,mie:.004,cov:.4,lamp:9,env:1},
+};
+// the storm sky: ragged low cloud racing over a dark overcast, fading into the rain at the horizon
+const DOME=()=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:{value:0},hor:{value:new T.Color()},zen:{value:new T.Color()},sun:{value:new T.Vector3()},warm:{value:0},flash:WX.flash,wind:{value:new T.Vector2(1,.3)}},
+  vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,0.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vD+cameraPosition,1.);gl_Position.z=gl_Position.w;}',
+  fragmentShader:`varying vec3 vD;uniform float time,warm,flash;uniform vec3 hor,zen,sun;uniform vec2 wind;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+  void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec2 p=d.xz/(y+.16),w=wind*time;float a=fb(p*.55+w*.010),b=fb(p*1.5+vec2(a*1.8)+w*.030),c=fb(p*2.6+vec2(b*1.4)-w*-.055);
+   vec3 k=mix(hor,zen,smoothstep(.0,.55,y));k*=.55+.95*b;k=mix(k,zen*.55,smoothstep(.50,.74,c)*.75*smoothstep(.02,.20,y));k+=hor*.55*smoothstep(.56,.75,a*.6+b*.45)*(1.-smoothstep(.2,.8,y));
+   float az=max(0.,dot(normalize(d.xz),normalize(sun.xz)));k+=vec3(1.,.46,.17)*warm*.42*pow(az,5.)*exp(-pow((y-.085)/.045,2.))*(.4+.9*b);k=mix(hor,k,smoothstep(-.01,.13,y));k+=vec3(.75,.82,1.)*flash*(.25+1.1*b*b)*(.4+.6*smoothstep(.0,.3,y));gl_FragColor=vec4(k,1.);}`}));m.frustumCulled=false;return m};
+const WX={flash:{value:0}};
+export class Env{
+  constructor(renderer,scene,U){this.r=renderer;this.scene=scene;this.U=U;this.sky=new Sky();{const m=this.sky.material;m.uniforms.cap={value:1e9};m.fragmentShader='uniform float cap;\n'+m.fragmentShader.replace('gl_FragColor = vec4( texColor, 1.0 );','{float m=max(texColor.r,max(texColor.g,texColor.b));if(m>cap)texColor*=(cap+(m-cap)*.11)/m;}gl_FragColor = vec4( texColor, 1.0 );')}this.sky.scale.setScalar(16000);scene.add(this.sky);this.clear=this.sky;this.dome=DOME();this.dome.scale.setScalar(16000);this.storm=0;
+    this.sun=new T.DirectionalLight(0xffffff,1);this.sun.castShadow=true;const s=this.sun.shadow;s.mapSize.set(4096,4096);s.bias=-.00025;s.normalBias=.035;s.radius=2.2;const c=s.camera;c.near=1;c.far=900;this.range=95;scene.add(this.sun,this.sun.target);
+    scene.fog=new T.FogExp2(0,0);this.pm=new T.PMREMGenerator(renderer)}
+  set(name){const t=this.t=TIMES[name],next=t.storm?this.dome:this.clear;this.storm=t.storm||0;if(next!=this.sky){this.sky.parent.add(next);this.sky.removeFromParent();next.visible=this.sky.visible;this.sky=next}const u=t.storm?this.clear.material.uniforms:this.sky.material.uniforms,d=this.dir=new T.Vector3().setFromSphericalCoords(1,(90-t.el)*Math.PI/180,Math.PI-t.az*Math.PI/180);
+    if(t.storm){const q=this.dome.material.uniforms;q.hor.value.set(t.fog);q.zen.value.set(t.zen);q.sun.value.set(d.x,0,d.z);q.warm.value=t.warm}else{u.cap.value=t.cap||1e9;u.rayleigh.value=t.ray;u.mieCoefficient.value=t.mie;u.mieDirectionalG.value=.8;u.sunPosition.value.copy(d);u.cloudCoverage.value=t.cov;u.cloudDensity.value=.42;u.cloudScale.value=.00017;u.time.value=40}
+    this.sun.color.set(t.sun);this.sun.intensity=t.power;this.scene.fog.color.set(t.fog);this.scene.fog.density=t.dens;
+    const es=new T.Scene();u.showSunDisc.value=0;const p=this.sky.parent;es.add(this.sky);const g=new T.Mesh(new T.CircleGeometry(7000,48),new T.MeshBasicMaterial({color:new T.Color(t.fog).multiplyScalar(.35)}));g.rotation.x=-1.5708;const v=new T.Mesh(new T.SphereGeometry(5000,24,12),new T.MeshBasicMaterial({color:new T.Color(t.amb??0x8a7f78).multiplyScalar(t.ambk??1.6),transparent:true,opacity:.55,side:T.BackSide,depthWrite:false}));es.add(v);g.position.y=-120;es.add(g);
+    if(this.rt)this.rt.dispose();this.rt=this.pm.fromScene(es,.01,1,20000);this.scene.environment=this.rt.texture;this.scene.environmentIntensity=t.env;p.add(this.sky);u.showSunDisc.value=1;
+    this.U.lit.value=t.lit;if(this.U.lampMat)this.U.lampMat.emissiveIntensity=t.lamp;this.U.sun=d;return t}
+  focus(x,y,z,range=this.range){if(this.hold)return;const c=this.sun.shadow.camera;if(c.right!==range){c.left=c.bottom=-range;c.right=c.top=range;c.updateProjectionMatrix()}
+    const q=range*2/this.sun.shadow.mapSize.x;this.sun.target.position.set(Math.round(x/q)*q,y,Math.round(z/q)*q);this.sun.position.copy(this.sun.target.position).addScaledVector(this.dir,420);this.sun.target.updateMatrixWorld()}
+}
+const Grade={uniforms:{tDiffuse:{value:null},t:{value:0},vig:{value:.32},grain:{value:.018},asp:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float t,vig,grain,asp;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.07);c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.985,1.,1.025),vec3(1.02,1.,.975),smoothstep(.1,.8,l));
+ vec2 q=(u-.5)*vec2(1.,.85);c*=1.-vig*smoothstep(.25,.95,dot(q,q)*2.6);c+=(h(u+fract(t))-.5)*grain;gl_FragColor=vec4(c,1.);}`};
+const Clamp={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(m>5.?c*(5.+min(m-5.,400.)*.012)/m:c,1.);}'};
+export class Post{
+  constructor(r,scene,cam,glass){this.glass=glass;const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});this.c=new EffectComposer(r,rt);this.rp=new RenderPass(scene,cam);this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.22,.55,1.6);this.grade=new ShaderPass(Grade);
+    for(const p of[this.rp,...(glass?[glass]:[]),new ShaderPass(Clamp),this.bloom,new OutputPass(),this.grade])this.c.addPass(p)}
+  size(w,h,pr){this.c.setPixelRatio(pr);this.c.setSize(w,h)}
+  render(cam,time){this.rp.camera=cam;this.grade.uniforms.t.value=time%1;this.c.render()}
+}
