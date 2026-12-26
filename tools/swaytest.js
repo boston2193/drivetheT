@@ -1,0 +1,4 @@
+// Drives a short made-up run (away, a curve, a hard stop) and reports how far each kind of car dives, tips and rocks, in degrees and centimetres. No page needed.
+import{Bodies}from'/js/sway.js';
+export function sway(kinds=[1900,1800,1700,1500,7,8,9]){const o={};for(const k of kinds){const b=new Bodies(3,k),m={back:0,dive:0,tip:0,after:0,settle:0,head:0,clunks:0};let v=0,stop=null;for(let i=0;i<45*30;i++){const t=i/30;v=Math.max(0,v+(t<10?1.1:t>24?-1.2:0)/30);if(v==0&&t>25&&stop==null)stop=t;b.step(1/30,v,()=>t>13&&t<20?.004:0);const c=b.at(0);if(t<10)m.back=Math.max(m.back,c.p);if(t>24&&stop==null)m.dive=Math.min(m.dive,c.p);if(t>13&&t<20)m.tip=Math.max(m.tip,Math.abs(c.r));if(stop!=null){m.after=Math.max(m.after,c.p);if(Math.abs(c.p)>.0015)m.settle=t-stop}m.head=Math.max(m.head,Math.abs(b.h));m.clunks+=b.clunk}
+  for(const q of['back','dive','tip','after'])m[q]=+(m[q]*57.3).toFixed(2);m.head=+(m.head*100).toFixed(1);m.settle=+m.settle.toFixed(1);o[k]=m}return o}

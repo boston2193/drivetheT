@@ -1,0 +1,4 @@
+// Test helper for the Red Line page (?dev): run(seconds) lets the train run, sheet(name,[[label,fn],...]) saves one picture with a still per entry
+export const run=(t,d=1/30)=>{for(let i=0;i<t/d;i++){K.sim(d);K.events();K.lookout(d)}};
+export async function sheet(name,list,cols=2,w=800,h=460){const c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(list.length/cols)*h;const g=c.getContext('2d');let i=0;const size=()=>{K.R.setPixelRatio(1);K.R.setSize(w*1.5,h*1.5,false);K.post.size(w*1.5,h*1.5,1);K.cam.aspect=w/h;K.cam.updateProjectionMatrix()};
+  for(const[t,f]of list){await f();size();K.hud();K.cab.draw();K.draw(.016);K.draw(.016);g.drawImage(K.R.domElement,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText(t,i%cols*w+8,Math.floor(i/cols)*h+24);i++}await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})}

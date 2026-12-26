@@ -1,0 +1,5 @@
+// Test helper: stills of the passenger cars from the aisle, one per fleet. inside(name, s, [fleets])
+export async function inside(name,s=9100,fl=[1900,1800,1700,1500],w=800,h=640,x=.15,z=5.6,yaw=.10,own=null){const c=document.createElement('canvas');c.width=w*2;c.height=h*Math.ceil(fl.length/2);const g=c.getContext('2d');let i=0;
+  for(const f of fl){K.choose(f);K.start();await new Promise(r=>setTimeout(r,400));G.hold=true;K.snd.hush(true);D.s=s;D.v=0;K.draw(0);if(own)G.view=own;else{const m=K.me.cars[2].matrixWorld,V=K.T.Vector3,a=new V(x,2.62,z).applyMatrix4(m),b=new V(x+Math.sin(yaw)*5,2.62-.55,z-Math.cos(yaw)*5).applyMatrix4(m);G.view='free';G.p=a.toArray();G.q=b.toArray();G.fov=68;G.r=60}
+    K.R.setPixelRatio(1);K.R.setSize(w*1.5,h*1.5,false);K.post.size(w*1.5,h*1.5,1);K.cam.aspect=w/h;K.draw(0);K.draw(0);g.drawImage(K.R.domElement,i%2*w,(i>>1)*h,w,h);g.fillStyle='#0f0';g.font='700 24px Arial';g.fillText(f,i%2*w+8,(i>>1)*h+26);i++}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return name}

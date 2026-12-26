@@ -1,0 +1,6 @@
+// Test helper: stills of Beacon Street. shots('name',[[label,mode,s,{w,look,time,up}],...],cols,w,h) with beacon.html?dev
+export async function shots(name,list,cols=2,w=960,h=560){for(let i=0;i<600&&!window.B;i++)await new Promise(r=>setTimeout(r,100));if(!window.B)throw Error(document.getElementById('loadText').textContent);const{G,R,St}=B,c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(list.length/cols)*h;const g=c.getContext('2d'),o=[];let i=0;
+  B.R3.setPixelRatio(1);B.R3.setSize(w*1.5,h*1.5,false);B.post.size(w*1.5,h*1.5,1);B.cam.aspect=w/h;
+  for(const[t,mode,s,q={}]of list){if(q.time&&q.time!=G.time)B.setTime(q.time);G.mode=mode;G.look=q.look||[0,0];if(mode=='ride'){G.s=s;B.deep?.flush(s)}if(mode=='walk'){G.ws=s;G.ww=q.w??St.O(1,s)+2;G.wy=null}if(mode=='fly'){B.goto?.(s);G.fly=R.at(s,q.w||0,R.yT(s)+(q.up||12));G.look=[R.yaw(s)+(q.look?.[0]||0),q.look?.[1]??-.2]}
+    B.step(.03);G.jump=1;B.draw(.016);const I=B.R3.info;I.autoReset=false;I.reset();B.draw(.016);o.push([t,I.render.calls,+(I.render.triangles/1e6).toFixed(2)]);I.autoReset=true;g.drawImage(B.R3.domElement,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText(t,i%cols*w+8,Math.floor(i/cols)*h+24);i++}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return o}
