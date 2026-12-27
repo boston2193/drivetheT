@@ -1,3 +1,4 @@
+import{PHONE}from './phone.js';
 import * as T from 'three';
 // Collects many small shapes into one mesh, and sweeps cross-sections along the track.
 const v=new T.Vector3(),n3=new T.Matrix3();
@@ -51,7 +52,7 @@ export class Builder{
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));
     g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));
-    g.setIndex(this.i);g.computeBoundingSphere();return g;
+    g.setIndex(this.i);g.computeBoundingSphere();if(PHONE)this.p=this.n=this.u=this.c=this.i=[];/* the working lists are four times the size of the finished shape */return g;
   }
   mesh(mat,cast=true,recv=true){const m=new T.Mesh(this.geometry(),mat);m.castShadow=cast;m.receiveShadow=recv;return m}
 }

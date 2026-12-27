@@ -1,12 +1,12 @@
 import * as T from 'three';
 import{W,STREAK,FRAG,quads,mk,DRY,DRYU,pick}from './rain.js';
 // Snow mode, shared by all three rides. One live number (AMT) whitens whatever faces the sky, so switching it on never rebuilds a material.
-// AMT.x = the outdoors, AMT.y = things that also run underground (trolleys), kept at 0 while you are down there.
-class Live extends T.Vector2{clone(){return this}}
-export const AMT=new Live(0,0),SNOW={on:false};
+// AMT.z = how wet everything outdoors is (rain on the Green Line, js/green/rainy.js). AMT.x = the outdoors, AMT.y = things that also run underground (trolleys), kept at 0 while you are down there.
+class Live extends T.Vector3{clone(){return this}}
+export const AMT=new Live(0,0,0),SNOW={on:false};
 for(const k of['standard','physical'])T.ShaderLib[k].uniforms.uSnow={value:AMT};
 T.ShaderChunk.normal_pars_fragment+=`
-uniform vec2 uSnow;
+uniform vec3 uSnow;
 #ifdef SNOW
 float snH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float snN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(snH(i),snH(i+vec2(1,0)),f.x),mix(snH(i+vec2(0,1)),snH(i+vec2(1,1)),f.x),f.y);}
@@ -35,7 +35,12 @@ if(sA>.001){vec3 sN=normalize((vec4(nonPerturbedNormal,0.)*viewMatrix).xyz),sP=c
  k*=vQS*vQS;
 #endif
  k*=sA;float near=1.-smoothstep(12.,45.,length(vViewPosition));vec3 sC=vec3(.76,.785,.83)*(.90+.16*a)+near*(step(.988,snH(floor(sP.xz*70.)))*.25);
- diffuseColor.rgb=mix(diffuseColor.rgb,sC,k*.97);roughnessFactor=mix(roughnessFactor,.88,k);metalnessFactor*=1.-k;normal=normalize(mix(normal,nonPerturbedNormal+(viewMatrix*vec4(snN(sP.xz*1.4)-.5,0.,snN(sP.zx*1.4+7.)-.5,0.)).xyz*.22,k*.85));}}
+ diffuseColor.rgb=mix(diffuseColor.rgb,sC,k*.97);roughnessFactor=mix(roughnessFactor,.88,k);metalnessFactor*=1.-k;normal=normalize(mix(normal,nonPerturbedNormal+(viewMatrix*vec4(snN(sP.xz*1.4)-.5,0.,snN(sP.zx*1.4+7.)-.5,0.)).xyz*.22,k*.85));}
+#ifndef SNOWT
+if(uSnow.z>.01){vec3 sN=normalize((vec4(nonPerturbedNormal,0.)*viewMatrix).xyz),sP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;float up=smoothstep(.80,.985,sN.y),pd=smoothstep(.47,.60,snN(sP.xz*.30)*.62+snN(sP.xz*1.35)*.38)*up*uSnow.z,pave=1.-step(.03,abs(float(SNOW)-.72));pd*=pave;/* puddles stand on pavement; earth and ballast only go dark */
+ diffuseColor.rgb*=mix(1.,.56,uSnow.z*(.35+.65*up));roughnessFactor=mix(roughnessFactor,mix(mix(.80,.36,pave),.13,pd),uSnow.z*(.25+.75*up));normal=normalize(mix(normal,nonPerturbedNormal,max(up*uSnow.z*.45*pave,pd*.96)));}
+#endif
+}
 #endif
 `;
 // which things can go white. over: material -> {k: how much of it (1 all, .6 patchy), t: also runs underground, dim, y, q} or null to leave alone

@@ -1,3 +1,4 @@
+import{PHONE}from './phone.js';
 // The graphics slider. Full detail is the normal look. Lower steps only soften textures and light to save battery: every object stays.
 //   pr = sharpness cap · fps = frames a second at most (0 = whatever the screen does) · shadow = shadow map size, 0 = none
 //   glow = bloom · aa = edge smoothing · plain = no surface bumps, simple tunnel dirt · mirror = river reflection every nth frame
@@ -6,7 +7,9 @@ export const LEVELS=[
   {name:'Low',note:'Smooth surfaces and soft shadows, no glow.',pr:1,fps:60,shadow:1024,glow:false,aa:2,plain:true,mirror:4},
   {name:'Medium',note:'All the textures, slightly softer picture and shadows.',pr:1.25,fps:60,shadow:2048,glow:true,aa:4,plain:false,mirror:3},
   {name:'Full detail',note:'Everything on.',pr:1.5,fps:0,shadow:4096,glow:true,aa:4,plain:false,mirror:2}];
-export const FULL=3,gfx={level:FULL,...LEVELS[FULL]};
+// a phone starts on Low: its screen is small and very fine, so it gets more dots and less of everything else
+if(PHONE)[[1.25,30,0,2],[1.6,60,1024,2],[1.8,60,1024,4],[2,60,2048,4]].forEach(([pr,fps,shadow,aa],i)=>Object.assign(LEVELS[i],{pr,fps,shadow,aa,mirror:[8,5,4,3][i]}));
+export const FULL=PHONE?1:3,gfx={level:FULL,...LEVELS[FULL]};
 try{const v=localStorage.getItem('redline.graphics');if(v!=null&&LEVELS[+v])Object.assign(gfx,LEVELS[+v],{level:+v})}catch{}
 export const pick=n=>{Object.assign(gfx,LEVELS[n],{level:n});try{localStorage.setItem('redline.graphics',n)}catch{}};
 // is it too early for the next picture?

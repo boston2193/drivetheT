@@ -1,3 +1,4 @@
+import{lean}from'./phone.js';
 import * as T from 'three';
 import{Builder,M,rng,loft}from './geo.js';
 import{bakedMat}from './light.js';
@@ -133,7 +134,7 @@ export function buildLine(track,ug,scene){
   sm.set('tags',markMat());sm.set('dark0',bakedMat(new T.MeshStandardMaterial({color:0,roughness:1,envMapIntensity:0})));
   // ---- the stream
   const live=new Set();let job=null,it=null;
-  const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{G.add(job.g);job.ok=true;job=it=null};
+  const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{lean(job.g,{keep:true});G.add(job.g);job.ok=true;job=it=null};
   const near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0;
   return{group:G,live,PIECES,
     update(s,ms=2.5){for(const c of live)if(c.a>s+1500||c.b<s-650)drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&c.a<s+850&&c.b>s-250){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done){for(const o of job.g.children)o.visible=false;job.hid=job.g.children.slice();done()}}return false},
