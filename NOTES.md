@@ -185,3 +185,7 @@ OPEN
 1. Not judged by the user yet: Park Street after their drawing, the dark bends, Type 7 HVAC, everything in the evening and night rounds above.
 2. The checks above.
 Later: C shelters, rain on the C branch, the user's own recordings from 4 Jan 2027.
+
+## Phones
+- `js/phone.js` and `phone.css` hold everything that is different on a touch screen: smaller shapes and pictures, surfaces prepared in the background, Low graphics by default, the thin button row with More, hold Power/Brake, a wider view, upright only. Add `?phone` on a computer to try the memory side of it.
+- Rain on the Green Line is `js/green/rainy.js`; add `?rain` to start in it.
