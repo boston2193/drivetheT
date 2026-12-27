@@ -251,4 +251,4 @@ async function main(){
   await load('Sweeping the platform',.97);if(PHONE){lean(scene);letGo();await prep();for(const s of[D.s,8300,9000]){warm([s]);await breathe()}warm([],true);await breathe()}else warm([D.s,7900,8300,8690,9000,9400,9620],true);
   G.mode='menu';for(const i of[1,2,3]){mon.warm(i);draw(0);if(PHONE)await breathe()}mon.stop();me.group.visible=true;draw(0);await load('All aboard',1);if(!Q.has('dev'))await new Promise(r=>setTimeout(r,1150));$('loading').hidden=true;show('menu');$('go').focus({preventScroll:true});picker($('scenes'),'red',id=>dir.play(id));picker($('pause'),'red',id=>dir.play(id));if(Q.has('scene'))dir.offer(Q.get('scene'));requestAnimationFrame(t=>{last=t;loop(t)});
 }
-main().catch(e=>{$('loadText').textContent='The game could not start: '+(e.message||e);console.error(e)});
+main().catch(e=>{if(window.startFail)return startFail(e);$('loadText').textContent='The game could not start: '+(e.message||e);console.error(e)});
