@@ -6,7 +6,9 @@ import{Buf,lerp}from'../beacon/core.js';import{M}from'../geo.js';import{cv,ctex,
 // The same shapes serve the trolley in the street (js/beacon/trolley3d.js) and the view when the operator turns round (js/green/cab.js).
 const pl=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0])return lerp(t[i-1][1],t[i][1],(x-t[i-1][0])/(t[i][0]-t[i-1][0]));return t[t.length-1][1]},mul=(c,k)=>c.map(v=>v*k);
 export const half=(S,d)=>1.245*pl(S.k,d),SEAT_X=.22,EYE=2.07;// the operator sits this far left of the middle, eyes this high above the rail
-export const PLAN={7:{dp:2.56,gap:.02,cut:99,hi:.88},8:{dp:2.42,gap:.0,cut:4.55,hi:.88},9:{dp:2.02,gap:.02,cut:4.40,hi:.88}};
+export const PLAN={7:{dp:2.56,gap:.02,cut:99,hi:.88},8:{dp:2.42,gap:.0,cut:4.55,hi:.88},9:{dp:2.02,gap:.02,cut:4.40,hi:.88},10:{dp:1.95,gap:0,cut:0,hi:.38}};
+// the Type 10 seats its operator in the middle
+export const seatX=k=>k==10?0:SEAT_X;
 const LOOK={7:{wall:[.70,.62,.47],low:[.62,.545,.42],ceil:[.66,.60,.48],mid:[.64,.585,.47],pole:[.33,.335,.34],seat:[.022,.027,.038],shell:[.70,.64,.51],trim:[.33,.335,.34],lamp:[3.3,3.2,2.9]},
   8:{wall:[.44,.445,.42],low:[.47,.47,.44],ceil:[.36,.365,.35],mid:[.30,.31,.305],pole:[.33,.335,.34],seat:[.010,.070,.055],shell:[.50,.50,.47],trim:[.30,.305,.31],lamp:[3.4,3.0,2.3]},
   9:{wall:[.72,.73,.71],low:[.66,.67,.65],ceil:[.62,.63,.61],mid:[.60,.61,.59],pole:[.84,.60,.02],seat:[.012,.19,.095],shell:[.36,.365,.37],trim:[.17,.175,.18],lamp:[3.3,3.35,3.3]}};

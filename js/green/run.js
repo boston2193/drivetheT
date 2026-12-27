@@ -3,7 +3,7 @@ import{Drive,MPH}from'../drive.js';import{BACK,CTRL}from'../satire.js';
 const OFFS=['The Type 8 has left the rails. Everyone act surprised.','You are off the rails. In a Type 8 this counts as normal operation.','Derailed. The low-floor center truck sends its regards.','That switch had a posted limit. The Type 8 had other plans.'];
 // Driving a trolley the way the Red Line drives: power and brake steps, limits, stops, and doors you work from the desk.
 // Every kind has its own legs. The Type 8 is the heavy one: slow away, slow to stop.
-const LEGS={7:{pw:1.26,bw:.98,eb:1.7,cv:12.5,glide:.3}/* the Type 7s: they leap away and then just float */,8:{pw:.62,bw:.66,eb:1.25},9:{pw:.92,bw:.90,eb:1.7}};
+const LEGS={7:{pw:1.26,bw:.98,eb:1.7,cv:12.5,glide:.3}/* the Type 7s: they leap away and then just float */,8:{pw:.62,bw:.66,eb:1.25},9:{pw:.92,bw:.90,eb:1.7},10:{pw:1.0,bw:.95,eb:1.7,glide:.7}};
 const pick=a=>a[Math.floor(Math.random()*a.length)],TOUCH=()=>matchMedia('(pointer:coarse)').matches;
 // limits from how tight the track is: [position, mph] between a and b, never a scrap shorter than 150 m
 export function curveCodes(track,a,b,max=40){const L=[],lim=s=>{const f=track.frame(s-9),g=track.frame(s+9);let d=Math.atan2(g.tx,g.tz)-Math.atan2(f.tx,f.tz);if(d>3.2)d-=6.2832;if(d<-3.2)d+=6.2832;const r=18/Math.max(1e-4,Math.abs(d)),v=Math.sqrt(.95*r)*2.237;return v>=max?max:v>30?30:v>22?25:v>15?15:10};
