@@ -19,7 +19,7 @@ const SIGHTS=[[4640,'Daylight at Fenway. From here on this was a steam railroad 
 const BACK=new T.Matrix4().makeTranslation(0,0,11.2),FL=new T.Color(),SEXP={day:.98,sunset:1.45},REXP={day:1.2,sunset:2.0},snowOver=m=>new Map(Object.entries({ballast:{k:.80,dim:1},asphalt:{k:.72},lot:{k:.8},steel:{k:.45},rust:{k:.6},paint:{k:.72},glass:null,pane:null,yellow:{k:.8}}).filter(([k])=>m[k]).map(([k,v])=>[m[k],v]));
 async function main(){
   const canvas=$('c');guard(canvas);const R3=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:DEV});R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFShadowMap;R3.toneMapping=T.ACESFilmicToneMapping;const scene=new T.Scene(),U={lit:{value:.1}},env=new Env(R3,scene,U);
-  await load(.1);const d=await(await fetch('data/dline.json')).json(),tk=new GTrack(d.c,d.step,[...DEPTH,[4180,-7],[4430,-5],[4560,lerp(-5,d.y[0][1],.55)],...d.y],[[4520,4.2],...d.sep.filter(q=>q[0]>4540)]);
+  await load(.1);const d=await fetch('data/dline.json').then(r=>{if(!r.ok)throw Error('The D branch map did not load ('+r.status+')');return r.json()}),tk=new GTrack(d.c,d.step,[...DEPTH,[4180,-7],[4430,-5],[4560,lerp(-5,d.y[0][1],.55)],...d.y],[[4520,4.2],...d.sep.filter(q=>q[0]>4540)]);
   await load(.3);const tmats=trolleyMats(U),D=buildD(tk,d,U);scene.add(D.group);
   await load(.75);const deep=await Deep({scene,tmats,route:'d',track:tk,end:PORTAL,mouth:[4560,2.1,2.1,4.5]});scene.add(deep.group);const head=new T.SpotLight(0xfff3dc,0,150,.95,1,1.2);scene.add(head,head.target);
   // people at the outdoor stops, lit by the sky
@@ -75,4 +75,4 @@ async function main(){
   let t0=performance.now(),tick=0;const loop=t=>{requestAnimationFrame(loop);if(G.hold3)return;const dt=t-t0;if(dt<15||early(t,t0))return;t0=t;const d=G.paused?0:dir.step(Math.min(.05,dt/1000));if(d)step(d);draw(d);if(!(++tick%20))sight();avg+=(Math.min(dt,100)-avg)*.03;if(++held>150){if(avg>(gfx.fps==30?42:25)&&pr>.8){pr=Math.max(.8,pr-.2);fit();held=0}}};
   if(DEV){const R={at:(s,w,y)=>{const p=tk.point(s,w,0);return[p[0],y,p[2]]},yT:s=>tk.height(s),yaw:s=>tk.yaw(s)};window.B={dir,kit,sig,clear,G,D,R,deep,tk,cam,draw:x=>{if(G.mode=='fly')G.near=near(G.fly[0],G.fly[2])[0];draw(x)},step,place,R3,post,scene,setTime,setSnow,toMode,env,fit,St:{},T,cars,goto:s=>{G.near=s}};G.hold3=true}
   requestAnimationFrame(loop)}
-main().catch(e=>{console.error(e);$('loadText').textContent='Something went wrong: '+e.message});
+main().catch(e=>{if(window.startFail)return startFail(e);console.error(e);$('loadText').textContent='Something went wrong: '+e.message});

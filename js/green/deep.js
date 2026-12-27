@@ -13,7 +13,7 @@ const SAY=[[318,'Government Center. The first subway in the country opened at th
 const YARD=[['CLEVELAND CIRCLE','C'],['RIVERSIDE','D'],['BOSTON COLLEGE','B'],['HEATH STREET','E']],DEST=[['GOVERNMENT CENTER','C'],['UNION SQUARE','D'],['GOVERNMENT CENTER','B'],['MEDFORD/TUFTS','E']];
 export async function Deep({scene,tmats,route,surface,track=null,end=null,mouth=null}){
   const OFF=JOIN[route];let tk=track;
-  if(!tk){const d=await(await fetch('data/green.json')).json(),H=[...DEPTH,[4180,-6.4]];for(let s=236;s<470;s+=8)H.push([s+OFF,surface(s)]);tk=new GTrack(d.c,d.step,H,[[4560,4.2],[4700,3.1]])}
+  if(!tk){const d=await fetch('data/green.json').then(r=>{if(!r.ok)throw Error('The tunnel map did not load ('+r.status+')');return r.json()}),H=[...DEPTH,[4180,-6.4]];for(let s=236;s<470;s+=8)H.push([s+OFF,surface(s)]);tk=new GTrack(d.c,d.step,H,[[4560,4.2],[4700,3.1]])}
   const tube=buildTube(tk,makeMaterials(),scene,{end:end??305+OFF,mouth:mouth??[4690,1.57,1.57,4.2],signs:TUNNEL.slice(1),split:route});scene.remove(tube.group);
   const group=new T.Group();group.add(tube.group);
   // people waiting
