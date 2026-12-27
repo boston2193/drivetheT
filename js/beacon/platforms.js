@@ -35,7 +35,7 @@ export function signSheet(names){
 // ---------- the e-ink arrival displays, drawn after a photo of a real one: a tall grey screen per platform, each redrawn in turn as the trains come
 const IW=300,IH=728,QUIPS=['Normal Service','Normal Service','Normal Service','Normal Service','Normal (it is late)','Normal Service','Slow. So, normal','Normal Service','Ask again later'];
 export class Eink{
-  constructor(stops,mats){this.stops=stops;this.k=0;this.pages=Array.from({length:stops.length*2},(_,k)=>{const[c,g]=cv(IW,IH),map=ctex(c);mats['eink'+k]=new T.MeshStandardMaterial({map,roughness:.5});return{g,map,key:''}});this.pages.forEach((_,k)=>this.draw(k,[k*37%500+70,k*37%500+430]))}
+  constructor(stops,mats){this.stops=stops;this.k=0;this.pages=Array.from({length:stops.length*2},(_,k)=>{const[c,g]=cv(IW,IH),map=ctex(c);map.userData.live=true;mats['eink'+k]=new T.MeshStandardMaterial({map,roughness:.5});return{g,map,key:''}});this.pages.forEach((_,k)=>this.draw(k,[k*37%500+70,k*37%500+430]))}
   draw(k,eta){const P=this.pages[k],g=P.g,F='Inter,"Helvetica Neue",Helvetica,Arial',dir=k%2?-1:1,me=k>>1,n=this.stops.length,INK='#262b30',clock=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''),mins=eta.slice(0,2).map(s=>s<25?0:Math.max(1,Math.round(s/60))),key=mins.join()+clock;if(P.key==key)return;P.key=key;
     const tx=(s,x,y,f,c=INK,al='left',max=999)=>{g.font=f+' '+F;g.fillStyle=c;g.textAlign=al;const w=g.measureText(s).width,q=Math.min(1,max/w);g.save();g.translate(x,y);g.scale(q,1);g.fillText(s,0,0);g.restore()},rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
     g.textBaseline='alphabetic';g.fillStyle='#b9c3c2';g.fillRect(0,0,IW,IH);g.fillStyle='#c0cac9';g.fillRect(14,8,IW-28,IH-22);

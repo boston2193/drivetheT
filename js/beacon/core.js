@@ -1,3 +1,4 @@
+import{PHONE}from'../phone.js';
 import{soften,level}from'../track.js';
 import * as T from 'three';
 // Shared tools for Beacon Street: a fast mesh collector, and the route itself (the real line of the outbound track).
@@ -21,7 +22,7 @@ export class Buf{
   bar(a,b,r,col=[1,1,1],n=6,r2=r){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1,ux=dx/l,uy=dy/l,uz=dz/l;let px=uy>.9||uy<-.9?1:0,py=px?0:1,pz=0;let ax=py*uz-pz*uy,ay=pz*ux-px*uz,az=px*uy-py*ux;const k=Math.hypot(ax,ay,az);ax/=k;ay/=k;az/=k;const bx=uy*az-uz*ay,by=uz*ax-ux*az,bz=ux*ay-uy*ax;this.room((n+1)*2,n*6);const o=this.n;
     for(let i=0;i<=n;i++){const t=i/n*6.28319,c=Math.cos(t),s=Math.sin(t),x=ax*c+bx*s,y=ay*c+by*s,z=az*c+bz*s;this.v(a[0]+x*r,a[1]+y*r,a[2]+z*r,x,y,z,i/n,0,...col);this.v(b[0]+x*r2,b[1]+y*r2,b[2]+z*r2,x,y,z,i/n,l,...col)}
     for(let i=0;i<n;i++){const q=o+i*2;this.i.set([q,q+2,q+1,q+1,q+2,q+3],this.m);this.m+=6}}
-  geometry(){const g=new T.BufferGeometry(),f=this.f.slice(0,this.n*11),b=new T.InterleavedBuffer(f,11);for(const[k,s,o]of[['position',3,0],['normal',3,3],['uv',2,6],['color',3,8]])g.setAttribute(k,new T.InterleavedBufferAttribute(b,s,o));g.setIndex(new T.BufferAttribute(this.i.slice(0,this.m),1));g.computeBoundingSphere();return g}
+  geometry(){const g=new T.BufferGeometry(),f=this.f.slice(0,this.n*11),b=new T.InterleavedBuffer(f,11);for(const[k,s,o]of[['position',3,0],['normal',3,3],['uv',2,6],['color',3,8]])g.setAttribute(k,new T.InterleavedBufferAttribute(b,s,o));g.setIndex(new T.BufferAttribute(this.i.slice(0,this.m),1));g.computeBoundingSphere();if(PHONE){this.f=this.i=null}return g}
   mesh(mat,cast=true,recv=true){const m=new T.Mesh(this.geometry(),mat);m.castShadow=cast;m.receiveShadow=recv;return m}
 }
 // buckets of Bufs: one per material per block of street, so whole blocks drop out when they are behind you
