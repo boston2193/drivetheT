@@ -184,8 +184,14 @@ A herd item with `off` set is not drawn: Beacon Street's moving cars used `off` 
 OPEN
 1. Not judged by the user yet: Park Street after their drawing, the dark bends, Type 7 HVAC, everything in the evening and night rounds above.
 2. The checks above.
-Later: C shelters, rain on the C branch, the user's own recordings from 4 Jan 2027.
+Later: C shelters, the user's own recordings from 4 Jan 2027.
 
 ## Phones
 - `js/phone.js` and `phone.css` hold everything that is different on a touch screen: smaller shapes and pictures, surfaces prepared in the background, Low graphics by default, the thin button row with More, hold Power/Brake, a wider view, upright only. Add `?phone` on a computer to try the memory side of it.
 - Rain on the Green Line is `js/green/rainy.js`; add `?rain` to start in it.
+
+2026-12-27 (all asked for by the user)
+- Type 10: js/green/tenspec.js (measurements), js/green/ten.js (body, inside and its own picture sheet), js/green/tencab.js (cab). Seven sections, runs alone. The first pick answers with one random `NOPE` line, the second with `FINE`, and then it is unlocked (`TEN.ok`, stored as greenline.ten). Built from photos and the user's video of the pilot car; the plain wall at the back of that car is only there because the pilot was a few sections long, so it is left out.
+- Sound of the 9 and 10: the 9's recorded rolling sound for both ("it is good and gives them a bit of character") and on top a made-up motor whine (`WHINE`, js/green/sound.js) until the user records the real ones. Real Type 10 motors are a different make from the 9's.
+- Opening: js/montage.js, four shots behind the menu: Longfellow, the Orange Line 1200 burning on the Mystic River bridge, a tunnel, Longfellow close up. The 1200 is `SPEC[1200]` in js/fleets.js, outside only. With reduced motion only the first shot shows. The shots are prepared during loading (`warm`).
+- Trackside view at an underground stop stands on the platform when the trolley is stopped there (Government Center used to show only wall).
