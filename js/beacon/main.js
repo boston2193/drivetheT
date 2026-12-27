@@ -95,4 +95,4 @@ async function main(){
   if(DEV){window.B={kit,deep,head,G,R,St,cam,draw,step,place,R3,post,scene,trees,cars,people,houses,ground,fix,get mine(){return kit.rig.mine},others,tris,setTime,setSnow,toMode,data,env,T,fit};G.hold3=true;for(let i=0;i<30;i++)step(.1)}
   requestAnimationFrame(loop)}
 const SIGHTS=[[345,'Out of the Kenmore tunnel and onto Beacon Street, just before St. Mary’s Street.'],[640,'Seven-metre-wide rowhouses, every one on its real footprint.'],[1080,'On the left: Temple Ohabei Shalom and its dome.'],[1590,'Coming into Coolidge Corner.'],[1735,'On the right: the S.S. Pierce building and its clock tower.'],[2260,'The road on the right climbs above the tracks here.'],[2830,'Washington Square.'],[3080,'The top of the hill. It’s downhill from here.'],[3200,'On the left: Star Market, behind its car park.'],[3985,'Cleveland Circle, the end of the line. The yard is on the left, behind the CVS.']];
-main().catch(e=>{console.error(e);$('loadText').textContent='Something went wrong: '+e.message});
+main().catch(e=>{if(window.startFail)return startFail(e);console.error(e);$('loadText').textContent='Something went wrong: '+e.message});
