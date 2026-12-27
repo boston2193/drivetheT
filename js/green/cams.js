@@ -1,3 +1,4 @@
+import{lean}from'../phone.js';
 import{Vector3,Quaternion,Object3D,Raycaster}from'three';import{Trolley}from'../beacon/trolley.js';import{CAR}from'../beacon/trolley3d.js';
 // The same views as the Red Line: cab, passenger seat, outside, trackside; L leans out of the window, V steps back so the door and the door buttons are in one picture.
 // The page puts the camera at the operator's eyes first (cam); from there this moves it wherever it should be.
@@ -10,7 +11,7 @@ export function greenCams({G,scene,cam,kit,tmats,world,dest,line}){
   const{frame,rail,under,spot}=world,own={},eye=new Vector3(),base=new Vector3(),V=new Vector3(),q=new Quaternion(),view={frame,yT:s=>rail(s)-.12};let mine=null,eyaw=0,roll=0;const rc=new Raycaster();Object.assign(G,{view:'cab',ln:0,vw:0,lean:false,wide:false,noWide:false,sd:1,spot:null});
   const pt=(s,l,y)=>{const f=frame(s);return[f.x+f.rx*l,rail(s)+y,f.z+f.rz*l]},yaw=s=>{const f=frame(s);return Math.atan2(-f.tx,-f.tz)},stops=()=>kit.run.D.stops,near=()=>{const D=kit.run.D;return D.at==null&&D.v<.05&&D.atMark()&&!kit.run.end},docked=()=>{const D=kit.run.D;return D.at!=null&&(D.want||D.door>0)};
   const rig={eye,base,get yaw(){return eyaw},get mine(){return mine},near,docked,
-    setKind(k){if(mine)mine.group.visible=false;own[k]??=(()=>{const t=new Trolley(tmats,{...(c=>({cars:c.length,types:c}))(consist(k)),dir:1,num:3918,dest,line,live:true});t.rough=(q,ty)=>kit.shake?.(q,ty);scene.add(t.group);return t})();mine=own[k]},
+    setKind(k){if(mine)mine.group.visible=false;own[k]??=(()=>{const t=new Trolley(tmats,{...(c=>({cars:c.length,types:c}))(consist(k)),dir:1,num:3918,dest,line,live:true});t.rough=(q,ty)=>kit.shake?.(q,ty);lean(t.group,{keep:true});scene.add(t.group);return t})();mine=own[k]},
     show(v){if(G.view==v)return;G.view=v;G.walk=null;G.look=[0,0];G.spot=null;G.lean=G.wide=false;G.ln=G.vw=0;G.jump=1;kit.run.say(NAME[v],1800)},
     next(){rig.show(VIEWS[(VIEWS.indexOf(G.view)+1)%VIEWS.length])},
     lean(){if(G.v>.3)return kit.run.say('Stop the trolley before you lean out',1800);rig.show('cab');G.wide=false;G.lean=!G.lean},

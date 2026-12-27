@@ -1,3 +1,4 @@
+import{lean}from'../phone.js';
 import * as T from 'three';
 import{Builder,M,rng,loft}from '../geo.js';
 import{Lamps,bakedMat}from '../light.js';
@@ -20,7 +21,7 @@ const LOOK={ // R = back wall from the track, H = ceiling, tile = wall colour, b
   'Kenmore':{R:10.4,H:4.5,tile:[.92,.98,1.0],floor:'gray',ft:[1.05,1.05,1.05],post:[.75,.78,.78]}};
 const JOKES=[['#00543c','The Green Line:','built 1897, washed never'],['#7a1f3d','Late?','So are we.'],['#24324a','Next train:','it is behind the next train'],['#5a3b12','Please hold on','we brake for squirrels'],['#0d3b66','Four branches,','one working signal'],['#3a2057','Lost your balance?','Meet people. Ride standing.']];
 // the countdown boards, all eight lines of them on one picture
-const board2=()=>{const[c,g]=cv(640,144),t=ctex(c);t.write=(a,b)=>{g.fillStyle='#0a0705';g.fillRect(0,0,640,144);g.fillStyle='#ff9a1f';g.font='700 46px "Courier New",monospace';g.textBaseline='middle';g.fillText(a,14,46,612);g.fillText(b,14,102,612);t.needsUpdate=true};t.write('B Boston Coll      1 min','B Boston Coll      2 min');return t};
+const board2=()=>{const[c,g]=cv(640,144),t=ctex(c);t.userData.live=true;t.write=(a,b)=>{g.fillStyle='#0a0705';g.fillRect(0,0,640,144);g.fillStyle='#ff9a1f';g.font='700 46px "Courier New",monospace';g.textBaseline='middle';g.fillText(a,14,46,612);g.fillText(b,14,102,612);t.needsUpdate=true};t.write('B Boston Coll      1 min','B Boston Coll      2 min');return t};
 const gsign=t=>{const[c,g]=cv(1024,152);g.fillStyle='#00693a';g.fillRect(0,0,1024,152);g.fillStyle='#fff';g.font='700 88px Helvetica,Arial';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(t).width;if(w>980)g.font=`700 ${88*980/w|0}px Helvetica,Arial`;g.fillText(t,512,80);return ctex(c)};
 // o.end: where the tunnel stops being ours; o.mouth: how the last stretch narrows to meet what comes next [from, right wall, left wall beyond the far track, height]
 export function buildTube(track,mats,scene,o){
@@ -133,7 +134,7 @@ export function buildTube(track,mats,scene,o){
       for(const w of[s0+3,s0+4.8,e-4.8,e-3])for(const q of[-.7,.7])b('rust').add(new T.CylinderGeometry(.33,.33,.12,16),at(w,l+q,.33).multiply(M(0,0,0,0,0,Math.PI/2)));b('dark').box(2.1,.35,len-1.2,at((s0+e)/2,l,.35),[.6,.6,.6]);yield}}
   // ---- the stream
   const live=new Set();let job=null,it=null;
-  const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{G.add(job.g);job.ok=true;job=it=null},near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0,far=(c,s)=>c.a>s+1100||c.b<s-500;
+  const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{lean(job.g,{keep:true});G.add(job.g);job.ok=true;job=it=null},near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0,far=(c,s)=>c.a>s+1100||c.b<s-500;
   return{group:G,live,PIECES,lamps,mats:m,G0,gov:gp,led,
     update(s,ms=2.5){for(const c of live)if(far(c,s))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&c.a<s+650&&c.b>s-200){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done)done()}return false},
     flush(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&c.a<s+fwd&&c.b>s-back){begin(c);while(!it.next().done);done()}},

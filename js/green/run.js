@@ -1,3 +1,4 @@
+import{words}from'../phone.js';
 import{Drive,MPH}from'../drive.js';import{BACK,CTRL}from'../satire.js';
 const OFFS=['The Type 8 has left the rails. Everyone act surprised.','You are off the rails. In a Type 8 this counts as normal operation.','Derailed. The low-floor center truck sends its regards.','That switch had a posted limit. The Type 8 had other plans.'];
 // Driving a trolley the way the Red Line drives: power and brake steps, limits, stops, and doors you work from the desk.
@@ -15,7 +16,7 @@ export function span(L,a,b,v){const at=s=>{let q=L[0][1];for(const[p,c]of L)if(p
 export function makeRun({G,kit,stops,codes,height,max,min=0,block,surface=()=>true}){
   const $=i=>document.getElementById(i),D=new Drive({frame:s=>({grade:(height(s+3,s)-height(s-3,s))/6})},stops,{codes,sa:9,past:18});
   D.free=true;const box=['trip','speed','lever','ahead','btns'].map($);
-  let mt=0;const say=(t,ms=4200)=>{const e=$('msg');if(!t){e.classList.remove('on');return}e.textContent=t;e.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>e.classList.remove('on'),ms)};
+  let mt=0;const say=(t,ms=4200)=>{const e=$('msg');if(!t){e.classList.remove('on');return}e.textContent=words(t);e.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>e.classList.remove('on'),ms)};
   const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
   const R={D,say,open:0,side:1,w:{c:0,f:0},k:{c:0,f:0},fares:0,autoDoor:store('greenline.autodoors')=='1',wait:0,shut:0};let look=0,shout=0;
   const autoBtn=$('autoBtn'),doorBtn=document.querySelector('[data-doors]'),marks=()=>{autoBtn.setAttribute('aria-pressed',D.auto);doorBtn.setAttribute('aria-pressed',R.autoDoor)};marks();
