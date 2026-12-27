@@ -8,7 +8,7 @@ const KEYS={hop:{y:[.17,[[0,0],[5,1],[12,-.55],[18,.30],[24,-.14],[30,0]]]},dip:
 // where the wheels bang: [metres past the spot, how loud]
 export const HITS={hop:[[.5,.45],[12,1],[13,.7],[24,.35]],dip:[[6.5,.85],[7.6,.5]],kick:[[1,.9]],sway:[[7,.22],[27,.2]],chat:[[2.5,.4],[7.5,.45],[12.5,.45],[17.5,.35]]};
 // how much each train passes on to you: the older the springs, the more
-export const SPRINGS={1500:1.6,1700:.95,1800:.5,1900:.28,7:.65,8:1.3,9:.4};
+export const SPRINGS={1500:1.6,1700:.95,1800:.5,1900:.28,7:.65,8:1.3,9:.4,10:.22};
 const MIX=['hop','dip','dip','kick','kick','sway','sway','sway','chat','chat'],SPAN=60,calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?.25:1;
 const curve=(K,d)=>{for(let i=1;i<K.length;i++)if(d<K[i][0]){const[a,p]=K[i-1],[b,q]=K[i],u=(d-a)/(b-a);return p+(q-p)*u*u*(3-2*u)}return 0};
 export class Rough{
