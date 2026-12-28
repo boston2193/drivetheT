@@ -1,0 +1,3 @@
+// The roof units of a standing Type 8, from the user's Recording 7 (6:01 to 6:05; further on a rider is faintly talking), as a loop. Saves shots/hum8.png (really a WAV) -> sounds/hum8.wav
+import{save,SR}from'./clean_events.js';import{load}from'./lab.js';import{loop}from'./cutann.js';
+export async function run(){const x=await load('/sounds/originals/Recording%207.m4a'),o=loop(x,361.1,364.3,1.2);let s=0;for(const v of o)s+=v*v;const g=.07/Math.sqrt(s/o.length);for(let i=0;i<o.length;i++)o[i]*=g;await save(o,'hum8');let r=0;const G=await load('/sounds/green.wav');for(let i=0;i<4.8*SR;i++)r+=G[i]**2;return{len:o.length/SR,was:Math.sqrt(s/o.length),roll7:Math.sqrt(r/(4.8*SR))}}

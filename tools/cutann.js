@@ -1,7 +1,7 @@
 // Cuts the announcements, the 1500/1700 doors and the Green Line backgrounds out of the user's own recordings (28 Dec):
 //   R 6.20 · A "A Whole Lot Of Announcements" · O "OH NO" · U Recording 7 · P Recording 6. Riders' voices are left out: every piece was checked with tools/voicescan.
 // Open /tools/ and run (await import('/tools/cutann.js')).run(); it prints the tables for js/annc.js and saves shots/{annred,anngreen,doors1700,glride}.png (really WAV files).
-import{lift,save,SR}from'./clean_events.js';import{load}from'./lab.js';
+import{lift,ease,save,SR}from'./clean_events.js';import{load}from'./lab.js';
 const F={R:'6.20',O:'OH NO',U:'Recording 7',P:'Recording 6'};
 const RED={Kendall:['R',117.95,127.75],Charles:['R',242.1,248.35],CharlesNear:['R',331.8,337.7],Park:['R',382.95,405.75],ParkNear:['R',492.8,511.45]};
 const GREEN={ArlingtonNear:['U',43.75,48.95],CopleyNear:['U',128.15,136.7],Hynes:['U',289.65,292.35],KenmoreNear:['U',404.05,409.1],KenmoreNearC:['U',404.05,414.3],Kenmore:['U',435.1,437.0],MarysNear:['O',81.9,85.6],Marys:['O',99.55,105.4],PaulNear:['O',325.5,330.2],CoolidgeNear:['O',492.75,499.35],Coolidge:['O',499.6,505.6],SummitNear:['O',661.1,664.75],Summit:['O',664.8,671.2]};
@@ -10,6 +10,8 @@ const join=L=>{const n=L.reduce((s,x)=>s+x.length+SR*.2,0),o=new Float32Array(Ma
 const even=(x,to)=>{const e=[];for(let i=0;i+2205<x.length;i+=2205){let s=0;for(let k=0;k<2205;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/2205))}e.sort((a,b)=>b-a);const g=to/e[Math.floor(e.length*.25)];return x.map(v=>{const y=v*g,a=Math.abs(y);return a<.6?y:Math.sign(y)*(.6+.37*Math.tanh((a-.6)/.37))})};
 // a loop that joins up: the end is faded over the beginning, equal power
 export const loop=(x,a,b,f=1.5)=>{const s=x.slice(a*SR|0,(b+f)*SR|0),n=Math.round((b-a)*SR),k=Math.round(f*SR),o=s.slice(0,n);for(let i=0;i<k;i++){const u=i/k*Math.PI/2;o[i]=s[i]*Math.sin(u)+s[n+i]*Math.cos(u)}return o};
+// The Green Line voices again, gentler (the first cleaning sounded mutilated): shots/anng_<name>.png
+export async function voices(o={},name='a'){const X={};for(const k of['O','U'])X[k]=await load('/sounds/originals/'+encodeURIComponent(F[k])+'.m4a');const L=Object.values(GREEN).map(([r,a,b])=>even(ease(X[r],a,b,[[a-2.2,a-.25],[b+.25,b+2.2]],o),.17)),[x,t]=join(L);await save(x,'anng_'+name);return JSON.stringify(Object.fromEntries(Object.keys(GREEN).map((k,i)=>[k,t[i]])))}
 export async function run(){const X={};for(const k in F)X[k]=await load('/sounds/originals/'+encodeURIComponent(F[k])+'.m4a');const out={};
   const ann=(T,over)=>Object.values(T).map(([r,a,b])=>{const x=X[r],q=[[a-2.2,a-.25],[b+.25,b+2.2]];return even(lift(x,a,b,q,{lo:170,hi:7500,over,floor:.16,fade:.06}),.17)});
   for(const[n,T,o]of[['annred',RED,1.1],['anngreen',GREEN,1.5]]){const[x,t]=join(ann(T,o));await save(x,n);out[n]=Object.fromEntries(Object.keys(T).map((k,i)=>[k,t[i]]))}
