@@ -3,8 +3,8 @@ import{Builder,M}from './geo.js';
 import{deckOf}from './satire.js';
 // Passengers without a Charlie Card: the goose that owns the Longfellow, and whoever is taking up room in your car.
 const I=new T.Matrix4(),V=(x,y,z)=>new T.Vector3(x,y,z);
-const ball=(b,x,y,z,a,c,d,col,w=18,h=12,f)=>{const g=new T.SphereGeometry(1,w,h);if(f){const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setXYZ(i,...f(P.getX(i),P.getY(i),P.getZ(i)));g.computeVertexNormals()}b.add(g,new T.Matrix4().compose(V(x,y,z),new T.Quaternion(),V(a,c,d)),col)};
-const pipe=(b,pts,r,col,n=10)=>b.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),16,r,n),I,col);
+export const ball=(b,x,y,z,a,c,d,col,w=18,h=12,f)=>{const g=new T.SphereGeometry(1,w,h);if(f){const P=g.attributes.position;for(let i=0;i<P.count;i++)P.setXYZ(i,...f(P.getX(i),P.getY(i),P.getZ(i)));g.computeVertexNormals()}b.add(g,new T.Matrix4().compose(V(x,y,z),new T.Quaternion(),V(a,c,d)),col)};
+export const pipe=(b,pts,r,col,n=10)=>b.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),16,r,n),I,col);
 // Canada goose, about as tall as a kitchen counter. -Z is forward
 export function goose(){const G=new T.Group(),mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),bo=new Builder(),br=[.20,.145,.10],lt=[.42,.34,.27],bk=[.018,.017,.018],wh=[.80,.79,.76],leg=[.03,.028,.027];
   ball(bo,0,.46,.02,.150,.155,.33,br,26,18,(x,y,z)=>[x*(1-.35*Math.max(0,z)**2),y*(1-.25*Math.max(0,z))+.18*Math.max(0,z)**2,z]);ball(bo,0,.415,-.13,.128,.135,.20,lt);ball(bo,0,.41,.16,.105,.10,.18,wh);
