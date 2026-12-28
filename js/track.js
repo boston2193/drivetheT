@@ -2,7 +2,7 @@
 const KEY=[[0,-10],[1500,-12],[1900,-13],[2500,-31],[3000,-31],[4200,-12],[4700,-9],[5900,-6.5],[7600,-6],[7859,-2.4],[8081,7.6],[8240,11.6],[8400,13.2],[8560,12.3],[8674,11.0],[8815,10.4],[8936,6.7],[9480,-7],[9760,-9],[10300,-14],[12100,-16]];
 const SEP=[[0,4.2],[1560,4.2],[1630,12.6],[1800,12.6],[1900,13],[4150,12],[4300,6.4],[4560,6],[4640,4.5],[7700,4.2],[7859,3.7],[8718,3.8],[8960,4.2],[9560,4.2],[9595,10.4],[9725,10.4],[9790,4.2],[11515,4.2],[11605,10.4],[11755,10.4],[11830,4.2],[12100,4.2]];
 export const STATIONS=[
-  {name:'Alewife',s:110,side:-1},{name:'Davis',s:1720,side:-1},{name:'Porter',s:2740,side:1},{name:'Harvard',s:4320,side:1},
+  {name:'Alewife',s:110,side:-1},{name:'Davis',s:1720,side:-1},{name:'Porter',s:2740,side:-1},{name:'Harvard',s:4320,side:1},
   {name:'Central',s:5976,side:1},{name:'Kendall/MIT',s:7508,side:1},{name:'Charles/MGH',s:8746,side:1},{name:'Park Street',s:9660,side:1},
   {name:'Downtown Crossing',s:9864,side:1},{name:'South Station',s:10412,side:1},{name:'Broadway',s:11680,side:-1}];
 export const PORTAL_W=7859,BRIDGE0=8081,BRIDGE1=8674,PORTAL_E=8936;

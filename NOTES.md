@@ -242,3 +242,27 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Red interiors:** js/interior.js. The older the car, the more yellowed, scratched and patched. **Ads:** js/ads.js, some look real, the rest are jokes; no real businesses. On Green: inside the 9s and 10s, rarely an 8, never a 7; on the outside of about four trolleys in ten.
 - **Station signs:** js/signs.js, after photos of real ones.
 - **Trolley cabs:** js/green/cabfit.js adds everything that is not the desk (lamp, vent, speaker, hatch, vest, extinguisher, notices). The Type 10 has a real cab door with a window in js/green/tencab.js.
+
+## 28 December 2026, late: Porter, station looks, trolley fronts, boarding, exteriors
+- **Porter** (js/porter.js): southbound is the UPPER level and its platform is on the LEFT. Green stations repainted after photos (js/green/tube.js, hall.js).
+- **Faces** are painted per pixel (js/facepaint.js) so they stay clean at every distance. Calm eyes: people should look friendly, never stare.
+- **Fronts of the 7, 8 and 9** (js/green/curtain.js, user's photo): border, farebox, curtain, diagonal piece, big partition with the number. Same layout on all three, each in its own colors. Click the curtain to stow or hang it.
+- **Boarding** (js/green/payers.js): people get on at every open door. On the street they tap by the door; underground nobody taps, they paid at the faregates (user). Careful: `world.under(s)` is 1 OUTDOORS and 0 under ground.
+- **Trolleys are mirror-symmetrical:** on a left-hand platform the "front door" is the one at the back, by the other cab.
+- **Door switches** on the desks are momentary: they flick the right way and spring back.
+- **Bump clunk:** the double thud of the derail button is what a 7 or 8 does over a bump in the track (user), so rough spots play it.
+- **Type 8 standing:** hums like the ventilation, quieter than a 7 (sounds/hum8.wav, tools/cuthum.js, from the user's own ride).
+- **Closing doors:** the thunk before the beeps is cut from greendoor.wav (user); the leaves meet on the thud 2.1 s in.
+- **Exteriors:** trolleys in js/beacon/shell.js and trolley3d.js, Red cars in js/fleets.js and js/train.js, dirt in js/beacon/wear.js. Pictures of any car from outside: tools/outside.js.
+- **Announcements** cut again with a gentler cleaner (`ease` in tools/clean_events.js); the first one ate whole words.
+- **Black flash on Max:** the drawing area was resized after the picture was drawn. Resize only before drawing.
+- **tools/fuzz.js** opens every page with every train, start, weather and setting and lists the ones that fail. Run it before publishing. **tools/board.js**: boarding pictures.
+- **Tunnel signs** (js/exitsign.js, the user's design): white, three high, two wide, a way out over each arrow, feet written in the arrow (plain triangle, flat back), then THIS IS A WESTBOUND TRACK. Every 300 to 500 ft on the Green Line, about every 1000 on the Red, never within 75 m of a platform. Emergency exits only on long stretches (before Copley and Hynes; more on the Red): a steel push-door with a tall lit cover beside it, EMERGENCY EXIT in thin letters one under the other.
+- **Platform ends** (js/gate.js, after the user's photo): a yellow square-tube gate with the red and white DANGER / NO PASSING sign on its top bar; at some ends only the sign, on the wall. At Harvard and Charles the train stops short of the end (`at` in js/tunnel.js): gate, railing, end of the platform.
+- **Curb** along the Green tunnel walls on stretches over 450 m: six inches high, narrow, filthy (js/green/bore.js, `curb`).
+- **End walls** of stations are flat shapes drawn from both sides: use `flip` from js/geo.js for the back, mirroring and turning gives the same side twice.
+- **Type 10 and the holiday train** do not go together: starting that way now gives a Type 7 (it used to stop the game with "reading 'map'").
+- **Trail crossing on the D** (js/green/trail.js, asked for by a player in issue 6): 887 m past Chestnut Hill, place from OpenStreetMap, no gates or lights. 10 mph for our trolley and the other ones. Turkeys, a deer or a coyote on most rides (`?animal=turkey`).
+- **Where the D turns off the C** the limit is 10, and 25 comes back only when the LAST trolley is past the switch (user): a third value on a speed code in js/drive.js waits for the whole train (`D.len`).
+- **Drive for me rings the gong** (user): pulling into a stop, pulling out, and before every street crossing (`bells` in js/green/run.js, `cross` = the streets).
+- js/green/sound.js: `step` must wait for `wo`, the last thing `wake` builds.

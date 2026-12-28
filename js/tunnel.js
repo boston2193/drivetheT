@@ -1,5 +1,5 @@
 import * as T from 'three';
-import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{RED}from'./exitplan.js';import{Builder,M,rng,loft}from './geo.js';
+import{redWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{RED}from'./exitplan.js';import{Builder,M,rng,loft,flip}from './geo.js';
 import{Lamps,bakedMat}from './light.js';
 import{surface,fbm}from './textures.js';
 import{buildTrack}from './bridge.js';import{signTexture,plate,panel,posterRow,CARDINAL}from'./signs.js';
@@ -10,11 +10,11 @@ import{stationMats,history}from './stationlooks.js';import{grimy,survey,tubeMat,
 // Kendall/MIT -> portal, and Beacon Hill portal -> Park Street. s = metres along the line.
 export const START=7290,END=9790,HALF=68;
 export const PLAT=[ // the platforms you stop at: lat = platform edge from the southbound track, far = opposite platform
-  {name:'Porter',s:2740,clear:[-13,3,3.5],lat:1.64,depth:4.3,far:null,side:1},
-  {name:'Harvard',s:4320,clear:[-12,10,2.75],posts:[4256.3,8.16,5.42],clock:[4288.94,4337.9],lat:1.64,depth:5.6,far:null,side:1},
+  {name:'Porter',s:2740,clear:[13,43,-2.9],lat:-1.64,depth:4.4,far:null,side:-1},
+  {name:'Harvard',s:4320,at:61.5,clear:[-12,10,2.75],posts:[4256.3,8.16,5.42],clock:[4288.94,4337.9],lat:1.64,depth:5.6,far:null,side:1},
   {name:'Central',s:5976,lat:1.64,depth:4.2,far:-6.1,side:1},
   {name:'Kendall/MIT',s:7508,lat:1.64,depth:4.2,far:-5.86,sides:1},
-  {name:'Charles/MGH',s:8746,lat:1.70,depth:4.7,far:-5.50,sides:1},
+  {name:'Charles/MGH',s:8746,at:61.5,lat:1.70,depth:4.7,far:-5.50,sides:1},
   {name:'Park Street',s:9660,lat:1.64,depth:4.2,far:-1.64,sides:0},
   {name:'Downtown Crossing',s:9864,lat:1.64,depth:4.0,far:-5.86,side:1},
   {name:'South Station',s:10412,lat:1.64,depth:4.8,far:-5.86,side:1},
@@ -75,8 +75,9 @@ export function buildUnderground(track,mats,extend){
   const nBox=[],nK=[];
   const LS=1.2,box=s=>{const w=track.sep(s),a=2.08,L=-w-a;return sub([[a,-.5,.5],[a,.4,.75],[a,3.9],[a-.35,4.35],[L+.35,4.35],[L,3.9],[L,.4,.75],[L,-.5,.5]],.9,nBox)};
   const arch=s=>{const w=track.sep(s),k=ss(4.5,7,w),h=w/2+2.1,c=-w/2,y0=2.3+1.3*k,r=3-2.45*k,p=[[c+h,-.5,.5],[c+h,.5,.8],[c+h,(y0+.5)/2],[c+h,y0]];for(let i=1;i<18;i++){const a=i/18*Math.PI;p.push([c+h*Math.cos(a),y0+r*Math.sin(a)])}p.push([c-h,y0],[c-h,(y0+.5)/2],[c-h,.5,.8],[c-h,-.5,.5]);return p};
-  const TN=(a,b)=>{const N={};for(const g of[1,-1])N[g]=nookAt(a,b,g,[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0])]).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return N},tg=new Builder(),rt=rng(271),halo=[],BY=(a,b,N)=>{const o={};for(const g of[1,-1])o[g]=baysAt(a,b,g,N[g],[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0])]).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return o};
-  for(const[f,a,b]of[[box,START,K0],[box,K1,PORTAL_W],[arch,PORTAL_E,P0],[arch,P1,END]]){const N=TN(a,b),ed=(s,g)=>{const w=f==arch?2.1:2.08;return g>0?w:-track.sep(s)-w};for(const _ of cutWall(B.wall,track,f,a,b,LS,{uv:.2,smooth:f==arch,tint:soot},f==arch?BY(a,b,N):N));frames(B.prop,track,ed,N);tags(tg,track,ed,a+(a==PORTAL_E?14:0),b-(b==PORTAL_W?14:0),N,rt,9)}
+  const WY=redWays(PLAT),wyB=new Builder(),wyL=new Builder(),npB=new Builder(),wys=(a,b,g)=>WY.spots(a,b,g,[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0])]).filter(s=>s<PORTAL_W-10||s>PORTAL_E+10),wsk=(a,b,g)=>[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0]),...wys(a,b,g),...WY.doors(a,b)];
+  const TN=(a,b)=>{const N={};for(const g of[1,-1])N[g]=nookAt(a,b,g,wsk(a,b,g)).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return N},tg=new Builder(),rt=rng(271),halo=[],BY=(a,b,N)=>{const o={};for(const g of[1,-1])o[g]=baysAt(a,b,g,N[g],wsk(a,b,g)).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return o};
+  for(const[f,a,b]of[[box,START,K0],[box,K1,PORTAL_W],[arch,PORTAL_E,P0],[arch,P1,END]]){const N=TN(a,b),ed=(s,g)=>{const w=f==arch?2.1:2.08;return g>0?w:-track.sep(s)-w};for(const _ of cutWall(B.wall,track,f,a,b,LS,{uv:.2,smooth:f==arch,tint:soot},f==arch?BY(a,b,N):N));frames(B.prop,track,ed,N);for(const g of[1,-1]){for(const s of wys(a,b,g))WY.hang(wyB,B.dark,track,at,ed,s,g,0);for(const s of WY.doors(a,b))WY.door(wyB,wyL,B.dark,track,at,ed,s,g)}tags(tg,track,ed,a+(a==PORTAL_E?14:0),b-(b==PORTAL_W?14:0),{1:[...N[1],...WY.doors(a,b)],[-1]:[...N[-1],...WY.doors(a,b)]},rt,9)}
   const r=rng(44),X2={};let n=0;
   // west tunnel: riveted steel columns on concrete feet between the tracks, carrying concrete roof beams
   for(const[a,b]of[[START,K0],[K1,7780]]){for(let s=a+1;s<b;s+=3){const c=-track.sep(s)/2,q=.75+.5*r();for(const e of[-1,1])B.beam.box(.035,4.0,.32,at(s,c+e*.14,2.0),[q,q,q],.5);B.beam.box(.26,4.0,.035,at(s,c,2.0),[q*.8,q*.8,q*.8],.5);B.wall.box(.5,.55,.55,at(s,c,.02),[.9,.9,.9]);B.wall.box(track.sep(s)+4.1,.34,.34,at(s,c,4.2),[.8,.8,.8])}
@@ -84,10 +85,10 @@ export function buildUnderground(track,mats,extend){
   for(const[a,b,arc]of[[START,K0,0],[K1,PORTAL_W,0],[PORTAL_E,P0,1],[P1,END,1]]){
     const edge=(s,g)=>g>0?(arc?2.1:2.08):-track.sep(s)-(arc?2.1:2.08);
     // cable runs sag between their brackets; a red fire main runs above them on the far wall
-    const N=TN(a,b),run=(g,y,q,col,sag,off=.1,i=-1)=>cable(B.dark,track,edge,g,a,b,1.2,{y,q,col,off,i:Math.max(0,i)*.8,sag:s=>{const t=((s-a-2)/3.6%1+1)%1;return sag*4*t*(1-t)}},i<0?[]:N[g]);
+    const N=TN(a,b),run=(g,y,q,col,sag,off=.1,i=-1)=>cable(B.dark,track,edge,g,a,b,1.2,{y,q,col,off,i:Math.max(0,i)*.8,sag:s=>{const t=((s-a-2)/3.6%1+1)%1;return sag*4*t*(1-t)}},i<0?[]:[...N[g],...WY.doors(a,b)].sort((p,q)=>p-q));
     for(const g of[1,-1]){for(const[i,[y,q,c,z]]of[[1.22,.030,[.4,.4,.42],.05],[1.33,.018,[1.5,.75,.3],.07],[1.45,.042,[.35,.35,.36],.03],[1.60,.022,[.9,.9,.95],.06],[1.70,.030,[.4,.4,.4],.05],[1.88,.046,[.55,.55,.57],.02],[2.04,.020,[.35,.35,.37],.08]].entries())run(g,y,q,c,z,.1,i);
       if(g<0)run(g,2.42,.062,[2.9,.35,.25],0,.16);else run(g,2.24,.05,[1.1,1.1,1.1],0,.12);
-      for(let s=a+2;s<b;s+=3.6){B.dark.box(.05,1.45,.07,at(s,edge(s,g)-g*.028,1.78),[1,.95,.85]);for(const y of[1.17,1.40,1.82])B.dark.box(.16,.025,.05,at(s,edge(s,g)-g*.10,y),[1,.95,.85])}
+      for(let s=a+2;s<b;s+=3.6){if(WY.doors(s-1.1,s+1.1).length)continue;B.dark.box(.05,1.45,.07,at(s,edge(s,g)-g*.028,1.78),[1,.95,.85]);for(const y of[1.17,1.40,1.82])B.dark.box(.16,.025,.05,at(s,edge(s,g)-g*.10,y),[1,.95,.85])}
       for(let s=a+17+g*7;s<b-6;s+=37){B.dark.box(.24,.85,.6,at(s,edge(s,g)-g*.2,1.75),[1.7,1.75,1.7]);B.dark.box(.03,.09,.05,at(s+.2,edge(s,g)-g*.33,1.75),[3,3,3])}
       for(let s=a+9;s<b-3;s+=30)B.white.box(.02,.24,.34,at(s,edge(s,g)-g*.02,2.72),[.7,.7,.68])}
     // one steady row of tube lights down the near wall, with an odd one on the far side and a few that have failed
@@ -96,7 +97,7 @@ export function buildUnderground(track,mats,extend){
     for(const _ of clutter({b:k=>B[k]??(X2[k]??=new Builder()),track,at,edge,sec:arc?arch:box,a:a==PORTAL_E?a+3:a,z:b==PORTAL_W?b-3:b,bays:arc?BY(a,b,N):N,keep:N,lamps:LP,far:s=>-track.sep(s),seed:Math.round(a),duct:!!arc}));
   }
   // pull bulkheads across the ends of each station: station outline minus tunnel outline
-  const bulk=(s,outer,inner,mat)=>{const o=outer(s),i=inner(s),sh=new T.Shape([...o,...i.slice().reverse()].map(q=>new T.Vector2(q[0],q[1])));const g=new T.ShapeGeometry(sh);mat.add(g,at(s,0,0),[1,1,1],.2);const h=g.clone();h.scale(-1,1,1);mat.add(h,at(s,0,0,Math.PI),[1,1,1],.2)};
+  const bulk=(s,outer,inner,mat)=>{const o=outer(s),i=inner(s),sh=new T.Shape([...o,...i.slice().reverse()].map(q=>new T.Vector2(q[0],q[1])));const g=new T.ShapeGeometry(sh);mat.add(g,at(s,0,0),[1,1,1],.2);const h=g.clone();flip(h);mat.add(h,at(s,0,0),[1,1,1],.2)};
   {const mouth=e=>s=>{const w=track.sep(s);return[[e,-.55],[e,6.3],[-w-e,6.3],[-w-e,-.55]]};bulk(PORTAL_E+.25,mouth(6.2),arch,B.wall);bulk(PORTAL_W-.2,mouth(4.6),box,B.wall)}
   // ---- stations
   const plat=(g0,edge,back,s0,s1,floor)=>{const d=Math.sign(back-edge),p=[[edge,-.5,.35],[edge,1.02],[edge,1.165],[edge+d*.02,1.165]],f=q=>d<0?q.slice().reverse():q;const E=(q,o)=>loft(o.b,track,s=>f(q(s)),s0,s1,1.7,o);const e=s=>g0(s);
@@ -119,12 +120,15 @@ export function buildUnderground(track,mats,extend){
      for(let s=K0+16;s<K1;s+=27)if(!blocked(XO,g,s,2.6))bench(s,e(s)-g*.42,g);bin(K0+24,e(K0+24)-g*.5);bin(K1-30,e(K1-30)-g*.5)}
    for(let s=K0+.6;s<K1;s+=2.72){const c=-track.sep(s)/2;B.dark.box(.17,4.7,.17,at(s,c,2.2),[1.9,1.8,1.6]);B.ceil.box(track.sep(s)+11.6,.30,.24,at(s,c,4.42),[.62,.6,.56])}
    // the Kendall Band: tuned chimes and hammers that hang between the tracks
-   for(const o of[-22,18])for(let i=0;i<8;i++){const s=7508+o+i*.62,c=-track.sep(s)/2,h=2.0-i*.13;B.steel.add(new T.CylinderGeometry(.055,.055,h,16),at(s,c,3.7-h/2),[1.1,1.1,1.1]);if(i<7)B.dark.box(.1,.42,.1,at(s+.31,c,2.75),[4,2.3,1.1])}
+   // sixteen pale tubes in a long row under a dark bar with a hammer between each two, and further on the ring that hums on its own
+   for(const o of[-15,9]){for(let i=0;i<16;i++){const s=7508+o+i*.68,c=-track.sep(s)/2,h=2.42-i*.055;B.prop.add(new T.CylinderGeometry(.062,.062,h,18),at(s,c,3.72-h/2),[.62,.62,.60]);B.dark.box(.012,.22,.012,at(s,c,3.82),[1.4,1.4,1.4]);if(i%2==0&&i<15){B.dark.box(.03,.78,.03,at(s+.34,c,3.52),[.9,.9,.9]);B.dark.box(.11,.13,.30,at(s+.34,c,3.10),[1.6,1.1,.8])}}const m=7508+o+7.5*.68,c=-track.sep(m)/2;for(const d of[-.14,.14])B.dark.box(.05,.09,11.2,at(m,c+d,3.95),[1.2,1.2,1.2])}
+   {const s=7508-31.4,c=-track.sep(s)/2;B.dark.add(new T.TorusGeometry(.56,.028,12,44),at(s,c,2.28,Math.PI/2),[1.5,1.45,1.4]);B.dark.box(.02,.95,.02,at(s,c,3.30),[1.4,1.4,1.4]);B.dark.box(.05,.05,1.1,at(s+.3,c,3.78),[1.6,1.6,1.6]);B.steel.add(new T.CylinderGeometry(.16,.16,.10,18),at(s+.5,c,3.62,Math.PI/2).multiply(M(0,0,0,0,Math.PI/2)));B.dark.box(.03,.03,.9,at(s+.42,c,3.25).multiply(M(0,0,0,0,.7)),[1.6,1.6,1.6])}
    hang(7508+34,3.6,3.35,['Ashmont      ARR','Braintree  5 min']);hang(7508-30,3.6,3.35,['Ashmont      ARR','Braintree  5 min'])}
   // Park Street: side platforms plus a centre island, shallow white vaults on red columns
   XO=outs('park',9660,5.82);dig(XO);
   {const cl=-3.3,cr=s=>-track.sep(s)+3.3,vault=s=>{const w=track.sep(s),p=[],e=5.84,k=Math.max(.0,ss(4.6,10,w)),A=(x0,y0,x1,y1,b,n)=>{for(let i=0;i<=n;i++){const t=i/n;p.push([x0+(x1-x0)*t,y0+(y1-y0)*t+b*Math.sin(Math.PI*t)])}};A(e,3.5,cl,4.3,1.0,12);A(cl,4.3,cr(s),4.3,.55*k,6);A(cr(s),4.3,-w-e,3.5,1.0,12);return p},pb=s=>{const w=track.sep(s);return[[5.84,-.55],...vault(s),[-w-5.84,-.55]]};
    loft(B.ceil,track,vault,P0,P1,1.7,{uv:.25,smooth:true,col:[1.9,1.88,1.78]});bulk(P0,pb,arch,B.wall);bulk(P1,pb,arch,B.wall);
+   {/* the gates at the ends of Kendall and Park (js/gate.js) */const q=[1.5,1.5,1.55],bx=(w,h,d,s,l,y)=>B.dark.box(w,h,d,at(s,l,y),q),g8=(wall,s,end,l0,l1)=>endGate({wall,box:bx,sign:npB,at,track,s,end,l0,l1}),fr=s=>-track.sep(s);for(const[u,v]of[[K0,K1],[P0,P1]]){const c=(u+v)/2;for(const[s,e]of[[c+66.35,v],[c-66.6,u]]){const w=(u==K0)==(e==v);g8(w,s,e,1.64,5.80);g8(!w,s,e,x=>fr(x)-1.64,x=>fr(x)-5.80);if(u==P0)g8(0,s,e,-1.64,x=>fr(x)+1.64)}}}
    plat(zero,1.64,5.84,P0,P1,B.paver);plat(far,-1.64,-5.84,P0,P1,B.paver);{const f=s=>-track.sep(s);for(const g of[1,-1]){const e=s=>g>0?-1.64:f(s)+1.64,F=q=>g>0?q.slice().reverse():q,E=(fn,b,o={})=>loft(b,track,s=>F(fn(e(s))),P0,P1,1.7,o);E(x=>[[x,-.5,.35],[x,.4,.8],[x,1.165]],B.ceil);E(x=>[[x,1.166],[x-g*.61,1.166]],B.yellow,{uv:1.64})}
      loft(B.paver,track,s=>{const a=f(s)+2.25,b=-2.25,o=[];for(let i=0;i<=8;i++)o.push([a+(b-a)*i/8,1.165]);return o},P0,P1,1.7,{uv:.8});for(const[s,d]of[[P0,1],[P1,-1]]){const w=track.sep(s)-3.3,c=-track.sep(s)/2;B.wall.box(w,1.6,.1,at(s+d*.05,c,.36),[.45,.44,.42]);for(let i=0;i<w/.3-1;i++)(i%2?B.dark:B.yellow).box(.3,.22,.02,at(s-d*.01,c-w/2+.15+i*.3,1.02),i%2?[.6,.6,.6]:[.7,.7,.7])}}
    for(const g of[1,-1]){const e=s=>g>0?5.82:-track.sep(s)-5.82,F=(Y0,Y1,b,o={})=>{for(const[u,v,y0,y1]of span(XO,g,P0,P1,Y0,Y1))loft(b,track,s=>{const p=sub([[e(s)-(o.off||0)*g,y0],[e(s)-(o.off||0)*g,y1]],.6);return g>0?p:p.reverse()},u,v,1.7,{uv:.5,u0:P0,...o})};
@@ -144,7 +148,7 @@ export function buildUnderground(track,mats,extend){
   const bl=new T.MeshBasicMaterial({color:0}),cap=(s,y,w=26,h=12)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),bl);q.applyMatrix4(at(s,-3,y,y>9?0:0));q.material.side=T.DoubleSide;G.add(q);return q};  const curtain=cap(PORTAL_E+66,2.2,12,7.4);
   for(const k in B)if(B[k].p.length){const q=B[k].mesh(m[k],false);G.add(q)}
   for(const t in S2){const q=new T.Mesh(S2[t].geometry(),bakedMat(new T.MeshStandardMaterial({map:signTexture(t),roughness:.35})));G.add(q)}
-  G.add(...signs);G.add(new T.Mesh(tg.geometry(),markMat()));
+  if(wyB.p.length)G.add(new T.Mesh(wyB.geometry(),WY.material()));G.add(new T.Mesh(npB.geometry(),bakedMat(new T.MeshStandardMaterial({map:noPass(),roughness:.45,envMapIntensity:.4}))));if(wyL.p.length)G.add(new T.Mesh(wyL.geometry(),WY.cover()));G.add(...signs);G.add(new T.Mesh(tg.geometry(),markMat()));
   const tm=bedMats(mats);for(const k in X2)G.add(X2[k].mesh(tm[k],false));const tk=buildTrack(track,{...mats,...tm},START,END);G.add(tk);
   const wide=new Builder();for(const lt of[()=>0,s=>-track.sep(s)])wide.sweep(track,[[-2.15,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.15,-.2,.7]],9552,9800,2.4,{lat:lt,uv:.45,smooth:true});G.add(wide.mesh(tm.ballast,false));
   G.add(interlocking(track,tm));

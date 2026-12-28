@@ -1,5 +1,5 @@
 import*as T from'three';
-import{M,loft}from'../geo.js';import{surface,fbm}from'../textures.js';import{grimy}from'../grime.js';import{wire}from'../clutter.js';import{PHONE}from'../phone.js';import{cv,ctex}from'../train.js';import{NOOK}from'../nooks.js';import{fate}from'../tubes.js';
+import{M,loft,flip}from'../geo.js';import{surface,fbm}from'../textures.js';import{grimy}from'../grime.js';import{wire}from'../clutter.js';import{PHONE}from'../phone.js';import{cv,ctex}from'../train.js';import{NOOK}from'../nooks.js';import{fate}from'../tubes.js';
 // What the Green Line's running tunnels are made of, from the user's own photo of the place where the D leaves the C: big grey blocks between rusty posts, a shelf at shoulder height
 // with a hundred years of black cable lying on it, one row of lamps above that, a black pebbly roof with pale blooms of lime, brown dirt instead of clean stones, a kerb along the right and yellow distance boards.
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},hash=(a,b)=>((Math.sin(a*91.7+b*37.3)*43758.5)%1+1)%1;
@@ -19,9 +19,9 @@ export function rib(b,track,sec,bulk,s,w=.42,d=.085){const f=t=>inset(sec(t),d);
 // the wall between the two tracks, which opens out into the roof on both sides
 export const DW=.24,DR=.85;
 export const flank=(m,g,y0,H)=>{const P=[],y1=Math.max(y0,H-DR);for(let i=0;i<=5;i++)P.push([m+g*DW,y0+(y1-y0)*i/5]);for(let i=1;i<=6;i++){const t=i/6*Math.PI/2;P.push([m+g*(DW+DR-DR*Math.cos(t)),H-DR+DR*Math.sin(t)])}return g>0?P.reverse():P};
-export function nose(b,at,s,m,H){const P=[...flank(m,-1,-.45,H),...flank(m,1,-.45,H)],sh=new T.Shape(P.map(q=>new T.Vector2(q[0],q[1]))),g=new T.ShapeGeometry(sh),h=g.clone();b('wall').add(g,at(s,0,0),[.95,.92,.84],.2);h.scale(-1,1,1);b('wall').add(h,at(s,0,0,Math.PI),[.95,.92,.84],.2)}
+export function nose(b,at,s,m,H){const P=[...flank(m,-1,-.45,H),...flank(m,1,-.45,H)],sh=new T.Shape(P.map(q=>new T.Vector2(q[0],q[1]))),g=new T.ShapeGeometry(sh),h=g.clone();b('wall').add(g,at(s,0,0),[.95,.92,.84],.2);flip(h);b('wall').add(h,at(s,0,0),[.95,.92,.84],.2)}
 // where a room with square corners meets the round ones: the piece that is missing
-export function corner(b,at,s,x,g,H,rr,top){const P=[[x+g*.02,H-rr],[x+g*.02,top],[x-g*rr,top],[x-g*rr,H]];for(let i=5;i>0;i--){const t=i/6*Math.PI/2;P.push([x-g*rr+g*rr*Math.cos(t),H-rr+rr*Math.sin(t)])}const G=new T.ShapeGeometry(new T.Shape(P.map(q=>new T.Vector2(q[0],q[1])))),h=G.clone();b('wall').add(G,at(s,0,0),[.8,.77,.7],.2);h.scale(-1,1,1);b('wall').add(h,at(s,0,0,Math.PI),[.8,.77,.7],.2)}
+export function corner(b,at,s,x,g,H,rr,top){const P=[[x+g*.02,H-rr],[x+g*.02,top],[x-g*rr,top],[x-g*rr,H]];for(let i=5;i>0;i--){const t=i/6*Math.PI/2;P.push([x-g*rr+g*rr*Math.cos(t),H-rr+rr*Math.sin(t)])}const G=new T.ShapeGeometry(new T.Shape(P.map(q=>new T.Vector2(q[0],q[1])))),h=G.clone();b('wall').add(G,at(s,0,0),[.8,.77,.7],.2);flip(h);b('wall').add(h,at(s,0,0),[.8,.77,.7],.2)}
 // ---- the lamps: one row high on the right, cold white floods and old warm tubes by turns, and a few for the other track
 export function lampRow(o,{a,z,edge,sep,track,r,dim,lamps,lone=false,step=5.6}){for(let s=a+1+r()*2,n=Math.round(s/step);s<z-.5;s+=step,n++)for(const g of n%4==1&&!lone?[1,-1]:[1]){const led=n%2==0,e=edge(s,g)-g*.17,y=led?3.12:3.16,u=r(),d=r(),ft=fate(d),q=dim(!ft?0:u<.2?.40+.3*r():.85+.3*r(),s),w=led?[1,.975,.90]:u<.8?[1.10,.80,.46]:[1.05,.92,.70],k=led?3.7:3.9,c=w.map((v,i)=>v*k*q*(ft<0&&i==2?-.8-.4*u:1));o.push({s,l:e,y,g,led,q,w,c,tb:1});
     if(q>.02){const f=track.frame(s);lamps.tube({s:s+12000,p:track.point(s,e,y),yaw:track.yaw(s),c,wall:edge(s,g)+sep(s)/2},[-g*.5*f.rx,-g*.5*f.rz])}}return o}
@@ -35,7 +35,7 @@ export const boardTex=digits;
 function mark({b,sg,at},s,l,y,g,n){const T3=[11,Math.floor(n/100)%10,Math.floor(n/10)%10,n%10,10,0,0],q=at(s,l-g*.13,y,g*.42),h=.092,w=.15,H=h*T3.length;b('dark').box(.18,H+.04,.02,q.clone().multiply(M(0,0,-.012)),[2.2,2,1.4]);b('dark').box(.16,.03,.03,at(s-.03,l-.06*g,y),[1.5,1.5,1.5]);
   T3.forEach((d,i)=>{const Y=H/2-(i+.5)*h,V=[[-w/2,Y-h/2],[w/2,Y-h/2],[w/2,Y+h/2],[-w/2,Y+h/2]].map(([x,v])=>new T.Vector3(x,v,.002).applyMatrix4(q).toArray()),u=(d*80+3)/1024,v=(d*80+77)/1024;sg('chain').quad(...V,[u,0,v,0,v,1,u,1])})}
 // ---- everything on the walls of one piece. ed(s,g) = where the wall stands, N = the holes to step into, div = is there a wall between the tracks
-export function*dress({b,sg,em,track,at,r,a,z,ed,N,far,roof,lone,old,div}){const free=(s,g,d)=>!N[g].some(q=>Math.abs(q-s)<d),flat=(s,g)=>Math.abs(ed(Math.min(z,s+.5),g)-ed(Math.max(a,s-.5),g))<.2,G=[1,-1];
+export function*dress({b,sg,em,track,at,r,a,z,ed,N,far,roof,lone,old,div,curb}){const free=(s,g,d)=>!N[g].some(q=>Math.abs(q-s)<d),flat=(s,g)=>Math.abs(ed(Math.min(z,s+.5),g)-ed(Math.max(a,s-.5),g))<.2,G=[1,-1];
   if(!lone)for(const g of G){
     // posts with the paint coming off, and the shelf they carry
     let n=0;for(let s=Math.ceil((a+.2)/1.87)*1.87;s<z-.15;s+=1.87){if(!free(s,g,NOOK.w+.24)||!flat(s,g))continue;const u=r(),c=u<.16?[.40,.33,.20]:null,q=.8+.7*r();b(c?'prop':'beam').box(.10,2.66,.17,at(s,ed(s,g)-g*.04,1.12),c||[q*1.25,q*.86,q*.62],.5);if(++n%14==0)yield}
@@ -49,8 +49,13 @@ export function*dress({b,sg,em,track,at,r,a,z,ed,N,far,roof,lone,old,div}){const
     // grey conduit coming down to a box, with a round one above it
     for(let s=a+3+r()*7;s<z-1.5;s+=9+r()*12){if(lone||!free(s,g,1)||!flat(s,g))continue;const e=ed(s,g)-g*.06,c=[4.6,4.5,4.1];b('dark').box(.030,2.5,.030,at(s,e,1.22),c);b('dark').box(.030,2.5,.030,at(s+.11,e,1.22),[3.2,3,2.6]);b('dark').box(.13,.44,.17,at(s,e-g*.04,1.45),c);for(const y of[.6,.95,2.0])b('dark').box(.05,.03,.2,at(s+.05,e,y),[2,2,2]);b('dark').add(new T.CylinderGeometry(.075,.075,.10,12),at(s+.05,e-g*.03,2.16).multiply(M(0,0,0,0,0,Math.PI/2)),c)}yield}
   // the kerb on the right, laid in lengths that have settled each its own way, and the fat cable that lives on it
-  for(const g of lone?[]:[1,-1]){let s=a;while(s<z-.05){const w=Math.min(z-s,2.2+r()*2.6),h=.03+.07*r()-(g<0?.10:0),c=.85+.4*r(),m=s+w/2;if(flat(m,g)&&r()<.95)b('wall').box(.44,h+.32,w-.04,at(m,ed(m,g)-g*(.235+.02*r()),(h-.32)/2,(r()-.5)*.012),[c*1.08,c,c*.84],.2);s+=w}yield;
-    if(g>0||!PHONE)wire(b('cable'),track,s=>{const o=.26+.13*Math.sin(s*.21+g)+.05*Math.sin(s*.93),f=ss(.42,.50,o);return[ed(s,g)-g*(o+.10*f),.125-.24*f-(g<0?.10:0)]},a,z,.8,.028,[1.15,1.0,.8],6);yield}
+  // on the long stretches it is a proper curb instead, six inches high, close to the wall and black with a century of brake dust (the player)
+  const TOP=-.035,runsOf=g=>{const R=[];let u=null;for(let s=a;s<=z;s+=.5){const ok=flat(s,g);if(ok&&u==null)u=s;if(!ok&&u!=null){if(s-u>1.5)R.push([u,s-.5]);u=null}}if(u!=null&&z-u>1)R.push([u,z]);return R};
+  if(curb&&!lone)for(const g of G){for(const[u,v]of runsOf(g)){const n=s=>Math.sin(s*2.7+g)*Math.sin(s*1.13+g*2),chip=s=>Math.max(0,n(s)-.55)*.12;
+      loft(b('wall'),track,s=>{const e=ed(s,g),c=chip(s),w=.235+.006*Math.sin(s*.7),q=.008*Math.sin(s*.43+g),P=[[e-g*(w+.01),-.36],[e-g*w,TOP-.05-c+q],[e-g*(w-.03-c),TOP+q],[e-g*.10,TOP+.004+q],[e+g*.03,TOP+.012+q]];return g>0?P:P.reverse()},u,v,.45,{uv:.35,col:[1,.93,.80],tint:(s,x,y)=>(1.25+.42*Math.sin(s*.53+g*3)*Math.sin(s*.19)+.30*n(s*1.7))*(y<-.2?.45:y<-.08?.80:1)});
+      for(let s=Math.ceil(u/3.05)*3.05;s<v-.2;s+=3.05)b('dark').box(.245,.30,.014,at(s,ed(s,g)-g*.12,TOP-.146),[.35,.3,.25])}yield}
+  for(const g of lone?[]:[1,-1]){let s=curb?z:a;while(s<z-.05){const w=Math.min(z-s,2.2+r()*2.6),h=.03+.07*r()-(g<0?.10:0),c=.85+.4*r(),m=s+w/2;if(flat(m,g)&&r()<.95)b('wall').box(.44,h+.32,w-.04,at(m,ed(m,g)-g*(.235+.02*r()),(h-.32)/2,(r()-.5)*.012),[c*1.08,c,c*.84],.2);s+=w}yield;
+    if(g>0||!PHONE)wire(b('cable'),track,s=>{const o=.26+.13*Math.sin(s*.21+g)+.05*Math.sin(s*.93),f=ss(.42,.50,o);return curb&&!lone?[ed(s,g)-g*(.115+.045*Math.sin(s*.21+g)+.02*Math.sin(s*.93)),TOP+.034]:[ed(s,g)-g*(o+.10*f),.125-.24*f-(g<0?.10:0)]},a,z,.8,.028,[1.15,1.0,.8],6);yield}
   // the boards, and little orange squares that shine back at the headlights
   if(!lone||1){const O=s=>s>4060?21+Math.round((s-4440)/30.48):Math.round(s/30.48);for(let i=Math.ceil((a-4440)/30.48);;i++){const s=4440+i*30.48;if(s>=z)break;if(s<a+.1)continue;mark({b,sg,at},s,ed(s,1)-(lone?.1:0),2.02,1,O(s));if(div)mark({b,sg,at},s+9,far(s+9)/2+DW,2.02,-1,O(s+9))}
     for(let s=a+2+r()*4;s<z;s+=6.1)for(const g of G){const l=ed(s,g)-g*(lone?.12:.20);em.box(.055,.065,.012,at(s,l,2.30,g*.5),[.50,.20,.03])}}yield;
