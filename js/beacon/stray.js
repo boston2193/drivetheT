@@ -1,4 +1,4 @@
-import * as T from 'three';import{clamp,Buf}from './core.js';import{M}from '../geo.js';import{cv,ctex}from '../train.js';
+import * as T from 'three';import{clamp,Buf}from './core.js';import{M}from '../geo.js';import{cv,ctex}from '../train.js';import{strict}from '../realism.js';
 // The crossings of Beacon Street without a traffic light (user, and OpenStreetMap agrees): STOP signs for the cars and nothing at all for the trolleys.
 // At two of them a car now and then rolls out, stops on the tracks to wait for a hole in the traffic, and has to be honked at.
 const PLACES=['Westbourne Terrace','Winthrop Road'];// right before Washington Square, and the one up toward Tappan Street
@@ -48,11 +48,11 @@ export class Stray{
       else if(o.state=='come'){o.near=d<190;if(d<0||d>420){this.end(o);continue}
         if(this.drive(o,o.stop,dt)&&(o.t+=dt)>1&&d<150){if(d<v*v/1.6+26||others.some(t=>Math.abs(t.s-t.dir*t.L/2-c)<t.L/2+42)){this.end(o);continue}o.state='cross';o.track=true}}
       else if(o.state=='cross'){if(this.drive(o,o.rail,dt)){o.state='sit';o.near=false;o.t=o.w=0;o.need=1+(Math.random()<.45?1:0)+(Math.random()<.15?1:0)}}
-      else if(o.state=='sit'){o.t+=dt;if(d<115&&d>0){if(!o.told&&(o.told=true))say(auto?'A car on the tracks. It has not noticed that it is on the tracks':'A car is stopped on the tracks. You have the right of way. Honk at it',5200);
+      else if(o.state=='sit'){o.t+=dt;if(d<115&&d>0){if(!o.told&&(o.told=true))say(auto?(strict()?'A car is stopped on the tracks':'A car on the tracks. It has not noticed that it is on the tracks'):'A car is stopped on the tracks. You have the right of way. Honk at it',5200);
           if(auto&&v<4&&(o.r=(o.r??.6)-dt)<0){o.r=3.6+Math.random()*1.5;ring()}
-          if(honk&&this.gapT<=0&&!o.go){this.gapT=.8;if(--o.need<=0)o.go=1.1+Math.random()*1.9;else say(pick(WAIT),3400)}}
+          if(honk&&this.gapT<=0&&!o.go){this.gapT=.8;if(--o.need<=0)o.go=1.1+Math.random()*1.9;else say(strict()?'The car has not moved. Honk again':pick(WAIT),3400)}}
         // nobody honks: after a long while a hole in the traffic turns up by itself
-        if(o.go?(o.go-=dt)<=0:o.t>75||d<-60||d>420){o.state='leave';o.away=true;o.t=0;if(d>0&&d<115)say(pick(GO),3600)}}
+        if(o.go?(o.go-=dt)<=0:o.t>75||d<-60||d>420){o.state='leave';o.away=true;o.t=0;if(d>0&&d<115)say(strict()?'The car is moving off the tracks':pick(GO),3600)}}
       else if(o.state=='leave'){if((o.t+=dt)<.9)continue;const n=this.drive(o,o.L,dt,7.5);if(o.q0>o.rail+5.6)o.track=false;if(n||o.q0>o.L-1.2){/* from here on it is ordinary traffic */const m=o.car;Object.assign(m,{s:o.out,w:0,g:o.far,lane:0,l:0,v:Math.max(3,m.v),vt:10,sway:0});this.cars.moving.push(m);o.away=false;this.end(o,true)}}}}
   end(o,keep){o.state='done';o.near=o.away=o.track=o.told=false;o.go=o.r=null;if(!keep){o.car.off=true;o.car.v=0}}
   // the ride jumped somewhere else
