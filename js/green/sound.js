@@ -2,7 +2,7 @@ import{dec,loud}from'../phone.js';
 // Green Line sounds, all from the user's own video (cut by tools/greenvid.js), each kind of trolley with its own.
 import{CUT as RED}from'../real1700.js';import{Sound,MOT}from'../audio.js';import{clatter}from'../clatter.js';import{voice,GREEN}from'../annc.js';
 // backgrounds from the user's own rides (tools/cutann.js): the air rushing past a fast Type 8 in the tunnel, a Type 7 rolling along Beacon Street, the Green Line platform at Park, and trolleys going by there with their gongs
-const RIDE={air8:[0,7],air8b:[7.2,10],ride7:[17.4,18],park:[35.6,20],gongs:[55.8,9.3]};
+const HUM8=.9;const RIDE={air8:[0,7],air8b:[7.2,10],ride7:[17.4,18],park:[35.6,20],gongs:[55.8,9.3]};
 const CUT={roll7:[0,4.8],roll8:[4.85,8.4],roll9:[13.3,7.2],pass7:[20.55,17],pass8:[37.6,18],pass9:[55.65,17],squeal:[73.9,4]};
 const GONGS=7,SLOT=1.4; // sounds/gongs.wav: single strikes from the user's video, cleaned by tools/gongs.swift
 const SQ=2.6; // how loud the curve is
@@ -18,6 +18,8 @@ export class GreenSound{
     // Type 7: all you hear is the roof units (the user: "the hvac is very loud, the traction motors are basically silent"). It is the stretch of their video where
     // those units pass the microphone, never changing with speed; two copies out of step so the loop does not show
     {const g=this.hv=c.createGain(),f=c.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=5600;f.connect(g).connect(this.out);for(const[r,k,o]of[[1,.78,0],[.973,.62,2.3]]){const s=c.createBufferSource(),q=c.createGain();s.buffer=this.b.roll7;s.loop=true;s.playbackRate.value=r;q.gain.value=k;s.connect(q).connect(f);s.start(0,o)}}
+    // Type 8: roof units too, only quieter (the user: "not at all silent when not moving"). A standing one, from their own ride: tools/cuthum.js
+    {const g=this.hv8=c.createGain();g.gain.value=0;g.connect(this.out);fetch('sounds/hum8.wav').then(r=>r.arrayBuffer()).then(b=>dec(c,b)).then(b=>{for(const[r,k,o]of[[1,.75,0],[.981,.60,3.1]]){const s=c.createBufferSource(),q=c.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=r;q.gain.value=k;s.connect(q).connect(g);s.start(0,o)}}).catch(()=>{})}
     // the curves: the recorded screech at its own pitch, with two more wheels a hair apart from it on either side, sent round the limiter so nothing holds them down
     {const k=this.loop.squeal,sh=c.createWaveShaper();k.g.disconnect();sh.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*1.5)*.80);sh.oversample='2x';k.top=c.createGain();k.top.gain.value=1;k.g.connect(k.top);k.more=[[1.018,.5,-.6,2.1],[.984,.5,.6,4.3]].map(([r,g,p,o])=>{const s=c.createBufferSource(),q=c.createGain(),n=c.createStereoPanner();s.buffer=this.b.squeal;s.loop=true;s.playbackRate.value=r;q.gain.value=g;n.pan.value=p;s.connect(q).connect(n).connect(k.g);s.start(0,o);return q});k.f.frequency.value=14000;
       const ir=c.createBuffer(2,c.sampleRate*1.4,c.sampleRate);for(let h=0;h<2;h++){const d=ir.getChannelData(h);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*.05}const cv=c.createConvolver(),w=c.createGain();this.echo=cv;cv.normalize=false;cv.buffer=ir;w.gain.value=.8;k.top.connect(cv).connect(w).connect(sh);k.top.connect(sh);sh.connect(c.destination);(this.ends??=[]).push(sh)}
@@ -45,7 +47,7 @@ export class GreenSound{
   // wheels letting go: half a second of the user's own rail squeal
   slip(){const s=this.play('squeal',.20,Math.random()*.6-.3);if(s){s.playbackRate.value=.62+Math.random()*.2;s.stop(this.c.currentTime+.5)}}
   crash(){this.red('dump',.9);for(let i=0;i<9;i++){this.red('thud2',1,Math.random()-.5,i*.17);this.red('thud4',.9,Math.random()-.5,.08+i*.21)}}
-  clunk(){this.red('thud2',.9);this.red('thud4',.6,0,.18)}
+  clunk(k=1){this.red('thud2',.9*k);this.red('thud4',.6*k,0,.18)}
   ramp(out){for(let i=0;i<4;i++)this.tone(980,.16,.03,'sine',i*.42);this.red('thud1',.5,.5,out?1.8:1.5)}
   level(){this.out?.gain.setTargetAtTime(.9*(this.loud??1),this.c.currentTime,.1)}
   fan(k){if(!this.c)return;const c=this.c;if(!this.fg){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y+=.12*(Math.random()*2-1-y);d[i]=y*2.2}const s=c.createBufferSource(),f=c.createBiquadFilter();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=620;this.fg=c.createGain();this.fg.gain.value=0;s.connect(f).connect(this.fg).connect(this.out);s.start()}this.fg.gain.setTargetAtTime(Math.min(.16,k*.075),c.currentTime,.5)}
@@ -54,7 +56,7 @@ export class GreenSound{
   // a card on the farebox: one beep if it is good, three quick ones if it is not
   fare(ok){this.play(ok?'ok':'no',.55,.35)}
   open(){this.shs?.stop();this.shs=null;this.play('beep18',.32,.3);this.red('air1',.5,.35);this.red('thud1',.6,.4,1.2)}
-  // the whole closing as recorded: three beeps, then the doors meet at 3.6 s (js/green/run.js SHUT times them to it)
+  // the whole closing as recorded: three beeps, then the doors meet at 2.1 s (js/green/run.js SHUT times them to it)
   shut(){this.shs?.stop();this.shs=this.b?.doorshut&&this.play('doorshut',1.1,.3)}
   air(k=.4){this.red(k>1?'dump':'air1',Math.min(.6,.12+k*.3))}
   tick(){this.red('thud0',.10,-.3)}
@@ -68,7 +70,7 @@ export class GreenSound{
     // fades with the last of the speed, the way the motors let go just before the stop
     this.wh.gain.setTargetAtTime(w.vol*on*(n<0?.85:1)*(n>0?1:sm(.3,1.8))*(.85+.35*dark),T,n?.14:.35)}
   // v in m/s, dark 0..1 = how far underground, curve 0..1 = how hard the wheels are fighting the rails, 1 on the famous one; others = [{t: a trolley, d: metres away}]
-  step(dt,v,dark,curve,others,acc=0){this.dark=dark;if(!this.b||!this.on)return;const c=this.c,T=c.currentTime,u=Math.min(1,Math.abs(v)/17);this.t+=dt;this.hv.gain.setTargetAtTime(this.type==7?1.05:0,T,.35);for(const k of['roll7','roll8','roll9']){const L=this.loop[k],me=k=='roll'+(this.type==10?9:this.type);L.g.gain.setTargetAtTime(me?Math.pow(u,.8)*(.55+.5*dark)*(this.type==8?.45:this.type==7?.10:1):0,T,.25);if(me){L.s.playbackRate.setTargetAtTime(.72+.42*u,T,.3);L.f.frequency.setTargetAtTime(k=='roll8'?420+260*u:1800+7500*u,T,.3)}}
+  step(dt,v,dark,curve,others,acc=0){this.dark=dark;if(!this.b||!this.on)return;const c=this.c,T=c.currentTime,u=Math.min(1,Math.abs(v)/17);this.t+=dt;this.hv.gain.setTargetAtTime(this.type==7?1.05:0,T,.35);this.hv8.gain.setTargetAtTime(this.type==8?HUM8*(1-.35*u):0,T,.35);for(const k of['roll7','roll8','roll9']){const L=this.loop[k],me=k=='roll'+(this.type==10?9:this.type);L.g.gain.setTargetAtTime(me?Math.pow(u,.8)*(.55+.5*dark)*(this.type==8?.45:this.type==7?.10:1):0,T,.25);if(me){L.s.playbackRate.setTargetAtTime(.72+.42*u,T,.3);L.f.frequency.setTargetAtTime(k=='roll8'?420+260*u:1800+7500*u,T,.3)}}
     // power, coasting or braking, with a little slack so it does not flutter between them
     const n=this.nt??0;this.nt=acc>(n>0?.12:.3)?2:acc<(n<0?-.12:-.3)?-2:0;if(this.type==8&&this.mot[8])this.motors(Math.abs(v)*2.237,this.nt,.62+.2*dark);else if(this.mg)this.mg.gain.setTargetAtTime(0,T,.1);this.whine(Math.abs(v),this.nt,dark);
     if(this.bg){const V=Math.abs(v),f=Math.max(0,Math.min(1.15,(V-6)/9)),q=(k,x,s=.4)=>this.bg[k].setTargetAtTime(x,T,s),wind=dark*Math.pow(f,1.4)*(this.type==8?1:.7);q('air8',.95*wind);q('air8b',.75*wind);q('ride7',this.type==7?.85*Math.pow(u,.7)*(1-.45*dark):0);const st=dark>.8&&V<.4;q('park',st?.42:0,.9);

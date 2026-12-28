@@ -6,7 +6,7 @@ import{Vector3,Quaternion,Object3D,Raycaster}from'three';import{Trolley}from'../
 const VIEWS=['cab','seat','chase','trackside'],NAME={cab:'Cab',seat:'Passenger seat: drag to look around, arrow keys to get up and walk',chase:'Outside',trackside:'Trackside'},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x),lerp=(a,b,t)=>a+(b-a)*t,TOUCH=()=>matchMedia('(pointer:coarse)').matches;
 import{seatX,EYE}from'./saloon.js';import{consist,floorAt,inCar,walk}from'./payers.js';
 // where you sit: across, metres behind the nose, and which way you look; the riders leave this seat free (js/green/saloon.js). 7: a window seat by the front steps; 8 and 9: the bench behind the operator
-export const SEAT={7:[.92,4.10,-1.22],8:[-.88,2.885,-1.38],9:[-.88,2.97,-1.38],10:[-.90,4.334,-1.46]};
+export const SEAT={7:[.92,4.10,-.36],8:[-.88,2.885,-1.95],9:[-.88,2.97,-1.95],10:[-.90,4.334,-1.95]};
 export function greenCams({G,scene,cam,kit,tmats,world,dest,line}){
   const{frame,rail,under,spot}=world,own={},eye=new Vector3(),base=new Vector3(),V=new Vector3(),q=new Quaternion(),view={frame,yT:s=>rail(s)-.12};let mine=null,eyaw=0,roll=0;const rc=new Raycaster();Object.assign(G,{view:'cab',ln:0,vw:0,lean:false,wide:false,noWide:false,sd:1,spot:null});
   const pt=(s,l,y)=>{const f=frame(s);return[f.x+f.rx*l,rail(s)+y,f.z+f.rz*l]},yaw=s=>{const f=frame(s);return Math.atan2(-f.tx,-f.tz)},stops=()=>kit.run.D.stops,near=()=>{const D=kit.run.D;return D.at==null&&D.v<.05&&D.atMark()&&!kit.run.end},docked=()=>{const D=kit.run.D;return D.at!=null&&(D.want||D.door>0)};
