@@ -5,7 +5,7 @@ import{Herd}from './herd.js';import{trolleyPost}from '../green/signals.js';impor
 import{M,rng}from '../geo.js';
 import{cv,ctex}from '../train.js';
 import{SPECS,carGeometry}from '../roadcars.js';
-import{crowdMesh,personShader,Nearby}from '../people.js';
+import{crowdMesh,personShader,Nearby,wear}from '../people.js';
 import{patch}from '../light.js';
 import{buildPlatforms}from './platforms.js';import{CC0,platAt}from './stops.js';import{buildCircle}from './circle.js';import{buildLandmarks}from './landmarks.js';
 const POLE=[.022,.060,.040],BLK=[.02,.021,.022];
@@ -109,7 +109,7 @@ const E=new T.Euler();
 export class Walkers{
   constructor(R,St,men,n=230){this.R=R;this.St=St;this.men=men;const mat=patch(new T.MeshStandardMaterial({roughness:.82}),null,personShader),r=rng(9);this.m=crowdMesh(n+men.length,mat,19);for(let i=0;i<this.m.count;i++){this.m.at.aL.setXYZ(i,0,0,0);this.m.at.aD.setXYZW(i,0,1,0,1)}
     this.p=Array.from({length:n},()=>{let s,g,k=0;do{s=400+r()*3790;g=r()<.5?1:-1}while(!St.shop(g,s)&&r()<.55&&k++<4);return{s,g,d:r()<.5?1:-1,o:r(),v:1.1+r()*.5,ph:r()*6,h:.92+r()*.15}});this.near=new Nearby(this.m,false,PHONE?22:36,PHONE?210:320);this.group=new T.Group();this.group.add(this.m,...this.near.two);
-    men.forEach((q,i)=>{const p=R.at(q.s,q.w,q.y(q.s));this.m.setMatrixAt(n+i,M(p[0],p[1],p[2],R.yaw(q.s)+q.yaw+(q.w>0?1.57:-1.57),0,0,q.h))});{const a=this.m.geometry.attributes.aCo,b=this.m.geometry.attributes.aPa;men.forEach((q,i)=>{if(q.vest){a.setXYZ(n+i,...(q.vest>1?[.95,.28,.02]:[.52,.85,.03]));b.setXYZ(n+i,.015,.02,.045);this.m.at.aA.setZ(n+i,(1<<(i%3?9:3))+(1<<7)+(1<<13));this.m.geometry.attributes.aHa.setXYZ(n+i,.03,.02,.014)}})}this.n=n;this.update(0)}
+    men.forEach((q,i)=>{const p=R.at(q.s,q.w,q.y(q.s));this.m.setMatrixAt(n+i,M(p[0],p[1],p[2],R.yaw(q.s)+q.yaw+(q.w>0?1.57:-1.57),0,0,q.h))});men.forEach((q,i)=>{if(q.vest)wear(this.m,n+i,{wear:[i%3?'crop':'long','jacket','phone','armL'],co:q.vest>1?[.95,.28,.02]:[.52,.85,.03],pa:[.015,.02,.045]})});this.n=n;this.update(0)}
   update(dt){const{R,St}=this;this.p.forEach((p,i)=>{p.s+=p.d*p.v*dt;p.ph+=dt*p.v*5.6;if(p.s>4194)p.d=-1;if(p.s<395)p.d=1;const a=St.O(p.g,p.s)+(St.shop(p.g,p.s)?1.7:1.6),b=Math.max(a+.3,St.bk(p.g,p.s)-(St.shop(p.g,p.s)?1.9:.35)),w=lerp(a,b,p.o),q=R.at(p.s,p.g*w,St.Y(p.g,p.s)+(R.mouth(p.s,p.g)?.05:.17));this.m.setMatrixAt(i,M(q[0],q[1],q[2],R.yaw(p.s)+(p.d>0?0:Math.PI),0,0,p.h));this.m.at.aA.setXY(i,Math.sin(p.ph)*.42,Math.abs(Math.cos(p.ph))*.025)})}
   see(c){this.near.update(c)}
 }
