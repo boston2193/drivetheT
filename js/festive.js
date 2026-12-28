@@ -17,6 +17,6 @@ export const redSpots=(track,PLAT,lamps)=>{const out=PLAT.map((p,i)=>({s:p.s,r:6
   for(const g of[1,-1]){const L=lamps.filter(l=>l.g==g);for(let i=0;i<L.length;i+=3){const part=L.slice(i,i+4);out.push({s:part[0].s+40,r:60,build(D){part.slice(0,3).forEach(l=>D.wreath([l.x,l.y-1.15,l.z],l.yaw,.62));if(part.length>1)D.string(part.map(l=>[l.x,l.y-.15,l.z]),{sag:1.5,step:.55,green:false})}})}}return out};
 export class Festive{
   constructor(scene,spots,say){this.p=places(scene,spots);this.cheer=cheer(say);this.star=null}
-  // Only the holiday train itself wears lights: one coming the other way when its switch is on (far = [trolleys, where you are among them] per stretch), or yours when it is the star (its own scene)
-  update(s,dt,far=[],mine=null){const star=!!mine&&mine==this.star&&SNOW.on;this.p.update(s);if(star)this.cheer(dt);if(star)holidayTrolley(mine).set(true);else mine?.noel?.set(false);far.forEach(([L,at],i)=>{const m=(this.m??=[])[i]??={};if(holi.on&&!star){const t=lineUp(m,L,at,dt);if(t)holidayTrolley(t).set(true)}else m.me?.noel?.set(false)});return star}
+  // Only the holiday train itself wears lights: one coming the other way when its switch says so (far = [trolleys, where you are among them] per stretch), or yours when you chose to drive it or it is the star of its own scene
+  update(s,dt,far=[],mine=null){const star=!!mine&&(mine==this.star&&SNOW.on||holi.mine);this.p.update(s);if(star)this.cheer(dt);if(star)holidayTrolley(mine).set(true);else mine?.noel?.set(false);far.forEach(([L,at],i)=>{const m=(this.m??=[])[i]??={};if(holi.on&&!star){const t=lineUp(m,L,at,dt);if(t)holidayTrolley(t).set(true)}else m.me?.noel?.set(false)});return star}
 }

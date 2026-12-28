@@ -157,7 +157,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     const c=new T.Group(),q={sky:1,L:[0,0,0,0,1,0]};c.userData=q;const A=i==0,Z=i==cars-1,flip=i%2==1; // cars run in back-to-back pairs, cabs outward
     const inner=new T.Group();if(flip)inner.rotation.y=Math.PI;c.add(inner);
     const add=(g,m,p=inner,sh=true)=>{const e=new T.Mesh(g,m);e.castShadow=sh;e.receiveShadow=true;p.add(e);return e};
-    for(const k of['sil','red','blk','roof','und','whl','inn','stl'])add(S[k],mats[k]);add(S.lit,mats.lit,inner,false);add(S.card,cardMaterial(),inner,false);add(S.scr,mats.scr,inner,false);const gl=add(S.gls,mats.gls,inner,false);gl.renderOrder=4;
+    for(const k of['sil','red','blk','roof','und','whl','inn','stl'])add(S[k],mats[k]).name=k;add(S.lit,mats.lit,inner,false);add(S.card,cardMaterial(),inner,false);add(S.scr,mats.scr,inner,false);const gl=add(S.gls,mats.gls,inner,false);gl.renderOrder=4;
     q.leaves={};for(const s of[-1,1]){q.leaves[s]=[-1,1].map((e,k)=>{const g=new T.Group();inner.add(g);S.leaves[s][k].forEach((x,j)=>{const m=add(x,[mats.sil,mats.blk,mats.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g})}q.flip=flip;
     add(S.cab.red,mats.red);add(S.cab.mask,mats.mask);add(S.cab.chr,mats.chr);add(S.cab.blk,mats.blk);const lead=A&&!flip,rear=Z&&flip;
     const lamp=add(S.cab.lit,lead?mats.head:mats.blk,inner,false);lamp.visible=true;add(S.cab.tail,rear?mats.tailOn:mats.tailOff,inner,false);
