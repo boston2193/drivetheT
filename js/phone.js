@@ -51,10 +51,12 @@ if(PHONE){const row=document.getElementById('btns'),B=document.body.classList;if
   // the train waits while the phone is on its side
   matchMedia('(orientation:landscape) and (max-height:520px)').addEventListener('change',e=>{const h=document.getElementById('hud');if(e.matches&&h&&!h.hidden&&document.getElementById('pause')?.hidden)document.querySelector('[data-act=pause]')?.click()})}
 // sand and defrost get a row of their own, but only while the weather makes them useful. They press the X and F keys
-let S=null,F=null,was='';
+let S=null,F=null,A=null,was='';
 if(PHONE){const row=document.getElementById('btns');if(row){const box=document.createElement('div');box.id='wx';row.prepend(box);const mk=(t,l)=>{const b=document.createElement('button');b.type='button';b.className='wx';b.textContent=t;b.setAttribute('aria-label',l);b.hidden=true;box.prepend(b);return b},key=(c,n)=>dispatchEvent(new KeyboardEvent(n,{code:c}));
-  F=mk('Defrost','Defroster on or off');S=mk('Hold for sand','Sander: hold it down');F.addEventListener('click',()=>key('KeyF','keydown'));
+  A=mk('ACK: silence the alarm','Acknowledge the overspeed alarm');A.classList.add('hot');A.addEventListener('click',()=>key('KeyK','keydown'));F=mk('Defrost','Defroster on or off');S=mk('Hold for sand','Sander: hold it down');F.addEventListener('click',()=>key('KeyF','keydown'));
   const off=()=>key('KeyX','keyup');S.addEventListener('pointerdown',e=>{try{S.setPointerCapture(e.pointerId)}catch{}key('KeyX','keydown')});for(const n of['pointerup','pointercancel','lostpointercapture'])S.addEventListener(n,off)}}
-export function weather(wet,cold,sand,fan,slip){if(!S)return;const k=[wet,cold,sand,fan,slip].map(x=>x?1:0).join('');if(k==was)return;was=k;S.hidden=!wet;F.hidden=!cold;S.setAttribute('aria-pressed',!!sand);F.setAttribute('aria-pressed',!!fan);S.classList.toggle('hot',!!slip&&!sand);document.body.classList.toggle('wx',!!(wet||cold))}
+// the ACK button, there only while the overspeed alarm sounds
+let wet_=false,ackOn=false;export function ackBtn(on){on=!!on;if(!A||on==ackOn)return;ackOn=on;A.hidden=!on;document.body.classList.toggle('wx',wet_||on)}
+export function weather(wet,cold,sand,fan,slip){if(!S)return;const k=[wet,cold,sand,fan,slip].map(x=>x?1:0).join('');if(k==was)return;was=k;S.hidden=!wet;F.hidden=!cold;S.setAttribute('aria-pressed',!!sand);F.setAttribute('aria-pressed',!!fan);S.classList.toggle('hot',!!slip&&!sand);wet_=!!(wet||cold);document.body.classList.toggle('wx',wet_||ackOn)}
 // upright, the picture is tall and narrow: stand back a little so the track, the windshield and the desk all fit
 export function wide(cam){if(!PHONE)return cam;const up=cam.updateProjectionMatrix;cam.updateProjectionMatrix=function(){const f=this.fov;if(this.aspect<.8)this.fov=Math.min(98,2*Math.atan(1.3*Math.tan(f*Math.PI/360))*180/Math.PI);up.call(this);this.fov=f};cam.updateProjectionMatrix();return cam}

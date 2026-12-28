@@ -7,7 +7,7 @@ const once=async(u,o)=>{const a=new AbortController(),t=setTimeout(()=>a.abort()
   if(!r.ok)return r;return new Response(await r.arrayBuffer(),{status:r.status,headers:r.headers})};
 window.fetch=async(u,o)=>{if(typeof u!='string'||!/^(data|sounds)\//.test(u)||(o?.method??'GET')!='GET')return plain(u,o);
   let r,err;for(let i=0;i<5;i++){if(i){await wait(400*2**i);await online()}err=null;try{r=await once(u,i?{...o,cache:'reload'}:o);if(r.ok)return r}catch(e){err=e}}
-  if(err){const e=Error('The connection dropped while loading.');e.net=true;throw e}return r};
+  if(err){const e=Error('The connection dropped while loading.');e.net=true;e.file=u;/* everything else arrives but this one file does not: something on the device is stopping it */e.shut=await plain('phone.css',{cache:'reload'}).then(r=>r.ok,()=>false);throw e}return r};
 // a page that could not start: load it again by itself a few times, the later times with fresh copies of the code
 // (a device can hold half of an older version), then say what is wrong and offer a button
 const seen=()=>{try{const q=JSON.parse(sessionStorage.getItem(KEY));return q&&Date.now()-q.t<18e4?q.n:0}catch{return TRIES}},mark=n=>{try{sessionStorage.setItem(KEY,JSON.stringify({n,t:Date.now()}));return true}catch{return false}};
@@ -18,8 +18,8 @@ const say=(text,button)=>{const t=$('loadText');if(t){t.textContent=text;t.style
 window.startFail=async e=>{if(busy||!$('loading')||$('loading').hidden)return;busy=true;if(e)console.error(e);
   const m=String(e?.message??e??'');
   if(/webgl/i.test(m))return say('This browser could not start 3D graphics. Close other tabs, or try Chrome or Safari with graphics acceleration turned on.',true);
-  const n=seen();if(n<(e?.net?1:TRIES)&&mark(n+1)){say('Signal problem. Trying again');await wait(800*(n+1));await online();if(n)await fresh();return location.reload()}
-  say(e&&!e.net&&m?'The game could not start: '+m:'The connection keeps dropping, so the game could not finish loading.',true)};
+  const n=seen();if(n<(e?.shut?0:e?.net?1:TRIES)&&mark(n+1)){say('Signal problem. Trying again');await wait(800*(n+1));await online();if(n)await fresh();return location.reload()}
+  say(e?.shut?'Something on this device is blocking part of the game ('+e.file+'). Usually that is an ad blocker: turn it off for this page.':e&&!e.net&&m?'The game could not start: '+m:'The connection keeps dropping, so the game could not finish loading'+(e?.file?' ('+e.file+')':'')+'.',true)};
 addEventListener('pagehide',()=>{if($('loading')?.hidden)try{sessionStorage.removeItem(KEY)}catch{}});
 // code files that never arrived, or that do not fit together. The analytics script is not ours and does not matter
 addEventListener('error',e=>{const s=e.target;if(s?.tagName=='SCRIPT'){if(s.src.startsWith(location.origin))startFail()}else if(/SyntaxError|import/i.test(e.message||''))startFail(e.error||Error(e.message))},true);
