@@ -1,7 +1,7 @@
 import{consist}from'./payers.js';import * as T from 'three';
 import{GTrack,DEEP,DEPTH,apart}from './gtrack.js';
 import{buildTube,FL}from './tube.js';import{HALLS,freeAt,inner}from './hall.js';import{rng}from '../geo.js';
-import{COUNT_G}from'../satire.js';import{Trolley,trolleyMats}from '../beacon/trolley.js';
+import{COUNT_G,COUNT_G_REAL}from'../satire.js';import{strict}from'../realism.js';import{Trolley,trolleyMats}from '../beacon/trolley.js';
 import{patch}from '../light.js';import{personShader,Crowd,Nearby}from '../people.js';
 import{makeMaterials}from '../textures.js';
 // Everything under downtown, for both branches. Outside this file, s is the position on the branch's own page;
@@ -31,11 +31,11 @@ export async function Deep({scene,tmats,route,surface,track=null,end=null,mouth=
     // the ride's own speed down here, in metres a second: quick through the tunnels, slow past the platforms, crawling round the famous curve
     pace(s,k=1){const S=s+OFF,Z=[...PLAT.map(p=>[p.s-p.h-6,p.s+p.h,6]),[1165,1420,6.5]];let v=25;const back=k<0;for(const[a,b,q]of Z){const d=S<a?a-S:S>b?S-b:0,on=back?S>=a:S<=b;if(on)v=Math.min(v,Math.sqrt(q*q+2*2.6*Math.max(0,d-3)))}return v*k},
     around:s=>s+OFF>last+80?[]:cars.map(t=>({t,d:Math.max(0,Math.abs(t.s-t.dir*t.L/2-s-OFF)-t.L/2)})),
-    step(dt,s){DT=dt;vel=dt?Math.max(0,Math.min(20,(s+OFF-mine)/dt)):0;mine=s+OFF;if(mine>last+80)return;if((bt-=dt)<0){const q=COUNT_G[bi++%COUNT_G.length];tube.led.write(q[0],q[1]);bt=q[2]}for(const t of cars){if(t.wait>0){t.wait-=dt;t.v=0;continue}let g=1e9;for(const p of PLAT){const e=(nose(t,p.s)-t.s)*t.dir;if(e>.5&&e<g)g=e}if(t.dir>0&&t.s-t.L>mine-5&&0)g=0;
+    step(dt,s){DT=dt;vel=dt?Math.max(0,Math.min(20,(s+OFF-mine)/dt)):0;mine=s+OFF;if(mine>last+80)return;if((bt-=dt)<0){const L=strict()?COUNT_G_REAL:COUNT_G,q=L[bi++%L.length];tube.led.write(q[0],q[1]);bt=q[2]}for(const t of cars){if(t.wait>0){t.wait-=dt;t.v=0;continue}let g=1e9;for(const p of PLAT){const e=(nose(t,p.s)-t.s)*t.dir;if(e>.5&&e<g)g=e}if(t.dir>0&&t.s-t.L>mine-5&&0)g=0;
         const curve=t.s>1165&&t.s<1420?4.2:t.s>1420&&t.s<1700?7:10.5,want=Math.min(curve,Math.sqrt(2*Math.max(0,g-.4)));t.v+=Math.max(-2.4*dt,Math.min(1*dt,want-t.v));t.s+=t.dir*t.v*dt;if(g<.95&&t.v<.4){t.wait=9+Math.random()*9;t.s+=t.dir*1}
         if(t.dir<0&&t.s<205||t.dir>0&&t.s>last-4){t.s=t.dir>0?200:last-6}
         // never inside the train you are riding
         // (one right ahead of you hurries away; only one that is on top of you after a jump is moved)
         if(t.dir>0&&t.s>mine-30){const e=t.s-t.L-mine;if(e<3)t.s=mine+t.L+72;else if(e<45){t.wait=0;t.v=Math.max(t.v,Math.min(17,vel+(e<20?4:1)));t.s+=0}}}},
-    draw(s,on,cam){group.visible=on;if(!on)return;const S=s+OFF;tube.show(S,true);tube.update(S,3);for(const t of cars){const a=t.dir>0?t.s-t.L:t.s,b=a+t.L;t.group.visible=a<S+430&&b>S-430;if(t.group.visible){t.w=0;t.sway(DT,t.v,s=>tk.yaw(s));t.place(t.dir<0?back:'BC'.includes(t.line)?view2:view,t.s);/* car by car: each one goes from sight as it enters the other tunnel, never the whole trolley at once */for(const p of t.parts){const q=t.s-t.dir*p.at;p.o.visible=q<last-4&&(t.dir>0||q<1412||q>1690)}}}see.update(cam.position)}}
+    draw(s,on,cam){group.visible=on;if(!on)return;const S=s+OFF;tube.show(S,true);tube.update(S,3);for(const t of cars){const a=t.dir>0?t.s-t.L:t.s,b=a+t.L;t.group.visible=a<S+750&&b>S-430;if(t.group.visible){t.w=0;t.sway(DT,t.v,s=>tk.yaw(s));t.place(t.dir<0?back:'BC'.includes(t.line)?view2:view,t.s);/* car by car: each one goes from sight as it enters the other tunnel, never the whole trolley at once */for(const p of t.parts){const q=t.s-t.dir*p.at;p.o.visible=q<last-4&&(t.dir>0||q<1412||q>1690)}}}see.update(cam.position)}}
 }

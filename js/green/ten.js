@@ -67,7 +67,8 @@ export function inside10(kind,rear,r,{off,yo=0,people=true,front=true,into=null}
   const chrome=(g,d,y)=>{const x=X(d)-.02,p=[[x-.515,y-.04],[x-.515,y+.02],[x-.47,y+.040],[x-.30,y+.024],[x-.14,y+.034],[x-.085,y+.085],[x-.055,y+.21],[x-.028,y+.43],[x-.02,y+.60]];for(let i=1;i<p.length;i++)bar([g*p[i-1][0],p[i-1][1],d],[g*p[i][0],p[i][1],d],.012,CHR,6)};
   const strap=(x,y,d)=>{box(x,y-.10,d,.022,.11,.006,[.10,.105,.11]);for(let i=0;i<8;i++){const a=i/8*6.283,e=(i+1)/8*6.283;bar([x,y-.165+Math.cos(a)*.062,d+Math.sin(a)*.052],[x,y-.165+Math.cos(e)*.062,d+Math.sin(e)*.052],.008,[.42,.43,.44],5)}},button=(x,y,d,g)=>{box(x,y,d,.05,.13,.06,BLK);const w=.022,q=x-g*.027;g>0?tq('stop',P(q,y+.04,d-w),P(q,y+.04,d+w),P(q,y+.04+2*w,d+w),P(q,y+.04+2*w,d-w),[1.5,1.5,1.5]):tq('stop',P(q,y+.04,d+w),P(q,y+.04,d-w),P(q,y+.04+2*w,d-w),P(q,y+.04+2*w,d+w),[1.5,1.5,1.5])};
   // somebody sitting on that seat, facing across the car
-  const sit=(g,d,y)=>people&&rider(b,r,g*.93,y-.46+yo,d-off,true,-g*Math.PI/2),stand=(x,d,a)=>people&&rider(b,r,x,FL+yo,d-off,false,a);
+  const mine=(x,d,w)=>cab&&Math.hypot(x+.90,d-4.334)<w,// the seat you ride in, and the view from it, stay free
+    sit=(g,d,y)=>people&&!mine(g*.93,d,.6)&&rider(b,r,g*.93,y-.46+yo,d-off,true,-g*Math.PI/2),stand=(x,d,a)=>people&&!mine(x,d,1.7)&&rider(b,r,x,FL+yo,d-off,false,a);
   if(kind!='s'){// over the wheels: benches face each other across a narrow aisle
     const a=cab?3.62:.36,n=cab?5:5,w=.476,e=a+n*w,Y=.80;for(const g of[1,-1]){const x=X(a+1)-.015;box(g*(x-.265),FL,(a+e)/2,.53,Y-.05-FL,e-a,[.33,.34,.35]);box(g*(x-.27),FL,(a+e)/2,.54,.07,e-a,DK);{const o=g*(x-.533),y0=FL+.13,y1=Y-.12;for(let i=0;i<3;i++){const p=a+.18+i*.76,q=p+.62;g>0?tq('vent',P(o,y0,p),P(o,y0,q),P(o,y1,q),P(o,y1,p)):tq('vent',P(o,y0,q),P(o,y0,p),P(o,y1,p),P(o,y1,q))}}
       for(let i=0;i<n;i++){const d=a+(i+.5)*w;seat(g,d,w,Y);if(i)chrome(g,a+i*w,Y);const free=cab&&!rear&&g<0&&i==1;if(!free&&r()<.40)sit(g,d,Y+.02)}

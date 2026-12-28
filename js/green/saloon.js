@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{as,KIND}from'./cablit.js';import * as T from 'three';
 import{Buf,lerp}from'../beacon/core.js';import{M}from'../geo.js';import{cv,ctex,tlogo}from'../train.js';
 // The inside of a trolley, from the operator's partition back to the joint, laid out after the user's own floor plan and photos: operator left of the middle with
 // the farebox at their right hand, steps down to a front door that follows the slant of the nose, a partition with a gap and a curtain, then the seats.
@@ -6,7 +6,7 @@ import{Buf,lerp}from'../beacon/core.js';import{M}from'../geo.js';import{cv,ctex,
 // The same shapes serve the trolley in the street (js/beacon/trolley3d.js) and the view when the operator turns round (js/green/cab.js).
 const pl=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0])return lerp(t[i-1][1],t[i][1],(x-t[i-1][0])/(t[i][0]-t[i-1][0]));return t[t.length-1][1]},mul=(c,k)=>c.map(v=>v*k);
 export const half=(S,d)=>1.245*pl(S.k,d),SEAT_X=.22,EYE=2.07;// the operator sits this far left of the middle, eyes this high above the rail
-export const PLAN={7:{dp:2.56,gap:.02,cut:99,hi:.88},8:{dp:2.42,gap:.0,cut:4.55,hi:.88},9:{dp:2.02,gap:.02,cut:4.40,hi:.88},10:{dp:1.95,gap:0,cut:0,hi:.38}};
+export const PLAN={7:{dp:2.12,gap:-.12,cut:99,hi:.88},8:{dp:2.06,gap:-.12,cut:4.55,hi:.88},9:{dp:2.02,gap:-.10,cut:4.40,hi:.88},10:{dp:1.95,gap:0,cut:0,hi:.38}};
 // the Type 10 seats its operator in the middle
 export const seatX=k=>k==10?0:SEAT_X;
 const LOOK={7:{wall:[.70,.62,.47],low:[.62,.545,.42],ceil:[.66,.60,.48],mid:[.64,.585,.47],pole:[.33,.335,.34],seat:[.022,.027,.038],shell:[.70,.64,.51],trim:[.33,.335,.34],lamp:[3.3,3.2,2.9]},
@@ -48,9 +48,9 @@ export const sheetTex=(()=>{let t;return()=>{if(t)return t;const[c,g]=cv(2048,10
   box('spkr',(w,h)=>{g.fillStyle='#c4bfae';g.fillRect(0,0,w,h);g.strokeStyle='#8f8a7c';g.lineWidth=2;g.beginPath();g.arc(64,64,48,0,7);g.stroke();g.fillStyle='#5a564c';for(let a=0;a<6.28;a+=.35)for(let r=6;r<44;r+=7)g.fillRect(64+Math.cos(a)*r,64+Math.sin(a)*r,2.4,2.4)});
   t=ctex(c);t.anisotropy=8;return t}})();
 // rider(b, r, x, y, z, sitting, facing) comes from the caller; from = where the walls start
-export function saloon(type,S,cab,rear,r,{off,yo=0,rider=null,front=true,into=null,leaves=true}){
+export function saloon(type,S,cab,rear,r,{off,yo=0,rider=null,front=true,into=null,leaves=true,lite=0}){
   const b=into||new Buf(),t=new Buf(),k=LOOK[type],N=PLAN[type],L=cab?S.L:S.mid,H=N.hi,lo=type==7?H:.38,cut=cab?Math.min(N.cut,L):0,fl=d=>d<cut?H:lo,F0=cab?S.plan[0][1]:0,X=d=>1.245*(cab?pl(S.k,d):1),P=(x,y,d)=>[x,y+yo,d-off],Y=2.70,WHITE=[1,1,1];
-  const Q=(a,c,e,f,col,cb=col)=>b.quad(a,c,e,f,[0,0,1,0,1,1,0,1],col,cb),tq=(name,a,c,e,f,col=WHITE,...u)=>t.quad(a,c,e,f,at(name,...u),col),box=(x,y,d,w,h,l,col,yaw=0,bottom=true)=>b.box(x,y+yo,d-off,w,h,l,yaw,col,.5,bottom),bar=(p,q,R,col=k.pole,n=7)=>b.bar(P(...p),P(...q),R,col,n),pipe=(pts,R,col=k.pole)=>{for(let i=1;i<pts.length;i++)bar(pts[i-1],pts[i],R,col);for(let i=1;i<pts.length-1;i++)b.add(new T.SphereGeometry(R,7,5),M(...P(...pts[i])),col)};
+  const Q=(a,c,e,f,col,cb=col)=>b.quad(a,c,e,f,[0,0,1,0,1,1,0,1],col,cb),tq=(name,a,c,e,f,col=WHITE,...u)=>t.quad(a,c,e,f,at(name,...u),col),box=(x,y,d,w,h,l,col,yaw=0,bottom=true)=>b.box(x,y+yo,d-off,w,h,l,yaw,col,.5,bottom),bar=(p,q,R,col=k.pole,n=9)=>as(b,col[0]>1.6*col[2]?KIND.paint:KIND.steel,()=>b.bar(P(...p),P(...q),R,col,n)),pipe=(pts,R,col=k.pole)=>{for(let i=1;i<pts.length;i++)bar(pts[i-1],pts[i],R,col);for(let i=1;i<pts.length-1;i++)b.add(new T.SphereGeometry(R,7,5),M(...P(...pts[i])),col)};
   // upright panels across the car: facing the back (+d) or the front
   const back=(name,x0,x1,y0,y1,d,col,...u)=>tq(name,P(x0,y0,d),P(x1,y0,d),P(x1,y1,d),P(x0,y1,d),col,...u),fore=(name,x0,x1,y0,y1,d,col,...u)=>tq(name,P(x1,y0,d),P(x0,y0,d),P(x0,y1,d),P(x1,y1,d),col,...u);
   const doors={1:cab?S.Rd:[],[-1]:cab?S.Ld:[]},wells=cab?(type==7?[[1,S.Rd[0]],[1,S.Rd[1]],[-1,S.Ld[0]]]:[[1,S.Rd[0]]]):[];
@@ -85,6 +85,9 @@ export function saloon(type,S,cab,rear,r,{off,yo=0,rider=null,front=true,into=nu
       // over each door: do not lean, exit, the little red handle, and a yellow cord down each post
       if(type<9)for(const dq of Dq){const c0=(dq.a+dq.b)/2,xx=g*(xi-.013),lab=(k,z,o,u,v)=>g>0?tq(k,P(xx,u,z-o),P(xx,u,z+o),P(xx-.010,v,z+o),P(xx-.010,v,z-o)):tq(k,P(xx,u,z+o),P(xx,u,z-o),P(xx+.010,v,z-o),P(xx+.010,v,z+o));lab('lean',c0-.42,.14,y0+.115,y0+.20);lab('lean',c0+.46,.14,y0+.115,y0+.20);lab('exitd',c0+.10,.12,y0+.105,y0+.19);box(xx,y0+.115,c0-.14,.02,.09,.14,[.06,.062,.065]);box(xx-g*.012,y0+.15,c0-.14,.012,.02,.09,[.55,.03,.02]);for(const d of[dq.a-.05,dq.b+.05])box(g*(X(d)-.02),1.40,d,.012,.95,.014,[.80,.58,.03])}
       const m=(a+e)/2,x=g*(xi-.012);for(const z of type==7?[a+.30,e-.30]:[m-1.55,m+1.55]){if(z<a+.2||z>e-.2)continue;const o=.27;g>0?tq('map',P(x,y0+.11,z-o),P(x,y0+.11,z+o),P(x-.012,y0+.23,z+o),P(x-.012,y0+.23,z-o)):tq('map',P(x,y0+.11,z+o),P(x,y0+.11,z-o),P(x+.012,y0+.23,z-o),P(x+.012,y0+.23,z+o))}}}
+  if(lite>1&&!cab)rider=null;
+  // nobody sits on top of the passenger you are (js/green/cams.js)
+  {const p={7:[.92,4.10],8:[-.88,2.885],9:[-.88,2.97]}[type],f=rider;if(f&&cab&&!rear&&p)rider=(B,q,x,y,z,...a)=>{if(Math.hypot(x-p[0],z+off-p[1])>1.0)f(B,q,x,y,z,...a)}}
   // ---- seats
   const tilt=(x,y,d,w,h,l,rx,ry,col)=>b.add(new T.BoxGeometry(w,h,l),M(x,y+yo,d-off,ry,rx),col);
   // f = +1 looks to the front. The 7: a cream shell with a dark pad on a steel box, and a chrome loop to hold on to
@@ -93,7 +96,7 @@ export function saloon(type,S,cab,rear,r,{off,yo=0,rider=null,front=true,into=nu
       const T0=y+.92,z=d+f*.285;pipe([[x-.17,T0-.03,z],[x-.17,T0+.075,z+f*.01],[x+.17,T0+.075,z+f*.01],[x+.17,T0-.03,z]],.013,type==9?k.pole:[.36,.365,.37])};
   const bench=(g,a,e,y,free=-1,fill=.4)=>{const n=Math.max(1,Math.round((e-a)/.46)),w=(e-a)/n,x=X(9);for(let i=0;i<n;i++){const d=a+(i+.5)*w,V=type==8&&r()<.3?[.045,.030,.028]:k.seat;tilt(g*(x-.28),y+.42,d,.46,.05,w-.012,0,0,V);b.add(new T.BoxGeometry(.045,.50,w-.02),M(...P(g*(x-.10),y+.70,d),0,0,g*-.13),V);if(type==9)for(const q of[-.006,.006])box(g*(x-.28),y+.446,d+w/2+q,.44,.004,.010,[.33,.335,.34]);if(rider&&i!=free&&r()<fill)rider(b,r,g*(x-.30),y+yo,d-off,true,g>0?-Math.PI/2:Math.PI/2)}
       box(g*(x-.28),y+.355,(a+e)/2,.48,.045,e-a,k.shell);for(const d of[a+.12,(a+e)/2,e-.12])Q(P(g*(x-.06),y,d),P(g*(x-.24),y,d),P(g*(x-.42),y+.36,d),P(g*(x-.02),y+.36,d),mul(k.shell,.8));for(const d of[a,e]){pipe([[g*(x-.02),y+.96,d],[g*(x-.50),y+.90,d],[g*(x-.52),y+.42,d]],.014,type==9?k.pole:[.36,.365,.37])}};
-  const pole=(x,d)=>{bar([x,fl(d),d],[x,Y,d],.018);b.add(new T.CylinderGeometry(.034,.038,.04,10),M(...P(x,fl(d)+.02,d)),mul(k.pole,.8));if(type==9){box(x,fl(d)+1.12,d,.055,.17,.10,[.05,.052,.055])}},strap=(x,y,d)=>{b.add(new T.CylinderGeometry(.021,.021,.05,8),M(...P(x,y,d),0,Math.PI/2),[.04,.042,.045]);for(const e of[-.028,.028])bar([x,y-.02,d+e*.4],[x,y-.21,d+e],.0075,[.10,.102,.105],5);bar([x,y-.21,d-.03],[x,y-.21,d+.03],.010,[.10,.102,.105],5)};
+  const pole=(x,d)=>{bar([x,fl(d),d],[x,Y,d],.018);b.add(new T.CylinderGeometry(.034,.038,.04,10),M(...P(x,fl(d)+.02,d)),mul(k.pole,.8));if(type==9){box(x,fl(d)+1.12,d,.055,.17,.10,[.05,.052,.055])}},strap=(x,y,d)=>{if(lite)return;b.add(new T.CylinderGeometry(.021,.021,.05,8),M(...P(x,y,d),0,Math.PI/2),[.04,.042,.045]);for(const e of[-.028,.028])bar([x,y-.02,d+e*.4],[x,y-.21,d+e],.0075,[.10,.102,.105],5);bar([x,y-.21,d-.03],[x,y-.21,d+.03],.010,[.10,.102,.105],5)};
   const sit=(x,d,f,y)=>{if(rider&&r()<.40)rider(b,r,x,(y??fl(d))+yo,d-off-f*.02,true,f>0?0:Math.PI)};
   if(cab&&type==7){for(const d of[3.15,4.0,4.80,5.50,8.45,9.25,10.0]){const f=d>6?-1:1;for(const x of[.985,.55]){seat(x,d,f);if(!(d==4.0&&x>.9)&&!(d==3.15))sit(x,d,f)}seat(-.985,d,f);sit(-.985,d,f)}
       // grab rails along the ceiling, hung on bent brackets, with straps
@@ -113,7 +116,7 @@ export function saloon(type,S,cab,rear,r,{off,yo=0,rider=null,front=true,into=nu
   function readr(x,y,d){box(x,y,d-.05,.15,.22,.06,[.025,.026,.028]);fore('read',x-.06,x+.06,y+.02,y+.20,d-.083,[1.7,1.7,1.7]);back('read',x-.06,x+.06,y+.02,y+.20,d-.017,[1.7,1.7,1.7])}
   if(type!=7){const d=S.Rd[0].b+.07,x0=.62,x1=X(d),h=H+.92,c=type==8?[.50,.51,.49]:[.36,.365,.37];box((x0+x1)/2,H-.02,d,x1-x0,.94,.03,c);bar([x0,H,d],[x0,Y,d],.018);bar([x0,h,d],[x1,h,d],.017);bar([x0+.05,H+.62,d-.07],[x1-.1,H+.12,d-.07],.015);readr(x0-.02,H+1.05,d)}
   // ---- the partition behind the operator: a fixed panel, a door, an angled end, then the gap where the curtain hangs
-  {const d=N.dp,xl=-X(d),xg=N.gap,xm=type==7?-.56:-.54,Yt=2.38,xe=xg+.17,de=d-.20,AL=[.36,.365,.37],pan=(x0,x1,name,col,...u)=>{back(name,x0,x1,H,Yt,d+.018,col,...u);fore(name,x0,x1,H,Yt,d-.018,col,...u)};
+  {const d=N.dp,xl=-X(d),xg=N.gap,xm=type==7?-.56:-.54,Yt=2.38,XE=.40,DE=1.44,k0=.36,xe=xg+(XE-xg)*k0,de=d+(DE-d)*k0,AL=[.36,.365,.37],pan=(x0,x1,name,col,...u)=>{back(name,x0,x1,H,Yt,d+.018,col,...u);fore(name,x0,x1,H,Yt,d-.018,col,...u)};
     if(type==7){pan(xl,xm,'wood',WHITE,0,.62,0,1);pan(xm,xg,'wood',WHITE,.3,.8,0,1)}else{const c=type==8?[.44,.55,.57]:[.70,.71,.70],c2=type==8?[.40,.53,.57]:[.115,.12,.13];if(type==8){pan(xl,xm,'spk',[.95,1,1.05],0,.8,0,1);pan(xm,xg,'spk',[.88,1,1.08],0,.6,0,1)}else for(const[x0,x1,col]of[[xl,xm,c],[xm,xg,c2]])box((x0+x1)/2,H,d,x1-x0,Yt-H,.034,col)}
     // the angled end, both faces
     {const A=P(xg,H,d),B=P(xe,H,de),C=P(xe,Yt,de),E=P(xg,Yt,d),A1=P(xg,H,d-.034),B1=P(xe-.03,H,de),C1=P(xe-.03,Yt,de),E1=P(xg,Yt,d-.034);if(type==7){tq('wood',A,B,C,E,WHITE,.2,.5,0,1);tq('wood',B1,A1,E1,C1,WHITE,.2,.5,0,1)}else{const c=type==8?[.40,.53,.57]:[.115,.12,.13];Q(A,B,C,E,c);Q(B1,A1,E1,C1,c)}}
@@ -123,8 +126,8 @@ export function saloon(type,S,cab,rear,r,{off,yo=0,rider=null,front=true,into=nu
     back('tag',xm+.20,xm+.30,H+.72,H+.85,d+.021);if(type==7)back('perf',xl+.1,xl+.3,H+1.32,H+1.36,d+.021);
     if(type==8){back('tmap',xl+.20,xm-.12,H+.78,H+1.30,d+.024,[.9,.9,.9]);for(const x of[xl+.18,xm-.10])box(x,H+.76,d+.02,.016,.56,.016,AL);for(const y of[H+.76,H+1.31])box((xl+xm)/2+.04,y,d+.02,xm-xl-.27,.016,.016,AL);box((xl+xm)/2,H+.60,d+.02,xm-xl,.012,.008,AL);back('vent',xm+.10,xg-.08,H+.24,H+.44,d+.021)}
     if(type==9){for(const[y,q]of[[.86,'ad0'],[.24,'ad1']]){box((xl+xm)/2,H+y-.02,d+.02,.46,.58,.012,[.03,.031,.033]);back(q,(xl+xm)/2-.19,(xl+xm)/2+.19,H+y+.01,H+y+.53,d+.028)}back('vent',xm+.10,xg-.08,H+.30,H+.62,d+.021)}
-    // the curtain, pushed to one side: black folds; the 8's is tied in a knot
-    {const x0=xe+.01,n=7,c=type==8?[.16,.15,.12]:[.016,.017,.019],w=type==9?0:.23,ty=type==8?H+.95:H+.10,fold=(i,y,s)=>[x0+w*s*i/n,y,de+(i%2?.045:-.045)*s];if(w)for(let i=0;i<n;i++){const s=i%2?1.5:.75;if(type==8){const A=fold(i,ty,.35),B=fold(i+1,ty,.35),C=fold(i+1,Yt-.02,1),E=fold(i,Yt-.02,1);Q(P(...A),P(...B),P(...C),P(...E),mul(c,s));Q(P(A[0],ty-.30,A[2]),P(B[0],ty-.30,B[2]),P(...B),P(...A),mul(c,s*.8))}else{const A=fold(i,ty,.9),B=fold(i+1,ty,.9),C=fold(i+1,Yt-.02,1),E=fold(i,Yt-.02,1);Q(P(...A),P(...B),P(...C),P(...E),mul(c,s))}}if(type==8)b.add(new T.SphereGeometry(.05,8,6),M(...P(x0+.04,ty,de)),mul(c,1.2));bar([xe-.02,Yt-.03,de],[X(d)-.05,Yt-.03,de],.010,[.5,.51,.51])}
+    // the curtain hangs on the slanting part, from the end of the panel to the farebox, on a rail under the ceiling; most of it is usually drawn
+    {const n=22,c=type==8?[.040,.040,.043]:[.026,.027,.030],ux=XE-xe,uz=DE-de,ul=Math.hypot(ux,uz),nx=-uz/ul,nz=ux/ul,cover=.74,q0=b.n,fold=(i,y,s)=>{const t=i/n*cover,o=(Math.sin(i*2.3)*.030+Math.sin(i*1.05+1)*.016)*s;return[xe+ux*t+nx*o,y,de+uz*t+nz*o]};for(let i=0;i<n;i++){const l=.72+.42*Math.abs(Math.sin(i*1.15+.4));for(const[y0,y1,s0,s1]of[[H+.12,H+.80,1.25,1.1],[H+.80,Yt-.06,1.1,.7]])Q(P(...fold(i,y0,s0)),P(...fold(i+1,y0,s0)),P(...fold(i+1,y1,s1)),P(...fold(i,y1,s1)),mul(c,l));for(let j=q0;j<b.n;j++)b.f[j*11+6]=60.5}bar([xe-.02,Yt-.05,de],[XE,Yt-.05,DE],.011,[.42,.43,.43]);bar([XE,Yt-.05,DE],[XE,Y,DE],.011,[.42,.43,.43]);for(let i=0;i<n;i+=2)bar(fold(i,Yt-.075,.7),fold(i,Yt-.045,0),.004,[.42,.43,.43],5)}
     // the header with the car's number, and the way out
     const hc=type==7?k.wall:type==8?[.42,.43,.41]:[.13,.135,.14];box(0,Yt,d,X(d)*2-.02,Y-Yt,.06,hc);back('num'+type,-.16,.16,Yt+.13,Yt+.21,d+.034);fore('num'+type,-.16,.16,Yt+.13,Yt+.21,d-.034);box(.52,Yt-.11,d+.02,.36,.10,.05,[.03,.032,.034]);back('exit',.36,.68,Yt-.10,Yt-.02,d+.047,[2.2,2.2,2.2]);
     if(type==7){box(-.36,Yt+.03,d+.05,.34,.09,.06,[.62,.60,.54]);box(-.36,Yt+.05,d+.082,.28,.045,.006,[.20,.02,.02])}
