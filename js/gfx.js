@@ -1,17 +1,22 @@
-import{PHONE}from './phone.js';import{FADE}from'./fade.js';
+import{PHONE}from './phone.js';import{FADE}from'./fade.js';import{max,onMax}from'./maxgfx.js';import{finest}from'./people.js';
 // The graphics slider. A computer starts on Medium, Full detail is one step up. Lower steps only soften textures and light to save battery: every object stays.
 //   pr = sharpness cap · fps = frames a second at most (0 = whatever the screen does) · shadow = shadow map size, 0 = none
+//   shine = [reflection steps, places light bounces from, sun shafts, at full sharpness] · far = how far small things reach
 //   glow = bloom · aa = edge smoothing · plain = no surface bumps, simple tunnel dirt · mirror = river reflection every nth frame
 export const LEVELS=[
-  {name:'Battery saver',note:'Simple light, no shadows or glow, 30 pictures a second. Best for a long ride unplugged.',pr:.9,fps:30,shadow:0,glow:false,aa:2,plain:true,mirror:8,ao:0},
-  {name:'Low',note:'Smooth surfaces and soft shadows, no glow.',pr:1,fps:60,shadow:1024,glow:false,aa:2,plain:true,mirror:4,ao:0},
-  {name:'Medium',note:'All the textures, slightly softer picture and shadows.',pr:1.25,fps:60,shadow:2048,glow:true,aa:4,plain:false,mirror:3,ao:8},
-  {name:'Full detail',note:'Everything on.',pr:1.5,fps:0,shadow:4096,glow:true,aa:4,plain:false,mirror:2,ao:14}];
+  {name:'Battery saver',note:'Simple light, no shadows or glow, 30 pictures a second. Best for a long ride unplugged.',pr:.9,fps:30,shadow:0,glow:false,aa:2,plain:true,mirror:8,ao:0,shine:[0,0,0],far:.8},
+  {name:'Low',note:'Smooth surfaces and soft shadows, no glow.',pr:1,fps:60,shadow:1024,glow:false,aa:2,plain:true,mirror:4,ao:0,shine:[0,0,0],far:.95},
+  {name:'Medium',note:'All the textures, sun shafts, and shiny floors that reflect.',pr:1.25,fps:60,shadow:2048,glow:true,aa:4,plain:false,mirror:3,ao:10,shine:[12,0,1],far:1.1},
+  {name:'Full detail',note:'Sharper picture and shadows, clearer reflections, light bouncing off the walls, and everything visible from further away.',pr:1.6,fps:0,shadow:4096,glow:true,aa:4,plain:false,mirror:2,ao:16,shine:[18,6,1],far:1.4}];
+// Max graphics is not a step of the slider: it goes on top of whatever the slider says (js/maxgfx.js)
+const MAX={name:'Max',note:'Max graphics is on. The slider counts again once you turn it off.',pr:PHONE?2:2,fps:0,shadow:PHONE?4096:8192,glow:true,aa:4,plain:false,mirror:1,ao:28,shine:[34,14,1,1],far:PHONE?1.3:2.2};
 // a phone starts on Low: its screen is small and very fine, so it gets more dots and less of everything else
-if(PHONE)[[1.25,30,0,2],[1.6,60,1024,2],[1.8,60,1024,4],[2,60,2048,4]].forEach(([pr,fps,shadow,aa],i)=>Object.assign(LEVELS[i],{pr,fps,shadow,aa,ao:i==3?8:0,mirror:[8,5,4,3][i]}));
+if(PHONE)[[1.25,30,0,2],[1.6,60,1024,2],[1.8,60,1024,4],[2,60,2048,4]].forEach(([pr,fps,shadow,aa],i)=>Object.assign(LEVELS[i],{pr,fps,shadow,aa,ao:i==3?8:0,shine:[0,0,0],far:1,mirror:[8,5,4,3][i]}));
 export const FULL=PHONE?1:2,gfx={level:FULL,...LEVELS[FULL]};
 try{const v=localStorage.getItem('redline.graphics');if(v!=null&&LEVELS[+v])Object.assign(gfx,LEVELS[+v],{level:+v})}catch{}
-export const pick=n=>{Object.assign(gfx,LEVELS[n],{level:n});try{localStorage.setItem('redline.graphics',n)}catch{}};
+if(max.on)Object.assign(gfx,MAX);
+onMax(on=>Object.assign(gfx,on?MAX:LEVELS[gfx.level]));
+export const pick=n=>{Object.assign(gfx,LEVELS[n],max.on?MAX:{},{level:n});try{localStorage.setItem('redline.graphics',n)}catch{}};
 // is it too early for the next picture?
 export const early=(t,last)=>gfx.fps>0&&t-last<1000/gfx.fps-3;
 const kept=new Map();let plain=false;
@@ -20,7 +25,9 @@ export function dress(root){if(!gfx.plain&&!plain)return;const seen=new Set();ro
     if(gfx.plain){if(kept.has(m)||!m.normalMap&&!m.userData.grime)continue;kept.set(m,m.normalMap);m.normalMap=null;if(m.userData.grime)m.defines={...m.defines,PLAIN:''}}
     else{if(!kept.has(m))continue;m.normalMap=kept.get(m);kept.delete(m);if(m.defines&&'PLAIN'in m.defines){m.defines={...m.defines};delete m.defines.PLAIN}}
     m.needsUpdate=true}});plain=gfx.plain}
+// text and floors stay sharp at a slant
+export function crisp(root,R){const n=max.on?R.capabilities.getMaxAnisotropy():gfx.level>1?8:0;if(!n)return;const seen=new Set();root.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k of['map','normalMap','roughnessMap']){const t=m?.[k];if(t&&!seen.has(t)&&t.generateMipmaps&&t.anisotropy<n){seen.add(t);t.anisotropy=n;if(t.version)t.needsUpdate=true}}})}
 export function light({env,post}){const s=env.sun.shadow,n=gfx.shadow||1024;if(s.mapSize.x!=n){s.mapSize.set(n,n);if(s.map){s.map.dispose();s.map=null}}if(!gfx.shadow)env.sun.castShadow=false;
-  FADE.value=PHONE?1:[.8,.9,1,1.15][gfx.level];post.bloom.enabled=gfx.glow;post.ao.enabled=gfx.ao>0;if(gfx.ao)post.ao.samples(gfx.ao);for(const t of[post.c.renderTarget1,post.c.renderTarget2])if(t.samples!=gfx.aa){t.samples=gfx.aa;t.dispose()}}
+  FADE.value=gfx.far;post.shine.env=env;post.shine.set(...gfx.shine);post.bloom.strength=max.on?.36:.22;post.bloom.radius=max.on?.85:.55;finest(max.on).catch(()=>{});post.bloom.enabled=gfx.glow;post.ao.enabled=gfx.ao>0;if(gfx.ao)post.ao.samples(gfx.ao);for(const t of[post.c.renderTarget1,post.c.renderTarget2])if(t.samples!=gfx.aa){t.samples=gfx.aa;t.dispose()}}
 // the river's mirror image, refreshed less often and without what it never shows (hide() lists those)
 export function calm(water,both,hide){const draw=water.onBeforeRender;let n=0;water.onBeforeRender=function(...a){if(!both()&&n++%gfx.mirror)return;const h=hide().filter(o=>o&&o.visible);for(const o of h)o.visible=false;draw.apply(this,a);for(const o of h)o.visible=true}}

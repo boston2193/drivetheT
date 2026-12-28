@@ -3,7 +3,7 @@ import * as T from 'three';
 import{Builder,M,rng,loft}from './geo.js';
 import{bakedMat}from './light.js';
 import{tubeMat}from './grime.js';import{fate}from './tubes.js';
-import{signTexture}from './bridge.js';
+import{signTexture,plate,panel,posterSheet,CARDINAL}from './signs.js';
 import{PLAT,speedSign}from './tunnel.js';
 import{tlogo,cv,ctex}from './train.js';import{stationMats,LOOKS,OWN,LIGHTS,vault,lampShape,own,arches}from './stationlooks.js';import{cutWall,cable,frames,nookAt,baysAt,cases,tags,markMat}from './nooks.js';import{clutter,fixture,haloMesh}from'./clutter.js';import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{RED}from'./exitplan.js';import{SPLIT,plan,splitLamps,split}from'./split.js';
 // The rest of the Red Line: Porter to Kendall, and Park Street to Broadway. Nine kilometres is too much to keep in memory, so it is
@@ -36,7 +36,6 @@ export function buildLine(track,ug,scene){
     else{const d=DIM[c.k],rows=c.k=='porter'?[[3.2,5.0],['n',5.0]]:c.k=='harvard'?[[2.3,d.H-.2],[4.4,d.H-.2],[-1.75,3.95]]:c.k=='broadway'?[['i',d.H-.25],['j',d.H-.25]]:[[2.75,d.H-.25],['n',d.H-.25]];
       for(let s=c.a+1.3;s<c.b;s+=2.72)for(const[l,y]of rows){const w=sep(s),x=l=='n'?-w-(c.k=='porter'?3.2:2.75):l=='i'?-2.55:l=='j'?-w+2.55:l,u=r0(),q=u<.04?.05:u<.13?.5:.9+.15*r0(),k=c.k=='porter'?1.45:c.k=='harvard'?l<0?.5:.85:1;c.l.push({s,l:x,y,q,w:q<.6?[1,.85,.62]:[1,.98,.92],st:1});lamps.add(track.point(s,x,y-.2),[4.3*q*k,4.2*q*k,3.7*q*k])}}}
   // ---- textures shared by the stations
-  const poster=(()=>{const[c,g]=cv(1536,512),R=rng(15);[['#0d3b66','The T:','it exists.'],['#7a1f3d','Late?','So are we.'],['#1f6f50','Fresh air','two levels up'],['#24324a','Next train:','trust us.'],['#5a3b12','Boston Common','stay for the ducks'],['#3a2057','This ad','was on time']].forEach(([b,t,u],i)=>{const x=i*256;g.fillStyle='#15171a';g.fillRect(x,0,256,512);g.fillStyle=b;g.fillRect(x+12,12,232,488);for(let k=0;k<9;k++){g.fillStyle=`hsla(${R()*360|0},55%,${45+R()*30|0}%,.55)`;g.beginPath();g.arc(x+40+R()*180,190+R()*190,14+R()*48,0,7);g.fill()}g.fillStyle='#fff';g.font='700 32px Helvetica,Arial';g.fillText(t,x+24,64,208);g.font='600 25px Helvetica,Arial';g.fillText(u,x+24,104,208)});return ctex(c)})();
   // Central: panels of fused coloured glass
   const glass=(()=>{const[c,g]=cv(1024,512),R=rng(31);g.fillStyle='#1c1410';g.fillRect(0,0,1024,512);for(let y=0;y<32;y++)for(let x=0;x<64;x++){const h=(18+40*Math.sin(x*.13+y*.21)+170*(Math.sin(x*.31)*Math.cos(y*.27)>.35)+30*R()+360)%360;g.fillStyle=`hsl(${h},${62+R()*25}%,${30+R()*32}%)`;g.fillRect(x*16+1,y*16+1,14,14)}return ctex(c)})();
   // Central: white tile framed in blue with little diamonds at the corners, and the bright mosaics
@@ -44,13 +43,13 @@ export function buildLine(track,ug,scene){
   const mosaic=(()=>{const N=40,Mh=16,q=[];const R=rng(83);for(let i=0;i<9;i++)q.push([1+i*4.4+R(),2+R()*4,3.4+R()*2.6,6+R()*6,[[4,82,38],[22,92,50],[44,96,52],[22,92,50],[6,85,36]][Math.floor(R()*5)]]);
     return ctex(tileset(1280,512,N,Mh,(x,y,r)=>{if(y==0||y==Mh-1)return r()<.5?[222,60,16]:[0,0,7];for(const[a,b,w,h,c]of q)if(x>=a&&x<a+w&&y>=b&&y<b+h)return r()<.16?[0,0,7]:c;return r()<.2?[0,0,7]:r()<.5?[224,72,24]:[222,70,32]})[0])})();
   const framed=(()=>{const N=44,Mh=16,[c,g,a,b]=tileset(1408,512,N,Mh,(x,y)=>{const e=Math.min(x,y,N-1-x,Mh-1-y);return e==1?(x+y)%2?[221,50,44]:[221,46,50]:e==2?[4,66,38]:[44,16,86]});for(const x of[1,N-3])for(const y of[1,Mh-3]){const X=(x+1)*a,Y=(y+1)*b;g.fillStyle='#2c4f9e';g.fillRect(X-a,Y-b,2*a,2*b);g.fillStyle='#e9b422';g.beginPath();g.moveTo(X,Y-b);g.lineTo(X+a,Y);g.lineTo(X,Y+b);g.lineTo(X-a,Y);g.fill();g.fillStyle='#b3201f';g.fillRect(X-7,Y-7,14,14)}return ctex(c)})();
-  const sm=new Map(),smat=t=>sm.get(t)||sm.set(t,bakedMat(new T.MeshStandardMaterial({map:LOOKS[t]?LOOKS[t]():t=='poster'?poster:t=='glass'?glass:t=='mosaic'?mosaic:t=='framed'?framed:/^\d/.test(t)?speedSign(+t):signTexture(t),roughness:t=='glass'?.12:.35,envMapIntensity:.4}))).get(t);
+  const sm=new Map(),smat=t=>sm.get(t)||sm.set(t,bakedMat(new T.MeshStandardMaterial({map:LOOKS[t]?LOOKS[t]():t=='poster'?posterSheet():t.startsWith('panel')?panel(...t.slice(6).split('|')):t.startsWith('plate')?plate(...t.slice(6).split('|')):t=='glass'?glass:t=='mosaic'?mosaic:t=='framed'?framed:/^\d/.test(t)?speedSign(+t):signTexture(t),roughness:t=='glass'?.12:.35,envMapIntensity:.4}))).get(t);
   const tube=tubeMat(),black=new T.MeshBasicMaterial({color:0x000000,side:T.DoubleSide});
   // ---- one piece, a little at a time
   function*make(c){
     const B={},S={},b=k=>B[k]||(B[k]=new Builder()),sg=k=>S[k]||(S[k]=new Builder()),em=new Builder(),r=rng(Math.round(c.a)),{a,b:z,k}=c,both=k!='tube'&&k!='harvard'&&k!='porter',far=s=>-sep(s),zero=()=>0;
     // a flat board on the wall: g = 1 on the right, -1 on the left; part = which slice of the picture
-    const board=(t,s,l,y,w,h,g,u0=0,u1=1)=>sg(t).quad(track.point(s+g*w/2,l,y-h/2),track.point(s-g*w/2,l,y-h/2),track.point(s-g*w/2,l,y+h/2),track.point(s+g*w/2,l,y+h/2),[u0,0,u1,0,u1,1,u0,1]);
+    const board=(t,s,l,y,w,h,g,u0=0,u1=1)=>{let v0=0,v1=1;if(t=='poster'){h*=1.12;w=Math.min(w,h*.70);const row=Math.floor(s/9)&1;v0=row*.5;v1=v0+.5;[u0,u1]=u0<u1?[Math.round(u0*6)/6,Math.round(u0*6)/6+1/6]:[u0,u1]}sg(t).quad(track.point(s+g*w/2,l,y-h/2),track.point(s-g*w/2,l,y-h/2),track.point(s-g*w/2,l,y+h/2),track.point(s+g*w/2,l,y+h/2),[u0,v0,u1,v0,u1,v1,u0,v1])};
     // track
     for(const lt of both?[zero,far]:[zero]){b('ballast').sweep(track,[[-2.05,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.05,-.2,.7]],a,z,2.4,{lat:lt,uv:.45,smooth:true});
       for(const q of[-.7525,.7525]){b('rust').sweep(track,[[q-.07,-.17],[q-.012,-.13],[q-.012,-.04],[q-.034,-.03],[q-.034,-.004]],a,z,3,{lat:lt});b('rust').sweep(track,[[q+.034,-.004],[q+.034,-.03],[q+.012,-.04],[q+.012,-.13],[q+.07,-.17]],a,z,3,{lat:lt});b('steel').sweep(track,[[q-.034,-.004],[q-.026,0],[q+.026,0],[q+.034,-.004]],a,z,3,{lat:lt,smooth:true})}
@@ -114,6 +113,9 @@ export function buildLine(track,ug,scene){
         const strip=(s0,s1,y,h,col,off)=>{for(const[p,v,y0,y1]of span(XO,g,Math.max(a,s0),Math.min(z,s1),y,h))loft(b('white'),track,s=>{const l=x(s)-g*off,n=Math.max(1,Math.round((y1-y0)/.6)),q=[];for(let i=0;i<=n;i++)q.push([l,y0+(y1-y0)*i/n]);return g>0?q:q.reverse()},p,v,1.7,{uv:.5,col})};
         for(const e of XO)if(e.g==g&&e.hole){const c=e.s,w=e.w/2+1.3;strip(c-w,c+w,1.1,2.95,[.27,.42,.86],.022);strip(c-w,c+w,3.33,d.H,[.27,.42,.86],.022);for(const y of[1.35,2.62])strip(c-w,c+w,y,y+.13,[.72,.10,.08],.03)}wall(g,1.1,1.36,'white',{off:.018,col:[.34,.46,.80]});yield}
       const Y=k=='porter'?2.95:k=='harvard'?g>0?3.18:1.675:k=='south'?3.26:3.14;for(let s=a+6;s<z-3;s+=13.5)board(name,s,x(s)-g*(k=='harvard'&&g>0?.075:.045),Y,k=='harvard'?1.7:V,k=='harvard'?.25:.36,g);if(k=='harvard'&&g>0)for(let s=a+12;s<z-3;s+=13.5)board(name,s,d.R-.36,1.72,1.7,.25,g);
+      // the big panels with the maps, and the names that hang over the platform
+      const NM={porter:'Porter',harvard:'Harvard',central:'Central'}[k],ds=CARDINAL[g>0?'+':'-'];if(NM&&(k!='harvard'||g>0)){for(let s=a+19.2;s<z-6;s+=27)board('panel|'+NM+'|'+ds,s,x(s)-g*(k=='harvard'?.09:.05),(k=='porter'?3.18:k=='harvard'?3.44:3.36)-(k=='harvard'?.66:.80),k=='harvard'?1.80:2.18,k=='harvard'?1.32:1.60,g);
+        if(k!='harvard')for(const s of[a+17,a+72]){const l=g>0?2.75:far(s)-2.75,Yh=3.52,w=2.0,h=.453,key='plate|'+NM.toUpperCase()+'|'+(k=='porter'&&g>0?'TO ASHMONT & BRAINTREE VIA PARK':ds);b('dark').box(w+.07,h+.07,.09,at(s,l,Yh),[.5,.5,.5]);for(const e of[-1,1])b('dark').box(.03,1.0,.03,at(s,l+e*w*.42,Yh+h/2+.5),[1,1,1]);for(const f of[1,-1]){const q=at(s-f*.05,l,Yh,f>0?0:Math.PI);sg(key).quad(...[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([X,Y])=>new T.Vector3(X,Y,0).applyMatrix4(q).toArray()),[0,0,1,0,1,1,0,1])}}}
       for(let s=a+12.5,i=0;s<z-6;s+=13.5,i++){if(k=='central'){const e=XO.some(q=>q.g==g&&Math.abs(q.s-s)<q.w/2+3.4);if(e)continue;if(i%2){board('framed',s,x(s)-g*.03,2.14,4.3,1.56,g);board('mosaic',s,x(s)-g*.045,2.14,3.5,1.08,g)}else{board('framed',s,x(s)-g*.03,2.14,4.3,1.56,g);const q=(i+(g>0?0:1))%6/6;for(const w of[-.6,.6])board('poster',s+w,x(s)-g*.045,2.14,.95,1.0,g,(q+(w>0)/6)%1,(q+(w>0)/6)%1+1/6)}}else if(k=='harvard'&&g>0){const q=i%6/6;for(const w of[-.6,.6])board('poster',s+w,x(s)-g*.06,2.52,.8,.86,g,(q+(w>0)/6)%1,(q+(w>0)/6)%1+1/6)}else{const q=(i*2+(g>0?0:1))%6/6;board('poster',s,x(s)-g*.04,k=='broadway'||k=='harvard'&&g<0?2.35:2.25,.95,1.0,g,q,q+1/6);board('poster',s-1.05,x(s)-g*.04,k=='broadway'||k=='harvard'&&g<0?2.35:2.25,.95,1.0,g,(q+1/6)%1,(q+1/6)%1+1/6)}}
       yield}
     // columns
@@ -130,7 +132,7 @@ export function buildLine(track,ug,scene){
     for(const s of[a+25,z-30]){bin(s,k=='broadway'?far(s)/2:d.R-.5);if(k!='harvard'&&k!='broadway')bin(s,L(s)+.5)}
     // stairs up to the street at two places along the platform wall
     for(const e of XO)yield*wayOut({b,sg,em,tk:track},e);
-    if(k!='broadway'&&!XO.length)for(const s of[a+41,z-41])for(const g of k=='harvard'?[1]:[1,-1]){const x=(g>0?d.R:L(s))-g*(k=='harvard'?.36:.02);b('dark').box(.05,2.35,2.6,at(s,x,2.33),[.35,.34,.33]);for(const e of[-1.35,1.35])b('steel').box(.09,2.45,.09,at(s+e,x-g*.03,2.38));b('red').box(.07,.42,2.8,at(s,x-g*.03,3.72));board('EXIT',s,x-g*.075,3.72,1.4,.30,g)}
+    if(k!='broadway'&&!XO.length)for(const s of[a+41,z-41])for(const g of k=='harvard'?[1]:[1,-1]){const x=(g>0?d.R:L(s))-g*(k=='harvard'?.36:.02);b('dark').box(.05,2.35,2.6,at(s,x,2.33),[.35,.34,.33]);for(const e of[-1.35,1.35])b('steel').box(.09,2.45,.09,at(s+e,x-g*.03,2.38));b('red').box(.07,.42,2.8,at(s,x-g*.03,3.72));board('EMERGENCY EXIT',s,x-g*.075,3.72,2.3,.32,g)}
   }
   sm.set('tags',markMat());sm.set('dark0',bakedMat(new T.MeshStandardMaterial({color:0,roughness:1,envMapIntensity:0})));
   // ---- the stream

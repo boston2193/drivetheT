@@ -3,8 +3,9 @@ const KEY='drivet.holiday',Q=new URLSearchParams(location.search),SAY=['off','pa
 export const holi={mode:0,tell:[],get on(){return this.mode==1},get mine(){return this.mode==2}};
 try{const v=+localStorage.getItem(KEY);if(v==1||v==2)holi.mode=v}catch{}
 if(Q.has('holiday'))holi.mode=Q.get('holiday')=='drive'?2:1;
-const mark=()=>{for(const b of document.querySelectorAll('[data-holi]')){b.setAttribute('aria-pressed',holi.mode>0);b.textContent='Holiday train: '+SAY[holi.mode];b.title=WHY[holi.mode]+'. Press to change'}};
-mark();document.addEventListener('click',e=>{if(!e.target.closest?.('[data-holi]'))return;holi.mode=(holi.mode+1)%3;try{localStorage.setItem(KEY,holi.mode)}catch{}mark();for(const f of holi.tell)f(holi.on)});
+export const mark=()=>{for(const b of document.querySelectorAll('[data-holi]')){b.setAttribute('aria-pressed',holi.mode>0);b.textContent='Holiday train: '+SAY[holi.mode];b.title=WHY[holi.mode]+'. Press to change'}};
+export const setHoli=m=>{holi.mode=m;try{localStorage.setItem(KEY,m)}catch{}mark();for(const f of holi.tell)f(holi.on)};
+mark();document.addEventListener('click',e=>{if(e.target.closest?.('[data-holi]'))setHoli((holi.mode+1)%3)});
 // Green Line: one trolley is dressed up, and it changes places with whichever plain one is about to come your way. Both have to be out of sight for that.
 // list = trolleys of one stretch, s = where you are on it, m.rest = seconds of peace after each meeting
 export const lineUp=(m,list,s,dt,far=450)=>{const me=m.me??=list.find(t=>t.dir<0);if(!me)return null;m.rest=(m.rest||0)-dt;const d=me.s-s;if(d>-60&&d<30&&!m.met){m.met=true;m.rest=150}

@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from 'three';import{MAXU}from'./shine.js';
 // Underground lighting. Hundreds of tunnel lamps are too many for live lights, so each vertex stores the light that
 // reaches it plus its main direction (static scenery), or a whole car shares one sample (moving things).
 export const NS=12;
@@ -19,6 +19,10 @@ export function patch(m,dyn,more){
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(dyn?DYN:'vQL=aL;vQS=aD.w;vQD=(viewMatrix*vec4(aD.xyz,0.)).xyz;'));
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQL;varying vec3 vQD;varying float vQS;')
       .replace('#include <lights_fragment_begin>','float qS=vQS;\n'+BEGIN()).replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\nirradiance*=qS;radiance*=qS;\n#endif').replace('#include <lights_fragment_end>',END);
+    // Max graphics: walls, floors and steel that stay where they are show their grain up close
+    if(!dyn&&more?.name!='personShader'){s.uniforms.uMax=MAXU;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMax;float gh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float gn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+if(uMax>.5){float up=dot(normal,vec3(viewMatrix[1]));roughnessFactor*=mix(1.,.50,smoothstep(.93,.99,up)*(1.-vQS));float gl=length(vViewPosition),gk=smoothstep(16.,3.,gl);if(gk>.01){vec3 gp=cameraPosition-vViewPosition*mat3(viewMatrix);float a0=gn(gp*46.)*.6+gn(gp*131.)*.4,a1=gn(gp*46.+vec3(.35,0.,0.))*.6+gn(gp*131.+vec3(1.,0.,0.))*.4,a2=gn(gp*46.+vec3(0.,.35,0.))*.6+gn(gp*131.+vec3(0.,1.,0.))*.4,a3=gn(gp*46.+vec3(0.,0.,.35))*.6+gn(gp*131.+vec3(0.,0.,1.))*.4;normal=normalize(normal-mat3(viewMatrix)*vec3(a1-a0,a2-a0,a3-a0)*.30*gk*(1.-metalnessFactor*.6));float gs=gn(gp*3.1)*.65+gn(gp*9.)*.35;roughnessFactor=clamp(roughnessFactor*mix(1.,.55+.80*gs,gk),.05,1.);diffuseColor.rgb*=1.+(a0-.5)*.16*gk;}}`)}
     more&&more(s);
   };
   m.customProgramCacheKey=()=>'q'+(dyn?'d':'b')+(more?more.toString().length:'');return m;

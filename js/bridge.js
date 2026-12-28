@@ -1,4 +1,4 @@
-import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
+import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
 import * as T from 'three';
 import{SPECS,carGeometry}from './roadcars.js';
 import{Builder,M,rng,loft}from './geo.js';
@@ -170,6 +170,7 @@ export function buildCharles(track,mats,U){
     for(let s=SR+1.4;s<S1-1;s+=2.6)for(const l of[E+.95,E+2.95]){B.em.box(.10,.04,2.1,at(s,g*l,4.27),[1,.95,.86]);B.irn.box(.18,.05,2.2,at(s,g*l,4.31),[3,3,3])}
     for(let s=SR+2;s<S1-2;s+=6){B.wal.box(.17,3.2,.17,at(s,g*(E+2.0),2.76),[.30,.05,.045]);B.wal.box(out(s)-E-.2,.20,.13,at(s,g*(out(s)+E)/2,4.25),mar)}
     for(let s=SR+9;s<S1-14;s+=21){const l=g*(out(s)-.62);B.wal.box(.46,.07,2.3,at(s,l,1.62),[.5,.28,.14]);B.wal.box(.05,.4,2.3,at(s,l+g*.24,1.95),[.5,.28,.14]);for(const e of[-1,1])B.irn.box(.42,.44,.06,at(s+e*.9,l,1.38));B.irn.add(new T.CylinderGeometry(.28,.25,.95,18),at(s+4,l,1.64),[5,5,5])}
+    const HP=plate('CHARLES/MGH',CARDINAL[g>0?'+':'-']);for(const s of[SR+30,S1-40]){const l=g*(E+2.0),w=2.3,h=.52,p=at(s,l,3.62);B.irn.box(w+.06,h+.06,.08,p,[2,2,2]);for(const e of[-.9,.9])B.irn.box(.03,.6,.03,at(s,l+e,4.1));for(const f of[1,-1]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:HP,roughness:.4}));q.applyMatrix4(at(s,l,3.62,f>0?0:Math.PI).multiply(M(0,0,.046)));G.add(q)}}
     const sign=signTexture('CHARLES/MGH');for(let s=SR+5.5;s<S1-6;s+=10){const q=new T.Mesh(new T.PlaneGeometry(2.62,.39),new T.MeshStandardMaterial({map:sign,roughness:.4}));q.applyMatrix4(at(s,g*(out(s)-.30),2.42,(g>0?-Math.PI/2:Math.PI/2)+yo(s)));q.receiveShadow=true;G.add(q)}
     // outside: copper-green bays at the west end, dark glass curtain wall round the headhouse, clerestory above
     for(const[m,a,z,d]of[[B.cop,SR,8752,2],[B.gls,8752,S1,1.6]]){L(m,g,(s,o)=>[[o+.05,4.6],[o+.05,4.08]],a,z,d);L(m,g,(s,o)=>[[o+.05,2.80],[o+.05,-1.05]],a,z,d)}L(B.cop,g,(s,o)=>[[o+.02,2.0],[o+.02,-1.05]],S0,SR,2);
@@ -202,7 +203,7 @@ export function buildCharles(track,mats,U){
   const mt={cop:mats.copper,con:mats.concrete,pnt:mats.paint,irn:mats.iron,gra:mats.granite,em:U.platLamp,pav:mats.concrete,wal:Object.assign(new T.MeshStandardMaterial({roughness:.62,vertexColors:true}),{onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vec3(.42,.37,.30);')}}),gls:new T.MeshStandardMaterial({color:0x14282a,roughness:.07,metalness:.25,envMapIntensity:1.3,side:T.DoubleSide}),win:new T.MeshStandardMaterial({color:0x0a0e12,roughness:.08})};
   for(const k of K)if(B[k].p.length)G.add(B[k].mesh(mt[k],k!='em'));return G;
 }
-export function signTexture(t){const c=document.createElement('canvas');c.width=1024;c.height=152;const g=c.getContext('2d');g.fillStyle='#b5121b';g.fillRect(0,0,1024,152);g.fillStyle='#fff';g.font='700 92px Helvetica,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(t).width;if(w>980)g.font=`700 ${92*980/w|0}px Helvetica,Arial,sans-serif`;g.fillText(t,512,80);const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=16;return x}
+export{signTexture}from'./signs.js';
 
 // where people walk and ride on the bridge deck
 export const DECK=track=>({s0:deckStart(track)+4,s1:B1-3,walk:[12.3,15.4],lane:10.85,walkY:-.17,roadY:-.42,bays:BAYS,bayL:[15.0,17.0],towers:[B0+4,PIER(5),PIER(6)]});

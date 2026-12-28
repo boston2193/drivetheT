@@ -2,7 +2,7 @@ import * as T from 'three';
 import{blocked}from'./exits.js';import{M,rng,loft}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{grimy}from './grime.js';
-import{cv,ctex}from './train.js';
+import{cv,ctex}from './train.js';import{plate,panel,CARDINAL}from'./signs.js';
 // What makes each station itself, worked out from photos: Downtown Crossing (black ceiling, stained square tile, red posts, black signboards between the tracks),
 // South Station (bronze ceiling, tan tile, pink murals, red brick floor), Broadway (an island between two rows of thick white-tiled posts with stepped
 // maroon tops, herringbone brick, panelled walls across the tracks) and Central (cream vaults over each track, arches between them, pipes everywhere).
@@ -25,8 +25,8 @@ export function stationMats(m){if(m.sq)return m;const f1=fbm(4,6,161),f2=fbm(16,
   m.panel=grimy(std(surface((x,y)=>{const X=x*3,Y=y*3,u=X-Math.floor(X),v=Y-Math.floor(Y),d=Math.min(u,1-u,v,1-v),n=f1(x,y),lip=ss(.035,.06,d)*(1-ss(.10,.13,d)),gap=1-ss(.0,.022,d),k=(.50+.16*n)*(1-.80*gap)*(.86+.14*ss(.10,.13,d))*(1-.35*ss(.5,.75,f2(x,y)));return[lip*.55-gap*.5,k,k*.95,k*.84,.6+.2*n]},{bump:1.6})),'dust');
   // South Station's ceiling: long bronze-coloured metal panels
   m.bronze=grimy(std(surface((x,y)=>{const X=x*3,u=X-Math.floor(X),v=y*1,e=ss(0,.012,Math.min(u,1-u))*ss(0,.008,Math.min(v,1-v)),n=f1(x,y),k=(.17+.05*n)*(.35+.65*e);return[e*.2,k*1.1,k*.93,k*.80,.36+.12*n]},{bump:.5})),'dust');return m}
-const board2=(a,b,bg='#e9e7e0')=>{const[c,g]=cv(1024,232);g.fillStyle=bg;g.fillRect(0,0,1024,232);g.fillStyle='#a8121c';g.fillRect(0,0,1024,136);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f4f2ee';const fit=(t,s,w)=>{g.font=`700 ${s}px Helvetica,Arial`;const k=g.measureText(t).width;if(k>w)g.font=`700 ${s*w/k|0}px Helvetica,Arial`};fit(a,104,960);g.fillText(a,512,72);g.fillStyle='#161616';fit(b,70,960);g.fillText(b,512,188);return ctex(c)};
-export const LOOKS={'dtx+':()=>board2('DOWNTOWN CROSSING','RED LINE - ASHMONT/BRAINTREE'),'dtx-':()=>board2('DOWNTOWN CROSSING','RED LINE - ALEWIFE'),'bwy':()=>board2('BROADWAY','\u2190 INBOUND     OUTBOUND \u2192'),'bwy+':()=>board2('BROADWAY','OUTBOUND'),'bwy-':()=>board2('BROADWAY','INBOUND'),'south+':()=>board2('RED LINE','OUTBOUND  TO ASHMONT/BRAINTREE'),'south-':()=>board2('RED LINE','INBOUND  TO ALEWIFE'),
+const board2=plate;
+export const LOOKS={'dtx+':()=>board2('DOWNTOWN CROSSING','RED LINE - ASHMONT/BRAINTREE'),'dtx-':()=>board2('DOWNTOWN CROSSING','RED LINE - ALEWIFE'),'bwy':()=>board2('BROADWAY','\u2190 INBOUND     OUTBOUND \u2192'),'pdtx+':()=>panel('Downtown Crossing',CARDINAL['+']),'pdtx-':()=>panel('Downtown Crossing',CARDINAL['-']),'pso+':()=>panel('South Station','OUTBOUND  TO ASHMONT/BRAINTREE',{flip:true}),'pso-':()=>panel('South Station','INBOUND  TO ALEWIFE',{flip:true}),'pbw+':()=>panel('Broadway','OUTBOUND'),'pbw-':()=>panel('Broadway','INBOUND'),'bwy+':()=>board2('BROADWAY','OUTBOUND'),'bwy-':()=>board2('BROADWAY','INBOUND'),'south+':()=>board2('RED LINE','OUTBOUND  TO ASHMONT/BRAINTREE'),'south-':()=>board2('RED LINE','INBOUND  TO ALEWIFE'),
   // the pink pictures along South Station's walls: engines and the old station front, printed in one colour
   mural:()=>{const[c,g]=cv(1024,640),R=rng(207),G=g.createLinearGradient(0,0,0,540);G.addColorStop(0,'#e6c3b9');G.addColorStop(1,'#b9857c');g.fillStyle=G;g.fillRect(0,0,1024,640);const ink=(a,l=26)=>`hsla(4,38%,${l}%,${a})`;
     for(let i=0;i<26;i++){g.fillStyle=`hsla(8,45%,88%,${.05+.08*R()})`;g.beginPath();g.ellipse(230+i*22+R()*50,150-i*2+R()*60,50+R()*70,24+R()*36,R(),0,7);g.fill()}
@@ -50,7 +50,7 @@ const pipe=(b,track,l,y,r,a,z,col,ds=6)=>{const p=[];for(let i=0;i<=8;i++){const
 const hang=(sg,b,at,t,s,l,y,w,h)=>{b('dark').box(w+.08,h+.08,.10,at(s,l,y),[.5,.5,.5]);for(const g of[1,-1]){const q=at(s-g*.056,l,y,g>0?0:Math.PI),v=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([x,y])=>new T.Vector3(x,y,0).applyMatrix4(q).toArray());sg(typeof t=='string'?t:t[g>0?0:1]).quad(...v,[0,0,1,0,1,1,0,1])}for(const e of[-1,1])b('dark').box(.03,.9,.03,at(s,l+e*w*.42,y+h/2+.45),[1,1,1])};
 export function*own(x){const{k,a,z,d,b,sg,board,wall,at,L,far,track,r,XO=[]}=x,H=d.H,c=s=>far(s)/2;
   if(k=='dtx'){for(const g of[1,-1]){const e=s=>g>0?d.R:L(s);wall(g,1.1,H,'sq',{uv:.8,col:[.62,.60,.52]});wall(g,2.98,3.28,'red',{off:.03});wall(g,2.80,2.98,'prop',{off:.03,col:[.50,.49,.45]});wall(g,1.1,1.32,'dark',{off:.02,col:[.8,.75,.7]});yield;
-      for(let s=a+8;s<z-4;s+=10.88)board(g>0?'dtx+':'dtx-',s,e(s)-g*.05,3.04,2.15,.488,g);
+      for(let s=a+8,i=0;s<z-4;s+=10.88,i++)i%2?board(g>0?'pdtx+':'pdtx-',s,e(s)-g*.055,2.50,2.15,1.58,g):board(g>0?'dtx+':'dtx-',s,e(s)-g*.05,3.04,2.15,.488,g);
       for(let s=a+14,i=0;s<z-6;s+=10.88,i++){const q=(i*2+(g>0?0:1))%6/6;for(const w of[-.62,.62])board('poster',s+w,e(s)-g*.04,2.10,.9,.98,g,(q+(w>0)/6)%1,(q+(w>0)/6)%1+1/6)}
       // thick red posts, the low beam they carry, and the pipes that hang behind them
       const l=s=>g>0?4.15:far(s)-4.15;loft(b('ceil'),track,s=>[[l(s)+.30,H-.02],[l(s)+.30,H-.52],[l(s)-.30,H-.52],[l(s)-.30,H-.02]],a,z,2.4,{uv:.25,col:[.34,.31,.27]});
@@ -60,21 +60,21 @@ export function*own(x){const{k,a,z,d,b,sg,board,wall,at,L,far,track,r,XO=[]}=x,H
     for(let s=a+.6,n=0;s<z;s+=2.72){b('dark').box(.20,H,.24,at(s,c(s),H/2),[.62,.56,.50]);b('ceil').box(x.sep(s)+3.4,.34,.26,at(s,c(s),H-.16),[.20,.185,.16]);if(++n%10==0)yield}
     b('dark').sweep(track,[[-.13,3.62],[-.13,3.98],[.13,3.98],[.13,3.62],[-.13,3.62]],a,z,3,{lat:c,col:[.55,.5,.45]});
     for(let s=a+.6+1.36,i=0;s<z-1;s+=2.72,i++){if(i%4==0){b('dark').box(.07,.66,2.44,at(s,c(s),2.92),[.22,.22,.22]);board('dtx+',s,c(s)+.04,2.92,2.3,.52,-1);board('dtx-',s,c(s)-.04,2.92,2.3,.52,1)}else if(i%4==2){b('dark').box(.07,1.05,2.1,at(s,c(s),2.15),[.22,.22,.22]);const q=i%6/6;for(const g of[1,-1])for(const w of[-.5,.5])board('poster',s+w,c(s)-g*.04,2.15,.86,.95,g,(q+(w>0)/6)%1,(q+(w>0)/6)%1+1/6)}}yield;
-    for(const s of[a+34,z-34])for(const g of[1,-1])hang(sg,b,at,g>0?'dtx+':'dtx-',s,g>0?2.95:far(s)-2.95,3.36,2.0,.45);
+    for(const s of[a+17,a+72])for(const g of[1,-1])hang(sg,b,at,g>0?'dtx+':'dtx-',s,g>0?2.95:far(s)-2.95,3.36,2.0,.45);
     // black benches against the wall, and the terrazzo blocks
     for(let s=a+16;s<z-6;s+=21.76)for(const g of[1,-1]){if(blocked(XO,g,s+5,13))continue;const l=g>0?d.R-.42:L(s)+.42;b('dark').box(.46,.07,2.5,at(s,l,1.165+.45),[.5,.5,.5]);b('dark').box(.05,.42,2.5,at(s,l+g*.22,1.165+.72),[.5,.5,.5]);for(const e of[-1,1])b('dark').box(.4,.44,.07,at(s+e,l,1.165+.22),[.5,.5,.5]);for(const e of[8.6,9.7,10.8])b('wall').box(.46,.62,.52,at(s+e,l,1.165+.31),[1.7,1.65,1.6])}yield}
   if(k=='south'){for(const g of[1,-1]){const e=s=>g>0?d.R:L(s),F=q=>g>0?q:q.map(([l,y])=>[-l,y]).reverse(),P=f=>s=>F(f).map(([l,y])=>[g>0?l:l+far(s),y]);wall(g,1.1,H-.38,'tan',{uv:.8});wall(g,1.1,1.62,'tan',{uv:.8,off:.02,col:[.55,.38,.34]});yield;
       loft(b('bronze'),track,P([[d.R,H-.40],[5.2,H-.40],[3.9,H-.40],[2.46,H-.40]]),a,z,1.7,{uv:.33,col:[1.15,1.08,1.0]});loft(b('bronze'),track,P([[2.46,H-.40],[2.46,H-.02]]),a,z,1.7,{uv:.33});loft(b('prop'),track,P([[2.03,H-.02],[2.03,H-.40],[1.98,H-.40],[1.98,H-.02]]),a,z,3,{col:[.60,.59,.55]});yield;
-      for(let s=a+12,i=0;s<z-5;s+=11,i++){if(i%4==1){const q=(i+(g>0?0:1))%6/6;for(const w of[-.62,.62])board('poster',s+w,e(s)-g*.04,2.5,.95,1.05,g,(q+(w>0)/6)%1,(q+(w>0)/6)%1+1/6)}else board('mural',s,e(s)-g*.045,2.72,3.7,2.31,g)}
+      for(let s=a+12,i=0;s<z-5;s+=11,i++){if(i%4==1){const q=(i+(g>0?0:1))%6/6;for(const w of[-.62,.62])board('poster',s+w,e(s)-g*.04,2.5,.95,1.05,g,(q+(w>0)/6)%1,(q+(w>0)/6)%1+1/6)}else if(i%4==3)board(g>0?'pso+':'pso-',s,e(s)-g*.05,2.55,2.35,1.726,g);else board('mural',s,e(s)-g*.045,2.72,3.7,2.31,g)}
       for(let s=a+2.7;s<z;s+=5.44)b('prop').box(d.R-2.3,.004,.42,at(s,g>0?(d.R+2.3)/2:far(s)-(d.R+2.3)/2,1.170),[.30,.285,.26]);
-      for(const s of[a+30,z-38])hang(sg,b,at,g>0?'south+':'south-',s,g>0?4.35:far(s)-4.35,3.88,3.0,.52);yield}
+      for(const s of[a+14,a+71])hang(sg,b,at,g>0?'south+':'south-',s,g>0?4.35:far(s)-4.35,3.88,3.0,.52);yield}
     // the wall between the tracks: tile at the foot, a steel rail, dark openings above
     b('wall').sweep(track,[[-.17,-.2],[-.17,1.62],[.17,1.62],[.17,-.2]],a,z,2.4,{lat:c,uv:.5,col:[2.2,2.0,1.85]});b('dark').sweep(track,[[-.12,2.45],[-.12,2.86],[.12,2.86],[.12,2.45],[-.12,2.45]],a,z,3,{lat:c,col:[2.4,1.0,.8]});yield;
     for(let s=a+.6,n=0;s<z;s+=2.72){b('dark').box(.20,H-1.6,.24,at(s,c(s),(H+1.6)/2),[1.1,.95,.85]);if(n%2==0)b('ceil').box(x.sep(s)+3.9,.26,.30,at(s,c(s),H-.12),[.55,.52,.48]);if(++n%10==0)yield}
     for(const l of[-1.75,-1.62,-1.49])pipe(b('prop'),track,()=>l,H-.14,.035,a,z,[.38,.20,.13]);
     for(let s=a+16;s<z-6;s+=27)for(const g of[1,-1]){if(blocked(XO,g,s,2.6))continue;const l=g>0?d.R-.42:L(s)+.42;b('dark').box(.46,.06,2.5,at(s,l,1.165+.46),[.6,.6,.6]);b('dark').box(.04,.36,2.5,at(s,l+g*.22,1.165+.74),[.6,.6,.6]);for(const e of[-1,1])b('dark').box(.4,.44,.07,at(s+e,l,1.165+.22),[.6,.6,.6])}yield}
   if(k=='broadway'){for(const g of[1,-1]){const e=s=>g>0?d.R:L(s);wall(g,-.5,.92,'wall',{uv:.3,col:[.35,.33,.31]});wall(g,.92,3.22,'panel',{uv:.435,off:.05,u0:a});wall(g,3.22,H,'ceil',{uv:.3,col:[.42,.38,.32]});loft(b('panel'),track,s=>{const q=[[e(s),3.22],[e(s)-g*.05,3.22]];return g>0?q.reverse():q},a,z,1.7);yield;
-      for(let s=a+9,i=0;s<z-5;s+=6.9,i++){const q=(i+(g>0?0:3))%6/6;if(i%3==2)board(g>0?'bwy+':'bwy-',s,e(s)-g*.085,2.55,2.2,.5,g);else{b('dark').box(.05,1.22,1.12,at(s,e(s)-g*.075,2.12),[.35,.35,.35]);board('poster',s,e(s)-g*.105,2.12,1.0,1.1,g,q,q+1/6)}}yield;
+      for(let s=a+9,i=0;s<z-5;s+=6.9,i++){const q=(i+(g>0?0:3))%6/6;if(i%3==2)i%6==2?board(g>0?'bwy+':'bwy-',s,e(s)-g*.085,2.55,2.2,.5,g):board(g>0?'pbw+':'pbw-',s,e(s)-g*.10,2.16,2.1,1.54,g);else{b('dark').box(.05,1.32,.94,at(s,e(s)-g*.075,2.12),[.35,.35,.35]);board('poster',s,e(s)-g*.105,2.12,1.0,1.1,g,q,q+1/6)}}yield;
       // two rows of thick tiled posts, each with its stepped maroon crown and one odd coloured tile
       const l=s=>c(s)+g*1.72,TL=[[.34,.44,.36],[.05,.08,.22],[.48,.34,.08],[.40,.13,.10],[.30,.38,.40]];let n=g>0?0:2;
       for(let s=a+3;s<z-1;s+=4.53){const w=.62,X=l(s),P=(h,y,u,B,col,o=.006)=>{b(B).box(w+o*2,h,u,at(s,X,y),col);b(B).box(u,h,w+o*2,at(s,X,y),col)};b('sq').box(w,H-1.165,w,at(s,X,(H+1.165)/2),[1,1,1],.8);b('red').box(w+.03,.20,w+.03,at(s,X,H-.42),[1.1,1,1]);b('sq').box(w+.012,.32,w+.012,at(s,X,H-.16),[.55,.10,.08],.8);

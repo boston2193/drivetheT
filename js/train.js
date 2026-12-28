@@ -134,10 +134,16 @@ export function rig(track,list,U,DZ,open){
   const doorS=s=>list.flatMap((c,i)=>DZ.map(d=>s-CAR/2-i*PITCH-(i%2?-d:d)));
   return{place,relight,doors,doorS};
 }
+// where the poles stand along a car (js/interior.js puts them there): at the ends of the benches, and on the old cars two more along each long bench
+export const poleZ=(b,style)=>b.flatMap(([c,w])=>[c-w/2-.035,c+w/2+.035,...(style<2&&w>3?[c-w/6,c+w/6]:[])]).filter(z=>Math.abs(z)<8.2);
 // Riders: one to a seat, and some standing. In the car with the passenger camera nobody sits or stands on top of the viewer.
-export function ride(inner,rm,r,zs,seed,near,eye,stand,x=1.13){const free=[];for(const s of[-1,1])for(const z of zs)if(!(near&&s>0&&Math.abs(z-eye)<1.15))free.push([s,z]);for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
+export function ride(inner,rm,r,zs,seed,near,eye,stand,x=1.13,px=.91,poles=[]){const free=[];for(const s of[-1,1])for(const z of zs)if(!(near&&s>0&&Math.abs(z-eye)<1.15))free.push([s,z]);for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
   const n=Math.min(free.length,13),m=crowdMesh(n,rm,seed+1,true,near?1:.55);for(let k=0;k<n;k++)m.setMatrixAt(k,M(free[k][0]*x,1.165,free[k][1]+(r()-.5)*.05,free[k][0]*Math.PI/2+(r()-.5)*.2,0,0,.93+r()*.10));m.userData.riders='sit';const all=[m];
-  if(stand){const q=crowdMesh(stand,rm,seed+2,false,near?1:.55);q.userData.riders='stand';for(let k=0;k<stand;k++){let z,g=0;do z=-8+r()*16.5;while(near&&Math.abs(z-eye)<2.4&&g++<30);q.setMatrixAt(k,M((r()<.5?-1:1)*(.15+r()*.35),1.15,z,(r()<.5?-1:1)*(1.2+r()*.7),0,0,.92+r()*.12))}all.push(q)}
+  // most of those standing have a hand round one of the real poles; the rest trust their balance in the aisle
+  if(stand){const L=[],H=poles.flatMap(z=>[[-1,z],[1,z]]).filter(([s,z])=>!near||Math.abs(z-eye)>1.5);for(let i=H.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[H[i],H[j]]=[H[j],H[i]]}const ok=(x,z)=>L.every(q=>Math.hypot(q[0]-x,q[1]-z)>.62);let g=0;
+    for(const[s,z]of H){if(L.length>=Math.round(stand*.75))break;const a=-s*Math.PI/2+(r()-.5)*.9,c=Math.cos(a),n=Math.sin(a),k=.93+r()*.10,x=s*px-(.209*c+.378*-n)*k,w=z-(-.209*n-.378*c)*k;if(Math.abs(x)<.58&&ok(x,w))L.push([x,w,a,k])}const held=L.length;
+    while(L.length<stand&&g++<200){const z=-8+r()*16.5,x=(r()<.5?-1:1)*(.08+r()*.26);if(!(near&&Math.abs(z-eye)<2.4)&&ok(x,z)||g>190)L.push([x,z,(r()<.5?-1:1)*(1.2+r()*.7),.92+r()*.12])}
+    const q=crowdMesh(stand,rm,seed+2,false,near?1:.55,i=>i<held);q.userData.riders='stand';L.forEach((p,k)=>q.setMatrixAt(k,M(p[0],1.15,p[1],p[2],0,0,p[3])));all.push(q)}
   for(const q of all){q.castShadow=false;q.computeBoundingSphere();q.frustumCulled=true;inner.add(q)}}
 export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,seed=1}={}){
   const S=shared(),B=tx(),U=dynU(),root=new T.Group(),P=(m,o)=>patch(m,U,o),st=(o)=>P(new T.MeshStandardMaterial(o));
@@ -151,7 +157,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
   mats.stl=P(new T.MeshStandardMaterial({roughness:.35,metalness:.1,vertexColors:true,envMapIntensity:.3}),railShader);mats.stl.customProgramCacheKey=()=>'rail';
   mats.scr.color.setScalar(1.8);mats.lit.color.setScalar(1);
   mats.inn.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vColor.rgb*.42;')})(mats.inn.onBeforeCompile);mats.inn.customProgramCacheKey=()=>'inn';
-  const rm=P(new T.MeshStandardMaterial({roughness:.8,emissive:0xffffff,envMapIntensity:.1}),personShader),old=rm.onBeforeCompile;rm.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.34;')};rm.customProgramCacheKey=()=>'rider';
+  const rm=P(new T.MeshStandardMaterial({roughness:.8,emissive:0xffffff,envMapIntensity:.1}),personShader),old=rm.onBeforeCompile;rm.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.50;')};rm.customProgramCacheKey=()=>'rider';
   const list=[],r=rng(seed*31),lights=[];
   for(let i=0;i<cars;i++){
     const c=new T.Group(),q={sky:1,L:[0,0,0,0,1,0]};c.userData=q;const A=i==0,Z=i==cars-1,flip=i%2==1; // cars run in back-to-back pairs, cabs outward
@@ -164,7 +170,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     // fleet number and T roundel on each flank
     const[pc,pg]=cv(256,420);pg.clearRect(0,0,256,420);pg.fillStyle='#0c0d0e';pg.fillRect(40,8,176,72);pg.fillStyle='#f2f2ef';pg.font='700 62px Helvetica,Arial';pg.textAlign='center';pg.fillText(String(first+i),128,66);tlogo(pg,128,270,118,'#a3101b','#c9cbcd');const pm=st({map:ctex(pc),transparent:true,roughness:.4,metalness:.3});
     for(const s of[-1,1]){const e=add(new T.PlaneGeometry(.52,.853),pm,inner,false);e.position.set(s*1.562,2.56,-8.0);e.rotation.y=s*Math.PI/2;e.renderOrder=2}
-    if(riders)ride(inner,rm,r,seats(IN),seed*100+i*7,i==2,.45,8);
+    if(riders)ride(inner,rm,r,seats(IN),seed*100+i*7,i==2,.45,8,1.13,.91,poleZ(IN.benches,2));
     root.add(c);list.push(c);
   }
   const{place,relight,doors,doorS}=rig(track,list,U,DOORS,.665);
