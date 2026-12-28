@@ -93,7 +93,7 @@ export function cabin(inn,lit,card,o){
     if(st==2){endSign('evac',g,zf,0,1.26,1.84,.29);endSign('caution',g,zf,-.10,1.87,1.94,.14);endSign('exit',g,z+g*.023,.12,3.075,3.16,.23);endSign('info',g,z+g*.023,-.26,3.075,3.16,.24);
       for(const q of[-1,1]){inn.box(.62,.92,.30,M(q*1.02,1.60,z+g*.16),[.40,.375,.36]);inn.box(.64,.02,.32,M(q*1.02,2.07,z+g*.16),[.50,.50,.49]);for(let i=0;i<9;i++)inn.box(.26,.010,.006,M(q*1.06,1.62+i*.030,z+g*.312),[.60,.60,.59]);glass(q*.98,.50,2.16,2.84,.09)}
       inn.box(.10,.30,.02,M(g*-.56,2.36,z+g*.03),[.48,.48,.47]);inn.box(.09,.14,.03,M(g*-.56,2.10,z+g*.035),[.50,.03,.02])}
-    else{for(const q of[-1,1]){glass(q*.88,.56,2.04,2.80,.09);inn.box(.82,.78,.03,M(q*.90,1.55,z+g*.03),steel);inn.box(.30,.30,.012,M(q*.92,1.42,z+g*.05),steel.map(v=>v*.86));inn.box(.07,.34,.02,M(q*.50,2.28,z+g*.03),o.trim)}
+    else{for(const q of[-1,1]){/* the cab end has the stuffed-up windows of js/junk.js */g>0?glass(q*.92,.56,2.12,2.88,.02):glass(q*.88,.56,2.04,2.80,.09);inn.box(.82,.78,.03,M(q*.90,1.55,z+g*.03),steel);inn.box(.30,.30,.012,M(q*.92,1.42,z+g*.05),steel.map(v=>v*.86));inn.box(.07,.34,.02,M(q*.50,2.28,z+g*.03),o.trim)}
       endSign('pass',g,zf,0,1.80,1.90,.50);
       if(st==1){inn.box(1.7,.16,.34,M(0,y-.09,z+g*.17),wall);inn.box(1.16,.085,.03,M(0,y-.075,z+g*.345),[.02,.012,.012]);endSign('led',g,z+g*.362,0,y-.108,y-.042,.34);endSign('smoke',g,z+g*.345,0,y-.168,y-.122,.13)}else{endSign('yellow',g,z+g*.052,-.92,1.36,1.88,.31);endSign('smoke',g,z+g*.024,0,3.03,3.09,.18)}}}
 }

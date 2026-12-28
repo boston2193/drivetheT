@@ -3,6 +3,7 @@ import{Builder,M,rng}from './geo.js';
 import{patch,dynU}from './light.js';
 import{crowdMesh,personShader}from './people.js';
 import{CAR,GAP,cv,ctex,rr,tlogo,ledTexture,shared,tx,rig,ride,ring as frame,cabGlow,string}from './train.js';
+import{junkTex,junkGeometry}from './junk.js';
 import{cabin,cardMaterial,seats,fabric,railShader}from './interior.js';
 // The older Red Line cars, each modelled from photos:
 //  1500/1600 Pullman-Standard 1969 · 1700 UTDC 1987 · 1800 Bombardier 1993
@@ -92,6 +93,7 @@ function face(k,dest,num){
   A.fillStyle=k==1800?'#1b1c1e':'#121212';A.font='700 34px Helvetica,Arial';A.textAlign='center';A.fillText('0'+num,X(-1.12),Y(3.02));
   return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o)};
 }
+const JK={};
 export function makeLegacy(track,{series=1500,dest='ALEWIFE',cars=6,first=series,seed=3}={}){
   const POW={value:1},S=SPEC[series],B=body(series),X=tx(),sh=shared(),U=dynU(),root=new T.Group(),P=(m,o)=>patch(m,U,o),st=o=>P(new T.MeshStandardMaterial(o)),list=[],r=rng(seed*17);
   const mt={b:st({...(series==1800?X.brush:{}),metalness:S.met,roughness:series==1800?1:S.ro,normalScale:new T.Vector2(.35,.35),vertexColors:true}),blk:st({roughness:.55,metalness:.15,vertexColors:true}),gls:st({depthWrite:false,color:0x1a2322,roughness:.03,transparent:true,opacity:.42,side:T.DoubleSide,envMapIntensity:1.6}),
@@ -109,7 +111,7 @@ float ru=smoothstep(.50,.76,run*.72+seam*.30+.10*rn(q*2.3)),pit=smoothstep(.63,.
   const f=face(series,dest,first);mt.mask=st({map:f.map,roughnessMap:f.orm,metalnessMap:f.orm,roughness:1,metalness:1,emissiveMap:f.em,emissive:0xffffff,emissiveIntensity:1.8});
   const rm=P(new T.MeshStandardMaterial({roughness:.8,envMapIntensity:.1}),s=>{personShader(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.32*uPow;').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW});
   for(let i=0;i<cars;i++){const c=new T.Group(),inner=new T.Group(),flip=i%2==1,q=c.userData;q.flip=flip;if(flip)inner.rotation.y=Math.PI;c.add(inner);const add=(g,m,p=inner,s=true)=>{if(!g.attributes.position.count)return;const e=new T.Mesh(g,m);e.castShadow=s;e.receiveShadow=true;p.add(e);return e};
-    for(const k of['b','blk','inn','fab','stl','chr','roof'])add(B[k],mt[k]);add(sh.und,mt.und);add(sh.whl,mt.whl);add(B.lit,mt.lit,inner,false);add(B.card,cardMaterial(),inner,false);if(series==1800)add(B.scr,mt.scr,inner,false);add(B.gls,mt.gls,inner,false).renderOrder=4;add(B.mask,mt.mask);
+    for(const k of['b','blk','inn','fab','stl','chr','roof']){const e=add(B[k],mt[k]);if(e)e.name=k}add(sh.und,mt.und);add(sh.whl,mt.whl);add(B.lit,mt.lit,inner,false);if(series!=1200)add(JK.g??=junkGeometry(1,-8.45+.0445,1.15),JK.m??=new T.MeshBasicMaterial({map:junkTex('pax'),color:0x8c8a84}),inner,false);add(B.card,cardMaterial(),inner,false);if(series==1800)add(B.scr,mt.scr,inner,false);add(B.gls,mt.gls,inner,false).renderOrder=4;add(B.mask,mt.mask);
     add(B.head,i==0?mt.head:mt.off,inner,false);add(B.tail,i==cars-1&&flip?mt.tailOn:mt.redOff,inner,false);
     q.leaves={};for(const s of[-1,1])q.leaves[s]=[0,1].map(k=>{const g=new T.Group();inner.add(g);B.leaves[s][k].forEach((x,j)=>{const m=add(x,[mt.b,mt.blk,mt.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g});
     const[pc,pg]=cv(256,420);pg.font='700 60px Helvetica,Arial';pg.textAlign='center';pg.fillStyle='#141414';pg.fillText('0'+(first+i),128,60);const pt=ctex(pc),pm=st({map:pt,transparent:true,roughness:.4}),[lc,lg]=cv(256,256);tlogo(lg,128,128,120,'#111',series==1800?'#c9ccce':'#f0eee6');const lm=st({map:ctex(lc),transparent:true,roughness:.4});

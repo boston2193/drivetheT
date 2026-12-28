@@ -1,7 +1,7 @@
 import{rocker,dish,cap,mushroom,TILT,along}from'./green/cablit.js';import{glassFog}from'./fog.js';import * as T from 'three';
 import{RoundedBoxGeometry}from 'three/addons/geometries/RoundedBoxGeometry.js';
 import{Builder,M}from './geo.js';
-import{surface,fbm}from './textures.js';
+import{surface,fbm}from './textures.js';import{cabRoom}from './cabroom.js';
 // Operator's cabs: the 1900s with their touch screens, and the three older fleets with dials, push buttons and the ladder.
 // Everything in `hot` can be clicked: {o: object, id: action, tip: label}. Local space: x right, y up from the cab floor, -z is forward; front wall at z=0.
 const rrect=(x0,x1,y0,y1,r,P=T.Shape)=>{const s=new P();s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);s.quadraticCurveTo(x1,y0,x1,y0+r);s.lineTo(x1,y1-r);s.quadraticCurveTo(x1,y1,x1-r,y1);s.lineTo(x0+r,y1);s.quadraticCurveTo(x0,y1,x0,y1-r);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);return s};
@@ -10,7 +10,7 @@ export const TIP={horn:'Horn',bell:'Door chime',wiper:'Wiper',lights:'Headlights
 const WHITE=0xeceadf,TALK=0x7d3fc0,FIX=0xe8720c,PLAIN=0x4b5054;
 export const COL={auto:0x1668ff,doors:0x08a89c,doorL:0x12a03c,doorR:0x12a03c,close:0xd01414,eb:0xd01414,horn:0xf2c60f,pa:TALK,radio:TALK,bell:TALK,ack:FIX,reset:FIX,lights:WHITE,cab:WHITE,wiper:WHITE,defog:WHITE,dim:WHITE,sand:PLAIN,test:PLAIN,heat:WHITE,buzz:TALK,gripe:FIX,brk:0x101112};
 const hue=(id,o={})=>!id?new T.MeshStandardMaterial({color:0x0c0d0e,roughness:.5,envMapIntensity:1.25}):new T.MeshStandardMaterial({color:COL[id],emissive:COL[id],emissiveIntensity:COL[id]==WHITE||COL[id]==PLAIN?0:.2,roughness:.36,envMapIntensity:1.25,...o});
-const WALL={1900:0x77797a,1800:0x8b9093,1700:0x98a09f,1500:0x98a09f};
+const WALL={1900:0x95999b,1800:0x8b9093,1700:0x98a09f,1500:0x98a09f};
 export function buildCab(kind=1900){
   const old=kind!=1900,hot=[],H=(o,id,px=0,py=-.006,pz=0)=>{if(id)hot.push({o,id,tip:TIP[id],p0:o.position.clone(),d:[px,py,pz]});return o};
   const G=new T.Group(),grain=fbm(48,3,6),g2=fbm(6,4,9),env=1.25;
@@ -30,8 +30,7 @@ export function buildCab(kind=1900){
   // right side wall with the side window
   const sw=rrect(0,2.6,0,2.45,.02);sw.holes.push(rrect(.36,1.34,.98,1.88,.09,T.Path));add(new T.ExtrudeGeometry(sw,{depth:.06,bevelEnabled:false,curveSegments:10}),wall,1.5,0,0,-Math.PI/2,0,0).position.set(1.56,0,0);
   {const s=rrect(.33,1.37,.95,1.91,.12);s.holes.push(rrect(.372,1.328,.992,1.868,.08,T.Path));add(new T.ExtrudeGeometry(s,{depth:.08,bevelSize:.008,bevelThickness:.008,curveSegments:12}),gask,1.565,0,0,-Math.PI/2)}
-  box(.03,.05,1.02,alu,1.49,1.43,.85);
-  add(new T.ExtrudeGeometry(sw,{depth:.06,bevelEnabled:false,curveSegments:10}),wall,-1.50,0,0,-Math.PI/2);{const q=rrect(.33,1.37,.95,1.91,.12);q.holes.push(rrect(.372,1.328,.992,1.868,.08,T.Path));add(new T.ExtrudeGeometry(q,{depth:.08,bevelSize:.008,bevelThickness:.008,curveSegments:12}),gask,-1.485,0,0,-Math.PI/2)}box(.03,.05,1.02,alu,-1.49,1.43,.85);
+  add(new T.ExtrudeGeometry(sw,{depth:.06,bevelEnabled:false,curveSegments:10}),wall,-1.50,0,0,-Math.PI/2);{const q=rrect(.33,1.37,.95,1.91,.12);q.holes.push(rrect(.372,1.328,.992,1.868,.08,T.Path));add(new T.ExtrudeGeometry(q,{depth:.08,bevelSize:.008,bevelThickness:.008,curveSegments:12}),gask,-1.485,0,0,-Math.PI/2)}
   // door controls: a raised flat box on the ledge under each side window, buttons facing up, so they can be worked while looking out
   const dl=[],doorBtn={},ledge=kind==1900?desk:mat(kind==1800?0x55595c:0x14171a);for(const q of[1,-1]){const X=q*1.345,Z=1.17,top=.982,at=(u,v)=>[X+q*u,Z+q*v];
     box(.40,.10,.40,ledge,X,.86,1.18,0,0,0,.02);box(.42,.8,.38,wall,q*1.35,.42,1.18);box(.285,.074,.325,mat(0x3a3e41,{roughness:.5}),X,.941,Z,0,0,0,.014);box(.262,.008,.300,alu,X,.978,Z,0,0,0,.003);
@@ -40,7 +39,7 @@ export function buildCab(kind=1900){
     {const[x,z]=at(-.085,-.075);cyl(.019,.021,.012,chrome,x,top+.005,z);box(.034,.022,.006,alu,x,top+.020,z,.5,0,0,.002)}
     for(const[v,c]of[[-.075,0x35ff55],[.075,0xffa020]]){const m=new T.MeshStandardMaterial({color:new T.Color(c).multiplyScalar(.15),emissive:c,emissiveIntensity:0,roughness:.3}),[x,z]=at(.092,v);cyl(.015,.015,.006,chrome,x,top+.002,z);const e=add(new T.SphereGeometry(.0105,18,12),m,x,top+.004,z);e.scale.y=.7;dl.push(m)}
     for(const[u,v]of[[.115,-.135],[.115,.135],[-.115,-.135],[-.115,.135]]){const[x,z]=at(u,v);cyl(.005,.005,.004,chrome,x,top+.001,z,0,0,0,10)}
-    const c=document.createElement('canvas');c.width=600;c.height=524;const g=c.getContext('2d');g.textAlign='center';g.fillStyle='#17191b';const px=v=>300+v*2000,py=u=>262-u*2000;g.lineWidth=3;g.strokeStyle='#17191b';g.strokeRect(20,20,560,484);for(const[t,v,u,f]of[['CLOSED',-.075,.062,24],['OPEN',.075,.062,24],['OPEN',-.075,-.052,30],['CLOSE',.075,-.052,30],['KEY',-.075,-.117,22],['CHIME',.075,-.117,22],['DOORS',0,.012,26]]){g.font=`700 ${f}px Helvetica,Arial`;g.fillText(t,px(v),py(u))}
+    const c=document.createElement('canvas');c.width=600;c.height=524;const g=c.getContext('2d');g.textAlign='center';g.fillStyle='#17191b';const px=v=>300+v*2000,py=u=>262-u*2000;g.lineWidth=3;g.strokeStyle='#17191b';g.strokeRect(20,20,560,484);for(const[t,v,u,f]of[['CLOSED',-.075,.062,24],['OPEN',.075,.062,24],['OPEN',-.075,-.046,25],['CLOSE',.075,-.046,25],['KEY',-.075,-.117,22],['CHIME',.075,-.117,22],['DOORS',0,.012,26]]){g.font=`700 ${f}px Helvetica,Arial`;g.fillText(t,px(v),py(u))}
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(.30,.262),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6}));m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,q),new T.Vector3(q,0,0),new T.Vector3(0,1,0)));m.position.set(X,top+.0008,Z);m.receiveShadow=true;G.add(m)}
   // the operator's gloved right hand: the origin is the tip of the index finger, the arm runs back into the cab
   const hand=new T.Group();{const glove=mat(0x26282c,{roughness:.7}),cloth=mat(0x18203a,{roughness:.95}),up=new T.Vector3(0,1,0),A=new T.Vector3(),B2=new T.Vector3(),seg=(m,a,b,r0,r1)=>{A.set(...a);B2.set(...b);const l=A.distanceTo(B2),q=new T.Mesh(new T.CylinderGeometry(r1,r0,l,16,1),m);q.position.copy(A).lerp(B2,.5);q.quaternion.setFromUnitVectors(up,B2.clone().sub(A).normalize());hand.add(q);for(const[p,r]of[[a,r0],[b,r1]]){const s=new T.Mesh(new T.SphereGeometry(r,16,12),m);s.position.set(...p);hand.add(s)}},chain=(m,P)=>{for(let i=0;i<P.length-1;i++)seg(m,P[i].slice(0,3),P[i+1].slice(0,3),P[i][3],P[i+1][3])};
@@ -54,8 +53,9 @@ export function buildCab(kind=1900){
     for(const z of[.50,.86])cyl(.019,.019,2.1,alu,-1.405,1.17,z,0,0,0,14);for(let y=.32;y<2.1;y+=.29)cyl(.013,.013,.36,alu,-1.405,y,.68,0,Math.PI/2,0,12);for(const y of[.55,1.93])for(const z of[.50,.86]){box(.09,.03,.05,chrome,-1.455,y,z);box(.055,.05,.055,black,-1.405,y,z)}
   }{
     box(.78,.56,.10,mat(WALL[kind],{roughness:.5}),-.90,.62,.05);for(let r=0;r<3;r++)for(let c=0;c<9;c++){box(.034,.09,.02,black,-1.21+c*.077,.79-r*.16,.105,0,0,0,.004);box(.014,.03,.02,mat(r==1&&c==4?0xb01212:0xd8d6cc),-1.21+c*.077,.80-r*.16,.120,0,-.3,0,.003)}cyl(.055,.055,.34,new T.MeshStandardMaterial({color:0xb01010,roughness:.35}),-1.40,.20,.22);cyl(.018,.03,.07,black,-1.40,.40,.22)}
-  const ceil=new T.Mesh(new T.BoxGeometry(3.1,.06,2.7),mat(0x6a6b6a));ceil.position.set(0,2.46,1.3);ceil.castShadow=ceil.receiveShadow=true;G.add(ceil);const back=new T.Mesh(new T.BoxGeometry(3.1,2.5,.05),wall);back.position.set(0,1.22,2.62);back.castShadow=true;G.add(back);
+  const ceil=new T.Mesh(new T.BoxGeometry(3.1,.06,2.7),mat(0x6a6b6a));ceil.position.set(0,2.4655,1.3);ceil.castShadow=ceil.receiveShadow=true;G.add(ceil);const back=new T.Mesh(new T.BoxGeometry(3.1,2.5,.05),wall);back.position.set(0,1.22,2.6235);back.castShadow=true;G.add(back);
   const fl=new T.Mesh(new T.BoxGeometry(3.1,.05,2.7),mat(0x17181a));fl.position.set(0,-.02,1.3);fl.receiveShadow=true;G.add(fl);
+  const room=cabRoom(G,kind,tx,env);
   // sun visor, header panel, wiper
   box(.94,.2,.03,black,.77,2.03,.09,0,.35);box(1.1,.24,.16,dark,.77,2.31,.09);for(let i=0;i<5;i++)cyl(.012,.012,.012,i==1?new T.MeshStandardMaterial({color:0x0c3a12,emissive:0x35ff55,emissiveIntensity:1.2}):black,.45+i*.07,2.3,.175,0,1.57);
   const wiper=new T.Group();wiper.position.set(1.215,1.0,-.12);G.add(wiper);{const a=new T.Mesh(new T.BoxGeometry(.016,.62,.012),black),b=new T.Mesh(new T.BoxGeometry(.022,.62,.014),gask);a.position.set(.012,.30,0);b.position.set(-.006,.52,.006);wiper.add(a,b)}
@@ -88,27 +88,28 @@ export function buildCab(kind=1900){
   if(!old){
   // ---- console: raised back housing with three displays, sloped tan button desk, right-hand ledge
   box(1.36,.80,.42,dark,.79,.40,.24);// pedestal
-  box(1.32,.30,.12,dark,.78,.985,.155,0,-.30,0,.02);          // display housing
-  box(1.36,.05,.10,dark,.78,1.135,.075,0,0,0,.02);
-  box(.98,.045,.36,desk,.63,.875,.40,0,.20,0,.012);box(1.02,.05,.06,black,.63,.832,.585,0,.2,0,.02);
-  box(.40,.10,.76,desk,1.345,.86,.61,0,0,0,.02);box(.42,.8,.76,wall,1.35,.42,.61);
+  box(1.15,.30,.12,dark,.695,.985,.155,0,-.30,0,.02);          // display housing
+  box(1.17,.05,.10,dark,.695,1.135,.075,0,0,0,.02);
+  // the button desk lies below the screens and in front of them, the ledge starts beside it, and the gauge pillar has its own foot: nothing runs through anything else
+  box(1.01,.045,.36,desk,.640,.815,.427,0,.20,0,.012);box(1.012,.05,.06,black,.638,.772,.612,0,.2,0,.02);
+  box(.40,.10,.68,desk,1.345,.86,.638,0,0,0,.02);box(.272,.10,.262,desk,1.409,.86,.172,0,0,0,.012);box(.42,.8,.76,wall,1.35,.42,.61);
   const scr=(w,h,x,y,z,pw,ph,ry=0)=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;const fr=new T.Group();fr.position.set(x,y,z);fr.rotation.set(-.30,ry,0,'YXZ');const b=new T.Mesh(new RoundedBoxGeometry(w+.045,h+.045,.03,3,.01),black),s=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({color:0x050505,emissiveMap:t,emissive:0xffffff,emissiveIntensity:1.0,roughness:.18,envMapIntensity:.5}));s.position.z=.0158;b.castShadow=b.receiveShadow=true;fr.add(b,s);G.add(fr);return{o:s,c,g:c.getContext('2d'),t,m:s.material}};
   const tod=scr(.30,.215,.70,1.0,.232,720,516),spd=scr(.27,.215,1.09,1.0,.232,648,516),rad=scr(.17,.06,.335,1.055,.215,408,144);
-  for(let i=0;i<8;i++){box(.02,.014,.01,alu,.51,.92+i*.024,.246,0,-.3);box(.02,.014,.01,alu,.89,.92+i*.024,.246,0,-.3)}
-  for(let r=0;r<3;r++)for(let c=0;c<4;c++)H(box(.03,.02,.012,mat(0x4a4f54),.275+c*.04,.995-r*.034,.238+r*.011,0,-.3,0,.004),'radio',0,0,-.003);
+  const face=y=>.2185-(y-.985)*.309;for(let i=0;i<8;i++)for(const x of[.508,.898])box(.018,.013,.010,alu,x,.92+i*.023,face(.92+i*.023)+.002,0,-.3,0,.003);
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++)H(box(.03,.02,.012,mat(0x4a4f54),.275+c*.04,.975-r*.031,face(.975-r*.031)+.003,0,-.3,0,.004),'radio',0,0,-.003);
   // buttons on the desk, set into its slope
-  const D=(x,t)=>{const z=.235+t*.33,y=.9-.0+(-Math.sin(.2)*(t-.5)*.33)+.004;return[x,y,z]};
+  const D=(x,t)=>{const z=.262+t*.33,y=.84+(-Math.sin(.2)*(t-.5)*.33)+.004;return[x,y,z]};
   const mush=(x,t,id,r=.021,h=.024)=>{const[a,b,z]=D(x,t);cyl(r*1.5,r*1.5,.006,black,a,b+.002,z,0,.2);cyl(r*1.28,r*1.36,.009,chrome,a,b+.004,z,0,.2);return H(add(mushroom(r*1.06,h),hue(id),a,b+h/2,z,0,.2),id,0,-.008)};
   const sq=(x,t,id)=>{const[a,b,z]=D(x,t);box(.040,.010,.040,black,a,b+.002,z,0,.2,0,.003);return H(add(dish(.031,.018,.031),hue(id),a,b+.011,z,0,.2),id,0,-.0095,-.0019)};
   const knob=(x,t,id)=>{const[a,b,z]=D(x,t);H(cyl(.02,.024,.02,hue(id),a,b+.01,z,.5,.2),id,0,-.002);const p=box(.006,.012,.036,black,a,b+.026,z,0,.2,0,.002);p.rotation.order='XYZ';hot[hot.length-1].how='turn';hot[hot.length-1].arm=p};
   mush(.20,.24,'horn');mush(.20,.52,'reset');mush(.20,.80,'buzz');
   for(let i=0;i<8;i++){sq(.30+i*.055,.16,['auto','lights','cab','wiper','defog','dim','sand','test'][i]);sq(.30+i*.055,.40,['pa','radio','bell','ack','reset','heat','doors','gripe'][i])}
   for(let i=0;i<4;i++)knob(.32+i*.085,.72,['cab','wiper','defog','dim'][i]);mush(.72,.72,'pa',.018);[[.80,'bell'],[.88,'radio'],[.98,'horn']].forEach(([x,id])=>mush(x,.72,id,.018));
-  const lab=document.createElement('canvas');lab.width=1024;lab.height=360;{const g=lab.getContext('2d');g.fillStyle='#24211c';g.font='700 14px Helvetica,Arial';g.textAlign='center';const X=x=>(x-.15)/.96*1024;['AUTO','LIGHTS','CAB LT','WIPER','DEFOG','DIM','SAND','TEST'].forEach((t,i)=>g.fillText(t,X(.30+i*.055),94));['P.A.','RADIO','CHIME','ACK','RESET','HEAT','AUTO DR','GRIPE'].forEach((t,i)=>g.fillText(t,X(.30+i*.055),179));['HORN','RESET','BUZZ'].forEach((t,i)=>g.fillText(t,X(.20),135+i*98));['CAB LT','WIPER','DEFOG','DIM'].forEach((t,i)=>g.fillText(t,X(.32+i*.085),303));[['P.A.',.72],['CHIME',.80],['RADIO',.88],['HORN',.98]].forEach(([t,x])=>g.fillText(t,X(x),303));g.strokeStyle='#5d5445';g.lineWidth=2;g.strokeRect(126,24,480,162);g.strokeRect(126,206,520,120)}
-  const lt=new T.CanvasTexture(lab);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=16;const lm=new T.Mesh(new T.PlaneGeometry(.96,.34),new T.MeshStandardMaterial({map:lt,transparent:true,roughness:.8,envMapIntensity:env}));lm.position.set(.63,.901,.40);lm.rotation.x=-Math.PI/2+.2;lm.receiveShadow=true;G.add(lm);
+  const lab=document.createElement('canvas');lab.width=1024;lab.height=360;{const g=lab.getContext('2d');g.fillStyle='#24211c';g.font='700 14px Helvetica,Arial';g.textAlign='center';const X=x=>(x-.15)/.96*1024;['AUTO','LIGHTS','CAB LT','WIPER','DEFOG','DIM','SAND','TEST'].forEach((t,i)=>g.fillText(t,X(.30+i*.055),94));['P.A.','RADIO','CHIME','ACK','RESET','HEAT','AUTO DR','GRIPE'].forEach((t,i)=>g.fillText(t,X(.30+i*.055),179));['HORN','RESET','BUZZ'].forEach((t,i)=>g.fillText(t,X(.20),135+i*98));['CAB LT','WIPER','DEFOG','DIM'].forEach((t,i)=>g.fillText(t,X(.32+i*.085),303));[['P.A.',.72],['CHIME',.80],['RADIO',.88],['HORN',.98]].forEach(([t,x])=>g.fillText(t,X(x),303));g.strokeStyle='#5d5445';g.lineWidth=2;g.strokeRect(126,24,480,162);g.strokeRect(126,206,384,120)}
+  const lt=new T.CanvasTexture(lab);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=16;const lm=new T.Mesh(new T.PlaneGeometry(.96,.34),new T.MeshStandardMaterial({map:lt,transparent:true,roughness:.8,envMapIntensity:env}));lm.position.set(.63,.841,.427);lm.rotation.x=-Math.PI/2+.2;lm.receiveShadow=true;G.add(lm);
   tee();
   // gooseneck microphone, handset with coiled cord
-  const curve=new T.CatmullRomCurve3([[.24,.92,.30],[.235,1.12,.27],[.27,1.24,.30],[.36,1.265,.36]].map(q=>new T.Vector3(...q)));add(new T.TubeGeometry(curve,30,.0065,8),black);add(new T.SphereGeometry(.017,16,12),gask,.37,1.262,.365);
+  const curve=new T.CatmullRomCurve3([[.152,.86,.277],[.146,1.08,.252],[.180,1.225,.268],[.270,1.262,.325]].map(q=>new T.Vector3(...q)));add(new T.TubeGeometry(curve,30,.0065,8),black);add(new T.SphereGeometry(.017,16,12),gask,.280,1.260,.331);
   screens.push(tod,spd,rad);draw=()=>{
     {const{g,c,t}=tod;g.fillStyle='#07131f';g.fillRect(0,0,720,516);g.fillStyle='#0f2a42';g.fillRect(0,0,720,64);g.fillStyle='#dfeaf3';g.font='600 30px Helvetica,Arial';g.textAlign='left';g.fillText('TRAIN '+state.train+'   RED LINE SB',22,42);g.textAlign='right';g.fillText(state.time,698,42);g.textAlign='left';g.fillStyle='#8fb3cf';g.font='500 24px Helvetica,Arial';g.fillText('NEXT STATION',24,112);g.fillStyle='#fff';g.font='700 50px Helvetica,Arial';g.fillText(state.next,22,164);g.fillStyle='#8fb3cf';g.font='500 24px Helvetica,Arial';g.textAlign='right';g.fillText('DISTANCE',696,112);g.fillStyle='#ffd23c';g.font='700 50px Helvetica,Arial';g.fillText(state.dist+' ft',696,164);g.textAlign='left';
       for(let i=0;i<6;i++){const x=24+i*113;g.fillStyle='#15395a';g.beginPath();g.roundRect(x,204,104,86,i==0?[22,6,6,6]:6);g.fill();g.fillStyle='#d9e6ef';g.font='600 22px Helvetica,Arial';g.fillText(String(1904+i),x+26,236);for(let k=0;k<4;k++){g.fillStyle='#29c25a';g.fillRect(x+10+k*23,254,16,22)}}
@@ -185,5 +186,5 @@ export function buildCab(kind=1900){
   const paint1=draw;draw=()=>{paint1();const on=state.on||{};for(const[id,m]of lit)m.emissiveIntensity=on[id]||state.test?(id=='auto'||id=='doors'?2.6:1.5):id=='auto'?.35:id=='doors'?.15:0;autoL.emissiveIntensity=on.auto||state.test?1.9:0};
   // each frame: what is switched on stays over (rockers), turned (knobs) or pushed in (buttons); everything else springs back
   const STAY=new Set(['auto','lights','cab','wiper','defog','dim','heat','doors','eb']),ease=t=>t*t*(3-2*t),move=dt=>{const on=state.on||{};for(const h of hot){const dn=h.t>0;if(dn)h.t-=dt;const to=STAY.has(h.id)?h.how||h.id=='eb'?+!!on[h.id]:dn?1:on[h.id]?.8:0:dn||on[h.id]&&h.id!='ack'?1:0;if(!along(h,to,dt))continue;const k=ease(h.k);if(h.how=='rock')h.o.rotation.x=h.rx+TILT*(1-2*k);else if(h.how=='turn')h.arm.rotation.y=.75-1.5*k;else h.o.position.set(h.p0.x+h.d[0]*k,h.p0.y+h.d[1]*k,h.p0.z+h.d[2]*k)}};move(0);
-  let light;G.traverse(o=>{if(o.isPointLight)light=o});draw();const fog=glassFog([[-1.5,.9,-.12],[1.5,.9,-.12],[1.5,2.5,-.12],[-1.5,2.5,-.12]]);G.add(fog.mesh);return{group:G,kind,light,state,fog,draw,eye:new T.Vector3(.72,1.53,1.02),screens,lever,drum:pale,hot,move,wiper,reach,doorBtn};
+  let light;G.traverse(o=>{if(o.isPointLight)light=o});draw();const fog=glassFog([[-1.5,.9,-.12],[1.5,.9,-.12],[1.5,2.5,-.12],[-1.5,2.5,-.12]]);G.add(fog.mesh);return{group:G,kind,light,lens:room.lens,seat:room.seat,state,fog,draw,eye:new T.Vector3(.72,1.53,1.02),screens,lever,drum:pale,hot,move,wiper,reach,doorBtn};
 }
