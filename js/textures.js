@@ -8,8 +8,8 @@ function lattice(per,seed){const r=rng(seed),a=new Float32Array(per*per);for(let
 export function fbm(per,oct,seed,gain=.5){const L=[];for(let o=0;o<oct;o++)L.push(lattice(per<<o,seed+o*17));
   return(x,y)=>{let s=0,a=1,t=0;for(const l of L){s+=l(x,y)*a;t+=a;a*=gain}return s/t}}
 function cells(per,seed){const r=rng(seed),p=[];for(let i=0;i<per*per;i++)p.push([r(),r(),r()]);const m=q=>((q%per)+per)%per;
-  return(x,y)=>{const X=x*per,Y=y*per,i=Math.floor(X),j=Math.floor(Y);let a=9,b=9,id=0;
-    for(let q=-1;q<2;q++)for(let w=-1;w<2;w++){const c=p[m(j+w)*per+m(i+q)],d=Math.hypot(i+q+c[0]-X,j+w+c[1]-Y);if(d<a){b=a;a=d;id=c[2]}else if(d<b)b=d}return[a,b,id]}}
+  return(x,y)=>{const X=x*per,Y=y*per,i=Math.floor(X),j=Math.floor(Y);let a=9,b=9,id=0,dx=0,dy=0;
+    for(let q=-1;q<2;q++)for(let w=-1;w<2;w++){const c=p[m(j+w)*per+m(i+q)],d=Math.hypot(i+q+c[0]-X,j+w+c[1]-Y);if(d<a){b=a;a=d;id=c[2];dx=X-(i+q+c[0]);dy=Y-(j+w+c[1])}else if(d<b)b=d}return[a,b,id,dx,dy]}}
 export function surface(fn,{size=SZ,bump=2,srgb=true}={}){if(PHONE)size>>=1;
   const H=new Float32Array(size*size),C=new Uint8Array(size*size*4),R=new Uint8Array(size*size*4),N=new Uint8Array(size*size*4);
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){const k=j*size+i,[h,r,g,b,ro,me=0]=fn((i+.5)/size,(j+.5)/size);H[k]=h;
@@ -31,7 +31,10 @@ export function makeMaterials(){
     concrete:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),s=ss(.5,.75,f3(x,y*.35)),k=(.44+.16*n+.05*g)*(1-.25*s);return[n*.25+g*.05,k*1.02,k*.98,k*.91,.88]},{bump:.4})),
     asphalt:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.075+.05*n+.045*g*g;return[g*.12+c*.05,k,k*.99,k*.97,.86-.12*n]},{bump:1.4})),
     paving:std(surface((x,y)=>{const[e,id]=pv(x,y),n=f1(x,y),g=f4(x,y),k=mix(.24,.42+.1*id+.12*n+.05*g,e);return[e*.2+g*.04,k*1.03,k*.98,k*.88,.85]},{bump:1.2})),
-    ballast:std(surface((x,y)=>{const[a,b,id]=st(x,y),[a2,b2,i2]=st2(x,y),h=ss(0,.35,b-a),n=f1(x,y),k=(.13+.2*id)*(.35+.75*h)*(.7+.6*n);return[h*(.5+.5*id)+.2*ss(0,.3,b2-a2),k*1.12,k*.98,k*.8,.93]},{bump:3})),
+    // crushed stone: every one its own colour, tilted its own way, small ones wedged between
+    ballast:std(surface((x,y)=>{const[a,b,id,dx,dy]=st(x,y),[a2,b2,i2,ex,ey]=st2(x,y),q=k=>((Math.sin(id*k)*4375.5)%1+1)%1,p=k=>((Math.sin(i2*k)*4375.5)%1+1)%1,e=ss(.02,.16,b-a),e2=ss(.03,.22,b2-a2),n=f1(x,y),g=f4(x,y),big=id>.30?1:0;
+      const H=big*e*(.55+.45*id+(q(91)-.5)*1.3*dx+(q(57)-.5)*1.3*dy),h2=e2*(.10+.32*i2+(p(33)-.5)*.6*ex+(p(77)-.5)*.6*ey),up=H>h2,k=up?(.10+.24*q(13))*(.72+.5*g)*(.45+.55*e):(.05+.15*p(19))*(.7+.5*g)*(.3+.7*e2),w=up?q(29):p(41);
+      return[Math.max(H,h2)+g*.10,k*(1.0+.28*w)*(.8+.4*n),k*(.97+.06*w)*(.8+.4*n),k*(.92-.22*w)*(.8+.4*n),.93]},{bump:2.2})),
     wood:std(surface((x,y)=>{const g=f2(x*.12%1,y),h=f4(x*.25%1,y),c=ss(.62,.7,f2(x*.06,y*1)),k=(.1+.12*g+.05*h)*(1-.5*c);return[g*.4-c*.4+h*.1,k*1.15,k*.92,k*.7,.9]},{bump:1.6})),
     grass:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.55+.6*g*c+.4*n;return[g*.4,.17*k,.24*k,.07*k,1]},{bump:2})),
     ground:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),k=.22+.12*n+.04*g;return[g*.1,k,k*.98,k*.92,.92]},{bump:.8})),

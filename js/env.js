@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{Contact}from'./contact.js';import * as T from 'three';
 import{Sky}from 'three/addons/objects/Sky.js';
 import{EffectComposer}from 'three/addons/postprocessing/EffectComposer.js';
 import{RenderPass}from 'three/addons/postprocessing/RenderPass.js';
@@ -48,8 +48,8 @@ const Grade={uniforms:{tDiffuse:{value:null},t:{value:0},vig:{value:.32},grain:{
  vec2 q=(u-.5)*vec2(1.,.85);c*=1.-vig*smoothstep(.25,.95,dot(q,q)*2.6);c+=(h(u+fract(t))-.5)*grain;gl_FragColor=vec4(c,1.);}`};
 const Clamp={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(m>5.?c*(5.+min(m-5.,400.)*.012)/m:c,1.);}'};
 export class Post{
-  constructor(r,scene,cam,glass){this.glass=glass;const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});this.c=new EffectComposer(r,rt);this.rp=new RenderPass(scene,cam);this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.22,.55,1.6);this.grade=new ShaderPass(Grade);
-    for(const p of[this.rp,...(glass?[glass]:[]),new ShaderPass(Clamp),this.bloom,new OutputPass(),this.grade])this.c.addPass(p)}
+  constructor(r,scene,cam,glass){this.glass=glass;const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});this.c=new EffectComposer(r,rt);/* depth is kept, for the contact shadows */for(const t of[this.c.renderTarget1,this.c.renderTarget2])t.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);this.ao=new Contact();this.rp=new RenderPass(scene,cam);this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.22,.55,1.6);this.grade=new ShaderPass(Grade);
+    for(const p of[this.rp,this.ao,...(glass?[glass]:[]),new ShaderPass(Clamp),this.bloom,new OutputPass(),this.grade])this.c.addPass(p)}
   size(w,h,pr){this.c.setPixelRatio(pr);this.c.setSize(w,h)}
-  render(cam,time){this.rp.camera=cam;this.grade.uniforms.t.value=time%1;this.c.render()}
+  render(cam,time){this.rp.camera=this.ao.cam=cam;this.grade.uniforms.t.value=time%1;this.c.render()}
 }

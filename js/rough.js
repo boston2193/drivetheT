@@ -1,3 +1,4 @@
+import{strict}from'./realism.js';
 // Bad track, on purpose (the user: "random track geometry issues like a shoot up then back down on older trains, right before harvard northbound"; "random ones throughout underground").
 // A spot is a place in the rails; every car meets it as it gets there. Shapes are written over metres past the spot, so they are smooth at any speed, and they fade out as the train slows.
 //   hop  shoots up, drops, bounces · dip  falls into a hole and out of it · kick  a knock sideways · sway  rolls from side to side · chat  a row of small bumps
@@ -23,9 +24,9 @@ export class Rough{
   // bangs that a wheel passes between s0 and s1
   hits(s0,s1,f){for(const p of this.spots){if(p.s>s1||p.s+SPAN<s0)continue;HITS[p.k].forEach(([d,g],i)=>{const h=p.s+d;if(s0<h&&s1>=h)f(g*p.g,h,p,i)})}}
 }
-export const amp=(kind,v)=>(SPRINGS[kind]??.5)*Math.min(1.15,Math.max(0,Math.abs(v)-.4)/11)*calm();
+export const amp=(kind,v)=>(SPRINGS[kind]??.5)*Math.min(1.15,Math.max(0,Math.abs(v)-.4)/11)*calm()*(strict()?.38:1);
 // The Type 8 never stops moving: it rolls, wags and bounces all the way, more the faster it goes (the user: "t8s should sway a lot and bounce more"). t seconds, s place, adds to out
-export function wallow(t,s,v,out,k=1){const g=Math.min(1.2,Math.max(0,Math.abs(v)-.5)/11)*k*calm(),q=s*.06,w=.75+.25*Math.sin(t*.37+q);
+export function wallow(t,s,v,out,k=1){const g=Math.min(1.2,Math.max(0,Math.abs(v)-.5)/11)*k*calm()*(strict()?.45:1),q=s*.06,w=.75+.25*Math.sin(t*.37+q);
   out[2]+=g*w*(.021*Math.sin(t*4.1-q)+.008*Math.sin(t*6.7+1-q));out[1]+=g*w*(.032*Math.sin(t*4.1+.7-q));out[0]+=g*(.020*Math.sin(t*9.6-q*3)*(.6+.4*Math.sin(t*.9))+.012*Math.sin(t*5.3-q));return out}
 // the bang of each spot that throws you about the most
 export const worst=(p,n)=>n==(p.k=='dip'||p.k=='kick'?0:1);

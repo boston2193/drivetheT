@@ -1,5 +1,6 @@
 // Loading remarks. Every load shuffles the whole pile and shows the first few.
-export const JOKES=[
+import{real}from'./realism.js';
+const ALL=[
 // the user's own
 'Setting off the fire alarms at Kendall for no reason...','Turning up the PA volume on the old Red Line cars again...','Shutting down the Green Line (again)...','Breaking a signal at Harvard at rush hour...','Disabling a train at Porter...','Sending 3 Ashmont trains to a platform of Braintree riders...','Setting the Orange Line on fire...','Carving more flat spots into the Red Line wheels...',
 // delays and service
@@ -22,6 +23,7 @@ export const JOKES=[
 // the office
 'Forming a committee about the delay...','Delaying the committee...','Scheduling the weekend shutdown for your weekend...','Extending the 9 day shutdown to 10, for fun...','Commissioning a study on why trains should move...','Connecting the Red and Blue Lines, check back in 2090...','Writing "we hear you" and closing the ticket...','Calling it a pilot program...','Putting the good train on the day you drive...'
 ];
+export const JOKES=real.on?['Charging the brakes...','Checking the doors...','Setting the destination signs...','Testing the headlights...','Lining the signals...']:ALL;
 
 // How long a remark stays up. Every load draws its own pace, from brisk to leisurely, and no two remarks wait the same.
 const pace=250+Math.random()**1.4*750;

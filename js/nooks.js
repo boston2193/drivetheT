@@ -1,11 +1,13 @@
 import*as T from'three';
 import{M,rng,loft}from'./geo.js';
-import{bakedMat}from'./light.js';
+import{bakedMat}from'./light.js';import{grimy}from'./grime.js';
 import{cv,ctex}from'./train.js';
 // What people leave on tunnel walls: the person-sized cutouts that track workers step into when a train comes, and the marks inspectors make round leaks and cracks. No graffiti: the user says there is none.
 export const NOOK={w:.46,d:.62,top:2.02};
 // cutouts for one side, one every 10.8 m, always halfway between two cable brackets (every 3.6 m from a+2), the two sides out of step; skip = things already on the wall
 export const nookAt=(a,z,g,skip=[])=>{const o=[];for(let s=a+2+3.6*(g>0?1.5:.5);s<z-1.6;s+=3.6*3)if(!skip.some(q=>Math.abs(q-s)<1.5))o.push(s);return o};
+// the dark bays between them: every 3.6 m on the far wall, now and then on the lamp side
+export const baysAt=(a,z,g,keep,skip=[])=>{const o=[...keep];for(let i=0,s=a+3.8;s<z-1.4;s+=3.6,i++){const h=((Math.sin(s*12.9+g)*4375.5)%1+1)%1;if(h>(g>0?.34:.80)||s<a+1.2||skip.some(q=>Math.abs(q-s)<1.5)||keep.some(q=>Math.abs(q-s)<1.2))continue;o.push(s)}return o.sort((p,q)=>p-q)};
 export const cases=(a,z,first,step)=>{const o=[];for(let s=first;s<z;s+=step)o.push(s);return o};
 // the stretches of a wall between a and z: [from, to, cutout or null]
 const runs=(a,z,L,m)=>{const o=[];let at=a;for(const s of L.slice().sort((p,q)=>p-q)){if(s-m>at)o.push([at,s-m,null]);o.push([Math.max(at,s-m),Math.min(z,s+m),s]);at=s+m}if(z>at)o.push([at,z,null]);return o};
@@ -20,7 +22,7 @@ export function*cutWall(b,track,sec,a,z,ds,o,N,y0={}){
     yield}
 }
 // the white frame painted round each one, so it can be found in a hurry
-export function frames(b,track,edge,N,y0={}){const{w,top}=NOOK;for(const g of[1,-1])for(const s of N[g]){const Y=y0[g]??-.02,l=t=>edge(t,g)-g*.014,q=(s0,s1,a,c)=>{const[p,r]=g>0?[s1,s0]:[s0,s1];b.quad(track.point(p,l(p),a),track.point(r,l(r),a),track.point(r,l(r),c),track.point(p,l(p),c),[0,0,.1,0,.1,.3,0,.3],[1.0,.98,.92])};q(s-w-.10,s-w,Y,top+.10);q(s+w,s+w+.10,Y,top+.10);q(s-w,s+w,top,top+.10)}}
+export function frames(b,track,edge,N,y0={}){const{w,top}=NOOK;for(const g of[1,-1])for(const s of N[g]){const Y=y0[g]??-.02,l=t=>edge(t,g)-g*.014,q=(s0,s1,a,c)=>{const[p,r]=g>0?[s1,s0]:[s0,s1];b.quad(track.point(p,l(p),a),track.point(r,l(r),a),track.point(r,l(r),c),track.point(p,l(p),c),[0,0,.1,0,.1,.3,0,.3],[.46,.44,.38])};q(s-w-.10,s-w,Y,top+.10);q(s+w,s+w+.10,Y,top+.10);q(s-w,s+w,top,top+.10)}}
 // a cable along the wall that climbs over the cutouts. i = which cable, so they stay apart
 export function cable(b,track,edge,g,a,z,ds,{y,q,col,off=.1,i=0,sag=()=>0},L){for(const[p,r,s]of runs(a,z,L,.66)){const Y=s==null?t=>y-sag(t):()=>NOOK.top+.17+i*.052;
     loft(b,track,t=>{const x=edge(t,g)-g*off,P=[];for(let k=0;k<=5;k++){const v=-k/5*6.283;P.push([x+Math.cos(v)*q,Y(t)+Math.sin(v)*q])}return P},p,r,s==null?ds:1.4,{col,smooth:true});
@@ -41,7 +43,7 @@ let sheet2=null;const marks=()=>{if(sheet2)return sheet2;const[c,g]=cv(2048,1536
     ()=>{txt('CORE 3',256,120,72,WH);g.fillStyle='#0c0b0a';g.beginPath();g.arc(256,235,44,0,7);g.fill();ring(256,235,56,56,6,WH)},()=>{txt('X',256,190,230,OR)},()=>{crack(420,40,-300,280,10);txt('WATCH',180,110,76,YE);txt('SINCE 1911',210,185,48,YE)},()=>{const P=crack(80,210,350,10,12);ports(P,WH);txt('INJ. 12',256,110,74,BL);txt('DO OVER',256,310,60,PK);wet(280,230,160,150)}];
   D.forEach((f,i)=>{const X=i%4*512,Y=(i>>2)*384;g.save();g.beginPath();g.rect(X+4,Y+4,504,376);g.clip();g.translate(X,Y);f();g.restore()});
   g.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){g.globalAlpha=.25+r()*.6;g.beginPath();g.arc(r()*2048,r()*1536,.6+r()*r()*4,0,7);g.fill()}g.globalCompositeOperation='source-over';g.globalAlpha=1;return sheet2=ctex(c)};
-export const markMat=()=>bakedMat(new T.MeshStandardMaterial({map:marks(),transparent:true,depthWrite:false,roughness:.75,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-2}));
+export const markMat=()=>grimy(new T.MeshStandardMaterial({map:marks(),transparent:true,depthWrite:false,roughness:.75,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-2}),'mark');
 // ---- white tile from 1897, where it has not come off yet: eight ragged patches of 3.4 x 1.7 m
 export const oldTileMat=()=>{const[c,g]=cv(2048,2048),r=rng(1897),tw=46,th=23;for(let k=0;k<8;k++){const X=k%2*1024,Y=(k>>1)*512,p=[0,1,2,3,4].map(()=>r()*6.28),nx=22,ny=22,F=(u,v)=>.62-1.15*Math.pow(Math.abs(u-.5)*2,3)-.95*Math.pow(Math.abs(v-.5)*2,3)+.30*Math.sin(u*9+p[0])*Math.sin(v*6+p[1])+.24*Math.sin(u*17+p[2]+v*5)+.16*Math.sin(v*21+p[3]+u*8);
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=X+6+i*tw+(j%2)*tw/2-tw*.25,y=Y+3+j*th,f=F((i+.5)/nx,(j+.5)/ny)+(r()-.5)*.26;if(x+tw>X+1020||x<X+3)continue;

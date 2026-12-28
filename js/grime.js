@@ -1,5 +1,5 @@
-import * as T from 'three';
-import{patch}from './light.js';
+import{strict}from'./realism.js';import * as T from 'three';
+import{patch}from './light.js';import{TU,TUBEHEAD,TUBELIGHT}from'./tubes.js';
 import{M,rng}from './geo.js';
 import{W,NOISE,STREAK,FRAG,SPLASH,quads,mk}from './rain.js';
 // A hundred years of water and brake dust. LEAKS says where water gets in; the walls, floors, stalactites and falling water all follow it.
@@ -20,7 +20,7 @@ let stain;{const d=new Float32Array(NT*4),r=rng(91),putIn=(d,s,c,k,w)=>{for(let 
   const b=new Uint8Array(d.length);U.leak.value=new T.DataTexture(b,NT,1);U.leak.value.wrapS=T.RepeatWrapping;U.leak.value.minFilter=U.leak.value.magFilter=T.LinearFilter;
   // stains and puddles under the cracks: deep where one runs this ride, faint where it is only dripping
   stain=()=>{const e=d.slice();for(const q of POURS){const k=q.on?Math.min(1,q.k):.4;putIn(e,q.s,2,k,1.5);putIn(e,q.s,3,k,q.on?5:2);putIn(e,q.s,0,.75*k,1.3);putIn(e,q.s,1,.6*k,1.2)}for(let i=0;i<b.length;i++)b[i]=e[i]*255;U.leak.value.needsUpdate=true}}
-function shuffle(){const a=[...POURS].sort(()=>Math.random()-.5);POURS.forEach(q=>q.on=false);for(const q of a.slice(0,3))q.on=true;stain()}
+function shuffle(){const a=[...POURS].sort(()=>Math.random()-.5);POURS.forEach(q=>q.on=false);for(const q of a.slice(0,strict()?0:3))q.on=true;stain()}
 shuffle();
 // g = metres along the line, metres right of the centre between the tracks, height over the rails
 const HEAD=`varying vec3 vG;uniform sampler2D leak;uniform float gt,rainy;uniform vec4 trn;${NOISE}
@@ -28,10 +28,24 @@ vec3 GN;`;
 const PRE=`GN=inverseTransformDirection(normalize(vNormal)*faceDirection,viewMatrix);vec4 K=texture2D(leak,vec2((vG.x-${S0}.)/${S1-S0}.,.5));float nt=smoothstep(9590.,9592.,vG.x)*smoothstep(9730.,9728.,vG.x);K=min(K*(1.+.25*rainy),vec4(1.))*mix(1.,.35,nt);float sd=vG.y>0.?K.r:K.g,far=length(vViewPosition),v=vG.z*.8-abs(vG.y)*.35,q0=rn(vec2(vG.x*.33,v*.7+vG.y*.2)),q1=rn(vec2(vG.x*1.9,v*1.6+7.)),up=smoothstep(.75,.97,GN.y),dn=smoothstep(.35,.85,-GN.y),sid=1.-max(up,dn);vec3 C=diffuseColor.rgb;`;
 const KIND={
   // concrete: soot, dark runs, rusty runs, white lime where water dried, and a shining wet film where it still runs
-  wall:`float r1=rn(vec2(vG.x*4.3,v*.45)),r2=rn(vec2(vG.x*13.,v*.8+3.)),run=r1*.62+r2*.38;C*=.66+.80*q0*(.55+.9*q1);C*=1.-.58*smoothstep(.50,.74,run);C*=mix(1.,.62,smoothstep(2.9,4.4,vG.z)*(.5+q1));C=mix(C,vec3(.060,.040,.026)*(.6+q1),(1.-smoothstep(.2,1.7,vG.z))*.60*(.4+q0));
+  wall:`vec2 wp=vec2(vG.x,vMapUv.y*5.);float bg=rn(wp*.21+3.),md=rn(wp*.83+5.),fi=rn(wp*3.9),mi=rn(wp*15.),fade=1.-smoothstep(16.,55.,far);float r1=rn(vec2(vG.x*3.1,vG.z*.33)),r2=rn(vec2(vG.x*10.5,vG.z*.62+3.)),run=mix(md*.55+fi*.45,r1*.62+r2*.38,sid);
+    // golden where the lamps have baked it, violet-grey where they have not, and never the same from one bay to the next
+    float bay=rh(vec2(floor(vG.x/2.5),sign(vG.y)*3.));C*=mix(vec3(.84,.80,.86),vec3(1.30,1.04,.68),smoothstep(.28,.72,bg*.55+md*.30+bay*.15));C*=(.50+1.05*md*(.55+.9*fi))*(.80+.40*bay);
+    C*=1.-.66*smoothstep(.50,.72,run)*mix(.75,1.,sid);C=mix(C,C*vec3(.40,.37,.37),dn*smoothstep(.25,.75,bg*.6+fi*.4)*.8);C=mix(C,vec3(.040,.028,.019)*(.5+fi),(1.-smoothstep(.0,1.5,vG.z))*.72*(.35+md)*sid);
+    float near_=smoothstep(1.2,5.5,far);
+    // skin that has let go: rough and pebbly underneath, a pale broken edge round it
+    float sp=bg*.30+md*.42+fi*.20+mi*.08,hole=smoothstep(.615-.02*(1.-near_),.640+.03*(1.-near_),sp),lip=smoothstep(.585,.615,sp)*(1.-hole);vec2 pc=(wp+vec2(md,fi)*.12)*mat2(.8,.6,-.6,.8)*21.,pi_=floor(pc);vec3 ph_=rh3(pi_);vec2 pd_=fract(pc)-.5-.45*(ph_.xy-.5);float peb=(1.-smoothstep(.10+.25*ph_.z,.24+.30*ph_.z,length(pd_*vec2(1.,.8+.5*ph_.x))))*step(.25,ph_.y);peb*=mix(.25,1.,near_);C=mix(C,vec3(.110,.086,.062)*(.45+.55*ph_.z*peb+.8*mi*fi),hole*.85);C=mix(C,C*1.55+vec3(.035,.030,.022),lip*.7*mix(.35,1.,near_));
+    // smears of newer cement and old lime, thickest near joints
+    float jn=1.-smoothstep(.0,.55,abs(fract(vG.x/2.5)-.5)*2.5-.95+.5*md),sm=smoothstep(.56,.86,rn(vec2(wp.x*.9,wp.y*mix(1.1,.34,sid))+40.)*.55+rn(wp*vec2(3.7,mix(3.,1.1,sid))+9.)*.30+.22*jn*fi)*(1.-hole);C=mix(C,vec3(.36,.31,.21)*(.45+.6*mi+.4*fi),sm*.75);
     float L=max(sd*sid,K.b*max(dn,.45)),e=L*(1.15+.35*q0)-r1*.42-r2*.22,wetm=smoothstep(.10,.34,e),lime=smoothstep(-.06,.10,e)*(1.-smoothstep(.12,.42,e)*.75)*smoothstep(.36,.62,rn(vec2(vG.x*8.,v*.7+20.))*.6+q1*.5),ru=smoothstep(.0,.3,e+.05)*smoothstep(.50,.72,rn(vec2(vG.x*3.1+40.,v*.35)));
-    C=mix(C,vec3(.20,.080,.026)*(.6+.8*r2),ru*.72);C=mix(C,vec3(.46,.44,.385)*(.55+.6*r2),lime*.80);C*=mix(1.,.40,wetm*(1.-.45*lime));C=mix(C,vec3(.020,.030,.013),wetm*(1.-smoothstep(.2,1.4,vG.z))*.5);
-    vec2 fq=vec2(vG.x*15.,v*1.9+gt*1.1);float fl=rn(fq)-rn(fq+vec2(.5,0.));normal=normalize(mix(normal,normalize(vNormal)*faceDirection,.8*wetm)+(viewMatrix*vec4(fl*GN.z,.0,-fl*GN.x,0.)).xyz*.30*wetm*(1.-smoothstep(14.,40.,far)));roughnessFactor=mix(roughnessFactor,.55,wetm);`,
+    ru=max(ru,sid*.8*smoothstep(.70,.80,rn(vec2(vG.x*1.7+70.,vG.z*.22)))*smoothstep(.35,.6,r2));
+    C=mix(C,vec3(.21,.075,.022)*(.6+.8*r2),ru*.72);C=mix(C,vec3(.50,.46,.36)*(.55+.6*r2),lime*.80);C*=mix(1.,.40,wetm*(1.-.45*lime));C=mix(C,vec3(.020,.030,.013),wetm*(1.-smoothstep(.2,1.4,vG.z))*.5);
+    normal=relief(normal,(-hole*(.022-.007*peb*ph_.z-.008*fi)+lip*.004+fi*.010+mi*.0035*(1.+2.*hole)+sm*.003)*fade*mix(.22,1.,near_));
+    vec2 fq=vec2(vG.x*15.,v*1.9+gt*1.1);float fl=rn(fq)-rn(fq+vec2(.5,0.));normal=normalize(mix(normal,normalize(vNormal)*faceDirection,.8*wetm)+(viewMatrix*vec4(fl*GN.z,.0,-fl*GN.x,0.)).xyz*.30*wetm*(1.-smoothstep(14.,40.,far)));roughnessFactor=mix(mix(.86,.62,md),.42,wetm);`,
+  // painted marks and running rails: no extra dirt, only the light
+  mark:``,rail:`C=vec3(.52,.50,.47)*(.7+.35*q1);roughnessFactor=.26+.2*q1;metalnessFactor=.9;`,
+  // the board over the third rail: once pale, now brake dust, grease and boot marks
+  cover:`float a=rn(vec2(vG.x*.9,vG.y*9.)),b2=rn(vec2(vG.x*5.,vG.y*30.)),jt=1.-smoothstep(.0,.012,abs(fract(vG.x/3.05)-.5)*3.05);C=mix(vec3(.060,.050,.040),vec3(.150,.128,.098),smoothstep(.25,.9,a*.45+b2*.55))*(.7+.5*q1);C*=1.-.8*jt;normal=relief(normal,b2*.004);roughnessFactor=.8;`,
   // station tiles: some gone, some replaced with ones that never matched, grey film, brown runs
   tile:`vec2 t=vMapUv*vec2(7.,14.);float row=floor(t.y),id=rh(vec2(floor(t.x+mod(row,2.)*.5),row));vec2 tu=vec2(fract(t.x+mod(row,2.)*.5),fract(t.y));float r1=rn(vec2(vG.x*4.3,v*.5)),r2=rn(vec2(vG.x*15.,v*.9+3.)),L=sd,e=L*1.25-r1*.45-r2*.25,wetm=smoothstep(.12,.36,e);
     C*=mix(vec3(1.),vec3(.80,.74,.62),.25+.6*q0);C*=.72+.42*q1;C*=1.-.30*smoothstep(.54,.76,r1*.6+r2*.4);C*=mix(vec3(1.),vec3(.52,.47,.40),(1.-smoothstep(1.15,2.0,vG.z))*(.35+.6*q1));C*=id>.955?vec3(.80,.86,.74):vec3(1.);
@@ -44,15 +58,16 @@ const KIND={
   floor:`float a=rn(vG.xy*.8)*.55+rn(vG.xy*3.7)*.45;C*=.55+.72*a;vec2 gc=vG.xy*3.1,gi=floor(gc);vec3 gh=rh3(gi);float gd=length(fract(gc)-.2-.6*gh.xy);C*=1.-.62*step(gh.z,.34)*(1.-smoothstep(.045,.075,gd+.02*q1))*(1.-smoothstep(9.,22.,far));
     float pd=smoothstep(.46,.60,K.a*.72+a*.42-.10)*up;C*=mix(1.,.45,pd);roughnessFactor=mix(roughnessFactor,.07,pd);normal=normalize(mix(normal,(viewMatrix*vec4(ripple(),0.)).xyz,pd));`,
   // track bed: oily black between the rails, rust-brown dust, puddles below the leaks
-  bed:`float a=rn(vG.xy*vec2(.7,1.1))*.6+rn(vG.xy*3.1)*.4;C*=.55+.60*a;C=mix(C,C*vec3(.46,.38,.32),.6*up*smoothstep(.35,.7,rn(vec2(vG.x*.21,vG.y*1.4))));float pd=smoothstep(.48,.62,K.a*.80+a*.42-.10)*up*(1.-smoothstep(-.09,-.05,vG.z));C*=mix(1.,.62,smoothstep(.2,.6,K.a));C=mix(C,vec3(.014,.013,.011),pd*.86);roughnessFactor=mix(mix(roughnessFactor,.45,smoothstep(.2,.6,K.a)*.8),.06,pd);normal=normalize(mix(normal,(viewMatrix*vec4(ripple(),0.)).xyz,pd));`,
+  bed:`float a=rn(vG.xy*vec2(.7,1.1))*.6+rn(vG.xy*3.1)*.4;C*=.50+.75*a;float rs=smoothstep(.40,.72,rn(vG.xy*vec2(.33,.9)+11.)*.55+rn(vG.xy*2.3)*.45);C=mix(C,C*vec3(1.45,.98,.60)+vec3(.007,.003,.001),rs*.55);C=mix(C,C*vec3(.42,.36,.31),.62*up*smoothstep(.35,.7,rn(vec2(vG.x*.21,vG.y*1.4))));float pd=smoothstep(.48,.62,K.a*.80+a*.42-.10)*up*(1.-smoothstep(-.09,-.05,vG.z));C*=mix(1.,.62,smoothstep(.2,.6,K.a));C=mix(C,vec3(.014,.013,.011),pd*.86);roughnessFactor=mix(mix(roughnessFactor,.45,smoothstep(.2,.6,K.a)*.8),.06,pd);normal=normalize(mix(normal,(viewMatrix*vec4(ripple(),0.)).xyz,pd));`,
   // steel, pipes, cables, painted posts: dust lies on top, rust creeps up from the feet
-  dust:`C*=.60+.55*q1;C=mix(C,vec3(.105,.088,.070)*(.7+.6*q1),up*.80);float ru=smoothstep(.42,.70,q1*.55+rn(vec2(vG.x*9.,vG.z*2.+vG.y*9.))*.45+max(sd,K.b)*.35+(1.-smoothstep(1.1,2.1,vG.z))*.10);C=mix(C,vec3(.150,.062,.024)*(.6+.8*q1),ru*.60);roughnessFactor=mix(roughnessFactor,.85,max(up,ru)*.7);`,
+  dust:`C*=.60+.55*q1;C=mix(C,vec3(.105,.088,.070)*(.7+.6*q1),up*.80);float ru=smoothstep(.42,.70,q1*.55+rn(vec2(vG.x*9.,vG.z*2.+vG.y*9.))*.45+max(sd,K.b)*.35+(1.-smoothstep(1.1,2.1,vG.z))*.10);C=mix(C,vec3(.150,.062,.024)*(.6+.8*q1),ru*.60);roughnessFactor=mix(roughnessFactor,.85,max(up,ru)*.7);roughnessFactor=mix(max(roughnessFactor,.42),.95,smoothstep(5.,18.,far));`,
   lime:`C*=.62+.6*rn(vec2(vG.x*30.+vG.y*30.,vG.z*9.));C=mix(C,vec3(.20,.105,.045),.5*smoothstep(.5,.8,q1));`};
 // square tiles laid in straight rows: small ones, and the big ones at South Station
 KIND.sq=KIND.tile.replace('vec2(7.,14.)','vec2(8.,8.)').replaceAll('mod(row,2.)*.5','0.').replace('ed.x*2.','ed.x');KIND.sq4=KIND.sq.replace('vec2(8.,8.)','vec2(4.,4.)').replace('.006+.16*','.002+.05*');
 const RIP=`vec3 ripple(){vec2 r=vec2(0.);float ds=length(vViewPosition);if(ds<30.)for(int k=0;k<2;k++){vec2 q=vG.xy*(2.4+float(k)*1.3)+float(k)*7.3,i=floor(q);float w=gt*1.3+rh(i+3.7);vec3 h=rh3(i+floor(w));vec2 d=fract(q)-(.3+.4*h.xy);float a=fract(w),l=length(d),e=l-a*.42;r+=d/(l+1e-3)*sin(e*62.)*exp(-e*e*190.)*(1.-a);}return vec3(r.x*.30,1.,r.y*.30);}`;
-export function grimy(m,kind){const more=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aG;varying vec3 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+HEAD+RIP).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+const REL=`vec3 relief(vec3 n,float h){vec3 p=-vViewPosition,sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(dt)*n-g);}`;
+export function grimy(m,kind){const more=s=>{Object.assign(s.uniforms,U,TU);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aG;varying vec3 vG;varying vec3 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;vWp=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('reflectedLight.indirectDiffuse+=vQL*.2*dc;','reflectedLight.indirectDiffuse+=vQL*.2*dc;'+TUBELIGHT);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+HEAD+TUBEHEAD+RIP+REL).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 #ifdef PLAIN
 {vec4 K=texture2D(leak,vec2((vG.x-${S0}.)/${S1-S0}.,.5));float n=smoothstep(9590.,9592.,vG.x)*smoothstep(9730.,9728.,vG.x);diffuseColor.rgb*=mix(mix(vec3(.72,.70,.67),vec3(.36,.31,.25),clamp(max(vG.y>0.?K.r:K.g,K.b)*.9,0.,1.)),vec3(.95),n*.7);}
 #else

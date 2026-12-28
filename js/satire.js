@@ -56,3 +56,9 @@ export const DESK={pa:['Next stop: the red light just before the next stop.','Pl
 export const MANUAL=['Driving help is back. It brakes for limits, signals and stations again','Full manual. Nothing brakes for limits, signals or stations but you'];
 const ACKS=['Acknowledged. Nothing else has changed','Alarm silenced. The speed is still the speed','Acknowledged. That is one word for it','Noted. By you, and by nobody else','Alarm off. The curve has not been informed'];let ackN=Math.floor(Math.random()*ACKS.length);
 export const pickAck=()=>ACKS[ackN=(ackN+1)%ACKS.length];
+
+// Realism mode: what the countdown signs say, and the report card without the jokes
+export const COUNT_REAL=[['Ashmont      2 min','Braintree    6 min',9],['Ashmont      1 min','Braintree    5 min',9],['Ashmont        ARR','Braintree    4 min',7],['Ashmont      9 min','Braintree    3 min',9],['Ashmont      8 min','Braintree    2 min',9],['Ashmont      7 min','Braintree    1 min',9],['Ashmont      6 min','Braintree      ARR',7]];
+export const reportReal=(D,pa)=>{const S=D.log.filter(q=>!q.miss),f=S.length?S.reduce((n,q)=>n+Math.abs(q.err),0)/S.length:0;return[['Stations served',`${S.length}${D.missed?`, ${D.missed} passed without stopping`:''}`],['Average distance from the marker',S.length?`${Math.round(f)} ft`:'none'],['Time over the limit',`${Math.round(D.overT)} s`],['Emergency brakes for speed',String(D.trips||0)],['Hard stops',String(D.harsh)],['Stations announced',`${pa.done} of ${pa.due}`]]};
+// Realism mode: the same boards, just doing their job
+export const COUNT_G_REAL=[['B Boston Coll  2 min','C Cleveland    5 min',8],['B Boston Coll  1 min','C Cleveland    4 min',8],['C Cleveland    4 min','D Riverside    7 min',8],['D Riverside    3 min','E Heath St     6 min',8],['E Heath St     2 min','B Boston Coll  5 min',8]];

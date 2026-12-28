@@ -5,7 +5,7 @@ import{surface,fbm}from './textures.js';
 import{buildTrack,signTexture}from './bridge.js';
 import{PORTAL_W,PORTAL_E,BRIDGE1}from './track.js';
 import{ledTexture,tlogo,cv,ctex}from './train.js';
-import{cutWall,cable,frames,nookAt,cases,tags,markMat}from './nooks.js';
+import{cutWall,cable,frames,nookAt,baysAt,cases,tags,markMat}from './nooks.js';import{clutter,fixture,haloMesh}from'./clutter.js';import{pack}from'./tubes.js';
 import{stationMats,history}from './stationlooks.js';import{grimy,survey,tubeMat,stalactites,leaks,LEAKS}from './grime.js';
 // Kendall/MIT -> portal, and Beacon Hill portal -> Park Street. s = metres along the line.
 export const START=7290,END=9790,HALF=68;
@@ -52,14 +52,16 @@ export function tunnelMats(){const f1=fbm(4,6,61),f2=fbm(16,5,62),g4=fbm(64,3,63
   const tile=(c,j,rows,cols,ro=.28)=>surface((x,y)=>{const r=Math.floor(y*rows),u=x*cols+(r%2)*.5,U=u-Math.floor(u),W=y*rows-r,e=ss(.0,.05,Math.min(Math.min(U,1-U)*rows/cols*1.6,Math.min(W,1-W))),n=f1(x,y),k=((Math.sin(r*91.7+Math.floor(u)%cols*37.3)*43758.5)%1+1)%1,q=(.86+.14*n)*(.94+.1*k);return[e*.4,...[0,1,2].map(i=>(j[i]+(c[i]-j[i])*e)*q),ro+(1-e)*.5+.12*n]},{bump:.7});
   const std=(s,o={})=>new T.MeshStandardMaterial({...s,roughness:1,metalness:0,vertexColors:true,...o});
   const dr=aniso(22,2,4,71),wh=aniso(16,1,4,72),ru=aniso(12,1,5,73);
-  const m={wall:std(surface((x,y)=>{const n=f1(x,y),g=g4(x,y),b=y*24,i=Math.floor(b),f=b-i,bl=ss(0,.09,Math.min(f,1-f)),id=((Math.sin(i*37.7)*4375.5)%1+1)%1,jx=x*2%1,jd=Math.min(jx,1-jx)*2.5,jl=ss(.0,.022,jd),wet=ss(.5,.72,dr(x,y)),e=ss(.62,.80,wh(x,y))*ss(.35,.65,n),r=ss(.60,.76,ru(x,y))*ss(.9,.0,jd);
-      let k=(.145+.10*n+.03*g)*(.9+.16*id)*(.82+.18*bl)*(.45+.55*jl)*(1-.55*wet);k+=e*.13;return[bl*.05+jl*.12+n*.05+g*.03,k*(1.02+.5*r),k*(.98-.05*r),k*(.90-.35*r),.95-.22*wet]},{bump:.8,size:1024})),
+  const gr=aniso(5,190,3,81),pit=(()=>{const r=rng(88),P=[];for(let i=0;i<900;i++)P.push([r(),r(),.0009+.0026*r()*r()]);const g=new Map(),K=40;P.forEach(p=>{for(const a of[-1,0,1])for(const b of[-1,0,1]){const k=((Math.floor(p[0]*K)+a+K)%K)+','+((Math.floor(p[1]*K)+b+K)%K);(g.get(k)||g.set(k,[]).get(k)).push(p)}});return(x,y)=>{let d=1;for(const p of g.get(Math.floor(x*K)%K+','+Math.floor(y*K)%K)||[]){const X=Math.abs(p[0]-x),Y=Math.abs(p[1]-y);d=Math.min(d,Math.hypot(Math.min(X,1-X),Math.min(Y,1-Y))/p[2])}return d}})();
+  const m={wall:std(surface((x,y)=>{const n=f1(x,y),g=g4(x,y),b=y*28,i=Math.floor(b),f=b-i,h1=((Math.sin(i*37.7)*4375.5)%1+1)%1,xs=(x*2+h1*.0)%1,jd=Math.min(xs,1-xs)*2.5,bx=x*2+(h1>.5?.5:0),bj=Math.abs(bx-Math.round(bx))*2.5,fin=Math.exp(-(((f<.5?f:1-f)/.05)**2)),grain=gr(x,y),pt=pit(x,y),pk=ss(1.15,.75,pt),gv=ss(.020,.006,jd),bt=ss(.010,.003,bj)*.5,tx=(x*8+.5)%1-.5,ti=Math.floor(y*28/5),ty=(y*28/5)%1-.5,th=ss(.034,.026,Math.hypot(tx*.625,ty*.893));
+      let k=(.150+.115*n+.045*g)*(.84+.32*h1)*(.86+.28*grain)*(1-.45*fin*(.4+n))*(1-.72*gv)*(1-.6*pk)*(1-.35*bt)*(1-.6*th);
+      return[h1*.030+fin*.040*(.4+n)+grain*.030+g*.018+n*.05-gv*.10-pk*.05-bt*.02-th*.07,k*1.05,k*.97,k*.86,.9]},{bump:.8,size:1024})),
     beam:std(surface((x,y)=>{const n=f1(x,y),g=g4(x,y),r=ss(.44,.58,f2(x,y)),k=.10+.07*n+.02*g;return[r*.12+g*.04,k*(1+.55*r),k*(1.02-.18*r),k*(.98-.5*r),.72+.2*r]},{bump:.8})),
     ceil:std(surface((x,y)=>{const n=f1(x,y),g=g4(x,y),k=.34+.12*n+.04*g;return[n*.2+g*.06,k,k*.97,k*.9,.95]},{bump:.6})),white:std(tile([.84,.84,.80],[.50,.48,.44],14,7)),
     floor:std(tile([.30,.17,.12],[.12,.10,.09],8,4,.42)),gray:std(tile([.34,.32,.30],[.14,.13,.12],4,4,.45)),red:new T.MeshStandardMaterial({color:0xa80f18,roughness:.32,vertexColors:true}),dark:new T.MeshStandardMaterial({color:0x2a2826,roughness:.7,metalness:.2,vertexColors:true}),steel:new T.MeshStandardMaterial({color:0xa9adb0,roughness:.35,metalness:.8,vertexColors:true})};
   m.prop=new T.MeshStandardMaterial({roughness:.5,vertexColors:true});m.lime=new T.MeshStandardMaterial({color:0x9c927c,roughness:.34,vertexColors:true});const KD={wall:'wall',beam:'dust',ceil:'ceil',white:'tile',floor:'floor',gray:'floor',red:'dust',dark:'dust',steel:'dust',prop:'dust',lime:'lime'};for(const k in m)m[k]=grimy(m[k],KD[k]);m.yellow=grimy(std(surface((x,y)=>{const u=x*10%1-.5,v=y*10%1-.5,d=ss(.34,.2,Math.hypot(u,v)),n=f1(x,y);return[d*.6,.82*(.75+.3*n),.52*(.75+.3*n),.03,.6]},{bump:1.2})),'floor');
   return m}
-export function bedMats(mats){const tm={};for(const k of['ballast','steel','rust','wood','paint']){tm[k]=grimy(mats[k],k=='steel'?'dust':'bed');if(k=='steel')tm[k]=bakedMat(mats[k]);const d={ballast:.62,steel:.9,rust:.8,wood:.68,paint:.42}[k];tm[k].color.multiplyScalar(d);if(k=='ballast'||k=='wood')tm[k].defines={...tm[k].defines,SNOW:k=='wood'?'0.70':'0.80',SNOWQ:''}}return tm}
+export function bedMats(mats){const tm={};for(const k of['ballast','steel','rust','wood','paint']){tm[k]=grimy(mats[k],k=='steel'?'dust':'bed');if(k=='steel')tm[k]=grimy(mats[k],'rail');if(k=='paint')tm[k]=grimy(mats[k],'cover');const d={ballast:.62,steel:.9,rust:.8,wood:.68,paint:.42}[k];tm[k].color.multiplyScalar(d);if(k=='ballast'||k=='wood')tm[k].defines={...tm[k].defines,SNOW:k=='wood'?'0.70':'0.80',SNOWQ:''}}return tm}
 export function buildUnderground(track,mats,extend){
   const G=new T.Group(),f1=fbm(4,6,61),f2=fbm(16,5,62),g4=fbm(64,3,63);
   const m=tunnelMats();
@@ -73,9 +75,9 @@ export function buildUnderground(track,mats,extend){
   const nBox=[],nK=[];
   const LS=1.2,box=s=>{const w=track.sep(s),a=2.08,L=-w-a;return sub([[a,-.5,.5],[a,.4,.75],[a,3.9],[a-.35,4.35],[L+.35,4.35],[L,3.9],[L,.4,.75],[L,-.5,.5]],.9,nBox)};
   const arch=s=>{const w=track.sep(s),k=ss(4.5,7,w),h=w/2+2.1,c=-w/2,y0=2.3+1.3*k,r=3-2.45*k,p=[[c+h,-.5,.5],[c+h,.5,.8],[c+h,(y0+.5)/2],[c+h,y0]];for(let i=1;i<18;i++){const a=i/18*Math.PI;p.push([c+h*Math.cos(a),y0+r*Math.sin(a)])}p.push([c-h,y0],[c-h,(y0+.5)/2],[c-h,.5,.8],[c-h,-.5,.5]);return p};
-  const TN=(a,b)=>{const N={};for(const g of[1,-1])N[g]=nookAt(a,b,g,[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0])]).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return N},tg=new Builder(),rt=rng(271);
-  for(const[f,a,b]of[[box,START,K0],[box,K1,PORTAL_W],[arch,PORTAL_E,P0],[arch,P1,END]]){const N=TN(a,b),ed=(s,g)=>{const w=f==arch?2.1:2.08;return g>0?w:-track.sep(s)-w};for(const _ of cutWall(B.wall,track,f,a,b,LS,{uv:.2,smooth:f==arch,tint:soot},N));frames(B.prop,track,ed,N);tags(tg,track,ed,a+(a==PORTAL_E?14:0),b-(b==PORTAL_W?14:0),N,rt,9)}
-  const r=rng(44);let n=0;
+  const TN=(a,b)=>{const N={};for(const g of[1,-1])N[g]=nookAt(a,b,g,[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0])]).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return N},tg=new Builder(),rt=rng(271),halo=[],BY=(a,b,N)=>{const o={};for(const g of[1,-1])o[g]=baysAt(a,b,g,N[g],[...cases(a,b,a+17+g*7,37),...SIGNS.map(q=>q[0])]).filter(s=>!(s>PORTAL_W-14&&s<PORTAL_E+16));return o};
+  for(const[f,a,b]of[[box,START,K0],[box,K1,PORTAL_W],[arch,PORTAL_E,P0],[arch,P1,END]]){const N=TN(a,b),ed=(s,g)=>{const w=f==arch?2.1:2.08;return g>0?w:-track.sep(s)-w};for(const _ of cutWall(B.wall,track,f,a,b,LS,{uv:.2,smooth:f==arch,tint:soot},f==arch?BY(a,b,N):N));frames(B.prop,track,ed,N);tags(tg,track,ed,a+(a==PORTAL_E?14:0),b-(b==PORTAL_W?14:0),N,rt,9)}
+  const r=rng(44),X2={};let n=0;
   // west tunnel: riveted steel columns on concrete feet between the tracks, carrying concrete roof beams
   for(const[a,b]of[[START,K0],[K1,7780]]){for(let s=a+1;s<b;s+=3){const c=-track.sep(s)/2,q=.75+.5*r();for(const e of[-1,1])B.beam.box(.035,4.0,.32,at(s,c+e*.14,2.0),[q,q,q],.5);B.beam.box(.26,4.0,.035,at(s,c,2.0),[q*.8,q*.8,q*.8],.5);B.wall.box(.5,.55,.55,at(s,c,.02),[.9,.9,.9]);B.wall.box(track.sep(s)+4.1,.34,.34,at(s,c,4.2),[.8,.8,.8])}
     for(const e of[-1,1])B.beam.sweep(track,[[.05,3.72],[-.05,3.72],[-.05,4.1],[.05,4.1],[.05,3.72]].map(p=>[p[0]+e*.12,p[1]]),a,b,3,{lat:s=>-track.sep(s)/2,uv:.5,col:[.8,.8,.8]})}
@@ -89,8 +91,9 @@ export function buildUnderground(track,mats,extend){
       for(let s=a+17+g*7;s<b-6;s+=37){B.dark.box(.24,.85,.6,at(s,edge(s,g)-g*.2,1.75),[1.7,1.75,1.7]);B.dark.box(.03,.09,.05,at(s+.2,edge(s,g)-g*.33,1.75),[3,3,3])}
       for(let s=a+9;s<b-3;s+=30)B.white.box(.02,.24,.34,at(s,edge(s,g)-g*.02,2.72),[.7,.7,.68])}
     // one steady row of tube lights down the near wall, with an odd one on the far side and a few that have failed
-    for(let s=a+4;s<b;s+=6.6){n++;for(const g of n%4==1?[1,-1]:[1]){const e=edge(s,g)-g*.12,y=arc?2.72:3.3,dead=r()<.09,u=r(),q=u<.22?.28+.25*r():u<.5?.6+.2*r():.85+.3*r(),w=1-q>.2?[1,.84,.58]:[1,.97,.88],fk=!dead&&n%13==5;B.dark.box(.12,.07,1.16,at(s,e+g*.03,y+.075),[1.4,1.4,1.4]);for(const z of[-.6,.6])B.dark.box(.09,.10,.05,at(s+z,e,y),[1.2,1.2,1.2]);if(fk){const b=new Builder();b.box(.055,.055,1.12,at(s,e,y),[3.3,3.4,3.1]);flk.push(b)}else em.box(.055,.055,1.12,at(s,e,y),dead?[.05,.045,.04]:[3.3*q*w[0],3.5*q*w[1],3.2*q*w[2]]);if(!dead){const j=fk?.3:q;for(const z of[-.4,.4])lamp(s+z,e-g*.6,y-.15,[2.9*j*w[0],3.0*j*w[1],2.7*j*w[2]])}}
+    const LP=[];for(let s=a+4;s<b;s+=5.4){n++;for(const g of n%4==1?[1,-1]:[1]){const e=edge(s,g)-g*.13,y=arc?2.72:3.3,dead=r()<.07,u=r(),q=u<.22?.45+.25*r():u<.5?.75+.2*r():.95+.25*r(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],fk=!dead&&n%13==5,c=[4.6*q*w[0],4.6*q*w[1],4.6*q*w[2]],eb=fk?new Builder():em,L=e+g*.0;fixture({metal:B.dark,em:eb,halo,at},s,L,y,g,dead?[.05,.045,.035]:c,dead||fk);if(fk)flk.push(eb);LP.push([s,g,y]);if(!dead){const j=fk?.3:1,f=track.frame(s);lamps.tube({s,p:track.point(s,L,y),yaw:track.yaw(s),c:c.map(v=>v*j),wall:edge(s,g)+track.sep(s)/2},[-g*.5*f.rx,-g*.5*f.rz])}}
       if(n%14==3){const l=edge(s+3,1)-.12;blue.box(.12,.2,.12,at(s+3,l,2.62),[.3,.8,6]);lamp(s+3,l-.2,2.62,[.12,.3,1.7])}}
+    for(const _ of clutter({b:k=>B[k]??(X2[k]??=new Builder()),track,at,edge,sec:arc?arch:box,a:a==PORTAL_E?a+3:a,z:b==PORTAL_W?b-3:b,bays:arc?BY(a,b,N):N,keep:N,lamps:LP,far:s=>-track.sep(s),seed:Math.round(a),duct:!!arc}));
   }
   // pull bulkheads across the ends of each station: station outline minus tunnel outline
   const bulk=(s,outer,inner,mat)=>{const o=outer(s),i=inner(s),sh=new T.Shape([...o,...i.slice().reverse()].map(q=>new T.Vector2(q[0],q[1])));const g=new T.ShapeGeometry(sh);mat.add(g,at(s,0,0),[1,1,1],.2);const h=g.clone();h.scale(-1,1,1);mat.add(h,at(s,0,0,Math.PI),[1,1,1],.2)};
@@ -142,11 +145,11 @@ export function buildUnderground(track,mats,extend){
   for(const k in B)if(B[k].p.length){const q=B[k].mesh(m[k],false);G.add(q)}
   for(const t in S2){const q=new T.Mesh(S2[t].geometry(),bakedMat(new T.MeshStandardMaterial({map:signTexture(t),roughness:.35})));G.add(q)}
   G.add(...signs);G.add(new T.Mesh(tg.geometry(),markMat()));
-  const tm=bedMats(mats);const tk=buildTrack(track,{...mats,...tm},START,END);G.add(tk);
+  const tm=bedMats(mats);for(const k in X2)G.add(X2[k].mesh(tm[k],false));const tk=buildTrack(track,{...mats,...tm},START,END);G.add(tk);
   const wide=new Builder();for(const lt of[()=>0,s=>-track.sep(s)])wide.sweep(track,[[-2.15,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.15,-.2,.7]],9552,9800,2.4,{lat:lt,uv:.45,smooth:true});G.add(wide.mesh(tm.ballast,false));
   G.add(interlocking(track,tm));
   {const pl=new Builder();for(const[s,,tun]of SIGNS)if(tun){const m=at(s,tun>0?1.80:-track.sep(s)-1.80,2.62);pl.box(.36,.50,.02,m,[.25,.25,.25]);B.dark.box(.30,.05,.05,at(s-.05,tun>0?1.98:-track.sep(s)-1.98,2.62));const q=new T.Mesh(new T.PlaneGeometry(.34,.48),bakedMat(new T.MeshStandardMaterial({map:speedSign(SIGNS.find(k=>k[0]==s)[1]),roughness:.6,color:0x4a4a48,emissive:0xffffff,emissiveIntensity:.02})));q.applyMatrix4(m.clone().multiply(M(0,0,.012)));G.add(q)}G.add(pl.mesh(m.white,false))}
-  extend?.({mats:m,tm,lamps,sOf});survey(G,track,sOf);lamps.bake(G);const fm=flk.map((b,i)=>{const q=new T.Mesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true}));q.userData.p=i*3.7;G.add(q);return q}),water=leaks(track,lamps,roofAt,floorAt);G.add(water.group);
+  extend?.({mats:m,tm,lamps,sOf});pack(lamps.tubes,2560,11840,3.1);{const h=haloMesh(track,halo);if(h)G.add(h)}survey(G,track,sOf);lamps.bake(G);const fm=flk.map((b,i)=>{const q=new T.Mesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true}));q.userData.p=i*3.7;G.add(q);return q}),water=leaks(track,lamps,roofAt,floorAt);G.add(water.group);
   // a few tubes on their last legs
   const flicker=t=>{for(const q of fm){const p=t+q.userData.p,w=Math.sin(p*.9)+Math.sin(p*2.3+1);q.material.color.setScalar(w>.55?(Math.sin(p*47)+Math.sin(p*31)>.35?.85:.10):w<-1.3?.05:.42)}};
   const e1=new T.Mesh(em.geometry(),tubeMat()),e2=new T.Mesh(blue.geometry(),new T.MeshBasicMaterial({vertexColors:true}));G.add(e1,e2,...boards);

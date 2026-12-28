@@ -7,7 +7,7 @@ const POWER=[0,.28,.5,.72,.92,1.1],BRAKE=[0,.3,.55,.8,1.05,1.3];
 export class Drive{
   // o: codes = speed limits by position, sa = how far past the middle of a platform the front stops, pw/bw = how strong power and brakes are
   constructor(track,stops,o={}){this.t=track;this.stops=stops;this.codes=o.codes||CODES;this.sa=o.sa??STOP_AT;this.pw=o.pw??1;this.bw=o.bw??1;this.cv=o.cv??6.6/* m/s up to which full power pulls with all it has */;this.past=o.past??12/* metres past the marker that still count as stopped at it: it is hard */;this.glide=o.glide??1/* how much of the rolling drag it feels */;this.reset()}
-  reset(){this.lock=false;this.s=this.stops[this.start||0].s+this.sa;this.v=0;this.a=0;this.notch=-3;this.eb=false;this.pen=false;this.k=this.at=this.start||0;this.door=0;this.want=1;this.clock=0;this.dwell=0;this.over=0;this.done=false;this.log=[];this.ev=[];this.wild=this.slip=false;this.harsh=0;this.overT=0;this.ebs=0;this.leave=0;this.hold=0;this.moved=false;this.ready=false;this.missed=0;this.alarm=false;this.auto=false;this.grab=0;this.block=this.solid=null;this.acked=false;this.eff=0;this.brk=true;this.airT=-9;this.skip=false}
+  reset(){this.lock=this.held=false;this.s=this.stops[this.start||0].s+this.sa;this.v=0;this.a=0;this.notch=-3;this.eb=false;this.pen=false;this.k=this.at=this.start||0;this.door=0;this.want=1;this.clock=0;this.dwell=0;this.over=0;this.done=false;this.log=[];this.ev=[];this.wild=this.slip=false;this.harsh=0;this.overT=0;this.ebs=0;this.leave=0;this.hold=0;this.moved=false;this.ready=false;this.missed=0;this.alarm=false;this.auto=false;this.grab=0;this.block=this.solid=null;this.acked=false;this.eff=0;this.brk=true;this.airT=-9;this.skip=false;this.penT=this.airUp=this.trips=0}
   limit(s=this.s){if(this.red)return 0;let l=0;for(const[p,c]of this.codes)if(s>=p)l=c;return l}
   nextLimit(){for(const[p,c]of this.codes)if(p>this.s)return[p-this.s,c];return null}
   target(){const k=this.at==null?this.k+1:this.at;return this.stops[k]}
@@ -15,14 +15,14 @@ export class Drive{
   atMark(){const e=this.dist();return e<7&&e>-this.past}
   dist(){const t=this.stops[this.at==null?this.k+1:Math.min(this.k+1,this.stops.length-1)];return t.s+this.sa-this.s}
   emit(e,d){this.ev.push([e,d])}
-  setNotch(n){n=Math.max(-5,Math.min(5,n));if(this.eb&&this.v>.05)return;if(this.eb){this.eb=false}
-    if(n>0&&(this.door>0||this.want||this.lock)){this.emit('msg','Close the doors before you take power');n=0}
+  setNotch(n){n=Math.max(-5,Math.min(5,n));if(this.eb&&this.v>.05)return;if(this.eb&&this.real&&(this.airUp||0)<5&&!this.auto){this.emit('msg','The brakes are still releasing. A few more seconds');return}if(this.eb){this.eb=false}
+    if(n>0&&(this.door>0||this.want||this.lock||this.held)){this.emit('msg',this.held?'Control has not released you yet. Stand by':'Close the doors before you take power');n=0}
     if(n>0&&this.pen){this.emit('msg','Brakes applied: slow below the signal speed first');return}
     if(n!==this.notch){if((n<0)!=(this.notch<0)&&this.clock-(this.airT??-9)>1.5){this.airT=this.clock;this.emit('air',n<0?.35:.7)}this.notch=n;this.emit('click')}}
   // W: one push toward power. From a standstill it goes straight from brake to power, and if something is holding the train you are told what
   up(rep=false){if(this.done)return;const say=t=>this.emit('msg',t),L=this.limit();
     if(this.v>.05){if(this.eb)return say('Emergency brake: it lets go once you have stopped');const n=this.notch;this.setNotch(n+1);if(!this.raw&&this.notch>0&&this.notch>=n&&!this.pen){if(this.v*MPH>L-1.6&&L){if(!this.free||n<5||rep)say(`${L} mph is the limit here${this.free&&this.notch==5?'. Press W once more to ignore it':''}`);else if(!this.wild){this.wild=true;say('Over the limit on purpose. Nothing will stop you, including the track')}}else if(this.a<-.15)say('Slowing by itself: there is a stop, a signal or a lower limit ahead')}return}
-    if(this.door>0||this.want||this.lock)return this.setNotch(1);
+    if(this.door>0||this.want||this.lock||this.held)return this.setNotch(1);
     const t=this.stops[this.k+1],e=t?this.dist():99,last=this.k+1>=this.stops.length-1;
     if(this.at==null&&e<.75){// standing at a platform with the doors never opened: open them, or push again to leave without
       if(last)return say(e<-this.past?'You ran past the last stop':'This is the last stop: open the doors');
@@ -42,12 +42,14 @@ export class Drive{
     this.at=k;this.k=k;this.want=1;this.dwell=0;this.hold=2.15;this.ready=false;const late=0;this.notch=-3;this.log.push({name:t.name,err:e*3.281,late});this.emit('arrive',{k,err:e*3.281,late})}
   step(dt){
     this.clock+=dt;const raw=this.raw&&!this.auto;if(raw){this.pen=this.wild=false;const e=this.solid==null?1e9:this.solid-this.s;if(e>-20&&!this.eb&&this.v>.5&&e<this.v*this.v/3.1+.5*this.v){this.emergency();this.emit('msg','Emergency brake: that was about to be a collision')}}const g=this.t.frame(this.s).grade,mph=this.v*MPH,lim=this.limit();
+    // Realism mode: too fast without braking for it, and the train stops itself; the air then needs a few seconds before it moves again
+    if(this.real&&raw){if(mph>lim+1.2&&this.v>.3&&!this.eb){const ok=this.notch<=-3||this.a<-.5;this.penT=ok?Math.max(0,(this.penT||0)-dt):(this.penT||0)+dt*(mph>lim+8?2:1);if(this.penT>2.6){this.penT=0;this.trips=(this.trips||0)+1;this.emergency();this.emit('msg','Emergency brake: too fast for the limit. You can move again once the train has stopped')}}else if(!this.eb)this.penT=0;if(this.eb&&this.v<.05)this.airUp=(this.airUp||0)+dt;else this.airUp=0}
     // cab signal: beep when over, then take the brakes away from the driver
     if(mph>lim+(raw&&this.alarm?.4:1.2)&&this.v>.3){if(!this.alarm||raw&&lim<this.alarmL){this.alarm=true;this.acked=false;this.alarmL=lim;this.emit('alarm',true)}this.over+=dt;this.overT+=dt;if(!raw&&this.over>3.2&&!this.pen&&this.notch>-3&&!this.free){this.pen=true;this.notch=-5;this.emit('msg','Too fast for the signal: automatic braking');this.emit('air',1.3)}}
     else{this.over=0;if(this.alarm){this.alarm=this.acked=false;this.emit('alarm',false)}if(this.pen&&mph<lim-1){this.pen=false;this.notch=0;this.emit('msg','You have control again')}}
     let f=0,n=this.notch;const drag=(.012+.0011*this.v+.00012*this.v*this.v)*this.glide;if(this.auto&&this.eb&&!this.red&&this.v<.02&&(this.ebT=(this.ebT||0)+dt)>2){this.eb=false;this.ebT=0}
     // what the automatic system wants: a smooth acceleration, corrected for hills, never a jump between brake steps
-    const cmd=this.want||this.door>0||this.lock?-.8:cruise(this)+(this.v>.02?drag+9.81*g*.6:0);
+    const cmd=this.want||this.door>0||this.lock||this.held?-.8:cruise(this)+(this.v>.02?drag+9.81*g*.6:0);
     // free = a line with nothing that enforces the limit: push once more at full power and it goes as fast as it can, until you ease off. Red signals still count
     if(this.wild&&(n<5||this.eb||this.auto||this.red))this.wild=false;
     if(this.eb)f=-(this.slam||1.6);else if(this.wild)f=Math.min(this.block!=null?cmd:9,.5*(52/MPH-this.v),this.pw*POWER[5]*Math.min(1,this.cv/Math.max(this.v,.1)));else if(raw&&n>=0)f=!n||this.near()?0:Math.min(.5*(52/MPH-this.v),this.pw*POWER[n]*Math.min(1,this.cv/Math.max(this.v,.1))+Math.max(0,5.9*g));else if(this.auto)f=Math.min(cmd,this.pw*POWER[4]*Math.min(1,this.cv/Math.max(this.v,.1)));else if(n>0)f=Math.min(cmd,this.pw*POWER[n]*Math.min(1,this.cv/Math.max(this.v,.1))+Math.max(0,5.9*g)/* every step counts on a hill too */);else if(n<0)f=-BRAKE[-n]*this.bw;else f=Math.min(0,cmd<-.12?cmd:0);
