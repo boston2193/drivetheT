@@ -50,10 +50,10 @@ export function makeRun({G,kit,stops,codes,height,max,min=0,block,surface=()=>tr
   // off the rails: a Type 8 speciality. A long shudder, a lean, and a crew that has done this before
   R.off=0;R.derail=()=>{if(R.off||D.v<1||strict())return;R.off=.001;R.offS=D.s;R.up=0;D.wild=false;D.emergency();D.lock=true;R.offT=0;kit.snd.crash();say(pick(OFFS),7000)};
   // while it drives itself it rings like a real operator: pulling into a stop, pulling out, and before every street
-  let was=0,sat=false,quiet=0,rang=null;const bells=dt=>{quiet-=dt;const s=D.s,s0=was,go=()=>{if(quiet>0)return;quiet=1.8;kit.ring()};was=s;if(D.v<.05){sat=true;return}if(!D.auto||R.off||Math.abs(s-s0)>5){if(D.v>.6)sat=false;return}
-    if(sat&&D.v>.35){sat=false;if(D.at!=null||D.s-(stops[D.k]?.s??-1e9)<40||cross.some(c=>c>s&&c-s<14))return go()}
-    if(D.at==null&&rang!==D.k&&stops[D.k+1]&&D.v>1&&D.dist()<52){rang=D.k;return go()}
-    if(D.v>1&&cross.some(c=>s0<c-24&&s>=c-24))go()};
+  let was=0,sat=false,quiet=0,rang=null;const bells=dt=>{quiet-=dt;const s=D.s,s0=was,go=n=>{if(quiet>0)return;quiet=.8+(kit.ring(n)||0)};was=s;if(D.v<.05){sat=true;return}if(!D.auto||R.off||Math.abs(s-s0)>5){if(D.v>.6)sat=false;return}
+    if(sat&&D.v>.35){sat=false;if(D.at!=null||D.s-(stops[D.k]?.s??-1e9)<40||cross.some(c=>c>s&&c-s<14))return go(6)}
+    if(D.at==null&&rang!==D.k&&stops[D.k+1]&&D.v>1&&D.dist()<52){rang=D.k;return go(12)}
+    if(D.v>1&&cross.some(c=>s0<c-24&&s>=c-24))go(10)};
   R.step=dt=>{if(R.off){if((R.offT||0)>8.6)R.off=Math.max(.001,R.off-dt*(1.6+.8));R.off=Math.min(1,R.off+dt*1.6);if(D.v>.3){kit.shudder(1);if((R.offK=(R.offK||0)-dt)<0){R.offK=.16+Math.random()*.12;kit.snd.clack(9,1,true)}}else if((R.offT+=dt)>10.5){R.off=0;D.lock=false;D.eb=false;D.notch=-3;kit.snd.clunk();say('Back on the rails. Officially, that was a delay due to a signal issue. Hold W to go',6500)}else if(R.offT>3.2&&R.offT-dt<=3.2)say('The crew has arrived with a jack. They brought their own chairs',4200)}
     legs();if(D.eb)D.slam=0;D.raw=raw();D.real=real.on;D.past=real.on?8:18;if(real.on)R.autoDoor=false;D.block=block?.(D.s,D.v)??null;D.solid=Math.min(G.solid??1e9,max);R.red=D.block;if(kit.hold)D.block=kit.hold.cap(D.block);if(R.busy>0)R.busy-=dt;
     if(R.autoDoor){if(near()&&!R.end&&!D.eb&&(R.wait+=dt)>.8){R.wait=0;doors(stops[D.k+1].side)}else if(D.at!=null&&D.want&&D.ready&&!kit.pay?.busy&&(R.wait+=dt)>2.2){R.wait=0;D.doors();if(!D.want){R.w.c=R.w.f=0;kit.snd.shut()}}}
