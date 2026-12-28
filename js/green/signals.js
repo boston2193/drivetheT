@@ -1,11 +1,11 @@
 import * as T from 'three';
 import{M}from '../geo.js';import{cv,ctex}from '../train.js';import{Buf}from '../beacon/core.js';
 // The two kinds of signal the Green Line meets above ground.
-// Street: a black three-section head for the trolleys only. Stop is a red bar lying down, caution a white triangle, go a white bar standing up, all in little LED dots.
+// Street: a black three-section head for the trolleys only. Always white, never a color (user): stop is a bar lying down, caution a triangle, go a bar standing up, all in little LED dots.
 // Private way: a heavy cast head with three round glasses, green, red and yellow from the top, and a cream number plate underneath.
 const BLK=[.016,.017,.018],LENS=[.030,.034,.034];
 const dots=ok=>{const P=[],N=[],U=[],p=.0165,k=.0056;for(let r=-9;r<=9;r++)for(let c=-9;c<=9;c++){const x=(c+(r&1?.5:0))*p,y=r*p*.88;if(!ok(x,y))continue;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P.push(x+a*k,y+b*k,0);N.push(0,0,1);U.push(0,0)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));return g};
-const FACE={r:[(x,y)=>Math.abs(x)<.128&&Math.abs(y)<.032,[6,.16,.07],[[.25,.066]]],y:[(x,y)=>y>-.092&&y<.105&&Math.abs(x)<(.105-y)*.56,[3.4,3.4,3.3]],g:[(x,y)=>Math.abs(x)<.032&&Math.abs(y)<.128,[3.4,3.4,3.3]]};let geo;
+const FACE={r:[(x,y)=>Math.abs(x)<.128&&Math.abs(y)<.032,[3.4,3.4,3.3],[[.25,.066]]],y:[(x,y)=>y>-.092&&y<.105&&Math.abs(x)<(.105-y)*.56,[3.4,3.4,3.3]],g:[(x,y)=>Math.abs(x)<.032&&Math.abs(y)<.128,[3.4,3.4,3.3]]};let geo;
 // m: a Buf for the housing; lit: {r,y,g} Bufs for the lights; P: the middle of the head; yaw: the way it faces
 export function trolleyHead(m,lit,P,yaw){geo??=Object.fromEntries(Object.entries(FACE).map(([k,f])=>[k,dots(f[0])]));const nx=Math.sin(yaw),nz=Math.cos(yaw),at=(y,o)=>[P[0]+nx*o,P[1]+y,P[2]+nz*o];
   ['r','y','g'].forEach((c,i)=>{const y=(1-i)*.365;m.box(...at(y-.176,0),.35,.352,.20,yaw,BLK);for(const e of[-1,1])for(const b of[-.12,.12]){const q=at(y+b,.06);m.box(q[0]+Math.cos(yaw)*e*.185,q[1],q[2]-Math.sin(yaw)*e*.185,.03,.03,.05,yaw,BLK)}

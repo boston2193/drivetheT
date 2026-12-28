@@ -67,7 +67,7 @@ export function buildStreet(R,mats){
       if(L==3&&s>1600&&s<1890)mark(s,s+4,g,q=>I(g,q)+.5+2*w,q=>I(g,q)+.3+3*w,[.24,.06,.05]);
       if(diag(g,s)){for(let q=s;q<s+4;q+=2.85){const u=I(g,q)-5.1,v=I(g,q)-.1;const A=R.at(q,g*u,Y(g,q)+.014),D=R.at(q+.13,g*u,Y(g,q)+.014),X=R.at(q+3.2*(g>0?1:-1)*1,g*v,Y(g,q)+.014),X2=R.at(q+3.2*(g>0?1:-1)+.13,g*v,Y(g,q)+.014);g>0?B.at(s,'paint').quad(A,X,X2,D,[0,0,1,0,1,1,0,1],WHT):B.at(s,'paint').quad(X,A,D,X2,[0,0,1,0,1,1,0,1],WHT)}}}}
   // ladder crossings at every signal, both roads and across the tracks
-  for(const q of R.gaps)for(const e of[-1,1]){const c=q[0]+e*(q[1]/2-1.6);for(const g of[1,-1]){for(let w=I(g,c)+.45;w<O(g,c)-.5;w+=1.15)mark(c-1.35,c+1.35,g,()=>w,()=>w+.52);const st=q[0]-g*(q[1]/2+1.6);if(e<0)mark(st-.2,st+.2,g,s=>I(g,s)+.4,s=>O(g,s)-2.4)}
+  for(const q of R.gaps)for(const e of[-1,1]){const c=q[0]+e*(q[1]/2-1.6);for(const g of[1,-1]){for(let w=I(g,c)+.45;w<O(g,c)-.5;w+=1.15)mark(c-1.35,c+1.35,g,()=>w,()=>w+.52);const st=q[0]-g*(q[1]/2+1.6);if(e<0&&!q[3])mark(st-.2,st+.2,g,s=>I(g,s)+.4,s=>O(g,s)-2.4)}
       for(const w of[-6.0,2.1]){const p=R.at(c,w,R.yT(c)+.13);B.at(c,'paint').box(...p,.62,.012,2.6,R.yaw(c),YEL)}}
   for(const m of d.mouths){if(m[2]<8||m[2]>30||R.gap(m[0],1))continue;const g=m[1],w=O(g,m[0])+1.0;for(let k=-m[2]/2+.5;k<m[2]/2-.3;k+=1.15){const s=m[0]+k,a=R.at(s,g*w,Y(g,s)+.03),b=R.at(s,g*(w+2.6),Y(g,s)+.03),c=R.at(s+.52,g*(w+2.6),Y(g,s)+.03),e=R.at(s+.52,g*w,Y(g,s)+.03);g>0?B.at(s,'paint').quad(a,b,c,e,[0,0,1,0,1,1,0,1],WHT):B.at(s,'paint').quad(b,a,e,c,[0,0,1,0,1,1,0,1],WHT)}}
   // ---------- manholes and patches
