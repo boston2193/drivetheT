@@ -6,7 +6,7 @@ const KEY='drivet.realism',Q=new URLSearchParams(location.search);
 export const real={on:false,film:false/* one of the big moments, picked from the menu, is playing */,tell:[]};
 // no jokes and no mishaps right now?
 export const strict=()=>real.on&&!real.film;
-const mark=()=>{for(const b of document.querySelectorAll('[data-real]'))b.setAttribute('aria-pressed',real.on);for(const n of document.querySelectorAll('[data-real-note]'))n.hidden=!real.on;for(const b of document.querySelectorAll('[data-manual],[data-doors],#autoBtn,#testBtn'))b.disabled=real.on;document.body.classList.toggle('realism',real.on)};
+export const mark=()=>{for(const b of document.querySelectorAll('[data-real]'))b.setAttribute('aria-pressed',real.on);for(const n of document.querySelectorAll('[data-real-note]'))n.hidden=!real.on;for(const b of document.querySelectorAll('[data-manual],[data-doors],#autoBtn,#testBtn'))b.disabled=real.on;document.body.classList.toggle('realism',real.on)};
 export const setReal=on=>{real.on=!!on;try{localStorage.setItem(KEY,on?1:0)}catch{}mark();for(const f of real.tell)f(real.on)};
 try{real.on=localStorage.getItem(KEY)=='1'}catch{}
 if(Q.has('real'))real.on=true;

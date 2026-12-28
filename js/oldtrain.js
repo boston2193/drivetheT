@@ -21,7 +21,7 @@ export function oldTrain(c,bus){
   const cut=(n,t,g,r=1,o=0,d=null)=>{if(!real)return null;const s=c.createBufferSource(),q=c.createGain(),[a,l]=CUT[n];s.buffer=real;s.playbackRate.value=r;q.gain.value=g;s.connect(q).connect(out);s.start(t,a+o,d??l-o);return{s,q,n,t,o,end:t+(d??l-o)/r}};
   const drop=(t,k=.25)=>{if(take){take.q.gain.setTargetAtTime(0,t,k);take.s.stop(t+k*6);take=null}},start=(n,t,g,r,o)=>{drop(t,.12);take=cut(n,t,0,r,o);if(take){take.q.gain.setTargetAtTime(g,t,n=='in'?.35:.03);take.r=r}};
   return{log:[],get ready(){return!!real},use(b){real=b;for(const[k,d]of[['roll',0],['roll',.43],['roll15',0],['roll15',.43]]){const s=c.createBufferSource(),g=c.createGain(),[a,l]=CUT[k];s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+l;g.gain.value=0;s.connect(g).connect(bed);s.start(0,a+l*d);rl.push({s,g})}const s=c.createBufferSource(),g=c.createGain(),[a,l]=CUT.idle;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+l;g.gain.value=0;s.connect(g).connect(out);s.start(0,a);idle=g},
-    bell(t,fleet,vol=1,park=false){drop(t,.3);cut('bell',t,K[fleet].bell*vol,fleet==1500?.97:1);if(park)cut('many',t+.5,.45*vol);this.log.push([+t.toFixed(2),'bell'])},
+    bell(t,fleet,vol=1,park=false){drop(t,.3);cut('bell',t,K[fleet].bell*vol,fleet==1500?.97:1);if(park)cut('many',t+.5,.45);this.log.push([+t.toFixed(2),'bell'])},
     // brakes squealing into a stop, on every fleet: the older the train, the worse. One recorded squeal runs into the next, louder as the wheels slow, and stops dead with them
     brakes(t,v,notch,a,fleet,vol){if(!real)return;if(lv!=fleet){lv=fleet;top.gain.setTargetAtTime(LEVEL[fleet]||1.2,t,.05)}const w=SQUEAL[fleet];if(!w)return;const on=notch<0&&a<-.15&&v>.18&&v<9;if(!on){if(sq){sq=null;sg.gain.cancelScheduledValues(t);sg.gain.setTargetAtTime(0,t,v>.18?.25:.05)}return}
       if(!sq)sq={at:t,k:-1,g:.7+R()*.5};const u=Math.min(1,(9-v)/5.5);sg.gain.setTargetAtTime(w[0]*sq.g*u*u*vol,t,.12);
@@ -35,7 +35,7 @@ export function oldTrain(c,bus){
     // the train across the platform pulling away
     leave(t){const x=cut('out',t,.0001);if(x){x.q.gain.setTargetAtTime(.5,t,.3);x.q.gain.setTargetAtTime(0,t+9,1.6)}},
     // the two-note chime before an announcement; the one at Park is famously loud
-    pa(t,loud){cut('pa',t,(loud?1.5:.75)*(lv==1500?.8:1))},
+    pa(t,loud){cut('pa',t,loud>1?loud:(loud?1.5:.75)*(lv==1500?.8:1))},
     // everything that is not bolted down any more: panels, ladder and window frames chatter after a bang and die away. The same recorded wheel knocks, small and quick
     shake(t,k,vol=1){const n=6+Math.floor(k*10+R()*4);let q=t+.03;for(let i=0;i<n;i++){const e=1-i/n;cut('thud'+Math.floor(R()*5),q,.20*k*e*(.5+R()*.8)*vol,1.75+R()*.9,0,.12);q+=.035+R()*.045+.03*(1-e)}this.log.push([+t.toFixed(2),'shake'])},
     // k: 'on' brakes applied, 'off' released, 'stop' dumped after stopping, 'go' released to pull away

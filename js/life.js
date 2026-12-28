@@ -16,7 +16,7 @@ export function buildLife(track,mat,{s0,s1,walk,lane,walkY,roadY,bays,bayL}){
   const nb=14,bm=new T.InstancedMesh(bike(),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3}),nb),rm=crowdMesh(nb,mat,78,true);day(rm);bm.castShadow=true;bm.frustumCulled=false;const C=new T.Color(),B=[];for(let i=0;i<nb;i++){B.push({s:s0+r()*(s1-s0),g:i%2?1:-1,v:5+r()*2.4});bm.setColorAt(i,C.setHSL(r(),.35,.65))}
   // railfans in the lookout bays, cameras up when your train comes by
   const P=[];bays.forEach((s,i)=>{for(const g of[1,-1]){const k=g>0?[2,3,2,3,3,2][i]:[2,1,3,2,1,2][i];for(let j=0;j<k;j++)P.push({s:s-2.3+(j+.5)*4.6/k+(r()-.5)*.6,g,l:bayL[0]+r()*(bayL[1]-bayL[0]),h:.93+r()*.14,phone:r()<.4,next:0,y:null})}});
-  const fm=crowdMesh(P.length,mat,83);day(fm);P.forEach((p,i)=>{fm.at.aA.setXYZ(i,0,0,p.up=shooter(fm.at.aA.getZ(i),p.phone));p.q=track.point(p.s,c(p.s)+p.g*p.l,walkY)});
+  const fm=crowdMesh(P.length,mat,83);day(fm);fm.pose=(i,k)=>shooter(k,P[i].phone);fm.dress();P.forEach((p,i)=>{p.q=track.point(p.s,c(p.s)+p.g*p.l,walkY)});
   const fl=new T.InstancedMesh(new T.SphereGeometry(.035,8,6),new T.MeshBasicMaterial({color:new T.Color(30,31,34)}),P.length);fl.frustumCulled=false;const none=M(0,-50,0,0,0,0,.001);
   const see=[new Nearby(pm),new Nearby(rm,true),new Nearby(fm)];G.add(pm,bm,rm,fm,fl);for(const q of see)G.add(...q.two);
   const bmMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.45,side:T.DoubleSide}),boats=[];const db=duck(),sh=shell();

@@ -1,0 +1,6 @@
+// How a 1700's own chime joins the operator's words: on index.html?dev, await (await import('/tools/mash.js')).run() -> shots/mash.png
+import{spec}from'./spec.js';import{save}from'./clean_events.js';import*as A from'../js/annc.js';import{oldTrain}from'../js/oldtrain.js';
+export async function run(){const SR=44100,out=[],cv=document.createElement('canvas');cv.width=1760;cv.height=540*5;const g=cv.getContext('2d');let i=0;const real=await(await fetch('/sounds/real1700.wav')).arrayBuffer();
+  for(const k of Object.keys(A.WORDS)){const c=new OfflineAudioContext(1,SR*8,SR),v=A.voice(c,c.destination,A.COMET,1),o=oldTrain(c,c.destination);o.use(await c.decodeAudioData(real.slice(0)));for(let n=0;n<80&&!v.has(k);n++)await new Promise(r=>setTimeout(r,50));
+    o.pa(0,1.01);const ok=v.say(k,1.3,A.WORDS[k],A.CHIME),r=(await c.startRendering()).getChannelData(0);let m=0;for(const z of r)m=Math.max(m,Math.abs(z));out.push([k,ok,+m.toFixed(2)]);await save(r.map(z=>z*.9/Math.max(1,m)),'tmpm');await spec('/shots/tmpm.png?'+k,'sp_m');const im=new Image();im.src='/shots/sp_m.png?'+k+Math.random();await im.decode();g.drawImage(im,0,i++*540)}
+  await fetch('/shot/mash',{method:'POST',body:cv.toDataURL('image/png')});return JSON.stringify(out)}

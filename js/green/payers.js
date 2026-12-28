@@ -28,7 +28,7 @@ export function payers({scene,rig,run,snd,talk,lamps,world,G,cab}){
   const way=(i,y0)=>{const d=mid(),H=PLAN[G.kind].hi;return[[2.35,d+4.2+i*1.1,y0],[2.2,d+.25,y0],[1.62,d,y0],[1.12,d,lerp(.38,H,.35)],[.70,d-.02,H],[.12,d+.55,H],[.0,d+3.2],[.0,d+7.5]]};
   return{P,get busy(){return P.some(p=>p.at<5&&p.at>=1)},
     // one stop's worth: sometimes nobody, usually one or two, now and then a queue
-    open(force){if(!force&&R()>.72)return 0;const y0=world.under(G.s)>.5?.18:.30,n=force||(R()<.62?1:R()<.85?2:3);P.length=0;said=0;for(let i=0;i<n;i++){const k=R();P.push({w:way(i,y0),at:0,f:0,ph:R()*6,h:.94+R()*.12,yaw:0,wait:0,pays:k<.62,slow:k>.57&&k<.62||k>.96,t:i*.7+R()*.3})}return n},
+    open(force){if(!force&&R()>.72)return 0;const y0=world.under(G.s)>.5?.18:.30,n=force||(R()<.62?1:R()<.85?2:3);P.length=0;said=0;m.dress();for(let i=0;i<n;i++){const k=R();P.push({w:way(i,y0),at:0,f:0,ph:R()*6,h:.94+R()*.12,yaw:0,wait:0,pays:k<.62,slow:k>.57&&k<.62||k>.96,t:i*.7+R()*.3})}return n},
     clear(){P.length=0},
     step(dt){live=P.length;if(!live){m.visible=false;return}const shutF=!run.w.f&&run.k.f<.6;
       for(let i=P.length-1;i>=0;i--){const p=P[i];if((p.t-=dt)>0)continue;p.move=0;

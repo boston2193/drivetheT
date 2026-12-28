@@ -2,7 +2,7 @@ import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
 import{patch,dynU}from './light.js';
 import{crowdMesh,personShader}from './people.js';
-import{CAR,GAP,cv,ctex,rr,tlogo,ledTexture,shared,tx,rig,ride,ring as frame,cabGlow,string}from './train.js';
+import{CAR,GAP,cv,ctex,rr,tlogo,ledTexture,shared,tx,rig,ride,poleZ,ring as frame,cabGlow,string}from './train.js';
 import{junkTex,junkGeometry}from './junk.js';
 import{cabin,cardMaterial,seats,fabric,railShader}from './interior.js';
 // The older Red Line cars, each modelled from photos:
@@ -19,8 +19,8 @@ const SPEC={
 const WINS=[[-9.15,.98],[-7.62,.98],[-3.42,.98],[-2.08,.98],[2.88,.98],[4.22,.98],[8.35,.80],[9.45,.80]];
 const BEN={benches:[[-2.75,4.75],[3.55,4.75],[8.82,2.55]]},IN={
   1500:{style:0,seat:[1,1,1],shell:[.30,.30,.28],wall:[.235,.24,.235],trim:[.19,.195,.19],pole:[.55,.55,.55],lamp:.95,lw:.24,glow:[1.55,1.5,1.25],mid:[.26,.265,.26]},
-  1700:{style:0,seat:[1,1,1],shell:[.34,.34,.33],wall:[.275,.28,.275],trim:[.22,.225,.22],pole:[.58,.58,.58],lamp:.95,lw:.24,glow:[1.6,1.55,1.35],mid:[.29,.295,.29]},
-  1800:{style:1,seat:[1,1,1],shell:[.42,.40,.33],wall:[.38,.36,.285],trim:[.26,.25,.21],sill:[.36,.34,.27],pole:[.58,.58,.58],lamp:.92,lw:.36,glow:[1.6,1.58,1.42],mid:[.17,.165,.145]}};
+  1700:{style:0,led:1,seat:[1,1,1],shell:[.34,.34,.33],wall:[.275,.28,.275],trim:[.22,.225,.22],pole:[.58,.58,.58],lamp:.95,lw:.24,glow:[1.6,1.55,1.35],mid:[.29,.295,.29]},
+  1800:{style:1,led:1,seat:[1,1,1],shell:[.42,.40,.33],wall:[.38,.36,.285],trim:[.26,.25,.21],sill:[.36,.34,.27],pole:[.58,.58,.58],lamp:.92,lw:.36,glow:[1.6,1.58,1.42],mid:[.17,.165,.145]}};
 // years of shoes, hands and leaks: scuffed floors, dirt low on the walls, streaks down the panels
 const WORN=`varying vec3 vOP;
 float wh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -28,7 +28,16 @@ float wn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(w
 float worn(vec3 p,float w){p+=20.;float y=p.y-20.;
   if(y<1.16){float t=smoothstep(.35,.0,abs(p.x-20.)-.35),a=wn(p*vec3(3.,1.,1.3)),b=wn(p*vec3(38.,1.,9.)),c=wn(p*vec3(60.,1.,60.));return 1.+w*(.9*t*a+3.2*smoothstep(.72,.9,b)*a*t+2.4*smoothstep(.86,.95,c))-w*.35*(1.-t);}
   float g=wn(p*vec3(2.,2.,2.3))*.6+wn(p*7.)*.4,s=wn(vec3(p.x*9.,p.y*.7,p.z*11.)),low=smoothstep(2.0,1.15,y);
-  return 1.-w*(.34*smoothstep(.35,.8,g)+.30*smoothstep(.55,.85,s)*g+.42*low*g);}`;
+  return 1.-w*(.34*smoothstep(.35,.8,g)+.30*smoothstep(.55,.85,s)*g+.42*low*g);}
+// forty years of elbows, bags and boots: yellowed plastic, spots, scratches, scuffs by the floor, and paint that has given up
+vec3 aged(vec3 c,vec3 p0,float w){float k=worn(p0,w);c*=k;vec3 p=p0+20.;float y=p0.y,ax=abs(p0.x),wall=smoothstep(1.20,1.27,ax)*step(1.17,y),up=smoothstep(3.02,3.06,y);
+  if(y<1.17)return c;float g=wn(p*vec3(1.3,1.7,1.1)),yel=smoothstep(.30,.75,g)*(.35+.65*up+.3*wall);c*=mix(vec3(1.),vec3(1.03,.95,.78),yel*.75*w);
+  float cl=smoothstep(.42,.72,wn(p*vec3(2.6,2.1,2.4))),s1=smoothstep(.80,.88,wn(p*vec3(46.,46.,46.))),s2=smoothstep(.84,.90,wn(p*vec3(19.,21.,19.)));c*=1.-w*(.50*s1*cl+.42*s2*cl);
+  vec2 q=ax>1.2?vec2(p.z,p.y):vec2(p.z,p.x);float a1=smoothstep(.80,.88,wn(vec3(q.x*2.1+q.y*1.4,q.y*150.-q.x*34.,1.)))*smoothstep(.45,.70,wn(vec3(q*3.1,7.))),a2=smoothstep(.82,.90,wn(vec3(q.x*170.+q.y*46.,q.y*2.6,3.)))*smoothstep(.5,.72,wn(vec3(q*2.3,11.)));
+  c=mix(c,c*1.55+.02,min(1.,a1+a2)*.55*w*(1.-up*.6));
+  if(wall>.0&&y<2.0){float low=smoothstep(1.62,1.22,y),sc=smoothstep(.66,.82,wn(vec3(q.x*3.4,q.y*62.,5.)))*low;c*=1.-w*.62*sc*wall;
+    float e=wn(vec3(q*vec2(5.,6.5),2.))*.62+wn(vec3(q*vec2(19.,23.),4.))*.38+.10*low+.05*smoothstep(1.80,1.94,y),pe=smoothstep(.655,.675,e+.055*(w-.6))*wall;float rim=smoothstep(.635,.655,e+.055*(w-.6))*wall-pe;c=mix(c,vec3(.115,.108,.098)*(.8+.5*wn(vec3(q*31.,1.))),pe*.85);c*=1.+rim*.35;}
+  float dr=smoothstep(.60,.80,wn(vec3(p.z*13.,y*.8,ax)))*smoothstep(1.55,1.93,y)*(1.-smoothstep(1.93,1.96,y))*wall;c*=1.-.35*w*dr;return c;}`;
 const cache={};
 function body(k){
   if(cache[k])return cache[k];const S=SPEC[k],F=-HL,pr=S.prof,fx=y=>{for(let i=1;i<pr.length;i++)if(y<=pr[i][0]){const[a,A]=pr[i-1],[b,B]=pr[i];return A+(B-A)*Math.max(0,(y-a)/(b-a))}return pr[pr.length-1][1]};
@@ -97,7 +106,7 @@ const JK={};
 export function makeLegacy(track,{series=1500,dest='ALEWIFE',cars=6,first=series,seed=3}={}){
   const POW={value:1},S=SPEC[series],B=body(series),X=tx(),sh=shared(),U=dynU(),root=new T.Group(),P=(m,o)=>patch(m,U,o),st=o=>P(new T.MeshStandardMaterial(o)),list=[],r=rng(seed*17);
   const mt={b:st({...(series==1800?X.brush:{}),metalness:S.met,roughness:series==1800?1:S.ro,normalScale:new T.Vector2(.35,.35),vertexColors:true}),blk:st({roughness:.55,metalness:.15,vertexColors:true}),gls:st({depthWrite:false,color:0x1a2322,roughness:.03,transparent:true,opacity:.42,side:T.DoubleSide,envMapIntensity:1.6}),
-    inn:P(new T.MeshStandardMaterial({roughness:.7,vertexColors:true,envMapIntensity:.1}),s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+WORN).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=worn(vOP,'+(series==1500?'1.':series==1700?'.7':'.35')+');').replace('#include <emissivemap_fragment>','totalEmissiveRadiance=diffuseColor.rgb*.36*uPow;').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW}),fab:P(new T.MeshStandardMaterial({map:series==1200?null:fabric(series),roughness:.92,vertexColors:true,envMapIntensity:.1}),s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=diffuseColor.rgb*.38*uPow; /*fabric*/').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW}),lit:new T.MeshBasicMaterial({vertexColors:true}),
+    inn:P(new T.MeshStandardMaterial({roughness:.7,vertexColors:true,envMapIntensity:.1}),s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+WORN).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=aged(diffuseColor.rgb,vOP,'+(series==1500?'1.':series==1700?'.85':'.62')+');').replace('#include <emissivemap_fragment>','totalEmissiveRadiance=diffuseColor.rgb*.36*uPow;').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW}),fab:P(new T.MeshStandardMaterial({map:series==1200?null:fabric(series),roughness:.92,vertexColors:true,envMapIntensity:.1}),s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=diffuseColor.rgb*.38*uPow; /*fabric*/').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW}),lit:new T.MeshBasicMaterial({vertexColors:true}),
     und:st({color:0x1c1a18,roughness:.85,metalness:.25,vertexColors:true}),whl:st({color:0xa5a3a0,roughness:.35,metalness:.9,vertexColors:true}),roof:st({map:S.ribs?X.ribs.map:null,normalMap:S.ribs?X.ribs.normalMap:null,color:S.roof0,roughness:.6,metalness:series==1800?.7:.1,vertexColors:true}),chr:st({roughness:.38,metalness:.7,vertexColors:true}),
     scr:new T.MeshBasicMaterial({map:ledTexture(dest)}),head:new T.MeshBasicMaterial({color:new T.Color(9,8,6)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(5,.12,.06)}),off:st({color:0x8a857a,roughness:.2,metalness:.3}),redOff:st({color:0x5a0c0a,roughness:.25})};mt.scr.color.setScalar(1.8);
   // 1500s: rust that runs down from every seam and up from the floor
@@ -109,14 +118,14 @@ float ru=smoothstep(.50,.76,run*.72+seam*.30+.10*rn(q*2.3)),pit=smoothstep(.63,.
   if(series==1500)mt.b.customProgramCacheKey=()=>'rust';
   mt.inn.customProgramCacheKey=()=>'innw'+series;mt.fab.customProgramCacheKey=()=>'fab';mt.stl=P(new T.MeshStandardMaterial({roughness:.3,metalness:.35,vertexColors:true,envMapIntensity:.4}),railShader);mt.stl.customProgramCacheKey=()=>'rail';
   const f=face(series,dest,first);mt.mask=st({map:f.map,roughnessMap:f.orm,metalnessMap:f.orm,roughness:1,metalness:1,emissiveMap:f.em,emissive:0xffffff,emissiveIntensity:1.8});
-  const rm=P(new T.MeshStandardMaterial({roughness:.8,envMapIntensity:.1}),s=>{personShader(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.32*uPow;').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW});
+  const rm=P(new T.MeshStandardMaterial({roughness:.8,envMapIntensity:.1}),s=>{personShader(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.50*uPow;').replace('#include <common>','#include <common>\nuniform float uPow;');s.uniforms.uPow=POW});
   for(let i=0;i<cars;i++){const c=new T.Group(),inner=new T.Group(),flip=i%2==1,q=c.userData;q.flip=flip;if(flip)inner.rotation.y=Math.PI;c.add(inner);const add=(g,m,p=inner,s=true)=>{if(!g.attributes.position.count)return;const e=new T.Mesh(g,m);e.castShadow=s;e.receiveShadow=true;p.add(e);return e};
     for(const k of['b','blk','inn','fab','stl','chr','roof']){const e=add(B[k],mt[k]);if(e)e.name=k}add(sh.und,mt.und);add(sh.whl,mt.whl);add(B.lit,mt.lit,inner,false);if(series!=1200)add(JK.g??=junkGeometry(1,-8.45+.0445,1.15),JK.m??=new T.MeshBasicMaterial({map:junkTex('pax'),color:0x8c8a84}),inner,false);add(B.card,cardMaterial(),inner,false);if(series==1800)add(B.scr,mt.scr,inner,false);add(B.gls,mt.gls,inner,false).renderOrder=4;add(B.mask,mt.mask);
     add(B.head,i==0?mt.head:mt.off,inner,false);add(B.tail,i==cars-1&&flip?mt.tailOn:mt.redOff,inner,false);
     q.leaves={};for(const s of[-1,1])q.leaves[s]=[0,1].map(k=>{const g=new T.Group();inner.add(g);B.leaves[s][k].forEach((x,j)=>{const m=add(x,[mt.b,mt.blk,mt.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g});
     const[pc,pg]=cv(256,420);pg.font='700 60px Helvetica,Arial';pg.textAlign='center';pg.fillStyle='#141414';pg.fillText('0'+(first+i),128,60);const pt=ctex(pc),pm=st({map:pt,transparent:true,roughness:.4}),[lc,lg]=cv(256,256);tlogo(lg,128,128,120,'#111',series==1800?'#c9ccce':'#f0eee6');const lm=st({map:ctex(lc),transparent:true,roughness:.4});
     for(const s of[-1,1]){const n=add(new T.PlaneGeometry(.5,.82),pm,inner,false);n.position.set(s*1.532,2.58,-7.62+(series==1800?1.0:0));n.position.y=series==1800?2.35:2.63;n.rotation.y=s*Math.PI/2;n.renderOrder=2;const t=add(new T.PlaneGeometry(.56,.56),lm,inner,false);t.position.set(s*1.562,series==1800?2.25:1.42,series==1800?-8.4:-7.62);t.rotation.y=s*Math.PI/2;t.renderOrder=2}
-    ride(inner,rm,r,seats(BEN),seed*90+i*7,i==2,-1.85,6,1.115);
+    ride(inner,rm,r,seats(BEN),seed*90+i*7,i==2,-1.85,6,1.115,.895,poleZ(BEN.benches,series==1800?1:0));
     root.add(c);list.push(c)}
   return{group:root,cars:list,...rig(track,list,U,DZ,.60),holiday(on){if(on&&!root.userData.x)root.userData.x=string(list,true);root.userData.x?.set(on)},twinkle(t){root.userData.x?.tick(t)},// the lights inside: 1 on, near 0 out
     power(k){if(POW.value==k)return;POW.value=k;mt.lit.color.setScalar(k)},len:cars*(CAR+GAP)-GAP,series,mats:mt};
