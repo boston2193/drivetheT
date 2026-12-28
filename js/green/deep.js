@@ -14,7 +14,7 @@ const YARD=[['CLEVELAND CIRCLE','C'],['RIVERSIDE','D'],['BOSTON COLLEGE','B'],['
 export async function Deep({scene,tmats,route,surface,track=null,end=null,mouth=null}){
   const OFF=JOIN[route];let tk=track;
   if(!tk){const d=await fetch('data/green.json').then(r=>{if(!r.ok)throw Error('The tunnel map did not load ('+r.status+')');return r.json()}),H=[...DEPTH,[4180,-6.4]];for(let s=236;s<470;s+=8)H.push([s+OFF,surface(s)]);tk=new GTrack(d.c,d.step,H,[[4560,4.2],[4700,3.1]])}
-  const tube=buildTube(tk,makeMaterials(),scene,{end:end??305+OFF,mouth:mouth??[4690,1.57,1.57,4.2],signs:[...TUNNEL.slice(1),...(route=='d'?[[4410,10],[4500,25]]:[])],split:route});scene.remove(tube.group);
+  const tube=buildTube(tk,makeMaterials(),scene,{end:end??305+OFF,mouth:mouth??[4690,1.57,1.57,4.2],signs:[...TUNNEL.slice(1),[4410,10],[4500,25]],split:route});scene.remove(tube.group);
   const group=new T.Group();group.add(tube.group);
   // people waiting
   const PLAT=DEEP.map(([n,s,k,h])=>k=='side'?{name:n,s,h,lat:1.5,depth:3.9,far:-tk.sep(s)-1.5}:{name:n,s,h,lat:n=='Boylston'?1.5:-1.5,depth:6,far:-9}),pm=patch(new T.MeshStandardMaterial({roughness:.82}),null,personShader),crowd=new Crowd(tk,tube.lamps,pm,PLAT);
