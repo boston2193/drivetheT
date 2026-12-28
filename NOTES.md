@@ -262,3 +262,7 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Curb** along the Green tunnel walls on stretches over 450 m: six inches high, narrow, filthy (js/green/bore.js, `curb`).
 - **End walls** of stations are flat shapes drawn from both sides: use `flip` from js/geo.js for the back, mirroring and turning gives the same side twice.
 - **Type 10 and the holiday train** do not go together: starting that way now gives a Type 7 (it used to stop the game with "reading 'map'").
+- **Trail crossing on the D** (js/green/trail.js, asked for by a player in issue 6): 887 m past Chestnut Hill, place from OpenStreetMap, no gates or lights. 10 mph for our trolley and the other ones. Turkeys, a deer or a coyote on most rides (`?animal=turkey`).
+- **Where the D turns off the C** the limit is 10, and 25 comes back only when the LAST trolley is past the switch (user): a third value on a speed code in js/drive.js waits for the whole train (`D.len`).
+- **Drive for me rings the gong** (user): pulling into a stop, pulling out, and before every street crossing (`bells` in js/green/run.js, `cross` = the streets).
+- js/green/sound.js: `step` must wait for `wo`, the last thing `wake` builds.
