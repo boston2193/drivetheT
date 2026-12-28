@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{PHONE}from'../phone.js';import * as T from 'three';
 import{Buf,clamp,lerp}from './core.js';
 import{Herd}from './herd.js';
 import{rng,M}from '../geo.js';import{AMT,BARE,snowy}from'../snow.js';
@@ -33,7 +33,7 @@ export function winter(lm,on){const d=lm.userData.depth;d.userData.leaf??=d.map;
 export function treeKinds(){
   const tex=twigTexture(),lm=leafMaterial(tex),f=fbm(10,4,77),bark=new T.MeshStandardMaterial({...surface((x,y)=>{const n=f(x*3%1,y*.5),k=.09+.13*n;return[n,k*1.1,k,k*.86,.95]},{size:256,bump:3}),roughness:1,vertexColors:true});bark.normalScale.set(.8,.8);{bark.onBeforeCompile=s=>{s.uniforms.uT=TIME;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;const float aS=0.;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n'+WIND+'\n#endif')}}
   const forms=[{H:15,R:6.0,fork:4.6,spread:1.05,rad:.27},{H:13,R:5.2,fork:4.0,spread:1.1,rad:.22},{H:16.5,R:5.6,fork:5.2,spread:.95,rad:.30},{H:10.5,R:3.9,fork:3.2,spread:1.0,rad:.15},{H:3.1,R:1.75,fork:.55,spread:1.25,rad:.045}].map((o,i)=>grow(100+i*7,{...o,n:i==4?[620,240,36]:i==3?[2200,760,90]:[3600,900,110],z:i==4?[.52,.80,1.5]:i==3?[.62,.95,2.1]:[.86,1.36,2.9]}));
-  const kinds=forms.map((g,i)=>({r:i==4?2.4:i==3?6:11,lods:(i==4?[[22,40],[70,200],[260]]:[[40,26],[100,200],[950]]).map(([d,cap],l)=>({d,cap,parts:[{geo:g.leaves[l],mat:lm,tint:true,depth:lm.userData.depth,cast:l<2},{geo:g.wood[l],mat:bark,cast:l<2}]}))}));return{kinds,lm}}
+  const kinds=forms.map((g,i)=>({r:i==4?2.4:i==3?6:11,lods:(i==4?PHONE?[[22,40],[70,200],[260]]:[[26,60],[80,300],[300]]:PHONE?[[40,26],[100,200],[950]]:[[44,40],[120,260],[1050]]).map(([d,cap],l)=>({d,cap,parts:[{geo:g.leaves[l],mat:lm,tint:true,depth:lm.userData.depth,cast:l<2},{geo:g.wood[l],mat:bark,cast:l<2}]}))}));return{kinds,lm}}
 export function buildTrees(R,St,isFree,more=[]){
   const{kinds,lm}=treeKinds(),items=[],r=rng(33),st=R.d.stops;
   const put=(k,x,y,z,s,c,tall=1)=>{const e=M(x,y,z,r()*6.283,(r()-.5)*.05,0,s).elements;e[4]*=tall;e[5]*=tall;e[6]*=tall;items.push({k,x,y,z,s:s*tall,m:new Float32Array(e),c})},HILL=s=>s>2205&&s<2838,LEAFY=s=>s>2130&&s<2900,green=q=>{const t=r();if(t<.07)return[1.55,1.02,.42];if(t<.17)return[1.22,1.08,.62];const k=.72+.45*r();return[k*(.80+.25*r()),k*(1+.08*r()),k*(.62+.3*r())]};

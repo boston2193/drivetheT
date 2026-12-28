@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{PHONE}from'../phone.js';import * as T from 'three';
 import{brickSurface}from '../bricks.js';
 import{Blocks,clamp,lerp}from './core.js';
 import{surface,fbm}from '../textures.js';
@@ -145,5 +145,5 @@ export function buildHouses(R,St,U){
         const cl=new T.CylinderGeometry(1.45,1.45,.1,40),C0=f.P(W2/2,Yb+15,.05),mt=new T.Matrix4().makeRotationFromEuler(new T.Euler(Math.PI/2,0,0)).premultiply(new T.Matrix4().makeRotationY(a)).setPosition(...C0);B.at(cs,'trim').add(cl,mt,[.035,.032,.03]);const Tm=B.at(cs,'trim'),cu=W2/2,cy=Yb+15;for(let k=0;k<12;k++){const t=k/12*6.2832;Tm.bar(f.P(cu+Math.sin(t)*1.12,cy+Math.cos(t)*1.12,.115),f.P(cu+Math.sin(t)*1.32,cy+Math.cos(t)*1.32,.115),k%3?.03:.055,[.80,.76,.62],4)}Tm.bar(f.P(cu,cy,.13),f.P(cu-.5,cy+.62,.13),.05,[.80,.76,.62],4);Tm.bar(f.P(cu,cy,.13),f.P(cu+.25,cy+1.1,.13),.036,[.80,.76,.62],4);
         const e=W2/2+.5,t=[ax,Yb+h0+9.2,az],A=[ax-ux*e+nx*e,Yb+h0+.3,az-uz*e+nz*e],D=[ax+ux*e+nx*e,Yb+h0+.3,az+uz*e+nz*e];B.at(cs,'slate').quad(A,D,t,t,[0,0,3,0,1.5,4,1.5,4],[.9,.9,.95])}B.at(cs,'iron').bar([ax,Yb+h0+9,az],[ax,Yb+h0+11,az],.05)}
     if(near)fronts.push(info)}
-  const W=1300,far={brick:{far:W},stone:{far:W},siding:{far:900},slate:{far:W},tar:{far:W,cast:false},glass:{far:W,cast:false},copper:{far:W},trim:{far:650},cloth:{far:500},iron:{far:170},detail:{far:260,cast:false},sign:{far:450,cast:false},lsign:{far:600,cast:false}};const G=B.build(mats,far);return{group:G,fronts,mats,tris:B.tris};
+  const W=1300,far={brick:{far:W},stone:{far:W},siding:{far:W},slate:{far:W},tar:{far:W,cast:false},glass:{far:W,cast:false},copper:{far:W},trim:{far:820},cloth:{far:620},iron:{far:PHONE?170:230},detail:{far:PHONE?300:400,cast:false},sign:{far:900,cast:false},lsign:{far:900,cast:false}};const G=B.build(mats,far);return{group:G,fronts,mats,tris:B.tris};
 }
