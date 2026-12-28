@@ -266,3 +266,7 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Where the D turns off the C** the limit is 10, and 25 comes back only when the LAST trolley is past the switch (user): a third value on a speed code in js/drive.js waits for the whole train (`D.len`).
 - **Drive for me rings the gong** (user): pulling into a stop, pulling out, and before every street crossing (`bells` in js/green/run.js, `cross` = the streets).
 - js/green/sound.js: `step` must wait for `wo`, the last thing `wake` builds.
+- The 10 mph where the D turns off is on **both** lines (user saw 25 on the C): `span(...,4410-JOIN.c,4470-JOIN.c,10,1)` in js/beacon/main.js, signs in js/green/deep.js.
+- **Autodrive's gong is a run of dings, never one** (user): 12 pulling in, 6 pulling out, 10 before a street or the trail, at the pace of their Recording 18 (`PACE`, `gongs` in js/green/sound.js). The player's own press stays one ding.
+- **Type 7 motors** (user: "a little motor sounds not too pronounced"): `WHINE[7]`, only gears, audible under power, close to nothing while coasting. A stand-in until there is a recording.
+- **Green doors open without any ding or beep** (user: "only pa that is that"). beep18.wav is no longer played.
