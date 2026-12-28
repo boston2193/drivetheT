@@ -2,18 +2,20 @@
 // ask for power and it stays under the limit and pulls up at the marker by itself. With `raw` (js/manual.js) it does none of that. No graphics in here, so it can be tested alone.
 export const MPH=2.23694,LEN=130;
 export const CODES=[[0,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],[10492,40],[10556,25],[10802,40],[11528,25],[11751,0]];export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
-export const STOP_AT=65.2; // front of the train stops this far past the middle of the platform
+export const STOP_AT=65.2; // front of the train stops this far past the middle of the platform (a stop with its own `at` has a different spot)
+export const stopAt=p=>p.at??STOP_AT;
 const POWER=[0,.28,.5,.72,.92,1.1],BRAKE=[0,.3,.55,.8,1.05,1.3];
 export class Drive{
   // o: codes = speed limits by position, sa = how far past the middle of a platform the front stops, pw/bw = how strong power and brakes are
   constructor(track,stops,o={}){this.t=track;this.stops=stops;this.codes=o.codes||CODES;this.sa=o.sa??STOP_AT;this.pw=o.pw??1;this.bw=o.bw??1;this.cv=o.cv??6.6/* m/s up to which full power pulls with all it has */;this.past=o.past??12/* metres past the marker that still count as stopped at it: it is hard */;this.glide=o.glide??1/* how much of the rolling drag it feels */;this.reset()}
-  reset(){this.lock=this.held=false;this.s=this.stops[this.start||0].s+this.sa;this.v=0;this.a=0;this.notch=-3;this.eb=false;this.pen=false;this.k=this.at=this.start||0;this.door=0;this.want=1;this.clock=0;this.dwell=0;this.over=0;this.done=false;this.log=[];this.ev=[];this.wild=this.slip=false;this.harsh=0;this.overT=0;this.ebs=0;this.leave=0;this.hold=0;this.moved=false;this.ready=false;this.missed=0;this.alarm=false;this.auto=false;this.grab=0;this.block=this.solid=null;this.acked=false;this.eff=0;this.brk=true;this.airT=-9;this.skip=false;this.penT=this.airUp=this.trips=0}
+  reset(){this.lock=this.held=false;this.s=this.stops[this.start||0].s+this.sf(this.stops[this.start||0]);this.v=0;this.a=0;this.notch=-3;this.eb=false;this.pen=false;this.k=this.at=this.start||0;this.door=0;this.want=1;this.clock=0;this.dwell=0;this.over=0;this.done=false;this.log=[];this.ev=[];this.wild=this.slip=false;this.harsh=0;this.overT=0;this.ebs=0;this.leave=0;this.hold=0;this.moved=false;this.ready=false;this.missed=0;this.alarm=false;this.auto=false;this.grab=0;this.block=this.solid=null;this.acked=false;this.eff=0;this.brk=true;this.airT=-9;this.skip=false;this.penT=this.airUp=this.trips=0}
   limit(s=this.s){if(this.red)return 0;let l=0;for(const[p,c]of this.codes)if(s>=p)l=c;return l}
   nextLimit(){for(const[p,c]of this.codes)if(p>this.s)return[p-this.s,c];return null}
   target(){const k=this.at==null?this.k+1:this.at;return this.stops[k]}
   // close enough to the marker to open the doors
   atMark(){const e=this.dist();return e<7&&e>-this.past}
-  dist(){const t=this.stops[this.at==null?this.k+1:Math.min(this.k+1,this.stops.length-1)];return t.s+this.sa-this.s}
+  dist(){const t=this.stops[this.at==null?this.k+1:Math.min(this.k+1,this.stops.length-1)];return t.s+this.sf(t)-this.s}
+  sf(t){return t.at??this.sa}
   emit(e,d){this.ev.push([e,d])}
   setNotch(n){n=Math.max(-5,Math.min(5,n));if(this.eb&&this.v>.05)return;if(this.eb&&this.real&&(this.airUp||0)<5&&!this.auto){this.emit('msg','The brakes are still releasing. A few more seconds');return}if(this.eb){this.eb=false}
     if(n>0&&(this.door>0||this.want||this.lock||this.held)){this.emit('msg',this.held?'Control has not released you yet. Stand by':'Close the doors before you take power');n=0}

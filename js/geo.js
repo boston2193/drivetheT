@@ -56,6 +56,8 @@ export class Builder{
   }
   mesh(mat,cast=true,recv=true){const m=new T.Mesh(this.geometry(),mat);m.castShadow=cast;m.receiveShadow=recv;return m}
 }
+// turn a flat shape over, so that it can be seen from behind too (mirroring it and turning it round only gives the same side again)
+export const flip=g=>{const i=g.index,N=g.attributes.normal;for(let k=0;k<i.count;k+=3){const a=i.getX(k);i.setX(k,i.getX(k+1));i.setX(k+1,a)}for(let k=0;k<N.count;k++)N.setXYZ(k,-N.getX(k),-N.getY(k),-N.getZ(k));return g};
 export const M=(x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(s,s,s));
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 

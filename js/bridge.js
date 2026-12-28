@@ -1,4 +1,4 @@
-import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
+import{noPass,endGate}from'./gate.js';import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
 import * as T from 'three';
 import{SPECS,carGeometry}from './roadcars.js';
 import{Builder,M,rng,loft}from './geo.js';
@@ -141,18 +141,20 @@ export function buildCars(track,n=32,scene=null){
 // maroon back walls with paned windows; then a walled ramp that sinks into Beacon Hill.
 export function buildCharles(track,mats,U){
   const clear=new T.MeshStandardMaterial({color:0x9fb4b6,roughness:.04,metalness:0,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false,envMapIntensity:.8});
-  const G=new T.Group(),S0=B1+6,SR=S0+26,S1=8814,c=s=>-track.sep(s)/2,B={},K=['cop','con','pnt','irn','gra','em','wal','gls','win','pav'];for(const k of K)B[k]=new Builder();const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  const G=new T.Group(),S0=B1+6,SR=S0+26,S1=8814,c=s=>-track.sep(s)/2,B={},K=['cop','con','pnt','irn','gra','em','wal','gls','win','pav'];for(const k of K)B[k]=new Builder();const NP=new Builder();const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const at=(s,l,y,ry=0)=>{const p=track.point(s,c(s)+l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry)},E=3.6;
   const out=s=>8.4+4.3*ss(8752,8782,s)-6.6*Math.pow(ss(8786,S1+1,s),1.7); // outer wall: flares at the headhouse, then curves back in
   const L=(b,g,fn,a,z,d=2,o={})=>loft(b,track,s=>{const p=fn(s,out(s)).map(q=>[c(s)+g*q[0],q[1],q[2]??1]);return g>0?p:p.reverse()},a,z,d,o);
   const red=[.60,.018,.028],mar=[.20,.075,.055],wht=[.82,.82,.80];
-  for(const g of[1,-1]){
-    L(B.con,g,()=>[[E,-.6],[E,1.10],[E+.05,1.16]],S0,S1,2,{col:[.62,.60,.57]});L(B.pav,g,(s,o)=>[[E+.62,1.16],[(E+o)/2,1.16],[o,1.16]],S0,S1,2,{uv:.3,col:[1.0,.93,.84]});L(B.pnt,g,()=>[[E+.02,1.168],[E+.62,1.168]],S0,S1,2,{col:[.86,.55,.04]});
+  const fenceSign=signTexture('CHARLES/MGH');for(const g of[1,-1]){
+    L(B.con,g,()=>[[E,-.6],[E,1.10],[E+.05,1.16]],S0,S1,2,{col:[.62,.60,.57]});L(B.pav,g,(s,o)=>[[E+.62,1.16],[(E+o)/2,1.16],[o,1.16]],S0,S1,2,{uv:.3,col:[.98,.80,.61]});for(let s=S0+3;s<S1-.5;s+=3){const o=out(s);B.con.box(o-E-.7,.004,.03,at(s,g*(o+E+.62)/2,1.162),[.17,.15,.13])}L(B.con,g,(s,o)=>[[(E+o)/2-.02,1.1635],[(E+o)/2+.02,1.1635]],S0,S1,3,{col:[.17,.15,.13]});L(B.pnt,g,()=>[[E+.02,1.168],[E+.62,1.168]],S0,S1,2,{col:[.86,.55,.04]});
     // the end of the platform, closed: a concrete face down to the deck, a yellow nosing and a locked gate
     {const o=out(S0),w=o-E,m=(E+o)/2;B.con.box(w,2.35,.30,at(S0+.14,g*m,-.02),[.62,.60,.57]);B.pnt.box(w,.012,.30,at(S0+.15,g*m,1.170),[.86,.55,.04]);for(const y of[1.36,2.47])B.irn.box(w-.75,.05,.06,at(S0+.2,g*(m+.32),y));for(let x=E+.72;x<o;x+=.135)B.irn.box(.022,1.10,.022,at(S0+.2,g*x,1.92));B.irn.box(.08,1.5,.08,at(S0+.2,g*(E+.70),1.91));B.pnt.box(.9,.34,.03,at(S0+.13,g*(m+.3),1.98),red)}
+    // the far end: the gate, some railing, the end of the platform (js/gate.js). The west end's gate wears the same plate
+    {const X=g>0?s=>c(s)+E:s=>c(s)-E,Y=s=>c(s)+g*(out(s)-.14);endGate({box:(w,h,d,s,l,y)=>B.irn.box(w,h,d,at(s,l-c(s),y)),sign:NP,at:(s,l,y)=>at(s,l-c(s),y),track,s:g>0?8746+62.65:8746+66.4,end:S1,l0:X,l1:Y});/* and one more at the west end, in front of the locked fence */endGate({box:(w,h,d,s,l,y)=>B.irn.box(w,h,d,at(s,l-c(s),y)),sign:NP,at:(s,l,y)=>at(s,l-c(s),y),track,s:S0+1.5,end:S0+.3,l0:X,l1:Y})}
     // uncovered west end: black picket fence with red name panels
     const pk=new T.Mesh(stripGeo(track,s=>c(s)+g*(out(s)-.1),1.2,2.55,S0,SR,3),new T.MeshStandardMaterial({color:0x14161a,roughness:.5,metalness:.3,alphaMap:railTexture('picket'),transparent:true,alphaTest:.04,side:T.DoubleSide}));pk.castShadow=true;pk.renderOrder=3;G.add(pk);
-    for(let s=S0+.4;s<=SR;s+=2.55){B.irn.box(.08,1.55,.08,at(s,g*(out(s)-.1),1.93));if(Math.round((s-S0)/2.55)%3==1)B.pnt.box(.04,.42,1.7,at(s+1.27,g*(out(s)-.16),2.1),red)}for(const y of[1.34,2.45])L(B.irn,g,(s,o)=>[[o-.13,y],[o-.13,y+.05],[o-.07,y+.05],[o-.07,y]],S0,SR,3);
+    for(let s=S0+.4;s<=SR;s+=2.55){B.irn.box(.08,1.55,.08,at(s,g*(out(s)-.1),1.93));if(s+2.55<=SR+.1){B.pnt.box(.04,.40,2.47,at(s+1.27,g*(out(s+1.27)-.17),2.08),red);if(Math.round((s-S0)/2.55)%3==1){const q=new T.Mesh(new T.PlaneGeometry(2.3,.34),new T.MeshStandardMaterial({map:fenceSign,roughness:.4}));q.applyMatrix4(at(s+1.27,g*(out(s+1.27)-.195),2.08,g>0?-Math.PI/2:Math.PI/2));G.add(q)}}}for(const y of[1.34,2.45])L(B.irn,g,(s,o)=>[[o-.13,y],[o-.13,y+.05],[o-.07,y+.05],[o-.07,y]],S0,SR,3);
     for(let s=S0+5;s<SR;s+=11){B.irn.add(new T.CylinderGeometry(.05,.08,3.6,10),at(s,g*(out(s)-.5),2.96));B.em.box(.5,.05,.22,at(s,g*(out(s)-.75),4.72),[1,.94,.82]);B.irn.box(.62,.07,.3,at(s,g*(out(s)-.7),4.77))}
     // back wall: maroon boards, red band between white stripes, dark paned windows above
     L(B.wal,g,(s,o)=>[[o-.22,1.16],[o-.22,2.80]],SR,S1,2,{uv:.4,col:mar});L(B.wal,g,(s,o)=>[[o-.22,4.08],[o-.22,4.5]],SR,S1,2,{uv:.4,col:mar});
@@ -165,7 +167,7 @@ export function buildCharles(track,mats,U){
     for(let s=SR+.35;s<S1;s+=2.5){const h=s>8752,m=(l,y)=>at(s,g*(out(s)+l),y,yo(s));B.wal.box(.09,1.30,h?.22:.46,m(-.20,3.44),mar);h?B.irn.box(.09,1.30,.22,m(.03,3.44),[4,4.4,4.4]):B.cop.box(.12,1.30,.46,m(.02,3.44),[.85,.95,.9]);B.irn.box(.24,1.30,h?.18:.42,m(-.09,3.44));
       for(const k of[.85,1.65]){const e=s+k;if(e<S1-.2)B.irn.box(.07,1.30,.045,at(e,g*(out(e)-.08),3.44,yo(e)))}}L(B.irn,g,(s,o)=>[[o-.115,3.42],[o-.115,3.465],[o-.045,3.465],[o-.045,3.42],[o-.115,3.42]],SR,S1,2);
     // canopy: warm underside with two rows of tube lights, dark fascia, white membrane roof
-    L(B.wal,g,(s,o)=>[[o,4.42],[E+.15,4.30]],SR,S1,2,{col:[.50,.40,.31]});L(B.pnt,g,()=>[[E+.12,4.28],[E+.12,4.74]],SR,S1,2,{col:[.10,.045,.035]});L(B.pnt,g,(s,o)=>[[E+.12,4.74],[(E+o)/2,4.86],[o+.35,4.80],[o+.35,4.45]],SR,S1,2,{col:wht});
+    L(B.wal,g,(s,o)=>[[o,4.42],[E+.15,4.30]],SR,S1,2,{col:[.44,.32,.22]});for(let s=SR+.8;s<S1-.5;s+=1.2){const o=out(s);B.wal.box(o-E-.2,.012,.02,at(s,g*(o+E)/2,4.352).multiply(M(0,0,0,0,0,g*Math.atan(.12/(o-E)))),[.16,.11,.08])}L(B.pnt,g,()=>[[E+.12,4.28],[E+.12,4.74]],SR,S1,2,{col:[.10,.045,.035]});L(B.pnt,g,(s,o)=>[[E+.12,4.74],[(E+o)/2,4.86],[o+.35,4.80],[o+.35,4.45]],SR,S1,2,{col:wht});
     B.pnt.box(out(SR)-E+.3,.46,.12,at(SR,g*(out(SR)+E+.4)/2,4.55),[.10,.045,.035]);
     for(let s=SR+1.4;s<S1-1;s+=2.6)for(const l of[E+.95,E+2.95]){B.em.box(.10,.04,2.1,at(s,g*l,4.27),[1,.95,.86]);B.irn.box(.18,.05,2.2,at(s,g*l,4.31),[3,3,3])}
     for(let s=SR+2;s<S1-2;s+=6){B.wal.box(.17,3.2,.17,at(s,g*(E+2.0),2.76),[.30,.05,.045]);B.wal.box(out(s)-E-.2,.20,.13,at(s,g*(out(s)+E)/2,4.25),mar)}
@@ -201,7 +203,7 @@ export function buildCharles(track,mats,U){
     U.homeSignal=red=>{lens[0].setRGB(...(red?[.004,.03,.012]:[.15,2.6,.9]));lens[1].setRGB(...(red?[7,.16,.10]:[.05,.004,.003]))};U.homeSignal(false)}
   U.platLamp=new T.MeshStandardMaterial({color:0,emissive:0xffe9c8,emissiveIntensity:2.5});
   const mt={cop:mats.copper,con:mats.concrete,pnt:mats.paint,irn:mats.iron,gra:mats.granite,em:U.platLamp,pav:mats.concrete,wal:Object.assign(new T.MeshStandardMaterial({roughness:.62,vertexColors:true}),{onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vec3(.42,.37,.30);')}}),gls:new T.MeshStandardMaterial({color:0x14282a,roughness:.07,metalness:.25,envMapIntensity:1.3,side:T.DoubleSide}),win:new T.MeshStandardMaterial({color:0x0a0e12,roughness:.08})};
-  for(const k of K)if(B[k].p.length)G.add(B[k].mesh(mt[k],k!='em'));return G;
+  {const q=NP.mesh(new T.MeshStandardMaterial({map:noPass(),roughness:.5,side:T.DoubleSide}),false);G.add(q)}for(const k of K)if(B[k].p.length)G.add(B[k].mesh(mt[k],k!='em'));return G;
 }
 export{signTexture}from'./signs.js';
 

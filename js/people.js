@@ -1,4 +1,4 @@
-import{PHONE}from'./phone.js';import{RUSH}from'./fade.js';import * as T from 'three';
+import{PHONE}from'./phone.js';import{FACE}from'./facepaint.js';import{RUSH}from'./fade.js';import * as T from 'three';
 import{M,rng}from'./geo.js';
 // The people. Their shapes are sculpted once by tools/sculpt.js and stored in data/people.bin: a body, and hair, hats, coats, arms and bags that each person wears or not.
 // Everything else is decided per person here: clothes, colours, build, the shape of the face, where they look. Nobody looks the same twice, and a new ride brings new people.
@@ -28,8 +28,10 @@ float hv(float p){return p<15.5?mod(floor(aA.z/exp2(p)+.001),2.):mod(floor(aB.w/
 float hr(float x){return fract(sin(x*12.9898)*43758.5453);}
 void rx(inout vec3 p,inout vec3 n,float a,float y,float z){float c=cos(a),s=sin(a);p.yz-=vec2(y,z);p.yz=vec2(c*p.y-s*p.z+y,s*p.y+c*p.z+z);n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z);}
 void pose(inout vec3 p,inout vec3 n){float part=aR.w,sit=step(3.5,aR.z),ty=aR.z-4.*sit,y0=sit*.42,h=p.y+y0,R=aR.x;if(part>.5&&hv(part)<.5){p=vec3(0.,1.2-y0,0.);return;}
+ // straps, scarves and hoods lie on top of whatever coat is worn, however thick
+ if(part>.5&&part<1.5&&p.z<.05||part>4.5&&part<5.5||part>7.5&&part<8.5){float k=(part<1.5?1.:.45)*max(max(.034*hv(18.),.016*hv(17.)),max(.020*hv(4.),.014*hv(19.)));p+=k*normalize(vec3(p.x*.8,max(0.,h-1.33)*3.,p.z-.01)+1e-4);}
  float a=hr(aB.y),b=hr(aB.y+1.7),c=hr(aB.y+3.1),d=hr(aB.y+5.3),go=step(.001,abs(aA.x));
- bool hd=R<.5||R>7.5&&R<9.5||R>2.5&&R<3.5||part>1.5&&part<2.5||part>9.5&&part<10.5||part>24.5;
+ bool hd=R<.5||R>12.5||R>7.5&&R<9.5||R>2.5&&R<3.5||part>1.5&&part<2.5||part>9.5&&part<10.5||part>24.5;
  if(hd&&ty<.5&&h>1.30&&!(part>5.5&&part<7.5)&&!(part>10.5&&part<16.5)){float e=smoothstep(1.53,1.60,h),w=smoothstep(1.46,1.57,h);vec3 q=p-vec3(0.,1.60-y0,.012);
   q.x*=1.+e*((a-.5)*.13+(b-.5)*.17*smoothstep(.05,-.05,q.y));q.y*=1.+e*(c-.5)*.10;q.z*=1.+e*(d-.5)*.09;
   float k=uPT*.10*(.7+a)+b*20.,i=floor(k),yw=mix(hr(i+c*9.),hr(i+1.+c*9.),smoothstep(0.,.10,fract(k)))-.5,pt=(d-.4)*.16;yw*=mix(1.5,.6,go);
@@ -39,18 +41,18 @@ void pose(inout vec3 p,inout vec3 n){float part=aR.w,sit=step(3.5,aR.z),ty=aR.z-
  float r=aR.y*aA.x/127.;if(ty>1.5){if(hv(4.)>.5)r*=.6;rx(p,n,-(max(0.,-r)*1.35+.10*abs(aA.x))*smoothstep(.56,.43,h),.49,-.012);rx(p,n,r,.88,0.);}
  else if(ty>.5){rx(p,n,(.10+.16*b+max(0.,r)*.9+.35*abs(aA.x))*smoothstep(1.21,1.09,h),1.15,.014);rx(p,n,r,1.39,0.);}
  p.x+=(1.-go)*(1.-sit)*.010*sin(uPT*.45+aB.y*50.)*smoothstep(.1,1.4,h);p.y+=aA.y;}`;
-const BODY=`{float R=aR.x;vec3 c=R<.5?un(aC.x):R<1.5?un(aC.y):R<2.5?un(aC.z):R<3.5?un(aC.w):R<4.5?vec3(.020,.020,.021):R<5.5?PAC[int(hr(aB.y+7.7)*9.99)]:R<6.5?vec3(.50,.46,.38):R<7.5?vec3(.5,.7,.95):R<8.5?vec3(1.):R<9.5?PIR[un(aC.x).g<.22?int(hr(aB.y+2.3)*1.99):int(hr(aB.y+2.3)*5.99)]:R<10.5?PSH[int(hr(aB.y+4.9)*7.99)]:R<11.5?vec3(.42,.41,.39):PSO[int(hr(aB.y+6.1)*5.99)];
- vec3 t=aT.rgb*1.59375;if(R>11.5&&R<12.5||R<4.5&&R>3.5)t=mix(vec3(1.),t,.8);vP=R>6.5&&R<7.5?c:c*t;if(R>7.5&&R<9.5)vP*=mix(.42,.8,smoothstep(.02,.35,un(aC.x).g));if(R<.5)vP=mix(vP,un(aC.w)*t,aT.w);vPQ=position;vPR=vec3(R,aR.w,aB.y);}`;
+const BODY=`{float R=aR.x,FR=step(12.5,R);R*=1.-FR;vec3 c=R<.5?un(aC.x):R<1.5?un(aC.y):R<2.5?un(aC.z):R<3.5?un(aC.w):R<4.5?vec3(.020,.020,.021):R<5.5?PAC[int(hr(aB.y+7.7)*9.99)]:R<6.5?vec3(.50,.46,.38):R<7.5?vec3(.5,.7,.95):R<8.5?vec3(1.):R<9.5?PIR[un(aC.x).g<.22?int(hr(aB.y+2.3)*1.99):int(hr(aB.y+2.3)*5.99)]:R<10.5?PSH[int(hr(aB.y+4.9)*7.99)]:R<11.5?vec3(.42,.41,.39):PSO[int(hr(aB.y+6.1)*5.99)];
+ vec3 t=aT.rgb*1.59375;if(R>11.5&&R<12.5||R<4.5&&R>3.5)t=mix(vec3(1.),t,.8);vP=R>6.5&&R<7.5?c:c*t;if(R>7.5&&R<9.5)vP*=mix(.42,.8,smoothstep(.02,.35,un(aC.x).g));if(R<.5)vP=mix(vP,un(aC.w)*t,aT.w);vPQ=position+vec3(0.,FR*(step(3.5,aR.z)*.42-1.675),0.);vPR=vec3(FR>.5?aR.x:R,aR.w,aB.y);}`;
 // weave, ribs, stripes and seams, worked out per pixel
-const CLOTH=`{vec3 k=vPQ;float R=vPR.x,p=vPR.y,f=1.,n=fract(sin(dot(floor(k*900.),vec3(12.99,78.23,37.72)))*43758.5),nr=smoothstep(3.5,.8,vPD);
+const CLOTH=`{vec3 k=vPQ;float R=vPR.x,g=0.;if(R>12.5){g=vP.g;R=0.;diffuseColor.rgb=facePaint(diffuseColor.rgb,k,length(fwidth(k))*.7,PIR[g<.22?int(fract(sin((vPR.z+2.3)*12.9898)*43758.5453)*1.99):int(fract(sin((vPR.z+2.3)*12.9898)*43758.5453)*5.99)]);}float p=vPR.y,f=1.,n=fract(sin(dot(floor(k*900.),vec3(12.99,78.23,37.72)))*43758.5),nr=smoothstep(3.5,.8,vPD);
  if(R>.5&&R<2.5||R>9.5&&R<10.5)f=1.+(n-.5)*.16*nr;
  if(R>.5&&R<1.5&&p<17.5&&p>16.5&&fract(vPR.z*5.3)<.3)f*=.94+.10*sin(k.y*420.)*nr;
  if(R>1.5&&R<2.5)f*=.90+.20*smoothstep(.10,.0,abs(abs(k.x)-.10))*smoothstep(.0,-.08,k.z);
  if(R>9.5&&R<10.5){float q=fract(vPR.z*9.1);if(q<.28)f*=.72+.45*step(.5,fract(k.y*22.));else if(q<.5)f*=(.8+.25*step(.5,fract(k.y*17.)))*(.8+.25*step(.5,fract(k.x*17.)));}
  if(R>4.5&&R<5.5){if(p<2.5&&p>1.5||p<5.5&&p>4.5)f=1.+.16*sin((p<3.?atan(k.x,k.z)*62.:k.y*330.+k.x*90.))*nr;else f=1.+(n-.5)*.12*nr;}
- if(R<.5)f=1.+(n-.5)*.035*nr;diffuseColor.rgb*=f;}`;
+ if(R<.5){f=1.+(n-.5)*.035*nr;diffuseColor.rgb=diffuseColor.rgb*1.16+vec3(.012,.007,.005);}diffuseColor.rgb*=f;}`;
 export const personShader=s=>{s.uniforms.uPT=CLOCK;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+glsl('PAC',ACC)+glsl('PIR',IRIS)+glsl('PSH',SHIRT)+glsl('PSO',SHOE)+POSE+'attribute vec4 aC;vec3 un(float v){vec3 c=vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;return c*c;}varying vec3 vP;varying vec3 vPQ;varying vec3 vPR;varying float vPD;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvec3 pP=position;pose(pP,objectNormal);').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=pP;').replace('#include <project_vertex>',BODY+'\n#include <project_vertex>\nvPD=-mvPosition.z;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vPQ;varying vec3 vPR;varying float vPD;').replace('#include <color_fragment>','diffuseColor.rgb*=vP;'+CLOTH).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n{float R=vPR.x;roughnessFactor=R<.5?.56:R>7.5&&R<9.5?.16:R>2.5&&R<3.5?.80:R>11.5?.5:vPR.y>17.5&&vPR.y<18.5?.52:R>6.5&&R<7.5?.2:.88;}')};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vPQ;varying vec3 vPR;varying float vPD;\n'+glsl('PIR',IRIS)+FACE).replace('#include <color_fragment>','diffuseColor.rgb*=vP;'+CLOTH).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n{float R=vPR.x>12.5?0.:vPR.x;roughnessFactor=R<.5?.56:R>7.5&&R<9.5?.16:R>2.5&&R<3.5?.80:R>11.5?.5:vPR.y>17.5&&vPR.y<18.5?.52:R>6.5&&R<7.5?.2:.88;}')};
 // one person's wardrobe. hold: standing in a moving train with a hand on something
 function outfit(r,seated,hold){const L=[],u=r(),hat=r();let hair=u<.30?'long':u<.62?'crop':u<.77?'swept':u<.87?'tail':u<.97?'curls':null;const face=hair!='long'&&hair!='tail'&&r()<.34;
   if(hat<.22){L.push('beanie');if(hair&&hair!='long')hair='crop'}else if(hat<.30){L.push('cap');if(hair=='curls'||hair=='swept')hair='crop'}else if(r()<.09)L.push('phones');if(hair)L.push(hair);if(face)L.push('beard');const g=r();if(g<.24)L.push('glasses');else if(g<.27)L.push('shades');
@@ -94,7 +96,7 @@ export class Crowd{
       for(let i=0;i<16;i++)P.push({k,wait:false,s:st.s,l:st.lat,yaw:0,h:.92+r()*.16,ph:r()*6,on:false});
       for(let i=0;i<18;i++)P.push({k,far:true,s:st.s-60+r()*120,l:(st.far??0)-r()*2.6,yaw:1.57+(r()-.5)*1.6,h:.92+r()*.16,ph:r()*6,on:st.far!=null})});
     this.st=stations;this.m=crowdMesh(P.length,mat);P.forEach((p,i)=>this.put(p,i));this.flush()}
-  put(p,i){const m=this.m;if(!p.on){m.setMatrixAt(i,M(0,-500,0));return}const c=this.st[p.k].clear;if(c&&p.s-this.st[p.k].s>c[0]&&p.s-this.st[p.k].s<c[1])p.l=Math.min(p.l,c[2]);const h=this.st[p.k].posts;let l=p.l;if(h){const u=(((p.s-h[0])%h[1])+h[1])%h[1],e=Math.min(u,h[1]-u);if(e<1.3){const w=.80*Math.min(1,(1.3-e)/.7),q=l-h[2];if(Math.abs(q)<w)l=h[2]+(q<0?-w:w)}}const f=this.t.frame(p.s),y=f.y+(p.y??1.165),x=f.x+f.rx*l,z=f.z+f.rz*l;m.setMatrixAt(i,M(x,y,z,Math.atan2(-f.tx,-f.tz)+p.yaw,0,0,p.h));
+  put(p,i){const m=this.m;if(!p.on){m.setMatrixAt(i,M(0,-500,0));return}const c=this.st[p.k].clear;if(c&&p.s-this.st[p.k].s>c[0]&&p.s-this.st[p.k].s<c[1])p.l=c[2]<0?Math.max(p.l,c[2]):Math.min(p.l,c[2]);const h=this.st[p.k].posts;let l=p.l;if(h){const u=(((p.s-h[0])%h[1])+h[1])%h[1],e=Math.min(u,h[1]-u);if(e<1.3){const w=.80*Math.min(1,(1.3-e)/.7),q=l-h[2];if(Math.abs(q)<w)l=h[2]+(q<0?-w:w)}}const f=this.t.frame(p.s),y=f.y+(p.y??1.165),x=f.x+f.rx*l,z=f.z+f.rz*l;m.setMatrixAt(i,M(x,y,z,Math.atan2(-f.tx,-f.tz)+p.yaw,0,0,p.h));
     const o=this.lamps.at(x,y+1.3,z,this.o||(this.o=[]));m.at.aL.setXYZ(i,o[0],o[1],o[2]);m.at.aD.setXYZW(i,o[3],o[4],o[5],this.lamps.sky(x,z));m.at.aA.setXY(i,p.go?Math.sin(p.ph)*(p.go.run?.80:.42):0,p.go?Math.abs(Math.cos(p.ph))*.025:0)}
   flush(){this.m.instanceMatrix.needsUpdate=true;for(const k in this.m.at)this.m.at[k].needsUpdate=true}
   // the far side of a station with platforms on both sides
@@ -110,4 +112,4 @@ export class Crowd{
 const bits={};let made=0;
 const split=(s,l)=>bits[s+','+l]??=SET[+s][l].runs.map(([p,a,n])=>{const q=SET[+s][l],I=q.I.array.subarray(a,a+n);let lo=1e9,hi=0;for(const v of I){if(v<lo)lo=v;if(v>hi)hi=v}const g=new T.BufferGeometry(),c=hi-lo+1;g.setAttribute('position',new T.BufferAttribute(q.P.array.subarray(lo*3,lo*3+c*3),3));g.setAttribute('normal',new T.BufferAttribute(q.N.array.subarray(lo*3,lo*3+c*3),3,true));g.setIndex(Array.from(I,v=>v-lo));return{p,g,c,R:q.R.array.subarray(lo*4),T:q.T.array.subarray(lo*4)}});
 export function statue(b,r,mt,seated,q=.55,coat){r=rng(Math.floor(r()*1e6)+SALT%99991+7*made++);const o=look(r,seated,0),W=[o.sk,coat||o.co,o.pa,o.ha,[.02,.02,.021],pick(ACC,r),[.5,.46,.38],[.5,.7,.95],[1,1,1],pick(IRIS,r),pick(SHIRT,r),[.42,.41,.39],pick(SHOE,r)];
-  for(const e of split(seated,q>=.9?1:q>=.4?4:2)){if(e.p&&!has(o.m,e.p))continue;const at=b.f?b.n:b.p.length/3;b.add(e.g,mt,[1,1,1]);for(let i=0;i<e.c;i++){const R=e.R[i*4],c=W[R],h=R?0:e.T[i*4+3]/255;for(let k=0;k<3;k++){const v=(c[k]*(1-h)+o.ha[k]*h)*(R==7?1:e.T[i*4+k]/160);if(b.f)b.f[(at+i)*11+8+k]=v;else b.c[(at+i)*3+k]=v}}}}
+  for(const e of split(seated,q>=.4?4:2)){if(e.p&&!has(o.m,e.p))continue;const at=b.f?b.n:b.p.length/3;b.add(e.g,mt,[1,1,1]);for(let i=0;i<e.c;i++){const R=e.R[i*4]>12?0:e.R[i*4],c=W[R],h=R?0:e.T[i*4+3]/255;for(let k=0;k<3;k++){const v=(c[k]*(1-h)+o.ha[k]*h)*(R==7?1:e.T[i*4+k]/160);if(b.f)b.f[(at+i)*11+8+k]=v;else b.c[(at+i)*3+k]=v}}}}

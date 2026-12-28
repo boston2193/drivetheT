@@ -3,7 +3,7 @@ import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
 import{crowdMesh,personShader}from './people.js';
-import{cabin,cardMaterial,seats,railShader}from './interior.js';
+import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader}from './interior.js';
 // CRRC 1900-series Red Line cars, built from reference photos. Local space: -z forward, y=0 at rail top.
 export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
 export const DOORS=[-6.7,-2.05,2.6,7.25];const WINS=[[-4.375,.98],[.275,.98],[4.925,.98],[9.25,.62]];
@@ -95,7 +95,7 @@ function cabEnd(){
     // wiper
     h(blk,new T.BoxGeometry(.018,.62,.014),on(s*.72,2.0,.045).multiply(M(0,.1,0,0,0,s*.45)),[.4,.4,.4]);
     // passenger gate: flat satin bars, a tall outer post, paired arms reaching to the door and back round the corner
-    const z=F-.30,A=[.50,.49,.47],D=[.36,.355,.34];chr.box(.085,1.32,.06,M(s*1.20,1.60,z),A);chr.box(.085,.70,.05,M(s*.60,1.60,z+.02),A);for(const y of[1.36,1.60,1.84]){chr.box(.66,.075,.035,M(s*.90,y,z-.045),y==1.6?D:A);chr.box(.40,.07,.035,M(s*1.40,y,z+.10,-s*.55),A)}
+    const z=F-.30,A=[.50,.49,.47],D=[.36,.355,.34];chr.box(.105,1.36,.06,M(s*1.20,1.60,z),A);chr.box(.085,.70,.05,M(s*.60,1.60,z+.02),A);for(const y of[1.36,1.60,1.84]){chr.box(.66,.100,.035,M(s*.90,y,z-.045),y==1.6?D:A);chr.box(.40,.095,.035,M(s*1.40,y,z+.10,-s*.55),A)}
     chr.box(.075,.62,.05,M(s*1.56,1.60,z+.20,-s*.55),A);for(const y of[1.36,1.84]){chr.box(.05,.05,.30,M(s*1.16,y,z+.15),D);chr.box(.05,.05,.26,M(s*.66,y,z+.13),D)}for(const y of[1.06,2.14])chr.add(new T.CylinderGeometry(.03,.03,.10,12),M(s*1.20,y,z,0,Math.PI/2),D);
     // step iron
     for(const q of[-.17,.17])chr.box(.045,.50,.02,M(s*1.02+q,.62,F+.03,0,.30),[.8,.8,.8]);chr.box(.40,.035,.19,M(s*1.02,.37,F-.05),[.9,.9,.9]);for(let k=0;k<7;k++)chr.box(.02,.012,.17,M(s*1.02-.15+k*.05,.393,F-.05),[.4,.4,.4])}
@@ -111,7 +111,7 @@ function cabEnd(){
 function maskMaps(dest,num){
   const W=1024,H=1000,[a,A]=cv(W,H),[e,E]=cv(W,H),[o,O]=cv(W,H),X=x=>(x/3.12+.5)*W,Y=y=>H-(y-.75)/3.05*H,p=W/3.12;A.fillStyle='#0b0c0e';A.fillRect(0,0,W,H);O.fillStyle='rgb(0,46,20)';O.fillRect(0,0,W,H);E.fillStyle='#000';E.fillRect(0,0,W,H);
   const box=(g,x0,x1,y0,y1,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(X(x0),Y(y1),(x1-x0)*p,(y1-y0)*H/3.05,r);g.fill()};
-  box(A,-.42,.42,.98,3.08,8,'#131518');box(O,-.42,.42,.98,3.08,8,'rgb(0,95,30)');
+  /* the red comes round the lower corners */for(const q of[[-1.6,-1.16],[1.16,1.6]]){box(A,q[0],q[1],.70,1.10,10,'#b3131c');box(O,q[0],q[1],.70,1.10,10,'rgb(0,80,10)')}box(A,-.42,.42,.98,3.08,8,'#131518');box(O,-.42,.42,.98,3.08,8,'rgb(0,95,30)');
   for(const q of[[-1.34,-.5,1.74,2.94],[.5,1.34,1.74,2.94],[-.25,.25,1.95,2.93]]){box(A,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'#040405');box(O,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'rgb(0,170,0)');box(A,...q,28,'#0f161a');box(O,...q,28,'rgb(0,8,110)')}
   cabGlow(E,X,Y,p,[[-1.31,-.53,1.77,2.91,40],[.53,1.31,1.77,2.91,40]],.62);const gr=E.createLinearGradient(0,Y(2.93),0,Y(1.95));gr.addColorStop(0,'#4a463e');gr.addColorStop(1,'#14120f');box(E,-.225,.225,1.975,2.905,28,gr);
   // stickers, latch plates and panel joints on the black mask
@@ -156,6 +156,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     head:new T.MeshBasicMaterial({color:new T.Color(9,8.7,8)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(5,.12,.06)}),tailOff:st({color:0x4a0a08,roughness:.25})};
   mats.stl=P(new T.MeshStandardMaterial({roughness:.35,metalness:.1,vertexColors:true,envMapIntensity:.3}),railShader);mats.stl.customProgramCacheKey=()=>'rail';
   mats.scr.color.setScalar(1.8);mats.lit.color.setScalar(1);
+  wear(mats.sil,.55,.45);wear(mats.red,.55,.45);wear(mats.roof,.7,.45);
   mats.inn.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vColor.rgb*.42;')})(mats.inn.onBeforeCompile);mats.inn.customProgramCacheKey=()=>'inn';
   const rm=P(new T.MeshStandardMaterial({roughness:.8,emissive:0xffffff,envMapIntensity:.1}),personShader),old=rm.onBeforeCompile;rm.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.50;')};rm.customProgramCacheKey=()=>'rider';
   const list=[],r=rng(seed*31),lights=[];
