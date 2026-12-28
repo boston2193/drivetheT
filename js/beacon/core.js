@@ -42,7 +42,7 @@ export class Route{
     for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(2212,2320,s)*(1-ss(2725,2832,s));d.yN[i]+=3.1*k;d.hN[i]+=4.2*k;d.fN[i]+=4*k}
     // Cleveland Circle is level: road, tracks and pavement meet at one height, with angled parking north of the tracks
     for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(4050,4085,s);if(k)for(const q of['yN','yS','hN','hS'])d[q][i]=lerp(d[q][i],d.yT[i]+.12,k);if(s>4134&&s<4192)d.dN[i]=1}
-    this.gaps=d.gaps.filter(g=>g[0]<d.len-20)}
+    /* a fourth value: this crossing has no traffic light, only STOP signs (OpenStreetMap, 28 Dec 2026) */this.gaps=d.gaps.filter(g=>g[0]<d.len-20);for(const g of this.gaps)if(['Westbourne Terrace','Winthrop Road','Strathmore Road','Ayr Road'].includes(g[2]))g[3]=true}
   xz(s){const f=clamp(s/this.step,1,this.n-2.001),i=Math.floor(f),t=f-i,a=this.a,o=[0,0];for(let k=0;k<2;k++){const p=a[i*2-2+k],q=a[i*2+k],r=a[i*2+2+k],w=a[i*2+4+k]??2*r-q;o[k]=.5*(2*q+(r-p)*t+(2*p-5*q+4*r-w)*t*t+(3*q-p-3*r+w)*t*t*t)}return o}
   frame(s){const e=clamp(s,6,(this.n-3)*this.step-2),[x,z]=this.xz(s),[a,b]=this.xz(e-1.5),[c,d]=this.xz(e+1.5),l=Math.hypot(c-a,d-b),tx=(c-a)/l,tz=(d-b)/l;return{x,z,tx,tz,rx:-tz,rz:tx}}
   yaw(s){const f=this.frame(s);return Math.atan2(-f.tx,-f.tz)} // turns -Z to point outbound
