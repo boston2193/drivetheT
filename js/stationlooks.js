@@ -10,6 +10,9 @@ const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export function stationMats(m){if(m.sq)return m;const f1=fbm(4,6,161),f2=fbm(16,5,162),std=s=>new T.MeshStandardMaterial({...s,roughness:1,metalness:0,vertexColors:true}),id=(a,b)=>((Math.sin(a*91.7+b*37.3)*43758.5)%1+1)%1;
   const grid=(c,j,n,ro=.3,vary=.1,gap=.035)=>surface((x,y)=>{const X=x*n,Y=y*n,i=Math.floor(X),k=Math.floor(Y),u=X-i,v=Y-k,e=ss(.0,gap,Math.min(u,1-u,v,1-v)),q=(.86+.14*f1(x,y))*(1-vary/2+vary*id(i%n,k%n));return[e*.4,...[0,1,2].map(a=>(j[a]+(c[a]-j[a])*e)*q),ro+(1-e)*.5+.12*f1(x,y)]},{bump:.7});
   m.sq=grimy(std(grid([.80,.79,.73],[.10,.09,.08],8)),'sq');m.tan=grimy(std(grid([.60,.47,.37],[.30,.24,.20],4,.34,.06,.02)),'sq4');
+  // Harvard's glazed tiles: upright, twice as tall as wide, in straight rows, with dark joints; and its big brushed steel columns
+  m.hv=grimy(std(surface((x,y)=>{const X=x*8,Y=y*4,i=Math.floor(X),k=Math.floor(Y),u=X-i,v=Y-k,e=ss(0,.045,Math.min(u,1-u))*ss(0,.022,Math.min(v,1-v)),q=(.88+.12*f1(x,y))*(.93+.14*id(i%8,k%4));return[e*.4,...[0,1,2].map(a=>([.13,.12,.10][a]+([.80,.79,.75][a]-[.13,.12,.10][a])*e)*q),.17+(1-e)*.6+.10*f1(x,y)]},{bump:.7})),'sqv');
+  m.hsteel=grimy(std(surface((x,y)=>{const n=f1(x*2%1,y),g=f2(x,y*.12),k=.46+.13*n+.06*g;return[g*.05,k,k*.985,k*.94,.26+.16*n]},{bump:.15})),'mark');m.hsteel.metalness=.25;m.hpan=grimy(std(surface((x,y)=>{const n=f1(x,y),g=f2(x,y),k=.40+.16*n+.05*g;return[n*.1,k,k*.95,k*.86,.62+.2*g]},{bump:.4})),'soot');
   // Kendall's cream floor tiles, and Porter's big square ones in every shade of brown
   m.kt=grimy(std(grid([.50,.41,.33],[.22,.18,.15],8,.36,.12,.03)),'floor');m.pt=grimy(std(grid([.27,.155,.095],[.07,.06,.055],8,.36,.85,.04)),'floor');
   // 45-degree herringbone of tan bricks: a brick is 1 x 2 cells

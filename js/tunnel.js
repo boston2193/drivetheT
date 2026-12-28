@@ -11,7 +11,7 @@ import{stationMats,history}from './stationlooks.js';import{grimy,survey,tubeMat,
 export const START=7290,END=9790,HALF=68;
 export const PLAT=[ // the platforms you stop at: lat = platform edge from the southbound track, far = opposite platform
   {name:'Porter',s:2740,clear:[-13,3,3.5],lat:1.64,depth:4.3,far:null,side:1},
-  {name:'Harvard',s:4320,clear:[-13,3,4.3],lat:1.64,depth:4.4,far:null,side:1},
+  {name:'Harvard',s:4320,clear:[-12,10,2.75],posts:[4256.3,8.16,5.42],clock:[4288.94,4337.9],lat:1.64,depth:5.6,far:null,side:1},
   {name:'Central',s:5976,lat:1.64,depth:4.2,far:-6.1,side:1},
   {name:'Kendall/MIT',s:7508,lat:1.64,depth:4.2,far:-5.86,sides:1},
   {name:'Charles/MGH',s:8746,lat:1.70,depth:4.7,far:-5.50,sides:1},
@@ -91,7 +91,7 @@ export function buildUnderground(track,mats,extend){
       for(let s=a+17+g*7;s<b-6;s+=37){B.dark.box(.24,.85,.6,at(s,edge(s,g)-g*.2,1.75),[1.7,1.75,1.7]);B.dark.box(.03,.09,.05,at(s+.2,edge(s,g)-g*.33,1.75),[3,3,3])}
       for(let s=a+9;s<b-3;s+=30)B.white.box(.02,.24,.34,at(s,edge(s,g)-g*.02,2.72),[.7,.7,.68])}
     // one steady row of tube lights down the near wall, with an odd one on the far side and a few that have failed
-    const LP=[];for(let s=a+4;s<b;s+=5.4){n++;for(const g of n%4==1?[1,-1]:[1]){const e=edge(s,g)-g*.13,y=arc?2.72:3.3,dead=r()<.07,u=r(),q=u<.22?.45+.25*r():u<.5?.75+.2*r():.95+.25*r(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],fk=!dead&&n%13==5,c=[4.6*q*w[0],4.6*q*w[1],4.6*q*w[2]],eb=fk?new Builder():em,L=e+g*.0;fixture({metal:B.dark,em:eb,halo,at},s,L,y,g,dead?[.05,.045,.035]:c,dead||fk);if(fk)flk.push(eb);LP.push([s,g,y]);if(!dead){const j=fk?.3:1,f=track.frame(s);lamps.tube({s,p:track.point(s,L,y),yaw:track.yaw(s),c:c.map(v=>v*j),wall:edge(s,g)+track.sep(s)/2},[-g*.5*f.rx,-g*.5*f.rz])}}
+    const LP=[];for(let s=a+4;s<b;s+=5.4){n++;for(const g of n%4==1?[1,-1]:[1]){const e=edge(s,g)-g*.13,y=arc?2.72:3.3,dead=r()<.16,u=r(),q=u<.22?.45+.25*r():u<.5?.75+.2*r():.95+.25*r(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],fk=!dead&&n%13==5,c=[4.6*q*w[0],4.6*q*w[1],4.6*q*w[2]],eb=fk?new Builder():em,L=e+g*.0;fixture({metal:B.dark,em:eb,halo,at},s,L,y,g,dead?[.05,.045,.035]:c,dead||fk);if(fk)flk.push(eb);LP.push([s,g,y]);if(!dead){const j=fk?.3:1,f=track.frame(s);lamps.tube({s,p:track.point(s,L,y),yaw:track.yaw(s),c:c.map(v=>v*j),wall:edge(s,g)+track.sep(s)/2},[-g*.5*f.rx,-g*.5*f.rz])}}
       if(n%14==3){const l=edge(s+3,1)-.12;blue.box(.12,.2,.12,at(s+3,l,2.62),[.3,.8,6]);lamp(s+3,l-.2,2.62,[.12,.3,1.7])}}
     for(const _ of clutter({b:k=>B[k]??(X2[k]??=new Builder()),track,at,edge,sec:arc?arch:box,a:a==PORTAL_E?a+3:a,z:b==PORTAL_W?b-3:b,bays:arc?BY(a,b,N):N,keep:N,lamps:LP,far:s=>-track.sep(s),seed:Math.round(a),duct:!!arc}));
   }
@@ -149,7 +149,7 @@ export function buildUnderground(track,mats,extend){
   const wide=new Builder();for(const lt of[()=>0,s=>-track.sep(s)])wide.sweep(track,[[-2.15,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.15,-.2,.7]],9552,9800,2.4,{lat:lt,uv:.45,smooth:true});G.add(wide.mesh(tm.ballast,false));
   G.add(interlocking(track,tm));
   {const pl=new Builder();for(const[s,,tun]of SIGNS)if(tun){const m=at(s,tun>0?1.80:-track.sep(s)-1.80,2.62);pl.box(.36,.50,.02,m,[.25,.25,.25]);B.dark.box(.30,.05,.05,at(s-.05,tun>0?1.98:-track.sep(s)-1.98,2.62));const q=new T.Mesh(new T.PlaneGeometry(.34,.48),bakedMat(new T.MeshStandardMaterial({map:speedSign(SIGNS.find(k=>k[0]==s)[1]),roughness:.6,color:0x4a4a48,emissive:0xffffff,emissiveIntensity:.02})));q.applyMatrix4(m.clone().multiply(M(0,0,.012)));G.add(q)}G.add(pl.mesh(m.white,false))}
-  extend?.({mats:m,tm,lamps,sOf});pack(lamps.tubes,2560,11840,3.1);{const h=haloMesh(track,halo);if(h)G.add(h)}survey(G,track,sOf);lamps.bake(G);const fm=flk.map((b,i)=>{const q=new T.Mesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true}));q.userData.p=i*3.7;G.add(q);return q}),water=leaks(track,lamps,roofAt,floorAt);G.add(water.group);
+  extend?.({mats:m,tm,lamps,sOf});pack(lamps.tubes,2560,11840,2.25);{const h=haloMesh(track,halo);if(h)G.add(h)}survey(G,track,sOf);lamps.bake(G);const fm=flk.map((b,i)=>{const q=new T.Mesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true}));q.userData.p=i*3.7;G.add(q);return q}),water=leaks(track,lamps,roofAt,floorAt);G.add(water.group);
   // a few tubes on their last legs
   const flicker=t=>{for(const q of fm){const p=t+q.userData.p,w=Math.sin(p*.9)+Math.sin(p*2.3+1);q.material.color.setScalar(w>.55?(Math.sin(p*47)+Math.sin(p*31)>.35?.85:.10):w<-1.3?.05:.42)}};
   const e1=new T.Mesh(em.geometry(),tubeMat()),e2=new T.Mesh(blue.geometry(),new T.MeshBasicMaterial({vertexColors:true}));G.add(e1,e2,...boards);

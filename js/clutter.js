@@ -1,5 +1,5 @@
 import * as T from 'three';
-import{M,rng}from'./geo.js';import{PHONE}from'./phone.js';
+import{M,rng}from'./geo.js';import{PHONE}from'./phone.js';import{TU,FLK}from'./tubes.js';
 // Everything that has been bolted, hung and forgotten in the tunnels over a hundred years.
 // where the inside of a tunnel cross-section is, l metres right of the track: the height of its roof there
 export const roofOf=(sec,l)=>{let y=null;for(let i=0;i<sec.length-1;i++){const a=sec[i],b=sec[i+1];if((a[0]-l)*(b[0]-l)<=0&&Math.abs(a[0]-b[0])>1e-6){const q=a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]);if(q>2&&(y==null||q>y))y=q}}return y};
@@ -9,9 +9,9 @@ export function wire(b,track,fn,a,z,ds,q,col,n=q<.02?3:7){const N=Math.max(1,Mat
 // a lamp: grey metal tray against the wall, a frosted cover, two clips and its feed
 const caps=new Map(),cap=q=>caps.get(q)||caps.set(q,new T.CapsuleGeometry(q,1.02,4,PHONE?7:12).rotateX(Math.PI/2)).get(q);
 export function fixture({metal,em,halo,at},s,l,y,g,c,dead){metal.box(.05,.17,1.26,at(s,l+g*.075,y),[1.5,1.45,1.35]);for(const z of[-.40,.40])metal.box(.17,.022,.03,at(s+z,l,y+.0),[1.7,1.6,1.5]);for(const z of[-.60,.60])metal.box(.13,.15,.06,at(s+z,l+g*.01,y),[1.2,1.15,1.05]);
-  em.add(cap(.062),at(s,l,y),c);if(!dead)halo.push([s,l-g*.04,y,c])}
+  em.add(cap(.062),at(s,l,y),dead?c:c.map(v=>v*.62));if(!dead)halo.push([s,l-g*.04,y,c])}
 // the light hanging in the dusty air round each lamp
-const haloMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{},vertexShader:`attribute vec3 aC;attribute vec2 aQ;varying vec3 vC;varying vec2 vQ;varying float vN;void main(){vec4 m=viewMatrix*vec4(position,1.);float d=-m.z;vN=smoothstep(1.2,4.,d)*(1.-smoothstep(90.,170.,d));vC=aC;vQ=aQ;m.xy+=aQ*vec2(1.25,1.05);m.z+=.30;gl_Position=projectionMatrix*m;}`,fragmentShader:`varying vec3 vC;varying vec2 vQ;varying float vN;void main(){float r=length(vQ);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(vC*(a*a*a*.075+a*a*.012)*vN,1.);}`});
+const haloMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{tubeT:TU.tubeT},vertexShader:`${FLK}attribute vec3 aC;attribute vec2 aQ;varying vec3 vC;varying vec2 vQ;varying float vN;void main(){vec4 m=viewMatrix*vec4(position,1.);float d=-m.z;vN=smoothstep(1.2,4.,d)*(1.-smoothstep(90.,170.,d));vC=flk(aC);vQ=aQ;m.xy+=aQ*vec2(1.25,1.05);m.z+=.30;gl_Position=projectionMatrix*m;}`,fragmentShader:`varying vec3 vC;varying vec2 vQ;varying float vN;void main(){float r=length(vQ);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(vC*(a*a*a*.050+a*a*.008)*vN,1.);}`});
 let hm;export function haloMesh(track,L){if(!L.length)return null;const n=L.length,P=new Float32Array(n*12),C=new Float32Array(n*12),Q=new Float32Array(n*8),I=[];L.forEach(([s,l,y,c],i)=>{const p=track.point(s,l,y);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach((q,k)=>{P.set(p,(i*4+k)*3);C.set(c,(i*4+k)*3);Q.set(q,(i*4+k)*2)});I.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('aC',new T.BufferAttribute(C,3));g.setAttribute('aQ',new T.BufferAttribute(Q,2));g.setIndex(I);g.computeBoundingSphere();const m=new T.Mesh(g,hm??=haloMat());m.renderOrder=6;return m}
 const wob=(s,k)=>Math.sin(s*1.13+k*2.1)*.5+Math.sin(s*2.71+k*5.3)*.3+Math.sin(s*.37+k)*.6;

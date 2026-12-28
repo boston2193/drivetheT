@@ -53,9 +53,9 @@ export class Sound{
   play(k,g=1){if(!this.doorB)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),q=c.createGain(),[a,d]=DOOR[k];s.buffer=this.doorB;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g*(this.dv??.6),t+.03);s.connect(q).connect(this.bus);if(k=='warn'||k=='open')q.gain.setTargetAtTime(0,t+d-.12,.03);s.start(t,a,d);if(this.dn)this.dn.gain.setTargetAtTime(0,t,.03);this.dn=q}
   // at Park, with two sides open for half a minute, only every fourth beep plays, and softer
   // the 1900s keep beeping for as long as any door stands open; the closing sequence brings its own beeps
-  waiting(open,dt,park){if(!open||this.fleet!=1900||!this.on){this.wb=.25;return}this.wb??=.25;if(this.c.currentTime<(this.shutT||0))return;if((this.wb-=dt)<=0){this.wb+=park?8.12:2.03;this.play('one',park?.6:.85)}}
-  // no chime on opening: it only ever warns that the doors are about to close, before they move
-  doorOpen(){if(!this.on||this.fleet<1800)return;if(this.fleet==1900)this.play('open',1.3);else this.slide()}
+  waiting(open,dt,park){if(!open||this.fleet!=1900||!this.on){this.wb=.25;return}this.wb??=.25;if(this.c.currentTime<Math.max(this.shutT||0,this.openT||0))return;if((this.wb-=dt)<=0){this.wb+=park?8.12:2.03;this.play('one',park?.6:.85)}}
+  // only the 1900s chime on opening; on the others a chime warns that the doors are about to close, before they move
+  doorOpen(){if(!this.on)return;if(this.fleet==1900){this.openT=this.c.currentTime+2.95;this.play('open',1.3)}else if(this.fleet==1800)this.slide()}
   doorClose(){if(!this.on)return;if(this.fleet<1800)this.old.bell(this.c.currentTime,this.fleet,1,this.park);else if(this.fleet==1900){this.shutT=this.c.currentTime+4.1;this.play('shut')}else{this.doorChime();this.slide(DELAY[this.fleet])}}
   // the 1800s' own door chime, from a platform recording with the announcer removed
   doorChime(){if(!this.on)return;if(this.fleet!=1800||!this.chB)return this.chime();const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=this.chB;g.gain.value=.34;s.connect(g).connect(this.bus);s.start()}

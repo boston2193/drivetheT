@@ -148,6 +148,8 @@ export function buildCharles(track,mats,U){
   const red=[.60,.018,.028],mar=[.20,.075,.055],wht=[.82,.82,.80];
   for(const g of[1,-1]){
     L(B.con,g,()=>[[E,-.6],[E,1.10],[E+.05,1.16]],S0,S1,2,{col:[.62,.60,.57]});L(B.pav,g,(s,o)=>[[E+.62,1.16],[(E+o)/2,1.16],[o,1.16]],S0,S1,2,{uv:.3,col:[1.0,.93,.84]});L(B.pnt,g,()=>[[E+.02,1.168],[E+.62,1.168]],S0,S1,2,{col:[.86,.55,.04]});
+    // the end of the platform, closed: a concrete face down to the deck, a yellow nosing and a locked gate
+    {const o=out(S0),w=o-E,m=(E+o)/2;B.con.box(w,2.35,.30,at(S0+.14,g*m,-.02),[.62,.60,.57]);B.pnt.box(w,.012,.30,at(S0+.15,g*m,1.170),[.86,.55,.04]);for(const y of[1.36,2.47])B.irn.box(w-.75,.05,.06,at(S0+.2,g*(m+.32),y));for(let x=E+.72;x<o;x+=.135)B.irn.box(.022,1.10,.022,at(S0+.2,g*x,1.92));B.irn.box(.08,1.5,.08,at(S0+.2,g*(E+.70),1.91));B.pnt.box(.9,.34,.03,at(S0+.13,g*(m+.3),1.98),red)}
     // uncovered west end: black picket fence with red name panels
     const pk=new T.Mesh(stripGeo(track,s=>c(s)+g*(out(s)-.1),1.2,2.55,S0,SR,3),new T.MeshStandardMaterial({color:0x14161a,roughness:.5,metalness:.3,alphaMap:railTexture('picket'),transparent:true,alphaTest:.04,side:T.DoubleSide}));pk.castShadow=true;pk.renderOrder=3;G.add(pk);
     for(let s=S0+.4;s<=SR;s+=2.55){B.irn.box(.08,1.55,.08,at(s,g*(out(s)-.1),1.93));if(Math.round((s-S0)/2.55)%3==1)B.pnt.box(.04,.42,1.7,at(s+1.27,g*(out(s)-.16),2.1),red)}for(const y of[1.34,2.45])L(B.irn,g,(s,o)=>[[o-.13,y],[o-.13,y+.05],[o-.07,y+.05],[o-.07,y]],S0,SR,3);
