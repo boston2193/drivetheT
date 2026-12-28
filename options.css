@@ -1,0 +1,14 @@
+/* the options, looking the same in the menu and in every pause card */
+.opts{border-top:1px solid var(--line);padding-top:14px}.opts>h2{margin-bottom:6px}.opts details{border-bottom:1px solid var(--line)}
+.opts summary{display:flex;align-items:baseline;gap:16px;padding:10px 2px;font-weight:600;cursor:pointer;list-style:none}.opts summary::-webkit-details-marker{display:none}
+.opts summary::before{content:"";flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);align-self:center;margin-left:2px}.opts details[open]>summary::before{transform:rotate(45deg)}
+.opts summary b{margin-left:auto;font-weight:400;color:var(--mute);text-align:right}.opts summary:hover b{color:var(--ink)}.opts summary:focus-visible{outline:3px solid var(--amber);outline-offset:-2px}
+.opts .in{padding:4px 2px 18px 26px;margin:0}.opts .in:not(.keys){display:grid;gap:12px}
+.levels{display:grid;gap:6px}.levels button{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;text-align:left;padding:10px 14px}.levels strong{font-size:16px}.levels small,.tick small,.gfx small{font-size:14px;line-height:1.4;color:var(--mute)}.levels small{grid-column:2}.levels button[aria-pressed=true] small{color:#444}
+.levels i{width:16px;height:16px;border:2px solid var(--mute);border-radius:50%;margin-top:4px}.levels button[aria-pressed=true] i{border:5px solid #111;background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:0}.seg button{border-radius:0;border-right-width:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-right-width:1px}.seg+small{font-size:14px;color:var(--mute)}
+.tick{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin-top:12px}.in>.tick:first-child{margin-top:0}.tick small{display:block}.sw,.sw:hover{width:46px;height:26px;padding:0;border-radius:13px;position:relative;background:rgba(255,255,255,.16);margin-top:1px}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}.sw[aria-pressed=true]{background:#2fa866;border-color:#2fa866}.sw[aria-pressed=true]::after{left:23px}.sw:disabled{opacity:.4;cursor:default}
+.card .pick h3,.card h3{margin:0 0 8px;font-size:16px;font-weight:600}.gfx label{font-weight:600}#maxBtn{margin-top:4px}
+#roll #back{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));background:rgba(255,255,255,.12);font-size:17px;padding:11px 18px;min-height:44px}#roll #back:hover{background:rgba(255,255,255,.24)}
+@media(hover:none),(pointer:coarse){.opts summary{padding:14px 2px}.opts .in{padding-left:4px}.seg button{min-height:44px}}
+@media(max-width:720px){#menu::before{background:linear-gradient(90deg,rgba(8,9,11,.86),rgba(8,9,11,.70))!important}}

@@ -174,7 +174,7 @@ A herd item with `off` set is not drawn: Beacon Street's moving cars used `off` 
 - Rough track: js/rough.js scatters bad spots (hop, dip, kick, sway, chat) through the tunnels and the D branch, new every ride; the big hop just south of Harvard is always there, for northbound trains too. js/sway.js = springs per fleet. The user does not want constant lurching: calm rides, lurches at bad spots. Type 8s and 1500s suffer most. Riders comment (`gripe`).
 - Scenes: js/scenes.js. A scene is an ORDINARY ride that starts just before the event: cab view, all controls, all views. The user rejected the film version (cameras, bars, slow motion); do not bring it back. A beat is [seconds or test, action].
 - Holidays come with the snow: js/noel.js (makes things), js/festive.js (where). Only the holiday train itself wears lights: on Green one trolley coming the other way, and your own only in the holiday scene (`star`); on Red only the 1900 that runs late November to New Year. Never lights on other trains.
-- Announcements after the chime (1500s and 1700s): `js/mumble.js` makes fast talking with the right number of syllables per stop and no words (the user asked for this instead of a spoken voice). `tools/mumblecheck.js` counts the syllables through the speaker effect. `sounds/pa.wav`, the old spoken version, is no longer used by the game.
+- Announcements: see the last section; js/mumble.js no longer exists.
 - Longfellow: a gutter strip closes the gap between the stones and the curb (js/bridge.js).
 - clips/1500-harvard-hop.mp4: recorded from the game. The test tab drops to 1 picture a second in the background, so recordings run the loop by hand (G.hold=true, MessageChannel, captureStream(0) + requestFrame).
 
@@ -233,3 +233,12 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Standing passengers** see from about 1.5 m so nobody is on the ceiling.
 - **Sounds:** the P.A. bell is the player's own recording, made crisp (sounds/chime18.wav, tools/chimes.js). The farebox is the recording with only the hiss removed.
 - Check helpers: tools/cabround.js (whole cab, six views), tools/stand.js, tools/soundsheet.js (pictures of sounds).
+
+## 28 December 2026, night: people, graphics, menu, interiors, ads, signs, trolley cabs
+- **Announcements:** the Red Line has none for now (the operator's were taken off by the player's wish; `RED` in js/annc.js is empty, only the P.A. bell). If words return on a 1700 or 1500, they use the 1700's own chime. The Green Line plays the real automatic ones at eight stops (sounds/anngreen.m4a, tools/cutann.js). tools/voicescan looks for voices in a recording. js/mumble.js is gone.
+- **People:** sculpted in tools/sculpt.js + tools/booth.js, stored in data/people.bin (and people0.bin for close up), dressed and posed by js/people.js. New faces and clothes every ride. The rider who does not hold on is never the same person.
+- **Graphics:** js/gfx.js has the levels. Max is separate (js/maxgfx.js): off by default, asks twice, turns itself off after a crash or a long crawl. Reflections (js/shine.js) only on water, glass and polished metal: floors on the T do not shine (player).
+- **Menu and options:** js/options.js + options.css, the same list in the menu and in every pause card.
+- **Red interiors:** js/interior.js. The older the car, the more yellowed, scratched and patched. **Ads:** js/ads.js, some look real, the rest are jokes; no real businesses. On Green: inside the 9s and 10s, rarely an 8, never a 7; on the outside of about four trolleys in ten.
+- **Station signs:** js/signs.js, after photos of real ones.
+- **Trolley cabs:** js/green/cabfit.js adds everything that is not the desk (lamp, vent, speaker, hatch, vest, extinguisher, notices). The Type 10 has a real cab door with a window in js/green/tencab.js.
