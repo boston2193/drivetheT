@@ -1,4 +1,4 @@
-import{soft,inReach}from'../fade.js';import{PHONE}from'../phone.js';import * as T from 'three';
+import{trail,wildlife}from'./trail.js';import{soft,inReach}from'../fade.js';import{PHONE}from'../phone.js';import * as T from 'three';
 import{Buf,Blocks,BLOCK,clamp,lerp,ss}from '../beacon/core.js';
 import{treeKinds}from '../beacon/trees.js';import{Herd}from '../beacon/herd.js';
 import{rich}from '../beacon/rich.js';import{makeMaterials}from '../textures.js';
@@ -67,7 +67,7 @@ export function buildD(tk,d,U){
   // ---- ponds
   const wm=new T.MeshPhysicalMaterial({color:0x1c2c2c,roughness:.08,metalness:0,envMapIntensity:.8});for(const q of lakes){const sh=new T.Shape();for(let i=0;i<q.p.length;i+=2)i?sh.lineTo(q.p[i],-q.p[i+1]):sh.moveTo(q.p[i],-q.p[i+1]);const m=new T.Mesh(new T.ShapeGeometry(sh),wm);m.rotation.x=-Math.PI/2;m.position.y=q.y;m.receiveShadow=true;group.add(m)}
   // ---- woods: thick along the line, thinner among the houses
-  const extra=dress({tk,d,B,X,land,yawOf,sep,put,group,sign,PORTAL,END,HP});
+  const extra=dress({tk,d,B,X,land,yawOf,sep,put,group,sign,PORTAL,END,HP}),wild=wildlife(group,{tk,X,yawOf,gh:trail({tk,B,X,land,yawOf,sep,sign,grid:{S0,ds,W}})});
   const{kinds,lm:leaf}=treeKinds(),items=[],green=()=>{const t=r();if(t<.012)return[1.4,.95,.42];const k=.78+.46*r();return[k*(.80+.26*r()),k,k*(.55+.3*r())]};kinds[4].lods[2].d=PHONE?190:300;for(const k of kinds.slice(0,4))k.lods[2].d=PHONE?640:900;
   const cleared=(s,g,a)=>CLEAR.some(q=>q[2]==g&&s>q[0]&&s<q[1]&&a>q[3]&&a<q[4]);
   const tree=(k,s,g,a,q,tall=1,thin=1,pine=0)=>{if(s<PORTAL+12||s>END-8||stop(s,3)&&a<7.2||cleared(s,g,a))return;const x=tk.point(s,X(g,s,a));if(!free(x[0],x[2])||wet(x[0],x[2])||d.roads.some(o=>Math.abs(s-o[0]-o[4]*g*a)<o[3]/2+3.5))return;const y=land(s,g,a)-.1,e=M(x[0],y,x[2],r()*6.283,(r()-.5)*.06,0,q).elements;e[4]*=tall;e[5]*=tall;e[6]*=tall;for(const j of[0,1,2,8,9,10])e[j]*=thin;const v=.55+.3*r();items.push({k,x:x[0],y,z:x[2],s:q*tall,at:s,pine,m:new Float32Array(e),c:pine?[.40*v,.66*v,.54*v]:green()})};
@@ -93,5 +93,5 @@ export function buildD(tk,d,U){
   const NT=1300,ties=new T.InstancedMesh(new T.BoxGeometry(2.55,.17,.24),mats.wood,NT);ties.frustumCulled=false;ties.receiveShadow=true;ties.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(72).fill(1),3));const have=new Int32Array(NT).fill(-1);
   const lay=s=>{const h=NT/2,i0=Math.floor(s/.61-h*.30);let ch=false;for(let k=0;k<h;k++){const i=i0+k,j=((i%h)+h)%h;if(have[j]==i)continue;have[j]=i;ch=true;const q=i*.61,ok=q>PORTAL-2&&q<END;for(const t of[0,1]){if(!ok){ties.setMatrixAt(j*2+t,M(0,-900,0));continue}const l=t?-sep(q):0,p=tk.point(q,l,-.215);ties.setMatrixAt(j*2+t,M(p[0],p[1],p[2],tk.yaw(q),Math.atan(tk.frame(q).grade)))}}if(ch)ties.instanceMatrix.needsUpdate=true};
   group.add(ties);const herd=new Herd(kinds,items,{shadow:70});group.add(herd.group);let win=-1e9;const near=(s,cam)=>{if(Math.abs(s-win)<60)return;win=s;const f=v=>{let a=0,b=items.length;while(a<b){const c=a+b>>1;items[c].at<v?a=c+1:b=c}return a};herd.items=items.slice(f(s-1040),f(s+1040))};
-  return{group,herd,flow:extra.flow,HP,PL,mats,leaf,END,land,sidings,park,tris:B.tris,n:{houses:nb,trees:items.length},lakes,X,update(s,cam){for(const m of built.children)m.visible=inReach(m,cam.position);for(const q of signs)q.visible=Math.abs(q.userData.s-s)<520;lay(s);near(s);herd.update(cam);extra.herd.update(cam)}}
+  return{group,herd,flow:extra.flow,HP,PL,mats,leaf,END,land,sidings,park,tris:B.tris,n:{houses:nb,trees:items.length},lakes,X,update(s,cam){for(const m of built.children)m.visible=inReach(m,cam.position);for(const q of signs)q.visible=Math.abs(q.userData.s-s)<520;lay(s);near(s);wild.update(s);herd.update(cam);extra.herd.update(cam)}}
 }
