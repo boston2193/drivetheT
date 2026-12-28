@@ -3,7 +3,7 @@ import{afterRed}from './control.js';import{crowdMesh}from './people.js';import{S
 // The Red Line being the Red Line: a rider too cool to hold the pole, and a signal that drops to red right in your face.
 // Neither ever counts against the driver. Ordinary rides roll dice; the test mode promises both and says where to look.
 // Where on the line each can happen: anywhere in these stretches, a different place every ride.
-const RIDE={fall:.25,red:.10,goose:.12,guest:.20},GOOSE_AT=[[8010,8230],[8330,8560]],STAND_OFF=2.2,SLAM=4.2,RED_AT=[[2860,4080],[4800,5820],[6480,7360],[7665,7772],[7905,8655],[8990,9440],[9960,10300],[10830,11500]],FALL_AT=[[2850,4180],[4440,5850],[6080,7380],[7650,7772],[7890,8790],[8960,9540],[9960,10300],[10520,11540]];
+const RIDE={fall:.25,red:.03,goose:.12,guest:.20},GOOSE_AT=[[8010,8230],[8330,8560]],STAND_OFF=2.2,SLAM=4.2,RED_AT=[[2860,4080],[4800,5820],[6480,7360],[7665,7772],[7905,8655],[8990,9440],[9960,10300],[10830,11500]],FALL_AT=[[2850,4180],[4440,5850],[6080,7380],[7650,7772],[7890,8790],[8960,9540],[9960,10300],[10520,11540]];
 const somewhere=(zones,ok)=>{const all=zones.reduce((n,[a,b])=>n+b-a,0);for(let i=0;i<300;i++){let u=Math.random()*all;for(const[a,b]of zones){if(u<b-a){if(ok(a+u))return a+u;break}u-=b-a}}return 0};
 const COOL=['I meant to do that.','Nobody saw that, right?','I\'m good. I\'m good.','The floor and I had a meeting.'],WITNESS=['There is a pole RIGHT there, pal.','And that\'s why they put the bars in.','Ten out of ten. Stuck the landing.','Sir, this is the Red Line.'];
 const GRIPES=['I\'m walking. It\'s literally faster.','I JUST bought this coffee.','Was that a stop or a crash test?','I\'m on the train. No, on the FLOOR of the train.','Every. Single. Day.','I miss the shuttle bus. Did I just say that?','My monthly pass pays for THIS?','Forty-five minutes from Alewife. Forty-five!','The Green Line does this for free.','Is this seat taken? It is now.','I\'m telling my group chat about this.','They said "minor delays."','I should have taken the Orange Line. Never mind.','Whose shoe is this?'];
@@ -43,7 +43,7 @@ export class Gags{
   later(s,f){this.q.push([this.t+s,f])}
   // a remark: over somebody's head from the passenger seat. From the cab, complaints drift in from the saloon at the edge of the screen
   // (loud = heard up front); what is said around a fall is only for people who are there to see it.
-  talk(text,who,d=4.6,loud=false){if(strict())return;this.n.gripes++;const e=document.createElement('p');e.textContent=text;e.hidden=true;document.getElementById('gripes').append(e);this.bub.push({e,who,loud,born:this.t,till:this.t+d})}
+  talk(text,who,d=4.6,loud=false,bad=false){if(strict()&&!bad)return;this.n.gripes++;const e=document.createElement('p');e.textContent=text;e.hidden=true;document.getElementById('gripes').append(e);this.bub.push({e,who,loud,born:this.t,till:this.t+d})}
   // small talk, in rounds: one line, or a line and its answers from somebody else
   gossip(){const D=this.D,out=D.s>7960&&D.s<8640,q=this.kind&&!this.met?pick(GUEST[this.kind]):out&&R()<.6?this.bchat():this.chat(),L=Array.isArray(q)?q:[q],a=Math.floor(R()*4),loud=R()<.55;if(this.kind&&!this.met)this.met=R()<.5;let t=0;L.forEach((l,i)=>{this.later(t,()=>{if(!this.red||this.red==3)this.talk(l,(a+(i%2)*2)%5,3.2+l.length*.055,loud)});t+=1.5+l.length*.04});return t}
   // seconds until something happens, for the test mode's warnings

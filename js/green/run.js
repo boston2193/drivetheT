@@ -1,5 +1,5 @@
 import{words,ackBtn}from'../phone.js';import{manual}from'../manual.js';import{real,strict,raw,plain,NOTE as RNOTE}from'../realism.js';
-import{Drive,MPH}from'../drive.js';import{BACK,CTRL,MANUAL,pickAck}from'../satire.js';
+import{Drive,MPH}from'../drive.js';import{badride}from'../badride.js';import{BACK,CTRL,MANUAL,pickAck}from'../satire.js';
 const OFFS=['The Type 8 has left the rails. Everyone act surprised.','You are off the rails. In a Type 8 this counts as normal operation.','Derailed. The low-floor center truck sends its regards.','That switch had a posted limit. The Type 8 had other plans.'];
 // Driving a trolley the way the Red Line drives: power and brake steps, limits, stops, and doors you work from the desk.
 // Every kind has its own legs. The Type 8 is the heavy one: slow away, slow to stop.
@@ -14,11 +14,11 @@ export function curveCodes(track,a,b,max=40){const L=[],lim=s=>{const f=track.fr
 // one limit laid over whatever was there between a and b
 export function span(L,a,b,v){const at=s=>{let q=L[0][1];for(const[p,c]of L)if(p<=s)q=c;return q},e=at(b);return[...L.filter(q=>q[0]<a),[a,v],...(b<19400?[[b,e]]:[]),...L.filter(q=>q[0]>b)]}
 export function makeRun({G,kit,stops,codes,height,max,min=0,block,surface=()=>true}){
-  const $=i=>document.getElementById(i),D=new Drive({frame:s=>({grade:(height(s+3,s)-height(s-3,s))/6})},stops,{codes,sa:9,past:18});
-  D.free=true;const box=['trip','speed','lever','ahead','btns'].map($);
+  const $=i=>document.getElementById(i),D=new Drive({frame:s=>({grade:(height(s+3,s)-height(s-3,s))/6})},stops,{codes,sa:9,past:18}),SHUT=1.7;D.doorDelay=SHUT;
+  D.free=true;const bad=badride(l=>kit.talk.say(l,true),s=>kit.world.frame(s));const box=['trip','speed','lever','ahead','btns'].map($);
   let mt=0;const say=(t,ms=4200)=>{t=plain(t);const e=$('msg');if(!t){e.classList.remove('on');return}e.textContent=words(t);e.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>e.classList.remove('on'),ms)};
   const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-  const R={D,say,open:0,side:1,w:{c:0,f:0},k:{c:0,f:0},fares:0,autoDoor:store('greenline.autodoors')=='1',wait:0,shut:0};let look=0,shout=0;
+  const R={D,say,open:0,side:1,w:{c:0,f:0},k:{c:0,f:0},late:{c:0,f:0},fares:0,autoDoor:store('greenline.autodoors')=='1',wait:0,shut:0};let look=0,shout=0;
   const autoBtn=$('autoBtn'),doorBtn=document.querySelector('[data-doors]'),marks=()=>{autoBtn.setAttribute('aria-pressed',D.auto);doorBtn.setAttribute('aria-pressed',R.autoDoor)};marks();
   const legs=()=>{const l=LEGS[G.kind]||LEGS[9];D.pw=l.pw;D.cv=l.cv??6.6;D.glide=l.glide??1;D.bw=l.bw;D.slamG=l.eb};
   const near=()=>D.at==null&&D.atMark()&&D.v<.05,name=k=>stops[Math.min(k,stops.length-1)].name;
@@ -53,8 +53,8 @@ export function makeRun({G,kit,stops,codes,height,max,min=0,block,surface=()=>tr
     legs();if(D.eb)D.slam=0;D.raw=raw();D.real=real.on;D.past=real.on?8:18;if(real.on)R.autoDoor=false;D.block=block?.(D.s,D.v)??null;D.solid=Math.min(G.solid??1e9,max);R.red=D.block;if(kit.hold)D.block=kit.hold.cap(D.block);if(R.busy>0)R.busy-=dt;
     if(R.autoDoor){if(near()&&!R.end&&!D.eb&&(R.wait+=dt)>.8){R.wait=0;doors(stops[D.k+1].side)}else if(D.at!=null&&D.want&&D.ready&&!kit.pay?.busy&&(R.wait+=dt)>2.2){R.wait=0;D.doors();if(!D.want){R.w.c=R.w.f=0;kit.snd.shut()}}}
     if(!strict()&&shout>0&&(shout-=dt)<=0&&D.want&&R.w.f&&!R.w.c)kit.talk.say(pick(BACK));
-    D.step(dt);if(D.s>max){D.s=max;D.v=0;D.a=0}for(const[e,d]of D.ev.splice(0))onEv(e,d);G.s=D.s;G.v=D.v;R.open=D.door;if(!D.want)R.w.c=R.w.f=0;if(!(D.want&&D.hold>0))for(const k of['c','f']){const d=R.w[k]-R.k[k];if(d)R.k[k]+=Math.sign(d)*Math.min(Math.abs(d),dt/1.9)}
-    // your head turns to the front door while it is open, and back to the road when it shuts
-    const w=R.k.f>.05&&R.w.f&&R.side>0&&!G.free?-1.12:!G.free&&G.peek||0;if(w||look){look+=(w-look)*(1-Math.exp(-dt*3));if(!w&&Math.abs(look)<.004)look=0}R.look=look};
+    D.step(dt);bad.step(dt,D);if(D.s>max){D.s=max;D.v=0;D.a=0}for(const[e,d]of D.ev.splice(0))onEv(e,d);G.s=D.s;G.v=D.v;R.open=D.door;if(!D.want)R.w.c=R.w.f=0;if(!(D.want&&D.hold>0))for(const k of['c','f']){const d=R.w[k]-R.k[k];/* closing: the beeps come first */if(d<0){if((R.late[k]+=dt)<SHUT)continue}else R.late[k]=0;if(d)R.k[k]+=Math.sign(d)*Math.min(Math.abs(d),dt/1.9)}
+    // where your head is: straight ahead, unless something you pressed or a visitor turns it
+    /* your head stays where you put it: V turns to the doors, nothing else does */const w=!G.free&&G.peek||0;if(w||look){look+=(w-look)*(1-Math.exp(-dt*3));if(!w&&Math.abs(look)<.004)look=0}R.look=look};
   let ht=0;R.hud=dt=>{const ride=G.mode=='ride';for(const e of box)e.style.visibility=ride?'':'hidden';if((ht-=dt)>0)return;ht=.1;if(!ride)return;const mph=Math.round(D.v*MPH),lim=D.limit(),dock=D.at!=null&&D.want,n=D.notch,ft=Math.max(0,D.dist())*3.281;$('nextLab').textContent=dock?'Now at':R.red!=null&&R.red-D.s<70?(G.why||'Red light, then'):'Next stop';$('next').textContent=dock?name(D.k):name(D.k+1);$('dist').textContent=dock?(D.ready?'Ready when you are':'Boarding'):ft>1500?(ft/5280).toFixed(1)+' mi':Math.round(ft/10)*10+' ft';$('mph').textContent=mph;$('lim').textContent=lim;$('speed').classList.toggle('over',mph>lim+1);ackBtn(D.raw&&!D.auto&&D.alarm&&!D.acked);const nl=D.nextLimit();$('ahead').textContent=nl&&nl[1]<lim&&nl[0]<200?`${nl[1]||'Stop'} in ${Math.round(nl[0]*3.281/10)*10} ft`:'';const shut=!(D.want||D.door>0);$('doorBtn').textContent=shut?'Open doors':'Close doors';$('doorBtn').classList.toggle('hot',shut?near()&&!R.end:!!D.ready);$('notch').textContent=D.eb?'Emergency':D.auto?'Self-driving':n>0?'Power '+n:n<0?'Brake '+-n:'Coast';for(const i of $('ticks').children){const q=+i.dataset.n;i.className=q==0?n==0?'z':'':n>0&&q>0&&q<=n?'p':n<0&&q<0&&q>=n?'b':''}};
   return R}

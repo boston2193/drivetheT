@@ -1,4 +1,4 @@
-import{places,platform,holidayTrolley}from'./noel.js';import{SNOW}from'./snow.js';
+import{places,platform,holidayTrolley}from'./noel.js';import{SNOW}from'./snow.js';import{holi,lineUp}from'./holitrain.js';
 // Where the decorations go on each line. All of it comes and goes with the snow.
 const LINES=['Happy holidays! This trolley is also a gift. No returns.','It is the holiday train! It is 25 minutes late, but it is the holiday train!','Is that Santa driving?','He sees you when you\'re sleeping. He sees you when you tap. He knows if you just walked on the back.','Santa does one night a year and he is on time. Just saying.','All I want for Christmas is a Type 10.','They spent 20 hours on the lights. The brakes got four minutes.','Ho ho hold on, there is a switch coming.'];
 export const cheer=(say,every=[50,110])=>{let t=12+Math.random()*20,left=[];return dt=>{if(!SNOW.on||(t-=dt)>0)return;t=every[0]+Math.random()*(every[1]-every[0]);if(!left.length)left=[...LINES].sort(()=>Math.random()-.5);say(left.pop())}};
@@ -17,6 +17,6 @@ export const redSpots=(track,PLAT,lamps)=>{const out=PLAT.map((p,i)=>({s:p.s,r:6
   for(const g of[1,-1]){const L=lamps.filter(l=>l.g==g);for(let i=0;i<L.length;i+=3){const part=L.slice(i,i+4);out.push({s:part[0].s+40,r:60,build(D){part.slice(0,3).forEach(l=>D.wreath([l.x,l.y-1.15,l.z],l.yaw,.62));if(part.length>1)D.string(part.map(l=>[l.x,l.y-.15,l.z]),{sag:1.5,step:.55,green:false})}})}}return out};
 export class Festive{
   constructor(scene,spots,say){this.p=places(scene,spots);this.cheer=cheer(say);this.star=null}
-  // In the snow only the holiday train itself wears lights: far = the one coming the other way, and yours only when it is the star (its own scene)
-  update(s,dt,far=[],mine=null){const star=!!mine&&mine==this.star&&SNOW.on;this.p.update(s);if(star)this.cheer(dt);if(star)holidayTrolley(mine).set(true);else mine?.noel?.set(false);for(const t of far)if(t){if(SNOW.on&&!star)holidayTrolley(t).set(true);else t.noel?.set(false)}return star}
+  // Only the holiday train itself wears lights: one coming the other way when its switch is on (far = [trolleys, where you are among them] per stretch), or yours when it is the star (its own scene)
+  update(s,dt,far=[],mine=null){const star=!!mine&&mine==this.star&&SNOW.on;this.p.update(s);if(star)this.cheer(dt);if(star)holidayTrolley(mine).set(true);else mine?.noel?.set(false);far.forEach(([L,at],i)=>{const m=(this.m??=[])[i]??={};if(holi.on&&!star){const t=lineUp(m,L,at,dt);if(t)holidayTrolley(t).set(true)}else m.me?.noel?.set(false)});return star}
 }

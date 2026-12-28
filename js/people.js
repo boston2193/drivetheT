@@ -86,7 +86,7 @@ export class Crowd{
       for(let i=0;i<16;i++)P.push({k,wait:false,s:st.s,l:st.lat,yaw:0,h:.92+r()*.16,ph:r()*6,on:false});
       for(let i=0;i<18;i++)P.push({k,far:true,s:st.s-60+r()*120,l:(st.far??0)-r()*2.6,yaw:1.57+(r()-.5)*1.6,h:.92+r()*.16,ph:r()*6,on:st.far!=null})});
     this.st=stations;this.m=crowdMesh(P.length,mat);P.forEach((p,i)=>this.put(p,i));this.flush()}
-  put(p,i){const m=this.m;if(!p.on){m.setMatrixAt(i,M(0,-500,0));return}const c=this.st[p.k].clear;if(c&&p.s-this.st[p.k].s>c[0]&&p.s-this.st[p.k].s<c[1])p.l=Math.min(p.l,c[2]);const f=this.t.frame(p.s),y=f.y+(p.y??1.165),x=f.x+f.rx*p.l,z=f.z+f.rz*p.l;m.setMatrixAt(i,M(x,y,z,Math.atan2(-f.tx,-f.tz)+p.yaw,0,0,p.h));
+  put(p,i){const m=this.m;if(!p.on){m.setMatrixAt(i,M(0,-500,0));return}const c=this.st[p.k].clear;if(c&&p.s-this.st[p.k].s>c[0]&&p.s-this.st[p.k].s<c[1])p.l=Math.min(p.l,c[2]);const h=this.st[p.k].posts;let l=p.l;if(h){const u=(((p.s-h[0])%h[1])+h[1])%h[1],e=Math.min(u,h[1]-u);if(e<1.3){const w=.80*Math.min(1,(1.3-e)/.7),q=l-h[2];if(Math.abs(q)<w)l=h[2]+(q<0?-w:w)}}const f=this.t.frame(p.s),y=f.y+(p.y??1.165),x=f.x+f.rx*l,z=f.z+f.rz*l;m.setMatrixAt(i,M(x,y,z,Math.atan2(-f.tx,-f.tz)+p.yaw,0,0,p.h));
     const o=this.lamps.at(x,y+1.3,z,this.o||(this.o=[]));m.at.aL.setXYZ(i,o[0],o[1],o[2]);m.at.aD.setXYZW(i,o[3],o[4],o[5],this.lamps.sky(x,z));m.at.aA.setXY(i,p.go?Math.sin(p.ph)*(p.go.run?.80:.42):0,p.go?Math.abs(Math.cos(p.ph))*.025:0)}
   flush(){this.m.instanceMatrix.needsUpdate=true;for(const k in this.m.at)this.m.at[k].needsUpdate=true}
   // the far side of a station with platforms on both sides

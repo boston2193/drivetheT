@@ -2,7 +2,7 @@ import{lean,PHONE}from'./phone.js';
 import * as T from 'three';
 import{Builder,M,rng,loft}from './geo.js';
 import{bakedMat}from './light.js';
-import{tubeMat}from './grime.js';
+import{tubeMat}from './grime.js';import{fate}from './tubes.js';
 import{signTexture}from './bridge.js';
 import{PLAT,speedSign}from './tunnel.js';
 import{tlogo,cv,ctex}from './train.js';import{stationMats,LOOKS,OWN,LIGHTS,vault,lampShape,own,arches}from './stationlooks.js';import{cutWall,cable,frames,nookAt,baysAt,cases,tags,markMat}from './nooks.js';import{clutter,fixture,haloMesh}from'./clutter.js';import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{RED}from'./exitplan.js';import{SPLIT,plan,splitLamps,split}from'./split.js';
@@ -30,7 +30,7 @@ export function buildLine(track,ug,scene){
   const edge=(k,s,g)=>k=='tube'?g*2.2:k=='arch'?(()=>{const w=sep(s),h=2.1+.5*ss(10540,10610,s)*(1-ss(10800,10870,s));return g>0?h:-w-h})():(()=>{const a=2.08+.45*ss(6225,6290,s)*(1-ss(6390,6450,s));return g>0?a:-sep(s)-a})();
   const at=(s,l,y,ry=0)=>{const p=track.point(s,l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry,Math.atan(track.frame(s).grade))};
   // ---- every lamp on the line is placed at once, because each piece is lit by its neighbours' lamps too
-  const r0=rng(77);for(const c of PIECES){c.l=[];if(c.st&&RED[c.k]){const R=DIM[c.k].R;c.X=prep(RED[c.k],{}).map(e=>({...e,s:c.p.s+e.o,fl:1.165,top:1.165+e.h,x:s=>e.g>0?R:-sep(s)-R}));exitLamps(track,c.X,(p,q)=>lamps.add(p,q))}if(!c.st){for(let s=c.a+2+r0()*2;s<c.b;s+=5.4){const two=c.k!='tube'&&r0()<.25;for(const g of two?[1,-1]:[1]){const y=c.k=='box'?3.3:2.75,e=edge(c.k,s,g)-g*(c.k=='tube'?.10:.13),u=r0(),dead=r0()<.06,q=u<.2?.45+.25*r0():u<.5?.75+.2*r0():.95+.25*r0(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],C=w.map(v=>v*4.6*q);c.l.push({s,l:e,y,g,c:dead?[.05,.045,.035]:C,dead});if(!dead){const f=track.frame(s);lamps.tube({s,p:track.point(s,e,y),yaw:track.yaw(s),c:C,wall:edge(c.k,s,g)+(c.k=='tube'?sep(s)/2:sep(s)/2)},[-g*.5*f.rx,-g*.5*f.rz])}}}}
+  const r0=rng(77);for(const c of PIECES){c.l=[];if(c.st&&RED[c.k]){const R=DIM[c.k].R;c.X=prep(RED[c.k],{}).map(e=>({...e,s:c.p.s+e.o,fl:1.165,top:1.165+e.h,x:s=>e.g>0?R:-sep(s)-R}));exitLamps(track,c.X,(p,q)=>lamps.add(p,q))}if(!c.st){for(let s=c.a+2+r0()*2;s<c.b;s+=5.4){const two=c.k!='tube'&&r0()<.25;for(const g of two?[1,-1]:[1]){const y=c.k=='box'?3.3:2.75,e=edge(c.k,s,g)-g*(c.k=='tube'?.10:.13),u=r0(),ft=fate(r0()),dead=!ft,q=u<.2?.45+.25*r0():u<.5?.75+.2*r0():.95+.25*r0(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],C=w.map((v,i)=>v*4.6*q*(ft<0&&i==2?-.8-.4*u:1));c.l.push({s,l:e,y,g,c:dead?[.05,.045,.035]:C,dead});if(!dead){const f=track.frame(s);lamps.tube({s,p:track.point(s,e,y),yaw:track.yaw(s),c:C,wall:edge(c.k,s,g)+(c.k=='tube'?sep(s)/2:sep(s)/2)},[-g*.5*f.rx,-g*.5*f.rz])}}}}
     else if(SPLIT[c.k]){c.X=plan(c.k,c.p.s);exitLamps(track,c.X,(p,q)=>lamps.add(p,q));c.l=splitLamps(c.k,c,r0,(p,q)=>lamps.add(track.point(...p),q))}
     else if(LIGHTS[c.k]){const d=DIM[c.k],W=c.k=='dtx'?[.95,1,.66]:c.k=='broadway'?[1,.97,.80]:[1,.98,.92];for(const[t,L,l,y,k]of LIGHTS[c.k](d))for(let dark=0,s=c.a+L/2+(t[0]=='x'?.3:0);s<c.b-.2;s+=L){const w=sep(s),x=t[0]=='c'?-w/2:t[0]=='d'?(t[1]?-w+l:l):t[1]?-w-l:l,u=r0(),q=c.k=='dtx'?u<.34&&!dark?.02:u<.58?.5:.85+.2*r0():u<.04?.05:u<.12?.5:.9+.15*r0();dark=q<.1;c.l.push({s,l:x,y,q,w:q<.6?[1,.85,.62]:W,st:1,t:t[0],L});const n=k*q*(c.k=='dtx'?1.9:L/2.72);lamps.add(track.point(s,x,y-(t[0]=='c'?.75:.25)),[4.3*n*W[0],4.2*n*W[1],3.7*n*W[2]])}}
     else{const d=DIM[c.k],rows=c.k=='porter'?[[3.2,5.0],['n',5.0]]:c.k=='harvard'?[[2.3,d.H-.2],[4.4,d.H-.2],[-1.75,3.95]]:c.k=='broadway'?[['i',d.H-.25],['j',d.H-.25]]:[[2.75,d.H-.25],['n',d.H-.25]];
@@ -54,7 +54,7 @@ export function buildLine(track,ug,scene){
     // track
     for(const lt of both?[zero,far]:[zero]){b('ballast').sweep(track,[[-2.05,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.05,-.2,.7]],a,z,2.4,{lat:lt,uv:.45,smooth:true});
       for(const q of[-.7525,.7525]){b('rust').sweep(track,[[q-.07,-.17],[q-.012,-.13],[q-.012,-.04],[q-.034,-.03],[q-.034,-.004]],a,z,3,{lat:lt});b('rust').sweep(track,[[q+.034,-.004],[q+.034,-.03],[q+.012,-.04],[q+.012,-.13],[q+.07,-.17]],a,z,3,{lat:lt});b('steel').sweep(track,[[q-.034,-.004],[q-.026,0],[q+.026,0],[q+.034,-.004]],a,z,3,{lat:lt,smooth:true})}
-      const e=lt==zero?1:-1,q=1.42*e;b('rust').sweep(track,[[q-.045,-.03],[q-.04,.075],[q+.04,.075],[q+.045,-.03]],a,z,3,{lat:lt,col:[1.4,1.3,1.2]});b('paint').sweep(track,e>0?[[q-.1,.15],[q-.1,.185],[q+.13,.185],[q+.13,-.02]]:[[q-.13,-.02],[q-.13,.185],[q+.1,.185],[q+.1,.15]],a,z,3,{lat:lt,col:[.62,.6,.55]});yield;
+      const e=lt==zero&&!SPLIT[k]?1:-1,q=1.42*e;b('rust').sweep(track,[[q-.045,-.03],[q-.04,.075],[q+.04,.075],[q+.045,-.03]],a,z,3,{lat:lt,col:[1.4,1.3,1.2]});b('paint').sweep(track,e>0?[[q-.1,.15],[q-.1,.185],[q+.13,.185],[q+.13,-.02]]:[[q-.13,-.02],[q-.13,.185],[q+.1,.185],[q+.1,.15]],a,z,3,{lat:lt,col:[.62,.6,.55]});yield;
       let n=0;for(let s=a;s<z;s+=.61){const h=.75+.5*r();b('wood').box(2.5,.17,.23,at(s,lt(s),-.245),[h,h*.97,h*.93],.5);if(++n%40==0)yield}}
     // the ground between tracks that stand apart
     if(both&&sep((a+z)/2)>4.6&&k!='broadway')loft(b('wall'),track,s=>[[far(s)+1.95,-.21],[far(s)+1.95,-.02],[-1.95,-.02],[-1.95,-.21]],a,z,3);

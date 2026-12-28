@@ -1,5 +1,5 @@
 import*as T from'three';
-import{M,loft}from'../geo.js';import{surface,fbm}from'../textures.js';import{grimy}from'../grime.js';import{wire}from'../clutter.js';import{PHONE}from'../phone.js';import{cv,ctex}from'../train.js';import{NOOK}from'../nooks.js';
+import{M,loft}from'../geo.js';import{surface,fbm}from'../textures.js';import{grimy}from'../grime.js';import{wire}from'../clutter.js';import{PHONE}from'../phone.js';import{cv,ctex}from'../train.js';import{NOOK}from'../nooks.js';import{fate}from'../tubes.js';
 // What the Green Line's running tunnels are made of, from the user's own photo of the place where the D leaves the C: big grey blocks between rusty posts, a shelf at shoulder height
 // with a hundred years of black cable lying on it, one row of lamps above that, a black pebbly roof with pale blooms of lime, brown dirt instead of clean stones, a kerb along the right and yellow distance boards.
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},hash=(a,b)=>((Math.sin(a*91.7+b*37.3)*43758.5)%1+1)%1;
@@ -23,9 +23,9 @@ export function nose(b,at,s,m,H){const P=[...flank(m,-1,-.45,H),...flank(m,1,-.4
 // where a room with square corners meets the round ones: the piece that is missing
 export function corner(b,at,s,x,g,H,rr,top){const P=[[x+g*.02,H-rr],[x+g*.02,top],[x-g*rr,top],[x-g*rr,H]];for(let i=5;i>0;i--){const t=i/6*Math.PI/2;P.push([x-g*rr+g*rr*Math.cos(t),H-rr+rr*Math.sin(t)])}const G=new T.ShapeGeometry(new T.Shape(P.map(q=>new T.Vector2(q[0],q[1])))),h=G.clone();b('wall').add(G,at(s,0,0),[.8,.77,.7],.2);h.scale(-1,1,1);b('wall').add(h,at(s,0,0,Math.PI),[.8,.77,.7],.2)}
 // ---- the lamps: one row high on the right, cold white floods and old warm tubes by turns, and a few for the other track
-export function lampRow(o,{a,z,edge,sep,track,r,dim,lamps,lone=false,step=5.6}){for(let s=a+1+r()*2,n=Math.round(s/step);s<z-.5;s+=step,n++)for(const g of n%4==1&&!lone?[1,-1]:[1]){const led=n%2==0,e=edge(s,g)-g*.17,y=led?3.12:3.16,u=r(),q=dim(u<.07?0:u<.2?.40+.3*r():.85+.3*r(),s),w=led?[1,.975,.90]:u<.8?[1.10,.80,.46]:[1.05,.92,.70],k=led?3.7:3.9,c=w.map(v=>v*k*q);o.push({s,l:e,y,g,led,q,w,c,tb:1});
+export function lampRow(o,{a,z,edge,sep,track,r,dim,lamps,lone=false,step=5.6}){for(let s=a+1+r()*2,n=Math.round(s/step);s<z-.5;s+=step,n++)for(const g of n%4==1&&!lone?[1,-1]:[1]){const led=n%2==0,e=edge(s,g)-g*.17,y=led?3.12:3.16,u=r(),d=r(),ft=fate(d),q=dim(!ft?0:u<.2?.40+.3*r():.85+.3*r(),s),w=led?[1,.975,.90]:u<.8?[1.10,.80,.46]:[1.05,.92,.70],k=led?3.7:3.9,c=w.map((v,i)=>v*k*q*(ft<0&&i==2?-.8-.4*u:1));o.push({s,l:e,y,g,led,q,w,c,tb:1});
     if(q>.02){const f=track.frame(s);lamps.tube({s:s+12000,p:track.point(s,e,y),yaw:track.yaw(s),c,wall:edge(s,g)+sep(s)/2},[-g*.5*f.rx,-g*.5*f.rz])}}return o}
-export function lampBody({b,em,halo,at},q){const{s,l,y,g,led}=q,on=q.q>.02,c=on?q.c.map(v=>v*1.25):[.05,.045,.035];
+export function lampBody({b,em,halo,at},q){const{s,l,y,g,led}=q,on=q.q>.02,c=on?q.c.map(v=>v*.8):[.05,.045,.035];
   if(led){b('dark').box(.10,.20,.34,at(s,l+g*.09,y+.02,0),[1.6,1.6,1.6]);b('dark').box(.05,.05,.05,at(s,l+g*.14,y+.18),[1.4,1.4,1.4]);em.box(.05,.15,.28,at(s,l,y),c.map(v=>v*1.5));b('dark').box(.022,.5,.022,at(s+.05,l+g*.13,y-.30),[1.2,1.2,1.2])}
   else{b('dark').box(.10,.09,1.24,at(s,l+g*.05,y+.09),[1.5,1.45,1.35]);for(const z of[-.60,.60])b('dark').box(.12,.13,.05,at(s+z,l+g*.01,y+.02),[1.3,1.25,1.1]);em.box(.06,.055,1.12,at(s,l,y),c)}
   if(on)halo.push([s,l-g*.05,y,q.c])}

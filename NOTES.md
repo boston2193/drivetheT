@@ -215,3 +215,14 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - Cab switches move (user: "the switches in cabs should flip when they're on"): rockers tip over and stay, knobs turn, push buttons stay in while on, the rest spring back. Green: `bank()` in js/green/cablit.js, state in `stands` (js/green/deskwork.js). Red: `move()` in js/cab.js, state in `c.on` (js/game.js). tools/switches.js puts all off beside all on.
 - Green tunnels rebuilt 28 Dec 2026 from the user's own photo of the C/D split: `js/green/bore.js` (blocks, rusty posts, cable shelf, lamp row, roof with lime, dirt bed, kerb, yellow distance boards, round corners and ribs), dirt kinds `bore`, `dirt`, `gleam` in js/grime.js. Lamps there are tubes (js/tubes.js), packed with s + 12000.
 - Tab icons: `icons/red-*.png` (1700, index.html) and `icons/green-*.png` (Type 7, both Green pages), photographed from the game models with `tools/icon.js`; 32 and 192 see-through, 180 on a plain ground for phone home screens.
+
+## 28 December 2026: tunnels toned down, Harvard, recordings, holiday train, the D's stones
+- **Tunnels:** less grime (js/grime.js), about one stretch in six is decently kept. Lamps dimmer; 16% are dead and 10% flicker (`fate()` in js/line.js and js/tubes.js; a failing lamp is stored with a negative blue).
+- **Harvard:** js/harvard.js builds the lower platform from photos; js/split.js calls it. People walk round the columns (`posts` in js/tunnel.js).
+- **Signal trouble** is rare: js/holds.js, js/gags.js.
+- **Realism mode:** riders complain only about how you drive (js/badride.js). A smooth ride is silent.
+- **Green Line sounds, all recorded by the player:** wheels in curves (sounds/screech.wav, tools/cutscreech.js), doors closing (greendoor.wav; `SHUT` in js/green/run.js makes the doors meet on the thud) and the farebox (fare.wav: declined at 0 s, accepted at 1 s), both tools/cutgreen28.js; other trolleys dinging, the door beep and the P.A. chime (dings18, beep18, chime18.wav, tools/cut18.js). People talking in the last recording were left out.
+- **1900s doors:** the whole opening of the recording plays, chimes and slide (js/doorsound.js). Door slides for the other trains wait for recordings.
+- **Green view** never turns by itself at stops; V turns to the doors. Fares are quick (js/green/payers.js).
+- **Holiday train switch:** js/holitrain.js, both lines. On from late November to January 2nd until someone touches it.
+- **D branch bed:** `berm()` and `sunk()` in js/green/dlook.js: tracks ride on a ridge of stone, level at stops, bridges, switches and yards. Anything new beside the rails should ask `land()` for its height.

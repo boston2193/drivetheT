@@ -32,7 +32,7 @@ const R=17,CELL=17;
 export class Lamps{
   constructor(sky){this.g=new Map();this.sky=sky;this.n=0;this.tubes=[]}
   // a light tube on a tunnel wall: moving things take it from the grid like any lamp, walls and track from the table in tubes.js
-  tube(t,off){this.tubes.push(t);const f=[-Math.sin(t.yaw),-Math.cos(t.yaw)];for(const z of[-.4,.4])this.add([t.p[0]+f[0]*z+off[0],t.p[1]-.15,t.p[2]+f[1]*z+off[1]],t.c.map(v=>v*.5),1)}
+  tube(t,off){this.tubes.push(t);const f=[-Math.sin(t.yaw),-Math.cos(t.yaw)];for(const z of[-.4,.4])this.add([t.p[0]+f[0]*z+off[0],t.p[1]-.15,t.p[2]+f[1]*z+off[1]],t.c.map(v=>Math.abs(v)*(t.c[2]<0?.3:.5)),1)}
   add(p,c,tube=0){const k=Math.floor(p[0]/CELL)+','+Math.floor(p[2]/CELL);(this.g.get(k)||this.g.set(k,[]).get(k)).push([p[0],p[1],p[2],c[0],c[1],c[2],tube]);this.n++}
   at(x,y,z,o=[0,0,0,0,0,0],skip=false){let r=0,g=0,b=0,X=0,Y=0,Z=0,W=0;const i=Math.floor(x/CELL),j=Math.floor(z/CELL);
     for(let a=i-1;a<=i+1;a++)for(let c=j-1;c<=j+1;c++){const l=this.g.get(a+','+c);if(l)for(const q of l){if(skip&&q[6])continue;const dx=q[0]-x,dy=q[1]-y,dz=q[2]-z,d2=dx*dx+dy*dy+dz*dz;if(d2>R*R)continue;const f=1-d2/(R*R),k=f*f/(d2+1.2),d=Math.sqrt(d2)+.01,w=k*(q[3]+q[4]+q[5]);r+=q[3]*k;g+=q[4]*k;b+=q[5]*k;X+=dx/d*w;Y+=dy/d*w;Z+=dz/d*w;W+=w}}

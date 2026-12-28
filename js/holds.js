@@ -4,7 +4,7 @@ import{real,strict}from'./realism.js';import{PHONE}from'./phone.js';
 // One for the Red and the Green Line; the page says how its train is held (D from js/drive.js) and where a flagger may stand.
 const R=(a,b)=>a+Math.random()*(b-a),of=l=>l[Math.floor(Math.random()*l.length)];
 const STAND=[(s,n)=>`Stand by at ${s}. Disabled train ahead at ${n}.`,(s,n)=>`Hold at ${s}. The train ahead has a door that will not close.`,(s,n)=>`Hold at ${s} for a schedule adjustment.`,(s,n)=>`Stand by at ${s}. Power problem near ${n}.`,(s,n)=>`Hold at ${s}. Switch problem ahead at ${n}.`];
-const FLAG=['Signal problem ahead. Stop, and wait to be flagged through.','Dead signal ahead. Stop, and wait for the flagger.','Disabled train ahead. Stop here and stand by.','Crews are working on the track ahead. Stop, and wait to be flagged through.'];
+const FLAG=['Signal problem ahead. Stop, and wait to be flagged through.','Something is on the track ahead. Stop, and wait for the flagger.','Disabled train ahead. Stop here and stand by.','Crews are working on the track ahead. Stop, and wait to be flagged through.'];
 const GO=['The train ahead is moving again. You are clear to go.','All clear ahead. Proceed on signal.','Problem fixed. You may proceed.'],WAVE=['You are being flagged through. Go ahead, slowly at first.','The flagger is waving you on. Proceed.'];
 const ASIDE=['You will not actually wait that long.','Clocks run fast down here. For once.','Riders have been told "momentarily".'];
 const css=`#hold{position:fixed;z-index:30;left:50%;top:17vh;transform:translateX(-50%);width:min(680px,calc(100vw - 28px));box-sizing:border-box;background:#0b0c0dee;border:2px solid #ffb42a;border-radius:6px;color:#f6f4ec;padding:20px 26px 22px;font:500 17px/1.4 Helvetica,Arial,sans-serif;pointer-events:none;transition:top .5s,width .5s,padding .5s,opacity .3s}
@@ -27,7 +27,7 @@ export function holds({D,film=()=>real.film,ride,beep=()=>{},busy=()=>false,flag
     // Control's words go up; for testing: go('stand') or go('stop')
     go(kind){if(mode)return;const n=D.stops[Math.min(D.k+1,D.stops.length-1)].name,s=D.stops[D.k].name;t=0;off=5;sum++;beep(1);if(kind=='stand'){start();mode='stand';D.held=true;why=of(STAND)(s,n)}else{mode='stop';at=D.s+Math.max(far*.36,D.v*D.v/(2*.42)+45);why=of(FLAG);flag?.('stop',at)}},
     step(dt){if(!ride()){if(mode)clear();return}if(!dt)return;
-      if(!mode){if(film()||busy())return;const docked=D.at!=null;if(docked&&D.k!=k0){k0=D.k;legs++;off=Math.max(0,off-1);plan=null;const p=strict()?.17:.12;if(force){plan=legs>1||force=='stand'?force:null}else if(legs>1&&!off&&sum<2&&D.k<D.stops.length-1){const x=Math.random();plan=x<p?'stand':x<p*2.1?'stop':null}if(plan)t=0}
+      if(!mode){if(film()||busy())return;const docked=D.at!=null;if(docked&&D.k!=k0){k0=D.k;legs++;off=Math.max(0,off-1);plan=null;const p=strict()?.07:.055;if(force){plan=legs>1||force=='stand'?force:null}else if(legs>1&&!off&&!sum&&D.k<D.stops.length-1){const x=Math.random();plan=x<p?'stand':x<p*1.4?'stop':null}if(plan)t=0}
         if(!plan)return;t+=dt;if(plan=='stand'&&docked&&D.door>.98&&t>4){plan=null;this.go('stand')}else if(plan=='stop'&&!docked&&D.v>4&&!D.eb&&D.dist()>far&&t>6&&(!flag||flag('can',D.s))){plan=null;this.go('stop')}return}
       t+=dt;
       if(mode=='stand'){left-=dt;const e=t>4.5&&t<9&&!strict()?ASIDE[mins%3]:`Stand by for ${mins} minutes`;show('Control',why,clock(),e);if(left<=0)done(of(GO));if(D.at==null)clear();return}

@@ -1,18 +1,19 @@
 import * as T from 'three';
 import{loft,M}from'./geo.js';
-import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';
+import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{HV,harvard,rows}from'./harvard.js';
 // Harvard and Porter: two platforms stacked one above the other in a single tall hall. You stop at the bottom; the northbound platform is a deck
 // that hangs over your track and part of your platform, and the rest is open all the way to the roof.
 // R = right wall, D = edge of the deck, Y0 = its underside, Y1 = its floor, U = left wall upstairs, H = roof
 export const SPLIT={
-  harvard:{R:8.0,D:2.75,Y0:4.25,Y1:5.55,U:-5.2,H:9.7,tr:-3.3,roof:()=>[[8,9.7],[2,9.7],[-2,9.7],[-5.2,9.7]]},
+  harvard:{R:8.0,D:HV.D,Y0:HV.Y0,Y1:5.55,U:-5.2,H:9.7,tr:-3.3,roof:()=>[[HV.S,9.7],[2,9.7],[-2,9.7],[-5.2,9.7]]},
   porter:{R:7.2,D:1.35,Y0:4.35,Y1:5.7,U:-7.4,H:11.6,tr:-5.4,roof:()=>{const o=[];for(let i=0;i<=22;i++){const a=i/22*Math.PI;o.push([-.1+7.3*Math.cos(a),(i<11?4.9+(6.4-4.9)*i/22*2:6.4)+5.2*Math.sin(a)])}return o}}};
 const HP={wall:['white',[1.0,.80,.52],.36],floor:['paver',[.95,.93,.90],.8],ceil:['ceil',[.62,.59,.55],.25],trim:['white',[.36,.06,.055],.8],post:['white',[.36,.06,.055],.8],step:['paver',[1.3,1.25,1.2],.8]},PP={wall:['tan',[.62,.36,.22],.8],floor:['pt',[1,1,1],.62],ceil:['wall',[1.6,1.55,1.45],.2],trim:['wall',[1.6,1.55,1.45],.2],step:['pt',[1.4,1.3,1.2],.62],rail:['prop',[.85,.84,.80]]};
-const PLAN={harvard:[{o:46,kind:'gates',w:30,h:3.35,d:13,at:-9,sign:'TO HARVARD SQUARE',sw:3.6,note:'ESCALATOR REPAIRS COMPLETE BY 1985',band:['prop',[.62,.04,.05],[2.4]]},{o:-44,kind:'up',w:4.2,h:2.9,sign:'BUSES. SEVERAL AT ONCE.',sw:3.8},{o:21,kind:'lift',sign:'ELEVATOR'}].map(e=>({...e,tone:[6.6,6.4,5.5],m:HP})),
+const PLAN={harvard:[{o:46,kind:'gates',w:22,h:2.62,d:13,at:-9,sign:'TO HARVARD SQUARE',sw:3.6,note:'ESCALATOR REPAIRS COMPLETE BY 1985',band:['prop',[.62,.04,.05],[2.4]]},{o:-44,kind:'up',w:4.2,h:2.62,sign:'BUSES. SEVERAL AT ONCE.',sw:3.8},{o:21,kind:'lift',sign:'ELEVATOR'}].map(e=>({...e,tone:[6.6,6.4,5.5],m:HP})),
   porter:[{o:44,kind:'lift',sign:'ELEVATOR'},{o:-44,kind:'up',w:3.4,h:2.8,sign:'STREET LEVEL: 199 STEPS',sw:3.2}].map(e=>({...e,tone:[4.6,4.4,3.7],m:PP}))};
 export const plan=(k,s0)=>prep(PLAN[k],{}).map(e=>({...e,g:1,s:s0+e.o,fl:1.165,top:1.165+e.h,x:()=>SPLIT[k].R}));
-export function splitLamps(k,c,r,add){const q=SPLIT[k],o=[];for(let s=c.a+1.3;s<c.b;s+=2.72)for(const[l,y,p]of k=='harvard'?[[1.75,q.Y0-.12,.75],[4.4,q.H-.3,1.9],[6.9,q.H-.3,1.5],[-.4,q.H-.3,1.1]]:[[1.0,q.Y0-.12,.75],[6.35,5.6,1.4],[-6.3,6.9,1.2]]){const u=r(),v=(u<.05?.05:u<.13?.5:.9+.15*r()),w=v<.6?[1,.84,.6]:[1,.97,.90];o.push({s,l,y,q:v,w,k:p,st:1});add([s,l,y-.25],[4.6*v*p*w[0],4.5*v*p*w[1],3.9*v*p*w[2]])}return o}
+export function splitLamps(k,c,r,add){const q=SPLIT[k],o=[];for(let s=c.a+1.3;s<c.b;s+=2.72)for(const[l,y,p,t]of k=='harvard'?rows(q.H):[[1.0,q.Y0-.12,.75],[6.35,5.6,1.4],[-6.3,6.9,1.2]]){const u=r(),v=(u<.05?.05:u<.13?.5:.9+.15*r()),w=v<.6?[1,.84,.6]:[1,.97,.90];o.push({s,l,y,q:v,w,k:p,st:1,t});add([s,l,y-.25],[4.6*v*p*w[0],4.5*v*p*w[1],3.9*v*p*w[2]])}return o}
 export function*split({k,c,b,sg,em,board:bd,bulk,r,track,sec,prev,next}){
+  if(k=='harvard')return yield*harvard({c,b,sg,em,board:bd,bulk,r,track,sec,prev,next,q:SPLIT[k]});
   const q=SPLIT[k],{a,b:z,X:XO}=c,H=k=='harvard',F=1.165,NAME=k.toUpperCase(),at=(s,l,y,ry=0)=>{const p=track.point(s,l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry,Math.atan(track.frame(s).grade))};
   const line=(x0,y0,x1,y1,m=.9)=>{const n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/m)),o=[];for(let i=0;i<=n;i++)o.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n]);return o};
   const sw=(B,P,o={},p=a,e=z)=>loft(b(B),track,()=>P,p,e,1.7,o);
