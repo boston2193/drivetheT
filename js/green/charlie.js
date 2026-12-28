@@ -1,11 +1,11 @@
 import*as T from'three';
-import{crowdMesh,personShader}from'../people.js';import{patch}from'../light.js';import{strict}from'../realism.js';
+import{crowdMesh,personShader,wear}from'../people.js';import{patch}from'../light.js';import{strict}from'../realism.js';
 // Now and then the man from the 1949 song is aboard. His wife still comes down to the old Scollay Square station with lunch, and the trolley waits for her.
 const AHEAD=['Is that... Charlie?','He\'s been on here since 1949.','He was a nickel short. A NICKEL.','Hold the train! His wife\'s on the stairs!'],GOT=['It\'s turkey. It\'s always turkey.','Why doesn\'t she hand him the nickel?',['Anybody got a nickel?','It\'s $2.40 now.']];
 const lerp=(a,b,t)=>a+(b-a)*t,ez=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 export function charlie({scene,kit,G,deep,stops,ann,odds=.07,force=false}){
   const run=kit.run,D=run.D,gov=stops[0],side=gov.side;const face=side<0?Math.PI*1.5:Math.PI*.5;let st=0,t=0,m=null,bag=null,q=[],ph=0;const Y=new T.Vector3(0,1,0),e=new T.Vector3(),r=new T.Quaternion(),one=new T.Vector3(.97,.97,.97),mt=new T.Matrix4(),o=[];
-  const make=()=>{m=crowdMesh(1,patch(new T.MeshStandardMaterial({roughness:.82}),null,personShader),19,false,1);m.castShadow=false;m.frustumCulled=false;const A=m.geometry.attributes;A.aCo.setXYZ(0,.17,.014,.022);A.aPa.setXYZ(0,.05,.05,.075);A.aHa.setXYZ(0,.19,.105,.05);m.at.aA.setZ(0,1<<3|1<<9|1<<7|1<<13);scene.add(m);
+  const make=()=>{m=crowdMesh(1,patch(new T.MeshStandardMaterial({roughness:.82}),null,personShader),19,false,1);m.castShadow=false;m.frustumCulled=false;wear(m,0,{wear:['long','coat','shirt','scarf','phone','armL'],co:[.17,.014,.022],pa:[.05,.05,.075],ha:[.19,.105,.05],sk:[.62,.38,.27]});scene.add(m);
     // a brown paper bag, folded at the top
     bag=new T.Group();const pm=patch(new T.MeshStandardMaterial({color:0x9a7446,roughness:.95}),null),b=(w,h,d,y,z=0,x=0)=>{const g=new T.Mesh(new T.BoxGeometry(w,h,d),pm);g.position.set(0,y,z);g.rotation.x=x;bag.add(g)};const n=pm;n.emissive.setHex(0x9a7446);n.emissiveIntensity=.10;b(.17,.20,.10,0);b(.172,.045,.035,.115,.012,.25);scene.add(bag)};
   const at=(s,l,y)=>{const f=deep.track.frame(s+deep.OFF);return[f.x+f.rx*l,f.y+y,f.z+f.rz*l]};

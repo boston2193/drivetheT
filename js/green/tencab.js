@@ -1,6 +1,6 @@
 import{strict}from'../realism.js';import{cabLit,follow,as,rocker,bank}from'./cablit.js';
 import * as T from 'three';
-import{Buf}from'../beacon/core.js';import{M}from'../geo.js';import{cv,ctex}from'../train.js';import{bake,EYE}from'./saloon.js';import{carDoors}from'./doors.js';import{glassFog}from'../fog.js';import{inside10,tenTex,TEN,CHAIN,GAP,FL,BACK,front10}from'./ten.js';import{rbox}from'./cab.js';
+import{Buf}from'../beacon/core.js';import{M}from'../geo.js';import{cv,ctex}from'../train.js';import{bake,EYE}from'./saloon.js';import{carDoors}from'./doors.js';import{glassFog}from'../fog.js';import{inside10,tenTex,TEN,CHAIN,GAP,FL,BACK,front10}from'./ten.js';import{rbox}from'./cab.js';import{fitCab}from'./cabfit.js';
 // The cab of the Type 10, after the photo of the mock-up: the operator sits in the middle, a dark desk wraps round in three parts, two touch screens under one hood
 // with the red mushroom between them, a door control on each wing, a camera screen instead of mirrors. The working buttons keep the colours, the order and the side
 // they have in every other cab. The origin is the operator's eyes, -Z is forward.
@@ -33,9 +33,9 @@ function eyes(g,o){const W=360,H=240;g.fillStyle='#030506';g.fillRect(0,0,W,H);f
 export const buttons10=[...PLATE.left.b,...PLATE.mid.b,...PLATE.right.b,['STOP',RD,0,0,'eb']];
 export function makeTenCab(){
   const G=new T.Group(),b=new Buf(),e=new Buf(),mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),mats=[mat],zones=[],D0=1.15,y=v=>v-EYE,quad=(a,c,d,q,col,c2=col)=>b.quad(a,c,d,q,U1,col,c2),B=(x,yy,z,W,H,D,col,rx=0,ry=0)=>e.add(rbox(W,H,D),M(x,yy,z,ry,rx),col),still=map=>{const m=new T.MeshBasicMaterial({map});mats.push(m);return m};
-  const y0=-.84,y1=.43,w=1.0,Z=v=>front10(0,v+EYE)-D0+.02,zb=Z(y0),zt=Z(y1),zl=v=>zb+(zt-zb)*(v-y0)/(y1-y0),bot=y(.62),top=y(2.50),X=d=>1.225*(d<.64?.909:d<1.06?lerp(.909,.975,(d-.64)/.42):d<1.7?lerp(.975,1,(d-1.06)/.64):1),zd=d=>d-D0;
+  const y0=-.84,y1=.43,w=1.0,Z=v=>front10(0,v+EYE)-D0+.02,zb=Z(y0),zt=Z(y1),zl=v=>zb+(zt-zb)*(v-y0)/(y1-y0),bot=y(.62),top=y(2.50),wa_=y(1.30),X=d=>1.225*(d<.64?.909:d<1.06?lerp(.909,.975,(d-.64)/.42):d<1.7?lerp(.975,1,(d-1.06)/.64):1),zd=d=>d-D0;
   // ---- the shell: posts, side walls with their windows, ceiling, floor
-  for(const g of[1,-1]){const wx=g*w,ds=[.70,1.08,1.84,BACK-.02];
+  for(const g of[1,-1]){const wx=g*w,ds=[.70,1.08,1.84,BACK+.01];
     quad([wx,bot,zl(y0)],[g*X(ds[0]),bot,zd(ds[0])],[g*X(ds[0]),y0,zd(ds[0])],[wx,y0,zl(y0)],LOW,mul(WALL,.5));for(let i=0;i<8;i++){const a=lerp(y0,y1,i/8),c=lerp(y0,y1,(i+1)/8);quad([wx,a,zl(a)],[g*X(ds[0]),a,Math.max(zl(a)+.02,zd(ds[0]))],[g*X(ds[0]),c,Math.max(zl(c)+.02,zd(ds[0]))],[wx,c,zl(c)],mul(LOW,1.2+i*.12),mul(LOW,1.32+i*.12))}
     quad([wx,y1,zl(y1)],[g*X(.8),y1,zd(.8)],[g*X(.8),top,zd(.8)],[wx,top,zl(y1)+.05],WALL,mul(WALL,.8));e.bar([wx,y0,zl(y0)+.012],[wx,y1,zl(y1)+.012],.028,[.030,.031,.033],10);
     const wa=y(1.30),wb=y(2.30),f=(a,c,u,v,col,c2)=>quad([g*X(a),u,zd(a)],[g*X(c),u,zd(c)],[g*X(c),v,zd(c)],[g*X(a),v,zd(a)],col,c2);f(ds[0],ds[1],bot,top,mul(WALL,.55),WALL);f(ds[1],ds[2],bot,wa,mul(WALL,.45),mul(WALL,.95));f(ds[1],ds[2],wb,top,WALL,mul(WALL,.8));f(ds[2],ds[3],bot,top,mul(WALL,.55),WALL);
@@ -76,7 +76,15 @@ export function makeTenCab(){
   const PANE=[[-w,y0,zl(y0)-.045],[w,y0,zl(y0)-.045],[w,y1,zl(y1)-.045],[-w,y1,zl(y1)-.045]],fog=glassFog(PANE);G.add(fog.mesh);
   // ---- behind you: the back wall, and through its window the rest of the train
   const swing_=[];{const pm=new T.MeshBasicMaterial({map:tenTex(),vertexColors:true,side:T.DoubleSide});mats.push(pm);let sd=314,d=0;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(const n of CHAIN.slice(0,4)){const S=n=='a'?TEN:TEN[n],q=inside10(n,false,rnd,{off:0,yo:-EYE,front:false}),g=new T.Group();g.add(new T.Mesh(bake(q.b).geometry(),mat),new T.Mesh(q.t.geometry(),pm));g.position.z=d-D0;G.add(g);if(n!='m'){const c=carDoors(10,S,false,{off:0,yo:-EYE,mats:()=>mat,bake,glass:false});c.group.position.z=d-D0;G.add(c.group);swing_.push(c)}d+=S.L+GAP}
-    const z=zd(BACK-.012),bk=(a,c,u,v,col)=>quad([a,y(u),z],[c,y(u),z],[c,y(v),z],[a,y(v),z],col,mul(col,1.15));bk(-1.22,.10,FL,2.5,mul(WALL,.8));bk(.66,1.22,FL,2.5,mul(WALL,.8));bk(.10,.66,FL,1.22,mul(WALL,.8));bk(.10,.66,2.02,2.5,mul(WALL,.8))}
+    const z=zd(BACK-.012),bk=(a,c,u,v,col)=>quad([a,y(u),z],[c,y(u),z],[c,y(v),z],[a,y(v),z],col,mul(col,1.15));const W=mul(WALL,.85),DR=mul(WALL,1.06);bk(-1.25,.06,FL,2.5,W);bk(.72,1.25,FL,2.5,W);bk(.06,.72,2.30,2.5,W);
+    // the door to the saloon: a frame, a leaf with a round-cornered window you can see the seats through, a handle, a kick plate
+    const z2=z+.010,dq=(a,c,u,v,col)=>quad([a,y(u),z2],[c,y(u),z2],[c,y(v),z2],[a,y(v),z2],col,mul(col,1.12)),wx0=.17,wx1=.61,wy0=1.36,wy1=2.08,r=.07;dq(.06,.72,FL,wy0,DR);dq(.06,.72,wy1,2.30,DR);dq(.06,wx0,wy0,wy1,DR);dq(wx1,.72,wy0,wy1,DR);
+    for(const x of[.06,.72])B(x,y((FL+2.30)/2),z-.004,.034,2.30-FL,.030,[.13,.133,.138]);B(.39,y(2.30),z-.004,.694,.034,.030,[.13,.133,.138]);
+    {const pts=[[wx1-r,wy1-r,0],[wx0+r,wy1-r,1.571],[wx0+r,wy0+r,3.142],[wx1-r,wy0+r,4.712]].flatMap(([cx,cy,a])=>Array.from({length:7},(_,i)=>{const t=a+i/6*1.571;return[cx+Math.cos(t)*r,y(cy+Math.sin(t)*r),z2-.004]}));as(e,5,()=>pts.forEach((p,i)=>e.bar(p,pts[(i+1)%pts.length],.013,[.022,.023,.024],8)));[[wx1,wy1],[wx0,wy1],[wx0,wy0],[wx1,wy0]].forEach(([cx,cy],k)=>{for(let j=0;j<6;j++){const p=pts[k*7+j],q=pts[k*7+j+1],c=[cx,y(cy),z2];quad(c,[p[0],p[1],z2],[q[0],q[1],z2],c,DR)}})}
+    as(e,1,()=>{e.bar([.13,y(1.02),z-.035],[.13,y(1.22),z-.035],.010,STL,10);for(const v of[1.02,1.22])e.bar([.13,y(v),z-.035],[.13,y(v),z+.01],.009,STL,8)});B(.13,y(.92),z,.05,.09,.016,STL,0,0);B(.39,y(FL+.14),z+.002,.60,.20,.008,[.30,.305,.31]);
+    // an equipment cupboard beside it, louvres and two locks
+    B(-.80,y(.92),z-.010,.72,.92,.030,mul(WALL,.98));for(let i=0;i<9;i++)B(-.80,y(.62)+i*.026,z-.027,.46,.006,.006,[.05,.052,.055]);for(const v of[1.18,.70])as(e,1,()=>e.add(new T.CylinderGeometry(.014,.014,.010,16),M(-.49,y(v),z-.028,0,Math.PI/2),STL));
+    const j=!strict();fitCab({b,e,G,mats,box:rbox},{C:0,hw:q=>X(q+D0),top,bot,wall:WALL,z0:zl(y1)+.16,z1:z-.02,zP:z-.002,sill:wa_,seams:[],hatch:.46,lamp:.02,vent:.10,spk:.14,heat:[zd(1.12),zd(1.80)],strip:zd(.89),aidY:-.30,post:zd(.89),postW:.125,stepY:-.22,vest:-.93,vestY:.20,ext:[1.00,z-.10],notes:[['smoke',-.10,.16,.10,.10],['only',.39,-.80,.24,.075],['memo',-.13,.0,.10,.10,.05],['paper',-.42,.0,.21,.28,-.015],[j?'cal':'insp',-.65,.03,j?.14:.17,j?.16:.11,.02]]})}
   // ---- a small lamp by every button
   const BT=[];for(const k in PLATE){const p=PLATE[k];for(const[,,u,v,key,round]of p.b)BT.push([key,new T.Vector3((u-.5)*p.w+(round?.031:.029),(v-.5)*p.h+.021,.004).applyMatrix4(MT[k])])}BT.push(['eb',new T.Vector3(.058,-.035,.006).applyMatrix4(hm)]);const led=new T.InstancedMesh(new T.SphereGeometry(.0062,10,8),new T.MeshBasicMaterial({toneMapped:false}),BT.length),lc=new T.Color();BT.forEach(([,p],i)=>{led.setMatrixAt(i,M(p.x,p.y,p.z));led.setColorAt(i,lc.setRGB(.05,.05,.05))});led.material.keep=1;mats.push(led.material);G.add(led);
   // soft light from above and behind, so solid things look solid
