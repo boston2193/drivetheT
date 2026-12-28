@@ -30,7 +30,7 @@ export class Drive{
       if(last)return say(e<-this.past?'You ran past the last stop':'This is the last stop: open the doors');
       if(e>-this.past){const w=this.clock-(this.askT??-99);if(w>6){this.askT=this.clock;return say('Open the doors, or press W again to skip this stop')}if(w<.9)return}
       this.askT=-99;this.skip=true/* it is only passed once the doors can no longer be opened: rolling up a little is fine */}
-    this.setNotch(this.notch<1?1:this.notch+1);if(this.raw){if(this.near())say('There is something right in front of you')}else if(this.block!=null&&this.block-this.s<2)say('Held at a red signal. It goes when the signal does')}
+    this.setNotch(this.notch<1?1:this.notch+1);if(this.raw){if(this.near())say('There is something right in front of you')}else if(this.block!=null&&this.block-this.s<2)say(this.why||'Held at a red signal. It goes when the signal does')}
   // right up against something solid: a goose, the train ahead, the end of the track
   near(){return this.solid!=null&&this.solid-this.s<1.5&&this.solid-this.s>-20}
   // the overspeed alarm: silent until you are over again, or over a lower limit
