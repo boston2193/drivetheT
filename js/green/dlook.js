@@ -56,6 +56,13 @@ export const XLEN=26,XOVER=[[8806,1],[8846,-1],[8884,1],[8884,-1],[8928,1],[8962
 export const YARD=[0,1,2,3,4,5,6,7].map(i=>[9064+16*i,i>5?9206:i>3?9316:9298,6.2+3.9*i]);
 export const YARDFROGS=[...XOVER.flatMap(([s,g])=>g>0?[s,s+11]:[s+10,s+XLEN]),...LEADS.filter(q=>q[2]==0).flatMap(q=>[q[0],q[0]+22])];
 export const styleOf=s=>({beam:LC,face:LC,wall:'flat',wc:[.52,.49,.42],...(BRIDGE.find(q=>Math.abs(q[0]-s)<6)||[])[1]});
+// ---- the raised bed: each track rides on its own ridge of stone, and the path beside it lies BERM metres lower (as in every photo of the line).
+// berm(s,g): how much of that, 0 to 1. Level with the ground at the platforms, under the long roofs, on the bridges, among the switches and yards and beside parking lots.
+export const BERM=.52;let flats=null;
+export const bermSetup=d=>{const f=[[0,4796,0],[...DECK,0],[...SCHOOL,0],[8796,9440,0],[19190,1e9,0]];for(const[,s]of d.stops)f.push([s-48,s+48,0]);for(const q of d.roads)if(q[2])f.push([q[0]-q[3]/2-7-90*Math.abs(q[4]),q[0]+q[3]/2+7+90*Math.abs(q[4]),0]);for(const q of LOTS)if(q[3]<12)f.push([q[0]-4,q[1]+4,q[2]]);flats=f};
+export const berm=(s,g=0)=>{let k=1;for(const q of flats){if(g&&q[2]&&q[2]!=g)continue;const e=Math.max(q[0]-s,s-q[1]);if(e<16)k=Math.min(k,e<=0?0:ss(0,16,e));if(!k)return 0}return k};
+// how far below its old level the ground lies, a metres out on side g
+export const sunk=(s,g,a)=>a<2||a>9?0:BERM*berm(s,g)*ss(2,2.75,a)*(1-ss(5.5,9,a));
 // ---- height of the shaped ground: h is the surveyed land at a, y the bed beside the rails
 export function shape(s,g,a,h,y){for(const z of ZONES){if(z[2]!=g||s<z[0]-7||s>z[1]+7)continue;const k=ss(z[0]-7,z[0],s)*(1-ss(z[1],z[1]+7,s));if(z[3]=='flat'){h=lerp(h,lerp(y+.12*ss(3.5,5,a),h,ss(z[4],z[4]+9,a)),k)}else{const wl=z[3]=='wall',b=wl?z[4]:0,r=wl?z[5]:z[4];if(wl&&a<4.6)continue;const t=y+b+clamp((a-4.9)/1.55,0,r);h=lerp(h,lerp(t,Math.max(t-1.2,h),ss(14,44,a)),k)}}return h}
 export const wallAt=(z,s)=>z[4]*ss(z[0]-7,z[0],s)*(1-ss(z[1],z[1]+7,s));
@@ -77,7 +84,7 @@ export function dress({tk,d,B,X,land,yawOf,sep,put,group,sign,PORTAL,END,HP,snow
     else if(k=='sheet'){sheet('plank',s0,s1,g,a,h,[.62,.66,.70],.34);posts(s0,s1,g,a,h+.08,2.4,[.3,.31,.32],.05)}
     else{const c={wood:[.78,.66,.50],gray:[.50,.47,.42],panel:[.60,.56,.48],tall:[.66,.61,.54]}[k];for(let s=s0;s<s1-.01;s+=2.4){const v=.82+.34*r(),e=Math.min(s1,s+2.4),j=k=='gray'?(r()-.5)*.14:0;if(k=='gray'&&r()<.03)continue;sheet('plank',s,e,g,a+j,h*(k=='gray'?.94+.1*r():1),c.map(q=>q*v),.42,2.4)}posts(s0,s1,g,a+.09,h+.04,2.4,c.map(q=>q*.7),.055,'wood')}}
   // retaining walls: concrete, stone blocks, or the galvanised crib west of Route 9
-  for(const z of ZONES){if(z[3]!='wall')continue;const[s0,s1,g]=z,crib=z[6]=='crib',st=z[6]==ST;for(let s=s0-7;s<s1+7;s+=4){const e=s+4,h0=wallAt(z,s),h1=wallAt(z,e);if(h0+h1<.05)continue;const P=(q,y,o=0)=>pt(g,q,4.47+o,y),k=st?'block':'concrete',c=crib?[.20,.20,.19]:z[6],u=st?.5:.5,q=flip(g,[P(s,-.5),P(e,-.5),P(e,h1),P(s,h0)]);
+  for(const z of ZONES){if(z[3]!='wall')continue;const[s0,s1,g]=z,crib=z[6]=='crib',st=z[6]==ST;for(let s=s0-7;s<s1+7;s+=4){const e=s+4,h0=wallAt(z,s),h1=wallAt(z,e);if(h0+h1<.05)continue;const P=(q,y,o=0)=>pt(g,q,4.47+o,y),k=st?'block':'concrete',c=crib?[.20,.20,.19]:z[6],u=st?.5:.5,q=flip(g,[P(s,-1.2),P(e,-1.2),P(e,h1),P(s,h0)]);
       B.at(s,k).quad(...(g>0?[q[1],q[0],q[3],q[2]]:[q[1],q[0],q[3],q[2]]),[e*u,0,s*u,0,s*u,(h0+.5)*u,e*u,(h1+.5)*u],c);B.at(s,'concrete').quad(...flip(g,[P(s,h0,-.06),P(s,h0,.5),P(e,h1,.5),P(e,h1,-.06)]),[0,0,.3,0,.3,2,0,2],[.72,.69,.62]);
       if(crib){for(let y=-.1;y<(h0+h1)/2-.1;y+=.36)B.at(s,'metal').box(...pt(g,s+2,4.36,y),.16,.24,4.02,yawOf(s+2),[.36,.37,.375],.3,true);for(const w of[s+1,s+3])if((h0+h1)/2>.6)B.at(s,'metal').box(...pt(g,w,4.32,-.3),.1,(h0+h1)/2+.3,.14,yawOf(w),[.30,.31,.315])}}}
   // rock: pale tumbled stones on the banks by the Reservoir, dark ledges in Newton
@@ -92,7 +99,7 @@ export function dress({tk,d,B,X,land,yawOf,sep,put,group,sign,PORTAL,END,HP,snow
   // ---- wires and what holds them: heavy frames in the east and at the stops, single poles with long arms elsewhere
   {const over=d.roads.filter(q=>!q[2]);let s=PORTAL+20,prev=null;const PC=[.085,.06,.045],PG=[.035,.06,.052];for(;s<END-6;s+=38){let q=s;for(const o of over){const w=o[3]/2+Math.abs(o[4])*6+3;if(Math.abs(o[0]-q)<w)q=o[0]+w+1}if(q>DECK[0]-3&&q<DECK[1]+3){if(q<DECK[0]+20)q=DECK[0]-4;else if(q>DECK[1]-20)q=DECK[1]+4;else continue}if(q>7341&&q<7430){if(q<7380)q=7336;else if(q<7412)q=7420;else continue}
       const st=nearStop(d,q),yard=q>9060&&q<9420,fr=st||q<9060||q>11200&&q<13900||yard,c=st?PG:PC,b=B.at(q,'metal'),mk=(l,y)=>tk.point(q,l,y),yw=yawOf(q),lat=[2.95,-sep(q)-2.95],H=fr?7.4:8.7;
-      for(const[i,l]of lat.entries()){if(!fr&&i)continue;const p=mk(l,-.4);b.box(...p,.27,H+.4,.27,yw,c,.3);b.bar(mk(l,-.45),mk(l,.05),.62,st?[.62,.42,.03]:[.42,.36,.29],9,.42);if(st||yard)B.at(q,'yellow').box(...mk(l,.05),.31,2.5,.31,yw,[.80,.52,.03],.3);if(fr){const k=i?1:-1;b.bar(mk(l,5.7),mk(l+k*1.1,6.75),.06,c,4)}}
+      for(const[i,l]of lat.entries()){if(!fr&&i)continue;const p=mk(l,-.4),dn=sunk(q,i?-1:1,2.95);b.box(...p,.27,H+.4,.27,yw,c,.3);b.bar(mk(l,-.45-dn),mk(l,.05-dn*.55),.62,st?[.62,.42,.03]:[.42,.36,.29],9,.42);if(st||yard)B.at(q,'yellow').box(...mk(l,.05),.31,2.5,.31,yw,[.80,.52,.03],.3);if(fr){const k=i?1:-1;b.bar(mk(l,5.7),mk(l+k*1.1,6.75),.06,c,4)}}
       if(fr)b.box(...mk((lat[0]+lat[1])/2,6.72),lat[0]-lat[1],.32,.22,yw,c,.3,true);else for(const y of[5.75,6.45]){b.bar(mk(lat[0],y+.25),mk(-sep(q)-.7,y),.05,c,4);b.bar(mk(lat[0],y+1.0),mk(-.5,y+.12),.022,c,3)}
       for(const x of[0,-sep(q)])b.bar(mk(x,5.36),mk(x,fr?6.75:5.95),.025,c,4);b.box(...mk(lat[0],H-.12),2.1,.14,.14,yw,c,.3,true);
       const now={q},W=[[0,0,5.35,0,.011],[0,1,5.35,0,.011],[0,0,6.3,.55,.011],[0,1,6.3,.55,.011],[2.1,0,H+.12,.5,.016],[2.7,0,H+.12,.55,.016],[3.3,0,H+.12,.5,.016],[3.9,0,H+.12,.6,.016],...(q<9420?[[2.75,1,5.15,.45,.045],[2.75,1,4.75,.55,.03]]:[])];now.W=W;if(prev)for(let k=0;k<Math.min(W.length,prev.W.length);k++){const n=4,A=prev.W[k],Z=W[k];if(q-prev.q<3)continue;const at=f=>{const u=lerp(prev.q,q,f);return tk.point(u,A[1]?-sep(u)-A[0]:A[0],lerp(A[2],Z[2],f)-A[3]*4*f*(1-f))};for(let j=0;j<n;j++)B.at(q,'metal').bar(at(j/n),at((j+1)/n),A[4],[.035,.035,.035],3)}prev=now}}
