@@ -202,3 +202,13 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - Full manual (asked for by the user, OFF by default): js/manual.js holds the switch (menu, Green pane, pause cards, `?manual`), js/drive.js the rules (`D.raw`, `D.solid`, `D.ack`). No braking for limits, signals or stations. Over the limit an alarm sounds; ACK in the cab, K, or the phone button silences it and you may carry on. It sounds again after slowing and speeding again, or on a lower limit. The emergency brake comes by itself only for something you would hit, plus the rare surprise red signal. "Drive for me" still stops properly. Check: tools/manualcheck.js.
 - Green desks: orange ACK button on all four (7: was STEP, 8 and 10: was LAMP TEST, 9: was TYPE 10?). The automatic doors button is turquoise on every train now, orange is ACK only.
 - iPhone simulator: when even a bare beep page cannot start sound, Safari's graphics process crashes together with it and the game shows "taken out of service". That is the simulator, not the game.
+
+2026-12-28, realism round (asked for by the user: "a watered down version of msfs but for mbta")
+- Realism mode: js/realism.js, separate from Full manual, OFF by default. No jokes or surprise events, calm track, no driving help, no automatic doors, P.A. is yours (T), too fast for too long = emergency brake. `strict()` = no jokes now. The painted posters keep their jokes. The Green cab is rebuilt when the mode changes, so the notes on the desk go too.
+- Orders from Control: js/holds.js (big popup), js/flagger.js (person with a lantern, underground only). At most two in a ride and well apart; about 12 seconds normally, about a minute in Realism. Test with `?hold` and `?flag`.
+- Charlie: js/green/charlie.js, rare, at Government Center; `?charlie`.
+- Nothing may pop: js/fade.js dissolves things in and out. Do not solve flashing by pushing detail further out, that halves the speed. At speed the things off to the sides get simpler (RUSH).
+- In the cab only the cab is drawn in full: Red hides all its own cars, Green shows a plain passenger area past the curtain. In the passenger view the cab is not drawn.
+- Tunnel light per pixel: js/tubes.js. Trolley cabs: js/green/cablit.js, passenger area: js/green/saloonlit.js, dirt on the bodies: js/beacon/wear.js. Look at photos before touching a Green cab; the curtain hangs where the user drew it, behind the operator.
+- Computers start on Medium graphics (js/gfx.js FULL).
+- Nothing may float: every sign and advert needs something that holds it (user, about Boylston). tools/look.js (Green) and tools/real.js (Red) make contact sheets of any place; tools/redride.js and tools/greenride.js drive whole runs by themselves in seconds.
