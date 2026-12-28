@@ -1,8 +1,8 @@
-"""Turns OpenStreetMap extracts + public elevation samples into data/beacon.json (Beacon Street, Green Line C branch).
+"""Turns OpenStreetMap extracts + public elevation samples into data/cbranch.json (not beacon.json: ad blockers stop that name) (Beacon Street, Green Line C branch).
 Usage: python3 build_beacon.py <folder with rail.json road.json bld.json misc.json elev.txt elev2.txt>
 Everything is measured from the outbound track: s = metres along it, w = metres to its right (north is +)."""
 import json,math,os,sys,bisect,collections,random
-src=sys.argv[1];out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','beacon.json')
+src=sys.argv[1];out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','cbranch.json')
 L=lambda n:json.load(open(os.path.join(src,n)))['elements'];random.seed(5)
 LAT0,LON0=42.3420,-71.1220;kx=111320*math.cos(math.radians(LAT0));ky=111080
 P=lambda g:((g['lon']-LON0)*kx,-(g['lat']-LAT0)*ky)
