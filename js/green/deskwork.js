@@ -21,7 +21,7 @@ export function deskwork({G,scene,cam,kit,line}){
     t10:()=>{note(NOPE[Math.floor(Math.random()*NOPE.length)],4200)},evac:()=>say('evac'),fare:()=>{kit.run.fares++;kit.cab?.fares?.(kit.run.fares);kit.snd.beep(1);say('fare')},
     maint:()=>say('maint'),status:()=>note(`Status: ${Math.round(G.v*2.237)} mph, ${kit.run.fares} fares, 1 opinion`),blame:()=>say('blame'),station:()=>{const D=kit.run.D,n=D.stops[Math.min(D.k+1,D.stops.length-1)];note('Next station: '+n.name)},drive:()=>kit.press.auto(),pei:()=>kit.press.pa(),pad:()=>kit.snd.beep(.6+Math.random()*.8),volume:()=>{kit.snd.loud=(kit.snd.loud??1)>.8?.4:1;kit.snd.level();note(kit.snd.loud<1?'Volume down':'Volume up')},ret:()=>{kit.snd.beep(.8);say('ret')}};
   const fans=()=>kit.snd.fan((on.heat?.5:0)+(on.defrost?.7:0)+(on.fans?1:0));
-  const lit=k=>({auto:kit.run.D.auto,autodoor:kit.run.autoDoor,head:!G.dim,cab:G.cabl,wiper:on.wiper,eb:kit.run.D.eb,L:kit.run.side<0&&kit.run.k.c>.05,R:kit.run.side>0&&kit.run.k.c>.05,L1:false,R1:kit.run.side>0&&kit.run.k.f>.05,turn:turn&&tt%.8<.42})[k]??on[k];
+  const lit=k=>({ack:kit.run.D.raw&&!kit.run.D.auto&&kit.run.D.alarm&&!kit.run.D.acked&&tt%.4<.2,auto:kit.run.D.auto,autodoor:kit.run.autoDoor,head:!G.dim,cab:G.cabl,wiper:on.wiper,eb:kit.run.D.eb,L:kit.run.side<0&&kit.run.k.c>.05,R:kit.run.side>0&&kit.run.k.c>.05,L1:false,R1:kit.run.side>0&&kit.run.k.f>.05,turn:turn&&tt%.8<.42})[k]??on[k];
   return{act,on,flash:k=>on['f_'+k]=.22,step(dt){if(lamps>0)lamps-=dt;const w=tt;tt+=dt;if(turn&&Math.floor(w/.4)!=Math.floor(tt/.4))kit.snd.blink();
       if(peek){const q=peek,f=x=>Math.sin(Math.min(1,x/1.9)*Math.PI),a=f(q.t);q.t+=dt;G.look[0]-=q.to*.72*(f(q.t)-a);if(q.t>1.9){const z=q.to;peek=null;act.last=z}}
       if(G.v>.5&&on.ramp){on.ramp=false}
