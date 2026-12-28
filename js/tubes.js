@@ -13,11 +13,12 @@ export function pack(L,s0,s1,strength=1){const cell=(s1-s0)/Math.min(PHONE?2048:
   const t=new T.DataTexture(A,n,N*2,T.RGBAFormat,T.FloatType);t.needsUpdate=true;TU.tubes.value=t;TU.tubeS.value.set(s0,cell,n,strength)}
 export const TUBEHEAD=`varying vec3 vWp;uniform highp sampler2D tubes;uniform vec4 tubeS;`;
 // goes where the lamps' light is added up. Needs vG (metres along, across, up) and vWp (the place in the world)
-export const TUBELIGHT=`if(tubeS.z>0.){int tc=int((vG.x-tubeS.x)/tubeS.y);if(tc>=0&&tc<int(tubeS.z)){vec3 Nw=inverseTransformDirection(normal,viewMatrix),Vw=normalize(cameraPosition-vWp),tD=vec3(0.),tS=vec3(0.);float ro=max(material.roughness,.09),ex=2./(ro*ro*ro*ro)-2.;
+// (very thin wires come out as rough as can be: without the two lower limits their shine was 0 to the power 0, and they glowed white)
+export const TUBELIGHT=`if(tubeS.z>0.){int tc=int((vG.x-tubeS.x)/tubeS.y);if(tc>=0&&tc<int(tubeS.z)){vec3 Nw=inverseTransformDirection(normal,viewMatrix),Vw=normalize(cameraPosition-vWp),tD=vec3(0.),tS=vec3(0.);float ro=max(material.roughness,.09),ex=max(2./(ro*ro*ro*ro)-2.,.02);
   for(int i=0;i<${N};i++){vec4 b=texelFetch(tubes,ivec2(tc,i*2+1),0);if(b.r<=0.)continue;vec4 a=texelFetch(tubes,ivec2(tc,i*2),0);vec3 ax=vec3(-sin(a.w),0.,-cos(a.w)),r=vWp-a.xyz;float al=dot(r,ax),w=max(0.,1.-al*al*${(1/(R*R)).toFixed(5)});w*=w;if(w<=0.)continue;
     vec3 L=ax*clamp(al,-.52,.52)-r;float d2=dot(L,L),d=sqrt(d2);L/=d;float nl=clamp((dot(Nw,L)+.10)/1.10,0.,1.);
     // inside a recess on the lamp's own side its light cannot reach round the corner
     float oc=b.w*vG.y>0.&&abs(vG.y)>abs(b.w)+.05?.03:1.;
     float k=w*oc/(d2+.05);tD+=b.rgb*(k*nl+w*oc*.034*(.60+.40*dot(Nw,L))/(1.+d2*.05));
-    vec3 H=normalize(L+Vw);float nh=max(dot(Nw,H),0.);tS+=b.rgb*k*nl*min((ex+2.)*.0398*pow(nh,ex),60.);}
+    vec3 H=normalize(L+Vw);float nh=max(dot(Nw,H),1e-4);tS+=b.rgb*k*nl*min((ex+2.)*.0398*pow(nh,ex),60.);}
   tD*=tubeS.w;tS*=tubeS.w;reflectedLight.directDiffuse+=tD*diffuseColor.rgb*(1.-metalnessFactor)*.3183;reflectedLight.directSpecular+=tS*mix(vec3(.04),diffuseColor.rgb,metalnessFactor)*.8;}}`;

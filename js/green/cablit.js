@@ -49,12 +49,20 @@ export function cabLit(m,win,kind=-1){if(!m||m.userData.lit)return m;m.userData.
 // everything in the cab is measured from the cab itself, so where that is has to be known before its first piece is drawn
 export function follow(G){const f=function(r,s,cam){cabU.inv.value.copy(G.matrixWorld).invert();cabU.eye.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(cabU.inv.value);G.getWorldQuaternion(Q).invert();if(world)cabU.sun.value.copy(D.copy(world).applyQuaternion(Q))};G.traverse(o=>{if(o.isMesh)o.onBeforeRender=f})}
 
-// ---- the switches: a tall two-part rocker as fitted to every one of these desks, and a black pointer knob
-const geo=new Map();
-export function rocker(w=.042,h=.034,d=.060){const k=[w,h,d].join();if(geo.has(k))return geo.get(k);const b=.0028,s=new T.Shape(),P=[[-.5,0],[.5,0],[.47,.93],[.40,1],[.05,.62],[-.02,.44],[-.10,.40],[-.46,.34],[-.5,.28]].map(([z,y])=>[z*(d-2*b),y*(h-2*b)]);P.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));
+// ---- the switches. A rocker is a paddle bent in the middle that tips over and stays there: off, its far half stands up; on, its near half does. The half that is
+// pressed lies level with the plate. A knob turns its pointer, a push-button stays down while what it switches is on, and the rest spring back.
+export const TILT=.31;const geo=new Map();
+export function rocker(w=.042,h=.034,d=.060){const k=[w,h,d].join();if(geo.has(k))return geo.get(k);const b=.0024,s=new T.Shape(),v=h*.36,e=v+d/2*Math.tan(TILT),P=[[-.5,-.008],[.5,-.008],[.5,e-.0022],[.462,e-.0006],[.05,v+.0008],[-.05,v+.0008],[-.462,e-.0006],[-.5,e-.0022]].map(([z,y])=>[z*(d-2*b),y]);P.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));
   const g=new T.ExtrudeGeometry(s,{depth:w-2*b,bevelThickness:b,bevelSize:b,bevelSegments:2,steps:1,curveSegments:1});g.translate(0,0,-(w-2*b)/2);g.rotateY(Math.PI/2);g.deleteAttribute('uv');geo.set(k,g);return g}
-// g: put(geometry, height above the plate, colour, kind)
-export function knob(put){put(new T.CylinderGeometry(.027,.029,.006,28),.003,[.05,.05,.052],0);put(new T.CylinderGeometry(.017,.019,.024,24),.016,[.018,.018,.019],2);const b=new T.BoxGeometry(.013,.020,.052);b.rotateY(-.7);put(b,.024,[.020,.020,.021],2);const l=new T.BoxGeometry(.003,.002,.024);l.translate(0,0,-.012);l.rotateY(-.7);put(l,.0350,[.85,.85,.82],4)}
+// a black pointer knob: put(geometry, height above the plate, colour, kind) for what stays still; returns the pointer, which turns
+export function knob(put){put(new T.CylinderGeometry(.027,.029,.006,28),.003,[.05,.05,.052],0);put(new T.CylinderGeometry(.017,.019,.024,24),.016,[.018,.018,.019],2);const b=new T.BoxGeometry(.013,.020,.052);b.translate(0,.024,0);const l=new T.BoxGeometry(.003,.002,.024);l.translate(0,.0350,-.012);return[[b,[.020,.020,.021],2],[l,[.85,.85,.82],4]]}
+const RX=new T.Matrix4(),ez=t=>t*t*(3-2*t);
+// how far something is along its way: snaps over in a tenth of a second
+export const along=(q,to,dt)=>{if(q.k==null){q.k=to;return true}if(q.k==to)return false;q.k=to>q.k?Math.min(to,q.k+dt/.09):Math.max(to,q.k-dt/.09);return true};
+// everything on a trolley's desk that moves by itself. add(what for, how: rock | turn | push, where it stands, [[shape, colour, kind], ...])
+export function bank(G,mat,Buf){const L=[],ID=new T.Matrix4(),seen=new Map(),pose={rock:k=>RX.makeRotationX(TILT*(1-2*k)),turn:k=>RX.makeRotationY(.7-1.4*k),push:(k,d)=>RX.makeTranslation(0,-d*k,0)},lay=q=>{q.m.matrix.multiplyMatrices(q.at,pose[q.how](ez(q.k??0),q.d));q.m.matrixWorldNeedsUpdate=true};
+  return{add(id,how,at,parts,d=.005){const key=how=='rock'?parts[0][1].join():null;let g=key&&seen.get(key);if(!g){const b=new Buf();for(const[s,c,k]of parts)as(b,k,()=>b.add(s,ID,c));g=b.geometry();if(key)seen.set(key,g)}const m=new T.Mesh(g,mat);m.matrixAutoUpdate=false;G.add(m);const q={id,how,at:at.clone(),d,m,to:0};L.push(q);lay(q)},
+    set(f){for(const q of L)q.to=q.id&&f(q.id)?1:0},step(dt){for(const q of L)if(along(q,q.to,dt))lay(q)}}}
 // a square push-button: a cap with rolled edges, slightly hollow on top so a finger finds it
 export function dish(w,h,d){const k='d'+[w,h,d];if(geo.has(k))return geo.get(k);const n=12,g=new T.BoxGeometry(w,h,d,n,1,n),P=g.attributes.position,b=Math.min(w,d)*.16;for(let i=0;i<P.count;i++){if(P.getY(i)<0)continue;const x=P.getX(i),z=P.getZ(i),e=Math.min(w/2-Math.abs(x),d/2-Math.abs(z)),roll=e<b?1-Math.sqrt(Math.max(0,1-(1-Math.max(0,e)/b)**2)):0,r=Math.hypot(x/w,z/d)*2;P.setY(i,h/2-roll*b*.55-Math.max(0,1-r*r)*h*.14)}g.computeVertexNormals();geo.set(k,g);return g}
 // a round one, standing on y = -h/2
