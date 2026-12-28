@@ -224,5 +224,12 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Green Line sounds, all recorded by the player:** wheels in curves (sounds/screech.wav, tools/cutscreech.js), doors closing (greendoor.wav; `SHUT` in js/green/run.js makes the doors meet on the thud) and the farebox (fare.wav: declined at 0 s, accepted at 1 s), both tools/cutgreen28.js; other trolleys dinging, the door beep and the P.A. chime (dings18, beep18, chime18.wav, tools/cut18.js). People talking in the last recording were left out.
 - **1900s doors:** the whole opening of the recording plays, chimes and slide (js/doorsound.js). Door slides for the other trains wait for recordings.
 - **Green view** never turns by itself at stops; V turns to the doors. Fares are quick (js/green/payers.js).
-- **Holiday train switch:** js/holitrain.js, both lines. On from late November to January 2nd until someone touches it.
+- **Holiday train switch:** js/holitrain.js, both lines: off, passes you, you drive it. Never on by itself (user). The Type 10 has no lights, so driving it switches to a Type 7.
 - **D branch bed:** `berm()` and `sunk()` in js/green/dlook.js: tracks ride on a ridge of stone, level at stops, bridges, switches and yards. Anything new beside the rails should ask `land()` for its height.
+
+## 28 December 2026, later: cabs, windshields, headroom
+- **Red cabs:** js/cabroom.js builds everything behind the desk (back wall, door, ceiling, seat). The 1500s, 1700s and 1800s have a window each side of the cab door, covered on both sides with posters, bags and cardboard (js/junk.js, user). The 1900s do not.
+- **Type 7 windshield:** two panes meeting at one thin, slightly angled beam. **Type 8:** stands upright, inside and outside (`CAR[8].lean`). Both from the user and photos; do not lean the 8 back again.
+- **Standing passengers** see from about 1.5 m so nobody is on the ceiling.
+- **Sounds:** the P.A. bell is the player's own recording, made crisp (sounds/chime18.wav, tools/chimes.js). The farebox is the recording with only the hiss removed.
+- Check helpers: tools/cabround.js (whole cab, six views), tools/stand.js, tools/soundsheet.js (pictures of sounds).
