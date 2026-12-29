@@ -9,13 +9,13 @@ const POWER=[0,.28,.5,.72,.92,1.1],BRAKE=[0,.3,.55,.8,1.05,1.3];
 export class Drive{
   // o: codes = speed limits by position, sa = how far past the middle of a platform the front stops, pw/bw = how strong power and brakes are
   constructor(track,stops,o={}){this.t=track;this.stops=stops;this.codes=o.codes||CODES;this.sa=o.sa??STOP_AT;this.pw=o.pw??1;this.bw=o.bw??1;this.cv=o.cv??6.6/* m/s up to which full power pulls with all it has */;this.past=o.past??12/* metres past the marker that still count as stopped at it: it is hard */;this.glide=o.glide??1/* how much of the rolling drag it feels */;this.reset()}
-  reset(){this.lock=this.held=this.away=false;this.s=this.stops[this.start||0].s+this.sf(this.stops[this.start||0]);this.v=0;this.a=0;this.notch=-3;this.eb=false;this.pen=false;this.k=this.at=this.start||0;this.door=0;this.want=1;this.clock=0;this.dwell=0;this.over=0;this.done=false;this.log=[];this.ev=[];this.wild=this.slip=false;this.harsh=0;this.overT=0;this.ebs=0;this.leave=0;this.hold=0;this.moved=false;this.ready=false;this.missed=0;this.alarm=false;this.auto=false;this.grab=0;this.block=this.solid=null;this.acked=false;this.eff=0;this.brk=true;this.airT=-9;this.skip=false;this.penT=this.airUp=this.trips=0}
+  reset(){this.lock=this.held=this.away=false;this.s=this.stops[this.start||0].s+this.sf(this.stops[this.start||0]);this.v=0;this.a=0;this.notch=-3;this.eb=false;this.pen=false;this.k=this.at=this.start||0;this.door=0;this.want=1;this.clock=0;this.dwell=0;this.over=0;this.done=false;this.log=[];this.ev=[];this.wild=this.slip=false;this.harsh=0;this.overT=0;this.ebs=0;this.leave=0;this.hold=0;this.moved=false;this.ready=false;this.missed=0;this.alarm=false;this.auto=false;this.grab=0;this.block=this.solid=null;this.acked=false;this.eff=0;this.brk=true;this.airT=-9;this.skip=false;this.penT=this.airUp=this.trips=0;this.ended=false}
   /* a third value on a code = it only counts once the whole train (`len` metres) is past the spot */limit(s=this.s){if(this.red)return 0;let l=0;for(const[p,c,t]of this.codes){if(s<p+(t?this.len||0:0))break;l=c}return l}
   nextLimit(){for(const[p,c,t]of this.codes){const q=p+(t?this.len||0:0);if(q>this.s)return[q-this.s,c]}return null}
   target(){const k=this.at==null?this.k+1:this.at;return this.stops[k]}
   // close enough to the marker to open the doors
   atMark(){const e=this.dist();return e<7&&e>-this.past}
-  dist(){const t=this.stops[this.at==null?this.k+1:Math.min(this.k+1,this.stops.length-1)];return t.s+this.sf(t)-this.s}
+  dist(){const t=this.stops[this.at==null||this.onward&&!this.want?this.k+1:Math.min(this.k+1,this.stops.length-1)];return t?t.s+this.sf(t)-this.s:1e9/* past the last stop there is nothing left to stop at */}
   sf(t){return t.at??this.sa}
   emit(e,d){this.ev.push([e,d])}
   setNotch(n){n=Math.max(-5,Math.min(5,n));if(this.eb&&this.v>.05)return;if(this.eb&&this.real&&(this.airUp||0)<5&&!this.auto){this.emit('msg','The brakes are still releasing. A few more seconds');return}if(this.eb){this.eb=false}
@@ -68,8 +68,8 @@ export class Drive{
     const v0=this.v;this.v=Math.max(0,this.v+acc*dt);if(hold)this.v=0;if(v0>0&&this.v==0){if(this.a<-.72)this.harsh++;this.a=0;this.skip=false;if(!this.auto&&this.at==null&&this.notch>0&&this.atMark())this.notch=0/* it has pulled up at the platform by itself: the lever goes back to the middle */;this.emit('stopped')}
     this.s+=(v0+this.v)/2*dt;if(this.v>.5&&this.at!=null){this.at=null}
     const o=this.want?1:0;if(o&&this.hold>0){this.hold-=dt;if(this.hold<=0)this.emit('opening',this.k)}if(this.door!=o&&(o?!(this.hold>0):this.clock-this.leave>=(this.doorDelay||0))){const d0=this.door;this.door=Math.max(0,Math.min(1,this.door+Math.sign(o-this.door)*dt/(this.travel?.[o]??1.9)));if(this.door==1&&d0<1)this.emit('opened',this.k);if(this.door==0&&d0>0)this.emit('closed',this.k)}
-    if(this.at!=null&&this.want&&!(this.hold>0)){this.dwell+=dt;const t=this.stops[this.k];if(!this.ready&&this.k<this.stops.length-1&&this.dwell>7){this.ready=true;this.emit('ready')}
-      if(this.k==this.stops.length-1&&this.dwell>5&&!this.done&&!this.both){this.done=true;this.emit('done')}}
+    if(this.at!=null&&this.want&&!(this.hold>0)){this.dwell+=dt;const t=this.stops[this.k];if(!this.ready&&(this.k<this.stops.length-1||this.onward/* a line you can drive on from at its last stop */)&&this.dwell>7){this.ready=true;this.emit('ready')}
+      if(this.k==this.stops.length-1&&this.dwell>5&&!this.done&&!this.both&&!(this.onward&&this.ended)){this.done=this.ended=true;this.emit('done')}}
     // a missed station: carry on to the next one, or end the run at the last
     const nx=this.stops[this.k+1];if(nx&&this.at==null&&(this.dist()<-this.past-(this.skip?.2:5)||this.auto&&this.v<.05&&this.dist()<-this.past&&!this.lock&&!this.eb)){this.skip=false;this.missed++;this.log.push({name:nx.name,miss:true});this.k++;this.emit('missed',this.k);if(this.k==this.stops.length-1){this.done=true;this.eb=true;this.emit('done')}}
   }
