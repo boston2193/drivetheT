@@ -2,7 +2,7 @@
 // ask for power and it stays under the limit and pulls up at the marker by itself. With `raw` (js/manual.js) it does none of that. No graphics in here, so it can be tested alone.
 export const MPH=2.23694,LEN=130;
 import{turnCodes}from'./flip.js';
-export const CODES=turnCodes([[0,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],[10492,40],[10556,25],[10802,40],[11528,25],[11751,0]]);export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
+export const CODES=turnCodes([[0,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[13600,25],[13830,40],[14130,25],[14358,0]]);export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
 export const STOP_AT=65.2; // front of the train stops this far past the middle of the platform (a stop with its own `at` has a different spot)
 export const stopAt=p=>p.at??STOP_AT;
 const POWER=[0,.28,.5,.72,.92,1.1],BRAKE=[0,.3,.55,.8,1.05,1.3];

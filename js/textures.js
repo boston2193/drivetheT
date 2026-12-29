@@ -31,6 +31,8 @@ function cells(per,seed){const r=rng(seed),p=[];for(let i=0;i<per*per;i++)p.push
     for(let q=-1;q<2;q++)for(let w=-1;w<2;w++){const c=p[m(j+w)*per+m(i+q)],d=Math.hypot(i+q+c[0]-X,j+w+c[1]-Y);if(d<a){b=a;a=d;id=c[2];dx=X-(i+q+c[0]);dy=Y-(j+w+c[1])}else if(d<b)b=d}return[a,b,id,dx,dy]}}
 // while a page is loading, the pictures of the materials are only noted down here, and painted a few rows at a time by cook()
 const oven={on:false,todo:[]};export const preheat=()=>{oven.on=true};export async function cook(){while(oven.todo.length)await calmly(oven.todo.shift());oven.on=false}
+// the same as part of a longer piece of work
+export function*ovenJobs(){while(oven.todo.length){for(const _ of oven.todo.shift())yield}oven.on=false}
 export function surface(fn,{size=SZ,bump=2,srgb=true}={}){if(PHONE)size>>=1;
   const H=new Float32Array(size*size),C=new Uint8Array(size*size*4),R=new Uint8Array(size*size*4),N=new Uint8Array(size*size*4);
   const paint=function*(){

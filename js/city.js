@@ -4,7 +4,7 @@ import{Builder,M,rng}from './geo.js';
 import{leafTexture,waterNormals}from './textures.js';
 import{brickSurface}from './bricks.js';
 import{Water}from 'three/addons/objects/Water.js';
-export const GROUND=2.2;
+export const GROUND=2.2,RLX=[[1050,3560],[2350,3560],[2350,5560],[1050,5560]];
 const LAT0=42.3614,LON0=-71.0755,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110950;
 export const geo=(la,lo)=>[(lo-LON0)*KX,-(la-LAT0)*KY];
 const hc=geo(42.3583,-71.0663);
@@ -116,7 +116,7 @@ function ribbon(b,pts,w,y,col=[1,1,1],s=.12){ // flat strip along a polyline, mi
   for(let i=0;i<n-1;i++){const A=L[i],B=L[i+1];b.quad([A[2],y,A[3]],[A[0],y,A[1]],[B[0],y,B[1]],[B[2],y,B[3]],[A[2]*s,A[3]*s,A[0]*s,A[1]*s,B[0]*s,B[1]*s,B[2]*s,B[3]*s],col)}
 }
 export function buildLand(w,mats,track){
-  const G=new T.Group(),river=pairs(w.river),R=[[-7000,-6000],[7000,-6000],[7000,6000],[-7000,6000]].map(q=>new T.Vector2(...q));
+  const G=new T.Group(),river=pairs(w.river),R=[[-7000,-6000],[7000,-6000],[7000,12000],[-7000,12000]].map(q=>new T.Vector2(...q));
   const cut=[],c2=[];for(let s=7850;s<=8012;s+=9){const a=track.point(s,5.1),b=track.point(s,-track.sep(s)-5.1);cut.push(new T.Vector2(a[0],a[2]));c2.unshift(new T.Vector2(b[0],b[2]))}
   // open ground: patches of lawn between paler paving
   const gm=mats.ground.clone();gm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=position.xz;');
@@ -124,7 +124,7 @@ export function buildLand(w,mats,track){
 varying vec2 vG;float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}`)
       .replace('#include <color_fragment>',`#include <color_fragment>
 {float n=vn(vG*.021)*.62+vn(vG*.055)*.38,g=smoothstep(.40,.43,n);float d=.72+.35*vn(vG*.35)+.25*vn(vG*1.7);diffuseColor.rgb=mix(diffuseColor.rgb*.62,vec3(.085,.125,.04)*d,g);}`)};gm.customProgramCacheKey=()=>'ground';
-  G.add(flat(R,[river,[...cut,...c2]],GROUND,gm));
+  G.add(flat(R,[river,[...cut,...c2],/* the ground round JFK/UMass is laid by js/rlx */RLX.map(q=>new T.Vector2(...q))],GROUND,gm));
   for(const i of w.islands)G.add(flat(pairs(i),[],GROUND-.6,mats.grass));
   for(const i of w.parks)G.add(flat(pairs(i),[],GROUND+.14,mats.grass));
   const pond=new T.MeshStandardMaterial({color:0x1a2a2c,roughness:.08,metalness:.2,vertexColors:true});for(const i of w.ponds)G.add(flat(pairs(i),[],GROUND+.22,pond));

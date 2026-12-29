@@ -30,9 +30,12 @@ if(uLpow.x>0.){highp vec3 lP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix)
 #endif
 `;
 // lamps, shops, floods: [x, y, z, strength]; ground(x,z,y,lamp) = how high the ground is there (null: leave it out). win: on a long line only a square this wide, that moves along with lampSee
-let cur=null,used=[];
-export function lampMap(lamps,ground,{shops=[],floods=[],reach=8.5,win=0}={}){const all=[];for(const[L,c,sg]of[[lamps,0,reach],[shops,2,3.6],[floods,3,7]])for(const p of L){const h=ground(p[0],p[2],p[1],p);if(h!=null)all.push([p[0],p[2],h,c,p[3]??1,c==3?p[4]??sg:sg])}
-  cur={all,win,x:1e9,z:1e9};if(win)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of all){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}paint(x0-45,z0-45,x1-x0+90,z1-z0+90)}
+let cur=null,main=null,used=[];
+// keep: only make the set of lamps, for lampUse to switch to later (null: back to the main one)
+export function lampUse(set){cur=set||main;if(cur){cur.x=cur.z=1e9;show(cur)}}
+export function lampMap(lamps,ground,{shops=[],floods=[],reach=8.5,win=0,keep=false}={}){const all=[];for(const[L,c,sg]of[[lamps,0,reach],[shops,2,3.6],[floods,3,7]])for(const p of L){const h=ground(p[0],p[2],p[1],p);if(h!=null)all.push([p[0],p[2],h,c,p[3]??1,c==3?p[4]??sg:sg])}
+  const set={all,win,x:1e9,z:1e9};if(keep)return set;main=cur=set;show(set);return set}
+function show({all,win}){if(win)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of all){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}paint(x0-45,z0-45,x1-x0+90,z1-z0+90)}
 export function lampSee(x,z){if(!cur?.win||Math.max(Math.abs(x-cur.x),Math.abs(z-cur.z))<cur.win*.22)return;cur.x=x;cur.z=z;paint(x-cur.win/2,z-cur.win/2,cur.win,cur.win)}
 const F=new Float32Array(N*N*4),wt=new Float32Array(N*N);
 function paint(x0,z0,W,H){for(const k of used){wt[k]=0;for(let c=k*4;c<k*4+4;c++)F[c]=D[c]=0}used=[];
