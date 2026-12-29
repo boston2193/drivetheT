@@ -289,8 +289,20 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
   - `G.pax` is set while it is on. `G.at` is where you stand when you are not aboard (null when you are): everything that follows the viewer uses `G.at ?? the train's position`, everything that belongs to the train does not.
   - `snd.far` (0 to 1) is how much of your own train you hear from the platform.
   - The menu question is `js/ridemenu.js` (`drivet.ride`, `redline.wait`, `greenline.wait` in the browser's storage). `?ride=Coolidge Corner` on a Green page goes straight to that platform. On the Green pause card there is a button to switch between riding and driving.
-  - Trains only run outbound. Testing: the doors are found from the train as last drawn, so draw at least once before boarding.
+  - Testing: the doors are found from the train as last drawn, so draw at least once before boarding.
 - **Stop sticker** on the Type 7 and 8 front doors (`stopLeaf` in `js/beacon/shell.js`), after the user's photo of 3626: all red, windows too, STATE / ST / OP / LAW in thin serif letters. 9 and 10 have none.
 - The yellow bars across the front doors of the 7, 8 and 9 are gone (user).
 - **Lights inside** are lower: `DIM` in `js/green/saloonlit.js` for the Green Line (most), the emissive factors in `js/train.js` and `js/fleets.js` for the Red.
 - The trim strip on the 1900s stops at the doorways now.
+
+## 28 December, night: night, both directions, a clearer menu
+
+- **Night** (`js/night.js`, `?time=night`): the third time of day on every line, next to midday and sunset. Street lamps are pools of light on the ground (`Pools`), parked and moving cars have lamps (`CarLights`), windows glow.
+- **Direction** (`js/flip.js`, `?dir=in|out`, stored as `redline.dir` and `greenline.dir`). The world is built once and keeps its own metres, `s`. The ride counts its own metres, `u`. `wo(u)` gives the place on the map.
+  - Red Line: `u = SUM - s`, and `Flip` is the northbound track. Porter northbound is on the lower level, Harvard northbound on the upper one.
+  - Green Line: `js/green/turn.js` measures the inbound rails themselves, because they swing far from ours at Park Street and Government Center. `window.B.U(s)` turns map metres into ride metres, `B.wo(u)` the other way.
+  - A trolley on your own track has `dir == DR`. The one that comes toward you has `-DR`.
+  - Changing direction opens the page again: signs, signals and stops are set up for one direction. From the menu that happens when you press the button (`turn` in `js/ridemenu.js`, `?go=1` starts by itself).
+  - The big scenes are staged southbound and outbound only. Picking one while going the other way opens the page in that direction.
+- **Menu** (user: the important things on top, the rest in the drop-downs): line, drive or ride, direction, station, train, time of day, then the button. Weather, help, holiday train, graphics, scenes, test and controls are the drop-downs. The station lists follow the direction (`FROM`, `LISTS` in `js/ridemenu.js`).
+- Type 9 ads sit inside their housing, and the Red Line ads next to the cab no longer reach into it.

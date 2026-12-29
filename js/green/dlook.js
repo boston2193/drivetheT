@@ -64,6 +64,8 @@ export const berm=(s,g=0)=>{let k=1;for(const q of flats){if(g&&q[2]&&q[2]!=g)co
 // how far below its old level the ground lies, a metres out on side g
 export const sunk=(s,g,a)=>a<2||a>9?0:BERM*berm(s,g)*ss(2,2.75,a)*(1-ss(5.5,9,a));
 // ---- height of the shaped ground: h is the surveyed land at a, y the bed beside the rails
+// the platform lamps, for js/night.js
+export const LAMPS=[];
 export function shape(s,g,a,h,y){for(const z of ZONES){if(z[2]!=g||s<z[0]-7||s>z[1]+7)continue;const k=ss(z[0]-7,z[0],s)*(1-ss(z[1],z[1]+7,s));if(z[3]=='flat'){h=lerp(h,lerp(y+.12*ss(3.5,5,a),h,ss(z[4],z[4]+9,a)),k)}else{const wl=z[3]=='wall',b=wl?z[4]:0,r=wl?z[5]:z[4];if(wl&&a<4.6)continue;const t=y+b+clamp((a-4.9)/1.55,0,r);h=lerp(h,lerp(t,Math.max(t-1.2,h),ss(14,44,a)),k)}}return h}
 export const wallAt=(z,s)=>z[4]*ss(z[0]-7,z[0],s)*(1-ss(z[1],z[1]+7,s));
 export const nearStop=(d,s)=>d.stops.some(q=>Math.abs(q[1]-s)<66);
@@ -200,7 +202,7 @@ function stops({tk,d,B,X,yawOf,sep,group,sign,HP,put,box,strip,pt,flip,r,gy}){
     for(const g of[1,-1]){const o=(u,a,y=Y)=>pt(g,s+u,a,y),bx=(k,u,a,y,w,h,l,c,b=false,dy=0)=>B.at(s,k).box(...o(u,a,y),w,h,l,yawOf(s+u)+dy,c,.3,b),bar=(u,a,y0,y1,c,rad=.05)=>B.at(s,'metal').bar(o(u,a,y0),o(u,a,y1),rad,c,6);
       const face2=(t,u,a,y,w,h)=>{const p=o(u,a,y);sign(t,M(p[0],p[1],p[2],yawOf(s+u)-g*Math.PI/2),w,h,s)};
       // lamps, long signs, benches, salt boxes, bins and the yellow gates at the ends
-      for(let u=-35;u<=35;u+=14){if(n=='Woodland'){bar(u,4.6,Y,4.3,BL,.06);for(const k of[-.45,.45]){B.at(s,'metal').bar(o(u+k,4.6,3.75),o(u+k,4.6,4.15),.26,BL,8,.07)}bx('metal',u,4.6,4.15,.08,.08,1.0,BL)}else{bar(u,4.65,Y,4.4,BL,.06);bx('metal',u,4.2,4.4,1.35,.13,.34,BL,true)}}
+      for(let u=-35;u<=35;u+=14){if(n=='Woodland'){bar(u,4.6,Y,4.3,BL,.06);for(const k of[-.45,.45]){B.at(s,'metal').bar(o(u+k,4.6,3.75),o(u+k,4.6,4.15),.26,BL,8,.07)}bx('metal',u,4.6,4.15,.08,.08,1.0,BL);LAMPS.push([...o(u,4.35,4.1),1])}else{bar(u,4.65,Y,4.4,BL,.06);bx('metal',u,4.2,4.4,1.35,.13,.34,BL,true);LAMPS.push([...o(u,4.0,4.35),1])}}
       for(const u of[-24,27]){for(const e of[-1.15,1.15])bar(u+e,4.75,Y,2.95,BL,.04);face2(tex[g>0?0:1],u,4.68,2.6,2.5,.70);bx('metal',u,4.76,2.24,.06,.74,2.56,[.55,.55,.52])}
       for(const u of[-31,33]){bx('metal',u,4.35,Y,.95,.62,1.35,[.03,.26,.15]);bx('metal',u,4.35,Y+.6,1.0,.12,1.4,[.05,.40,.25])}for(const u of[-19,8]){bx('metal',u,4.5,Y,.5,.95,.5,[.30,.31,.30])}
       for(const u of[-28,3])if(n!='Reservoir'){bx('wood',u,4.55,Y+.42,.42,.06,2.2,[.12,.45,.30]);for(const e of[-.8,.8])bx('metal',u+e,4.55,Y,.38,.42,.06,BL)}

@@ -1,4 +1,4 @@
-import{strict}from'./realism.js';import * as T from 'three';
+import{IN}from'./flip.js';import{strict}from'./realism.js';import * as T from 'three';
 import{patch}from './light.js';import{TU,TUBEHEAD,TUBELIGHT,FLK}from'./tubes.js';
 import{M,rng}from './geo.js';
 import{W,NOISE,STREAK,FRAG,SPLASH,quads,mk}from './rain.js';
@@ -103,13 +103,13 @@ export function stalactites(b,track,roofAt,floorAt){const r=rng(17),at=(s,l,y)=>
   for(let s=7580;s<7850;s+=3)if(r()<.8)clump(s+.17*(r()<.5?-1:1),-track.sep(s)*r()+(r()-.5)*2,4+r()*7,.75);
   for(let s=8944;s<9590;s+=1.8+r()*4.5)clump(s,-track.sep(s)/2+(r()-.5)*5,4+r()*8,1.15)}
 // ---- falling water
-export function leaks(track,lamps,roofAt,floorAt){let L=[],Z=[];const o=[],big=POURS.map(()=>[[],[]]),small=[L,Z],emit=(s,l,top,w,q)=>{const fl=floorAt(s,l)??-.2,p=track.point(s,l,top);lamps.at(p[0],p[1]-1.2,p[2],o);L.push([p,top-fl,s,l,top,w,q,o.slice(0,3)])},splash=(q,sp,sl,n)=>{for(let i=0;i<n;i++){const s=q.s+(Math.random()-.5)*sp,l=(q.lat??0)+(Math.random()-.5)*sl,f=floorAt(s,l)??-.2,p=track.point(s,l,f);lamps.at(p[0],p[1]+.3,p[2],o);Z.push([p,f,s,l,o.slice(0,3)])}};
+export function leaks(track,lamps,roofAt,floorAt){/* it pours on the track you drive on */const O=s=>IN?-track.sep(s):0;let L=[],Z=[];const o=[],big=POURS.map(()=>[[],[]]),small=[L,Z],emit=(s,l,top,w,q)=>{const fl=floorAt(s,l)??-.2,p=track.point(s,l,top);lamps.at(p[0],p[1]-1.2,p[2],o);L.push([p,top-fl,s,l,top,w,q,o.slice(0,3)])},splash=(q,sp,sl,n)=>{for(let i=0;i<n;i++){const s=q.s+(Math.random()-.5)*sp,l=(q.lat??0)+(Math.random()-.5)*sl,f=floorAt(s,l)??-.2,p=track.point(s,l,f);lamps.at(p[0],p[1]+.3,p[2],o);Z.push([p,f,s,l,o.slice(0,3)])}};
   for(const q of LEAKS){const w=track.sep(q.s);[L,Z]=q.at=='pour'?big[POURS.indexOf(q)]:small;if(q.at=='pour'){// strands that hang where the crack is widest, thin drops between them
-        const st=Array.from({length:9},()=>[-1.95+Math.random()*3.8,(Math.random()-.5)*.35,.5+Math.random()]);for(let i=0;i<1500*q.k;i++){const c=st[i%9],lone=Math.random()<.30,l=lone?-1.95+Math.random()*3.85:c[0]+(Math.random()+Math.random()-1)*.12,s=q.s+(lone?(Math.random()-.5)*.9:c[1]+(Math.random()-.5)*.09),y=roofAt(s,l);if(y!=null)emit(s,l,y-.02,lone?.7:.8+.7*c[2],0)}splash({s:q.s,lat:-.05},1.2,3.6,130*q.k|0);[L,Z]=small;for(let i=0;i<4;i++){const l=st[i][0],y=roofAt(q.s,l);if(y!=null){emit(q.s,l,y-.05,.9,0);splash({s:q.s,lat:l},.2,.2,2)}}}
+        const st=Array.from({length:9},()=>[-1.95+Math.random()*3.8,(Math.random()-.5)*.35,.5+Math.random()]);for(let i=0;i<1500*q.k;i++){const c=st[i%9],lone=Math.random()<.30,l=O(q.s)+(lone?-1.95+Math.random()*3.85:c[0]+(Math.random()+Math.random()-1)*.12),s=q.s+(lone?(Math.random()-.5)*.9:c[1]+(Math.random()-.5)*.09),y=roofAt(s,l);if(y!=null)emit(s,l,y-.02,lone?.7:.8+.7*c[2],0)}splash({s:q.s,lat:O(q.s)-.05},1.2,3.6,130*q.k|0);[L,Z]=small;for(let i=0;i<4;i++){const l=O(q.s)+st[i][0],y=roofAt(q.s,l);if(y!=null){emit(q.s,l,y-.05,.9,0);splash({s:q.s,lat:l},.2,.2,2)}}}
     else if(q.at=='roof'){for(let i=0;i<5;i++){const l=q.lat+(Math.random()-.5)*.25,s=q.s+(Math.random()-.5)*.25;emit(s,l,roofAt(s,l)-.05,1,i<2?0:.3)}splash(q,.2,.2,4)}
     else{const g=q.at=='near'?1:-1;for(let i=0;i<34*q.k;i++){const dt=q.s>9796?3.72:0,l0=g>0?1.86+dt:-w-1.86-dt,s=q.s+(Math.random()+Math.random()-1)*1.9,l=l0-g*Math.random()*.35,y=roofAt(s,l);if(y!=null)emit(s,l,y-.03,.8,i%3?0:.4)}splash({s:q.s,lat:g>0?1.72+(q.s>9796?3.7:0):-w-1.72-(q.s>9796?3.7:0)},3,.3,12)}}
   const tr=TR,zero={value:new T.Color(0,0,0)},u={t:W.t,H:W.H,flash:{value:0},hp:W.hp,hd:W.hd,hk:W.hk,sky:zero,cv:W.cv,tr,rainy:W.wet},A=(g,n,s,f,N)=>{const a=new Float32Array(N*s);for(let i=0;i<N;i++)a.set(f(i),i*s);g.setAttribute(n,new T.InstancedBufferAttribute(a,s))};
-  const COVER=`bool cov(float s,float l){return s<tr.x&&s>tr.x-tr.y&&abs(l)<1.60;}`;
+  const COVER=`bool cov(float s,float l){return s<tr.x&&s>tr.x-tr.y&&abs(l-tr.z)<1.60;}`;
   const make=([L,Z])=>{const g=quads(L.length,'aP',4,(a,i,k)=>a.set([...L[k][0],L[k][1]],i));A(g,'aS',4,i=>[L[i][2],L[i][3],L[i][4],L[i][6]],L.length);A(g,'aK',2,i=>[Math.random(),L[i][5]],L.length);A(g,'aC',3,i=>L[i][7],L.length);
   const fall=mk(g,{uniforms:u,fragmentShader:FRAG,vertexShader:`attribute vec4 aP,aS;attribute vec2 aK;attribute vec3 aC;uniform vec3 cv;uniform vec4 tr;uniform float t,rainy;${STREAK}${COVER}
     void main(){vec3 p=aP.xyz;float h=cov(aS.x,aS.y)?aS.z-3.70+.07*aS.y*aS.y:aP.w;if(distance(p,cameraPosition)>95.||h<.05){gl_Position=vec4(2.,2.,2.,1.);return;}float T=sqrt(2.*h/9.8),P=T*1.03+aS.w*(1.+3.*fract(aK.x*17.))*(1.-.6*rainy),q=fract(t/P+aK.x)*P;if(q>T){gl_Position=vec4(2.,2.,2.,1.);return;}p.y-=4.9*q*q;p.xz+=vec2(sin(aK.x*40.),cos(aK.x*57.))*.035*q;streak(p,vec3(0.,-9.8*q-.7,0.)*.085,.0085*aK.y,.44);vC+=aC*.34+.015;}`});
@@ -122,4 +122,4 @@ export function leaks(track,lamps,roofAt,floorAt){let L=[],Z=[];const o=[],big=P
   // hit(s): how hard water is landing on a train at s, 0 to 1
   return{group,tr:tr.value,rain(on){sheets.visible=on},shuffle(){shuffle();open()},near:(s,d)=>POURS.some(q=>q.on&&Math.abs(q.s-s)<d),
     // ahead(s): is falling water about to come into the headlights?
-    ahead:s=>sheets.visible&&POURS.some(q=>q.on&&q.s-s>6&&q.s-s<48),hit(s){if(!sheets.visible)return 0;let k=0;for(const q of POURS)if(q.on)k=Math.max(k,q.k*Math.exp(-(((s-q.s)/1.3)**2)));return Math.min(1,k)}}}
+    ahead:s=>sheets.visible&&POURS.some(q=>q.on&&(q.s-s)*(IN?-1:1)>6&&(q.s-s)*(IN?-1:1)<48),hit(s){if(!sheets.visible)return 0;let k=0;for(const q of POURS)if(q.on)k=Math.max(k,q.k*Math.exp(-(((s-q.s)/1.3)**2)));return Math.min(1,k)}}}

@@ -33,5 +33,5 @@ export class Blocks857{
     this.group.add(body.mesh(new T.MeshStandardMaterial({roughness:.55,metalness:.35,vertexColors:true})),plates.mesh(new T.MeshStandardMaterial({map:ctex(c),roughness:.6,vertexColors:true}),false),lens);this.C=C}
   // trains: [{dir,s,L}] with s the front end. 0 green, 1 red, 2 yellow
   update(trains){for(const g of[1,-1]){const A=this.sig[g],full=A.map((o,i)=>{const z=A[i+1]?A[i+1].s*g:1e9,a=o.s*g;return trains.some(t=>t.dir==g&&t.s*g>a&&t.s*g-t.L<z)});A.forEach((o,i)=>{const n=full[i]?1:full[i+1]?2:0;if(n==o.now)return;o.now=n;for(let k=0;k<3;k++)this.lens.setColorAt(o.i*3+k,this.C.setRGB(...(k==n?ON:OFF)[k]));this.lens.instanceColor.needsUpdate=true})}}
-  stopAt(s,v){for(const o of this.sig[1]){const e=o.s-2.5;if(o.now==1&&e>s-.3&&e-s<160&&e-s>v*v/2.2-1)return e}return null}
+  stopAt(s,v,k=1){for(const o of this.sig[k]){const e=o.s-k*2.5,d=(e-s)*k;if(o.now==1&&d>-.3&&d<160&&d>v*v/2.2-1)return e}return null}
 }
