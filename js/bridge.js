@@ -1,4 +1,4 @@
-import{noPass,endGate}from'./gate.js';import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
+import{archLit,lampsAt}from'./archlight.js';import{noPass,endGate}from'./gate.js';import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
 import * as T from 'three';
 import{SPECS,carGeometry}from './roadcars.js';
 import{Builder,M,rng,loft}from './geo.js';
@@ -80,21 +80,22 @@ export function buildBridge(track,mats,U){
     let l=s+8+(g>0?0:10);for(const q of BAYS)if(Math.abs(l-q)<BAY+.4)l=q+(l<q?-1:1)*(BAY+.9);och.add(lan,at(l,g*(WALK+.21),1));och.add(new T.ConeGeometry(.26,.24,6),at(l,g*(WALK+.21),4.14));for(let k=0;k<6;k++)och.box(.025,.5,.025,at(l,g*(WALK+.21),3.8).multiply(M(Math.cos(k*1.047)*.19,0,Math.sin(k*1.047)*.19)));lp.push([l,g*(WALK+.21),3.8,.6])}
   BRIDGE_LAMPS.length=0;{const v=new T.Vector3();for(const[q,l,y]of lp){v.setFromMatrixPosition(at(q,l,y));BRIDGE_LAMPS.push({s:q,g:Math.sign(l),x:v.x,y:v.y,z:v.z,yaw:track.yaw(q)})}}const bulb=new T.InstancedMesh(new T.SphereGeometry(.15,12,8),new T.MeshStandardMaterial({color:0x222222,emissive:0xffc880,emissiveIntensity:1}),lp.length);U.lampMat=bulb.material;lp.forEach(([s,l,y,k],i)=>bulb.setMatrixAt(i,at(s,l,y).multiply(new T.Matrix4().makeScale(k+.2,k+.2,k+.2))));G.add(bulb);U.lamps=lp.map(([s,l,y])=>track.point(s,c(s)+l,y));
   // eleven steel arches
-  const spans=11,L=(B1-B0)/spans,pier=[];for(let i=0;i<=spans;i++)pier.push(B0+i*L);
+  const feet=[],spans=11,L=(B1-B0)/spans,pier=[];for(let i=0;i<=spans;i++)pier.push(B0+i*L);
   for(let i=0;i<spans;i++){const a=pier[i]+3,b=pier[i+1]-3,top=s=>track.height(s)-.98,sp=Math.max(1.3,Math.min(top(a),top(b))-7.2),arch=s=>{const t=(s-a)/(b-a);return sp+(Math.min(top(a),top(b))-1.15-sp)*4*t*(1-t)};
-    for(let k=0;k<9;k++){const l=-15.6+31.2*k/8,edge=k==0||k==8,w=edge?.34:.26,y=s=>arch(s)-track.height(s);
+    for(let k=0;k<9;k++){const l=-15.6+31.2*k/8,edge=k==0||k==8,w=edge?.34:.26,y=s=>arch(s)-track.height(s);for(const[n,d]of[[i,1],[i+1,-1]]){/* in front of the stone, which is thicker at the towers and at the ends */const q=pier[n]+d*(n==5||n==6?5.1:n==0||n==spans?4.8:2.9);feet.push({s:q,l:c(q)+l,y:Math.max(sp,arch(q))-.45,d})}
       gir.sweep(track,[[l-w,0],[l-w,.95],[l+w,.95],[l+w,0],[l-w,0]],a,b,2.4,{lat:c,y});if(edge)for(const q of[0,.85])gir.sweep(track,[[l-w-.09,q],[l-w-.09,q+.1],[l+w+.09,q+.1],[l+w+.09,q],[l-w-.09,q]],a,b,2.4,{lat:c,y});
       gir.sweep(track,[[l-w,-1.6],[l-w,-.95],[l+w,-.95],[l+w,-1.6],[l-w,-1.6]],a-1,b+1,5,{lat:c});
       for(let s=a+1.2;s<b-1;s+=2.9){const h=top(s)-arch(s)-1.3;if(h>.3)gir.box(.2,h,.26,at(s,l,-.98-h/2-.35))}
     }
-    for(let s=a+1;s<b;s+=5.8)gir.box(31,.35,.2,at(s,0,arch(s)-track.height(s)+.5));
-    gir.sweep(track,[[15.7,-.96],[-15.7,-.96]],a-1,b+1,6,{lat:c,col:[.8,.8,.8]});
+    for(let s=a+1;s<b;s+=5.8)for(let k=0;k<8;k++)gir.box(3.9,.35,.2,at(s,-13.65+k*3.9,arch(s)-track.height(s)+.5));
+    gir.sweep(track,Array.from({length:17},(_,k)=>[15.7-k*1.9625,-.96]),a-1,b+1,3,{lat:c,col:[.8,.8,.8]});
   }
   // granite piers; the two mid-river piers carry the "salt and pepper shaker" towers
-  const win=new Builder();TOWERS.length=0;for(const[s,l]of[[pier[5],20.2],[pier[6],20.2],[B0+4,20.5]])for(const g of[1,-1])TOWERS.push(track.point(s,c(s)+g*l,1));
+  const win=new Builder(),wash=new Builder();TOWERS.length=0;for(const[s,l]of[[pier[5],20.2],[pier[6],20.2],[B0+4,20.5]])for(const g of[1,-1])TOWERS.push(track.point(s,c(s)+g*l,1));
   pier.forEach((s,i)=>{const main=i==5||i==6,h=track.height(s)-.95,w=main?8.4:4.6,f=(x,y,z,hh,yy,col)=>gra.box(x,hh,z,at(s,0,yy-track.height(s)),col);
     if(i==0||i==spans){f(34,0,9,h+2,(h-2)/2);return}
     f(33,0,w,h+2.5,(h-2.5)/2);f(34.4,0,w+1.4,2.6,.6,[.8,.8,.78]);f(33.8,0,w+.7,.7,h-1.4,[1.08,1.07,1.04]);
+    for(const e of[1,-1]){const H=Math.min(8.5,h-1.2),q=new T.PlaneGeometry(32,H,32,8),u=q.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*8,u.getY(k)*H/4);wash.add(q,at(s,0,H/2+.1-track.height(s)).multiply(M(0,0,e*(w/2+.03),e>0?0:Math.PI)))}
     for(const g of[1,-1]){const nose=new T.CylinderGeometry(w/2,w/2*1.06,h+2.5,main?8:18);if(main)nose.rotateY(Math.PI/8);const u=nose.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*w*.8,u.getY(k)*(h+2.5)*.25);
       gra.add(nose,at(s,g*(main?20:16.6),(h-2.5)/2-track.height(s)));
       if(main){gra.box(5.6,h+2.5,w,at(s,g*17.4,(h-2.5)/2-track.height(s)));tower(gra,win,irn,at(s,g*20.2,-.18,g>0?0:Math.PI),1)
@@ -110,7 +111,8 @@ export function buildBridge(track,mats,U){
   for(const g of[1,-1]){const m=p=>g>0?p:p.map(q=>[-q[0],q[1]]).reverse();pav.sweep(track,m([[5.6,0],[9.2,0]]),PORTAL_W-1.5,A0+.4,3,{lat:c,uv:.25,col:[.7,.7,.7],y:s=>GROUND+.10-track.height(s)});con.sweep(track,m([[9.15,.02],[9.35,.02],[9.35,-.6]]),PORTAL_W-1.5,A0+.4,3,{lat:c,y:s=>GROUND+.10-track.height(s)})}
   for(const g of[1,-1]){const m=p=>g>0?p:p.map(q=>[-q[0],q[1]]).reverse();con.sweep(track,m([[4.3,-.40],[5.3,-.40]]),PORTAL_W-1.5,A0+1,3,{lat:c,col:[.45,.44,.42]})}
   con.box(12.5,2.2,1.1,at(PORTAL_W-1,0,6));con.box(11,1.0,.6,at(PORTAL_W-.4,0,4.95));for(const g of[1,-1])con.box(2.3,7.4,.6,at(PORTAL_W-.4,g*5.08,2.6));
-  G.add(con.mesh(mats.concrete),asp.mesh(mats.asphalt,false),pav.mesh(mats.paving,false),irn.mesh(mats.iron),och.mesh(mats.ochre),gir.mesh(mats.girder),gra.mesh(mats.granite),pnt.mesh(mats.paint,false),stl.mesh(mats.steel),win.mesh(new T.MeshStandardMaterial({color:0x060607,roughness:1,vertexColors:true}),false));
+  G.add(con.mesh(mats.concrete),asp.mesh(mats.asphalt,false),pav.mesh(mats.paving,false),irn.mesh(mats.iron),och.mesh(mats.ochre),gir.mesh(mats.girder),wash.mesh(mats.granite,false),gra.mesh(mats.granite),pnt.mesh(mats.paint,false),stl.mesh(mats.steel),win.mesh(new T.MeshStandardMaterial({color:0x060607,roughness:1,vertexColors:true}),false));
+  {const r={s0:B0-12,s1:B1+12},[g0,g1]=G.children.filter(o=>o.material==mats.girder||o.material==mats.granite);archLit(g0.geometry,track,feet,r);archLit(g1.geometry,track,feet,{...r,stone:true});G.add(lampsAt(track,feet,mats.girder))}U.arches=[B0,B1,L];
   return G;
 }
 // Octagonal granite tower: battered shaft, belt course, upper lantern stage, domed cap and finial

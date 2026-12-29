@@ -1,4 +1,4 @@
-import{farCity}from'./farcity.js';import{passenger}from'./passenger.js';import{Pools,CarLights,night}from'./night.js';import{lampMap,lampPower}from'./lamplight.js';import{riding,station,turned,turn as turnRound}from'./ridemenu.js';import{holds}from'./holds.js';import{flagger}from'./flagger.js';import * as T from 'three';
+import{riverGlow}from'./archlight.js';import{farCity}from'./farcity.js';import{passenger}from'./passenger.js';import{Pools,CarLights,night}from'./night.js';import{lampMap,lampPower}from'./lamplight.js';import{riding,station,turned,turn as turnRound}from'./ridemenu.js';import{holds}from'./holds.js';import{flagger}from'./flagger.js';import * as T from 'three';
 import{Track,soften}from './track.js';import{IN,SUM,wo,Flip,setDir,turnStops,turnZones}from'./flip.js';
 import{makeMaterials}from './textures.js';
 import{buildBuildings,buildLand,buildTrees,buildLandmarks,buildBoats,buildWater,fillTrees,GROUND}from './city.js';
@@ -39,7 +39,7 @@ async function main(){
   await load('Raising the skyline',.28);
   // brick row houses standing on top of the Beacon Hill tunnel mouth
   for(let i=0;i<4;i++){const a=8938+i*17.5,q=[[a,-9.6],[a+17,-9.6],[a+17,5.8],[a,5.8]].map(([s,l])=>land.point(s,l)),y=land.height(a)+6.1;b.push(Object.assign([0,[13,16,12,15][i],0,...q.flatMap(p=>[p[0],p[2]])],{y}))}const city=new T.Group();city.add(buildBuildings(b,U),buildLand(w,mats,land),buildTrees([...w.trees,...fillTrees(w,b,land)]),buildLandmarks(mats),buildCVS());const sails=buildBoats();city.add(sails);scene.add(city);
-  await load('Building the Longfellow',.42);const bridge=new T.Group();bridge.add(buildBridge(land,mats,U),buildCharles(land,mats,U));const cars=buildCars(land,32,scene);bridge.add(cars.group);scene.add(bridge);const water=buildWater(w,U);stormWater(water);const unseen=[];calm(water,()=>G.split,()=>[...unseen,me&&me.group,cab&&cab.group]);scene.add(water);
+  await load('Building the Longfellow',.42);const bridge=new T.Group();bridge.add(buildBridge(land,mats,U),buildCharles(land,mats,U));const cars=buildCars(land,32,scene);bridge.add(cars.group);scene.add(bridge);const water=buildWater(w,U);stormWater(water);riverGlow(water,land,...U.arches);const unseen=[];calm(water,()=>G.split,()=>[...unseen,me&&me.group,cab&&cab.group]);scene.add(water);
   await load('Digging the tunnels',.55);let line;const ug=buildUnderground(land,mats,q=>line=buildLine(land,q,scene)),lamps=ug.lamps;if(!PHONE)slices(ug.group);scene.add(ug.group);
   await load('Calling in the crews',.74);
   // the train you drive: any of the four fleets, built the first time it is picked

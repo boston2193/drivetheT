@@ -9,18 +9,22 @@ const AREA=new Live4(0,0,1,1)/* corner x and z, one over the size */,POW=new Liv
 for(const k of['standard','physical'])Object.assign(T.ShaderLib[k].uniforms,{uLmap:{value:MAP},uLarea:{value:AREA},uLpow:{value:POW}});
 T.ShaderChunk.emissivemap_pars_fragment+=`
 #ifdef STANDARD
+#ifdef ARCHLIT
+varying float vLit;
+#endif
 uniform highp sampler2D uLmap;uniform highp vec4 uLarea;uniform vec4 uLpow;
 #endif
 `;
 T.ShaderChunk.emissivemap_fragment+=`
 #ifdef STANDARD
 if(uLpow.x>0.){highp vec3 lP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;highp vec2 lU=(lP.xz-uLarea.xy)*uLarea.zw;
- if(lU.x>0.&&lU.y>0.&&lU.x<1.&&lU.y<1.){vec4 lM=texture2D(uLmap,lU);float a=lP.y-lM.g,up=dot(normal,vec3(viewMatrix[0].y,viewMatrix[1].y,viewMatrix[2].y)),in_=smoothstep(-2.5,-1.,a),nr=smoothstep(1.6,4.5,length(vViewPosition));
+ if(lU.x>0.&&lU.y>0.&&lU.x<1.&&lU.y<1.){vec4 lM=texture2D(uLmap,lU);float a=lP.y-lM.g,up=dot(normal,vec3(viewMatrix[0].y,viewMatrix[1].y,viewMatrix[2].y)),in_=smoothstep(-2.5,-1.,a)*mix(smoothstep(-.8,-.1,up),1.,smoothstep(.2,1.4,a))/* the lamps stand on the deck: nothing of theirs gets under it */,nr=smoothstep(1.6,4.5,length(vViewPosition));
   float h=max(0.,a-4.2)/3.6,flr=smoothstep(.45,.9,up),q=mix(lM.r*.72,lM.r*lM.r*1.15,flr)*exp(-h*h)*uLpow.x,s=lM.b*exp(-max(0.,a-.8)*.42)*(.75+.25*up)*uLpow.y,f=lM.a*exp(-max(0.,a-1.)*.075)*(1.-.75*max(0.,up))*uLpow.z;
   totalEmissiveRadiance+=diffuseColor.rgb*(1.-metalnessFactor*.6)*in_*nr*(q*vec3(1.,.76,.50)+s*vec3(1.,.80,.55)+f*vec3(1.,.86,.64));}
  #ifdef ARCHLIT
- // the coloured lights at the foot of every arch, pointing up into the steel
- totalEmissiveRadiance+=uLpow.w*vec3(.04,.25,1.)*(.025+diffuseColor.rgb*4.6)*(.16+1.5*exp(-max(0.,lP.y-5.)*.42));
+ // the coloured lights at the foot of every arch: js/archlight.js worked out how much of them reaches this spot
+ vec3 lC=diffuseColor.rgb;diffuseColor.rgb*=1.-.75*step(.001,uLpow.w)*smoothstep(-.1,-.6,dot(normal,vec3(viewMatrix[0].y,viewMatrix[1].y,viewMatrix[2].y)));/* after dark there is nothing else to light the underside */
+ {float k=min(vLit,9.);totalEmissiveRadiance+=uLpow.w*(vec3(.03,.27,1.)*k*(.05+lC*3.4)+vec3(.30,.75,1.)*k*k*.10);}
  #endif
 }
 #endif
@@ -37,4 +41,15 @@ function paint(x0,z0,W,H){for(const k of used){wt[k]=0;for(let c=k*4;c<k*4+4;c++
   // the height carries on a little past the light, or the edge would blend toward zero
   for(const k of used.slice())for(const d of[1,-1,N,-N]){const q=k+d;if(q<0||q>=N*N||wt[q])continue;D[q*4+1]=D[k*4+1];wt[q]=1;used.push(q)}
   AREA.set(x0,z0,1/W,1/H);MAP.needsUpdate=true}
+// the same for the corner points of the steel and the stone they shine on
+T.ShaderChunk.color_pars_vertex+=`
+#ifdef ARCHLIT
+attribute float aLit;varying float vLit;
+#endif
+`;T.ShaderChunk.color_vertex+=`
+#ifdef ARCHLIT
+vLit=aLit;
+#endif
+`;
+export const power=POW;
 export const lampPower=(lamps=0,shops=0,flood=0,arch=0)=>POW.set(lamps,shops,flood,arch);
