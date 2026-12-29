@@ -32,7 +32,7 @@ export const deckStart=track=>{let s=B0-60;while(track.height(s)>GROUND+.78)s-=1
 const R0=B1+5.9,R1=B1+118,rampY=(track,s)=>{const t=Math.min(1,Math.max(0,(s-R0)/(R1-R0))),e=t*t*(3-2*t),a=track.height(R0)-.42;return a+(GROUND+.34-a)*(.35*t+.65*e)};
 // Lookout bays: at these piers the sidewalk steps out over the river. BAY = half length, OUT = how far.
 const PIER=i=>B0+i*(B1-B0)/11,BAYS=[1,3,4,7,8,10].map(PIER),BAY=3.6,OUT=2.1;
-export const BRIDGE_LAMPS=[];
+export const BRIDGE_LAMPS=[],TOWERS=[];/* where the floodlights on the granite towers stand */
 export function buildBridge(track,mats,U){
   const G=new T.Group(),c=s=>-track.sep(s)/2,A0=deckStart(track),A1=B1+6;
   const con=new Builder(),asp=new Builder(),pav=new Builder(),irn=new Builder(),och=new Builder(),gir=new Builder(),gra=new Builder(),pnt=new Builder(),stl=new Builder();
@@ -91,7 +91,7 @@ export function buildBridge(track,mats,U){
     gir.sweep(track,[[15.7,-.96],[-15.7,-.96]],a-1,b+1,6,{lat:c,col:[.8,.8,.8]});
   }
   // granite piers; the two mid-river piers carry the "salt and pepper shaker" towers
-  const win=new Builder();
+  const win=new Builder();TOWERS.length=0;for(const[s,l]of[[pier[5],20.2],[pier[6],20.2],[B0+4,20.5]])for(const g of[1,-1])TOWERS.push(track.point(s,c(s)+g*l,1));
   pier.forEach((s,i)=>{const main=i==5||i==6,h=track.height(s)-.95,w=main?8.4:4.6,f=(x,y,z,hh,yy,col)=>gra.box(x,hh,z,at(s,0,yy-track.height(s)),col);
     if(i==0||i==spans){f(34,0,9,h+2,(h-2)/2);return}
     f(33,0,w,h+2.5,(h-2.5)/2);f(34.4,0,w+1.4,2.6,.6,[.8,.8,.78]);f(33.8,0,w+.7,.7,h-1.4,[1.08,1.07,1.04]);

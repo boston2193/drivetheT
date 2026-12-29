@@ -1,6 +1,25 @@
 import * as T from 'three';
 import{rng}from './geo.js';import{PHONE}from './phone.js';
 // Every surface is generated here: colour, normal and roughness come from one height function.
+// Stones that never repeat: the same picture is read twice at shifted places that change every metre or so, and dirt, rust and grease are laid over it on a larger scale
+const ST=`
+#ifdef STONES
+float stH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float stN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(stH(i),stH(i+vec2(1,0)),f.x),mix(stH(i+vec2(0,1)),stH(i+vec2(1,1)),f.x),f.y);}
+vec4 stones(sampler2D t,vec2 u){float k=stN(u*.83+3.7)*.7*9.+stN(u*2.3+11.)*.3*9.,i=floor(k),f=smoothstep(.36,.64,fract(k));vec2 a=vec2(stH(vec2(i,1.7)),stH(vec2(i,9.1))),b=vec2(stH(vec2(i+1.,1.7)),stH(vec2(i+1.,9.1))),dx=dFdx(u),dy=dFdy(u);return mix(textureGrad(t,u+a,dx,dy),textureGrad(t,u+b,dx,dy),f);}
+#endif
+`;
+T.ShaderChunk.map_pars_fragment+=ST;
+const twice=(k,a,b,more='')=>{const s=T.ShaderChunk[k];if(!s.includes(a))console.warn('stones: '+k);T.ShaderChunk[k]=s.replace(a,`\n#ifdef STONES\n${b}\n#else\n${a}\n#endif\n`)+more};
+twice('map_fragment','vec4 sampledDiffuseColor = texture2D( map, vMapUv );','vec4 sampledDiffuseColor = stones( map, vMapUv );',`
+#ifdef STONES
+{float a=stN(vMapUv*.41),b=stN(vMapUv*.13+9.),c=stN(vMapUv*1.35+3.);diffuseColor.rgb*=(.58+.30*a+.34*b+.20*c)*mix(vec3(1.12,.99,.84),vec3(.92,1.,1.07),smoothstep(.25,.75,stN(vMapUv*.27+21.)));}
+#endif
+`);
+twice('roughnessmap_fragment','vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );','vec4 texelRoughness = stones( roughnessMap, vRoughnessMapUv );');
+twice('normal_fragment_maps','vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec3 mapN = stones( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;');
+// a copy of a material forgets its switches; this one has to be remembered
+{const P=T.MeshStandardMaterial.prototype,old=P.copy;P.copy=function(m){old.call(this,m);for(const k of['STONES','ARCHLIT'])if(m.defines?.[k]!=null)this.defines[k]='';return this}}
 const SZ=512;
 function lattice(per,seed){const r=rng(seed),a=new Float32Array(per*per);for(let i=0;i<a.length;i++)a[i]=r();
   return(x,y)=>{const X=x*per,Y=y*per,i=Math.floor(X),j=Math.floor(Y),f=X-i,g=Y-j,u=f*f*(3-2*f),w=g*g*(3-2*g),m=q=>((q%per)+per)%per,A=m(i),B=m(i+1),C=m(j)*per,D=m(j+1)*per;
@@ -32,15 +51,15 @@ export function makeMaterials(){
     asphalt:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.075+.05*n+.045*g*g;return[g*.12+c*.05,k,k*.99,k*.97,.86-.12*n]},{bump:1.4})),
     paving:std(surface((x,y)=>{const[e,id]=pv(x,y),n=f1(x,y),g=f4(x,y),k=mix(.24,.42+.1*id+.12*n+.05*g,e);return[e*.2+g*.04,k*1.03,k*.98,k*.88,.85]},{bump:1.2})),
     // crushed stone: every one its own colour, tilted its own way, small ones wedged between
-    ballast:std(surface((x,y)=>{const[a,b,id,dx,dy]=st(x,y),[a2,b2,i2,ex,ey]=st2(x,y),q=k=>((Math.sin(id*k)*4375.5)%1+1)%1,p=k=>((Math.sin(i2*k)*4375.5)%1+1)%1,e=ss(.02,.16,b-a),e2=ss(.03,.22,b2-a2),n=f1(x,y),g=f4(x,y),big=id>.30?1:0;
+    ballast:std({defines:{STANDARD:'',STONES:''},...surface((x,y)=>{const[a,b,id,dx,dy]=st(x,y),[a2,b2,i2,ex,ey]=st2(x,y),q=k=>((Math.sin(id*k)*4375.5)%1+1)%1,p=k=>((Math.sin(i2*k)*4375.5)%1+1)%1,e=ss(.02,.16,b-a),e2=ss(.03,.22,b2-a2),n=f1(x,y),g=f4(x,y),big=id>.30?1:0;
       const H=big*e*(.55+.45*id+(q(91)-.5)*1.3*dx+(q(57)-.5)*1.3*dy),h2=e2*(.10+.32*i2+(p(33)-.5)*.6*ex+(p(77)-.5)*.6*ey),up=H>h2,k=up?(.10+.24*q(13))*(.72+.5*g)*(.45+.55*e):(.05+.15*p(19))*(.7+.5*g)*(.3+.7*e2),w=up?q(29):p(41);
-      return[Math.max(H,h2)+g*.10,k*(1.0+.28*w)*(.8+.4*n),k*(.97+.06*w)*(.8+.4*n),k*(.92-.22*w)*(.8+.4*n),.93]},{bump:2.2})),
+      return[Math.max(H,h2)+g*.10,k*(1.0+.28*w)*(.8+.4*n),k*(.97+.06*w)*(.8+.4*n),k*(.92-.22*w)*(.8+.4*n),.93]},{bump:2.2})}),
     wood:std(surface((x,y)=>{const g=f2(x*.12%1,y),h=f4(x*.25%1,y),c=ss(.62,.7,f2(x*.06,y*1)),k=(.1+.12*g+.05*h)*(1-.5*c);return[g*.4-c*.4+h*.1,k*1.15,k*.92,k*.7,.9]},{bump:1.6})),
     grass:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.55+.6*g*c+.4*n;return[g*.4,.17*k,.24*k,.07*k,1]},{bump:2})),
     ground:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),k=.22+.12*n+.04*g;return[g*.1,k,k*.98,k*.92,.92]},{bump:.8})),
     iron:new T.MeshStandardMaterial({color:0x14161a,roughness:.42,metalness:.35,vertexColors:true}),
     ochre:new T.MeshStandardMaterial({color:0x7a5526,roughness:.5,metalness:.3,vertexColors:true}),
-    girder:std(surface((x,y)=>{const n=f1(x,y),r=ss(.62,.8,f2(x,y)),k=.8+.4*n;return[n*.1,mix(.12*k,.17,r*.3),mix(.165*k,.10,r*.3),mix(.15*k,.06,r*.3),.62+.2*r]},{bump:.5})),
+    girder:std({defines:{STANDARD:'',ARCHLIT:''},...surface((x,y)=>{const n=f1(x,y),r=ss(.62,.8,f2(x,y)),k=.8+.4*n;return[n*.1,mix(.12*k,.17,r*.3),mix(.165*k,.10,r*.3),mix(.15*k,.06,r*.3),.62+.2*r]},{bump:.5})}),
     steel:new T.MeshStandardMaterial({color:0xaeb2b8,roughness:.28,metalness:1,vertexColors:true}),
     rust:new T.MeshStandardMaterial({color:0x3a2519,roughness:.85,metalness:.25,vertexColors:true}),
     paint:new T.MeshStandardMaterial({color:0xffffff,roughness:.7,vertexColors:true}),

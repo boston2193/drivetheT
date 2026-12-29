@@ -19,10 +19,10 @@ export const TIMES={
   snowday:{az:205,el:58,sun:0xe6ecf4,power:1.5,hemi:.35,fog:0xc3cad2,dens:.0021,exp:.98,lit:.18,lamp:3,env:1.35,storm:1,zen:0xa9b2bd,warm:0,amb:0xc3cad2,ambk:1},
   snowsunset:{az:262,el:50,sun:0xb9c2dc,power:.45,hemi:.35,fog:0x5f6678,dens:.0026,exp:1.45,lit:.42,lamp:10,env:1.1,storm:1,zen:0x3a4152,warm:.35,amb:0x5f6678,ambk:1},
   // night: a moon, a few stars, and the glow a city puts on its own sky. Nearly all the light comes from lamps, windows and trains
-  night:{az:236,el:34,sun:0x9fb6e6,power:.55,hemi:.3,fog:0x1a1c28,dens:.00022,exp:1.25,lit:.27,lamp:8,env:.95,night:1,star:1,zen:0x05070f,warm:0,amb:0x232a3c,ambk:1},
-  beaconnight:{az:262,el:36,sun:0x9fb6e6,power:1.0,hemi:.3,fog:0x1c1c26,dens:.00030,exp:1.25,lit:.27,lamp:8,env:1.7,night:1,star:1,zen:0x05070f,warm:0,amb:0x242a3a,ambk:1},
-  stormnight:{az:262,el:58,sun:0x8c9cc0,power:.14,hemi:.3,fog:0x1d1f27,dens:.00125,exp:1.35,lit:.29,lamp:10,env:1.0,storm:1,night:1,zen:0x0b0d14,warm:0,amb:0x1d2029,ambk:1},
-  snownight:{az:262,el:50,sun:0xaab6da,power:.20,hemi:.3,fog:0x31323e,dens:.0027,exp:1.30,lit:.30,lamp:10,env:1.0,storm:1,night:1,zen:0x1d2029,warm:0,amb:0x31333f,ambk:1},
+  night:{az:236,el:34,sun:0xa9bdea,power:.85,hemi:.3,fog:0x343648,dens:.00016,exp:1.45,lit:.42,lamp:9,env:1.55,night:1,star:1,zen:0x0a1226,warm:0,amb:0x343c54,ambk:1},
+  beaconnight:{az:262,el:36,sun:0xa9bdea,power:1.5,hemi:.3,fog:0x323444,dens:.00026,exp:1.4,lit:.42,lamp:9,env:2.6,night:1,star:1,zen:0x0a1226,warm:0,amb:0x3a3f52,ambk:1},
+  stormnight:{az:262,el:58,sun:0x8c9cc0,power:.2,hemi:.3,fog:0x35323a,dens:.00095,exp:1.45,lit:.42,lamp:10,env:1.4,storm:1,night:1,zen:0x0b0d14,warm:0,amb:0x1d2029,ambk:1},
+  snownight:{az:262,el:50,sun:0xaab6da,power:.26,hemi:.3,fog:0x4a4650,dens:.0021,exp:1.35,lit:.42,lamp:10,env:1.0,storm:1,night:1,zen:0x1d2029,warm:0,amb:0x31333f,ambk:1},
   dusk:{az:285,el:.6,sun:0xff8a5a,power:.8,hemi:.7,fog:0x4a4560,dens:.0002,exp:1.0,lit:.42,ray:2.8,mie:.004,cov:.4,lamp:9,env:1},
 };
 // the storm sky: ragged low cloud racing over a dark overcast, fading into the rain at the horizon
