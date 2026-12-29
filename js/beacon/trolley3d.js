@@ -3,7 +3,7 @@ import{Buf,lerp}from'./core.js';import{M,rng}from'../geo.js';import{cv,ctex,tlog
 // The trolleys up close: sheet metal with real window openings, seats and riders behind the glass, doors set into their frames, wheel sets with springs, and
 // the right face on each. Worked out from the user's own video. d = metres back from the nose, y = metres above the rail, g = +1 right side, -1 left side.
 // Far away the plain version in trolley.js takes over.
-const GRN=[.008,.20,.062],TEAL=[.0,.20,.145],SIL=[.335,.345,.345],WHT=[.78,.79,.77],GRY=[.34,.35,.35],DK=[.018,.020,.021],MSK=[.085,.09,.095],BLK=[.012,.013,.014],SLV=[.40,.415,.415];
+const GRN=[.008,.20,.062],TEAL=[.0,.20,.145],SIL=[.335,.345,.345],WHT=[.78,.79,.77],GRY=[.34,.35,.35],DK=[.018,.020,.021],MSK=[.085,.09,.095],BLK=[.012,.013,.014],SLV=[.30,.312,.318];
 const PR=[[.34,1.22],[.62,1.30],[.80,1.32],[2.5,1.32],[2.75,1.31],[2.95,1.27]],pl=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0])return lerp(t[i-1][1],t[i][1],(x-t[i-1][0])/(t[i][0]-t[i-1][0]));return t[t.length-1][1]};
 const W=(a,b,y0,y1,r=.10)=>({a,b,y0,y1,r}),D=(a,b,n,o={})=>({a,b,n,y0:.40,y1:2.60,...o});
 export const CAR={
@@ -19,7 +19,7 @@ export const CAR={
     L_:[W(.42,1.75,1.36,2.44,.12),W(2.45,3.38,1.30,2.46,.09),W(3.50,4.43,1.30,2.46,.09),W(4.70,5.55,1.30,2.46,.09),W(7.72,8.72,1.0,2.44,.12)],Ld:[D(5.92,7.38,4)],
     R_:[W(.42,.78,1.36,2.44,.12),W(2.45,3.38,1.30,2.46,.09),W(3.50,4.43,1.30,2.46,.09),W(4.70,5.55,1.30,2.46,.09),W(7.72,8.72,1.0,2.44,.12)],Rd:[D(1.02,2.22,4),D(5.92,7.38,4)],
     M_:[W(.75,2.25,1.0,2.44,.12)],leaf:[[1.26,2.44],[.58,1.10]],ads:[[2.76,4.94,.84,1.24]],logo:[5.35,1.05],signs:[[5.12,2.30]],led:[.96,.19,2.63,-.03]},
-  9:{L:9.6,mid:3,k:[[.40,.909],[1.0,.985],[2.2,1]],plan:[[1.2,.40],[1.12,.22],[.92,.11],[.62,.045],[.30,.01],[0,0]],lean:[[1.30,0],[2.5,.17],[2.95,.30]],rows:[.40,.62,1.32,2.46,2.80,2.95],
+  9:{L:9.6,mid:3,k:[[.40,.909],[1.0,.985],[2.2,1]],plan:[[1.2,.40],[1.17,.30],[1.10,.21],[.98,.145],[.80,.085],[.60,.045],[.40,.018],[.20,.004],[0,0]],lean:[[1.30,0],[2.46,.022],[2.80,.055],[2.95,.17]],rows:[.40,.62,1.32,2.46,2.80,2.95],
     side:y=>y<1.32?SLV:y<2.74?GRN:SLV,brk:[1.32,2.74],roof:[.44,.45,.445],high:.88,seat:[.02,.20,.09],notch:[2.6,4.7,.50],bog:[3.65],
     face:(y,x)=>y<1.32?x<1.12?['dark',BLK]:['body',SLV]:y<2.46?x<1.12?['glass']:['dark',BLK]:y<2.80&&x<.92?['dark',BLK]:['body',SLV],
     L_:[W(.50,.82,1.55,2.42,.15),W(2.15,3.35,1.55,2.38,.13),W(3.6,4.75,1.55,2.38,.13),W(7.5,8.45,1.05,2.42,.13)],Ld:[D(1.0,1.82,1),D(5.72,7.12,2)],R_:null,Rd:null,
@@ -70,6 +70,11 @@ export function detail(type,cab,rear,leaves=true,n){if(type==10)return detail10(
       if(leaves)for(let i=0;i<=n;i++)face('dark',g,q.a+i*w-(i==n?.018:i?.016:0),q.a+i*w+(i==0?.018:i<n?.016:0),q.y0,q.y1,o+(i==n/2?.012:.002),BLK);if(type==9)b.lamp.add(new T.CylinderGeometry(.035,.035,.05,10),M(g*(1.325*K(q.a)),2.70,(q.a+q.b)/2-h,0,0,Math.PI/2),[.7,.05,.02]);
       const bl=g>0?[q.a-.22,q.a-.07]:[q.a-.22,q.a-.07];if(q.b>5)face('sign',g,bl[0],bl[1],.88,1.03,.006,[1,1,1],g>0?[0,.082,.146,.082,.146,.375,0,.375]:[0,.082,.146,.082,.146,.375,0,.375])}
     const uvS=(x0,x1,y0,y1)=>[x0,y0,x1,y0,x1,y1,x0,y1];if(cab){(type==9?[[2.42,4.18,.84,1.23]]:S.ads).forEach(([a,e,y0,y1],i)=>{const j=(i+(rear?2:0)+(g>0?1:0))%5,m=(y0+y1)/2,k=(e-a)*.1953/2,G=.009;face('side',g,a-.03,e+.03,m-k-.03,m+k+.03,type>7?.013:.006,[.7,.7,.7],[.5,.01,.51,.01,.51,.015,.5,.015]);face('side',g,a,e,m-k,m+k,type>7?.017:.010,[1,1,1],[0,1-(j+1)*200/1024+.002,1,1-(j+1)*200/1024+.002,1,1-j*200/1024-.002,0,1-j*200/1024-.002])});if(S.logo){const[d,y]=S.logo,q=.19;face('sign',g,d-q,d+q,y-q,y+q,.014,[1,1,1],uvS(.01,.283,.434,.98))}}}
+  // ---- crisp edges (user): the gutter that stands proud over the windows with its shadow, a dark seam round every door, the lip along the skirt, and the seam where the front piece meets the side
+  {const gy={7:2.62,8:2.86,9:2.735}[type],gc=type==9?mul(SLV,1.25):type==8?mul(SIL,1.35):mul(WHT,.92),ds=[...new Set([F0+(type==7?.30:.01),L-.01,...(cab?S.k.map(q=>q[0]):[])])].filter(v=>v>=F0+(type==7?.30:.01)&&v<L).sort((p,q)=>p-q);
+    for(const g of[1,-1]){for(let i=0;i<ds.length-1;i++){b.body.bar(P(g,ds[i],gy,.006),P(g,ds[i+1],gy,.006),.013,gc,6);b.dark.bar(P(g,ds[i],.375,-.004),P(g,ds[i+1],.375,-.004),.016,DK,5)}face('dark',g,ds[0],L-.01,gy-.032,gy-.011,.0045,[.03,.032,.033]);
+      const E=[.020,.021,.022],w=.016;for(const q of cab?g>0?S.Rd:S.Ld:[]){face('dark',g,q.a-w,q.a,q.y0,q.y1+w,.0052,E);face('dark',g,q.b,q.b+w,q.y0,q.y1+w,.0052,E);face('dark',g,q.a,q.b,q.y1,q.y1+w,.0052,E)}
+      if(cab&&type>7)face('dark',g,F0+.002,F0+.014,.62,2.94,.005,E)}}
   // ---- roof: rings that shrink inwards as they rise
   if(!(type==7&&cab)){const st=[];if(cab){for(const d of[L,...S.k.map(q=>q[0]).filter(v=>v>F0).reverse()])st.push([1.27*K(d),d,0]);const p=S.plan;for(const[x,d]of p)st.push([x*.962,d+pl(S.lean,2.95)*(1-Math.pow(x/p[0][0],2)),1])}else st.push([1.27,L,0],[1.27,0,0]);
     const RG=[[0,2.95],[.12,3.10],[.42,3.24],[.85,3.32]].map(([i,y])=>st.map(([x,d,w])=>[x*(1-i/1.27),y,(w?d+i*1.2:cab?Math.max(d,F0+i*1.2+(d-F0)*.001):d)-h])),c=S.roof,m=v=>[-v[0],v[1],v[2]];for(let q=0;q<3;q++)for(let i=0;i<st.length-1;i++){const A=RG[q][i],B=RG[q][i+1],C=RG[q+1][i+1],E=RG[q+1][i],k=q==0&&type!=7?mul(type==9?SLV:WHT,type==9?1:.6):c;b.body.quad(A,B,C,E,U1,k);b.body.quad(m(B),m(A),m(E),m(C),U1,k)}
