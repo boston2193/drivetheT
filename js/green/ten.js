@@ -88,8 +88,8 @@ export function inside10(kind,rear,r,{off,yo=0,people=true,front=true,into=null}
       // the bent poles on both sides of the doors: up from the floor, in over your head, along the ceiling
       for(const[z,s]of[[D.a-.10,-1],[D.b+.10,1]]){pipe([[g*1.02,FL,z],[g*1.02,1.50,z],[g*.46,2.20,z],[g*.46,CY,z]],.018);pipe([[g*1.02,.72,z],[g*1.02,.72,z+s*.20],[g*1.02,1.42,z+s*.20],[g*1.02,1.42,z]],.014);button(g*1.02,1.16,z,g);if(s<0)box(g*1.02,1.30,z-.03,.13,.20,.07,BLK),ft('tap',g,z-.09,z+.03,1.31,1.49,.28)}
       pipe([[g*.46,2.20,.30],[g*.46,2.20,L-.30]]);for(let i=0;i<7;i++)strap(g*.46,2.19,.55+i*.58);for(const z of[.30,L-.30])bar([g*.46,2.20,z],[g*.46,CY,z],.015);
-      // over the doors: white cover, a small sign, a lamp
-      box(g*1.17,2.28,c,.14,.14,D.b-D.a+.1,[.72,.73,.725]);ft('exit',g,c-.24,c+.24,2.305,2.405,.142,[1.5,1.5,1.5]);box(g*1.085,2.30,D.a+.12,.02,.05,.05,[2.4,.5,.03])}
+      // over the doors: white cover, a small sign (the flashing light under it is in js/green/doors.js)
+      box(g*1.17,2.28,c,.14,.14,D.b-D.a+.1,[.72,.73,.725]);ft('exit',g,c-.24,c+.24,2.305,2.405,.142,[1.5,1.5,1.5])}
     if(r()<.8)stand(-.62,c+.3,1.2);if(r()<.6)stand(.55,.8,2.6);if(r()<.45)stand(.05,L-.9,.4)}
   if(cab){const D=S.D[0],c=(D.a+D.b)/2;for(const g of[1,-1]){g>0?tq('sill',P(1.13,FL+.008,D.b),P(1.235,FL+.008,D.b),P(1.235,FL+.008,D.a),P(1.13,FL+.008,D.a)):tq('sill',P(-1.235,FL+.008,D.b),P(-1.13,FL+.008,D.b),P(-1.13,FL+.008,D.a),P(-1.235,FL+.008,D.a));box(g*1.165,2.28,c,.14,.14,D.b-D.a+.08,[.72,.73,.725]);ft('exit',g,c-.22,c+.22,2.305,2.405,.142,[1.5,1.5,1.5]);pipe([[g*1.03,FL,D.b+.12],[g*1.03,1.50,D.b+.12],[g*.46,2.20,D.b+.12],[g*.46,CY,D.b+.12]],.018);box(g*1.03,1.30,D.b+.09,.13,.20,.07,BLK);ft('tap',g,D.b+.05,D.b+.17,1.31,1.49,.27)}
     // the green wall of the cab: solid, with a sign, a screen, and a door on the right with a dark window

@@ -1,0 +1,7 @@
+// Dev helper: riders tapping their CharlieCards. shots(name): from the operator's seat, and close up from two sides
+export async function shots(name,W=900,H=620,yaws=[-1.35,-1.75]){const B=window.B,k=B.kit,pay=k.pay;k.snd.on=false;B.G.paused=false;k.run.dock(9);k.rig.show('cab');for(let j=0;j<20;j++)B.step(.05);pay.clear();for(let t=0;t<30&&!pay.P.some(p=>p.q.w=='f');t++)pay.open();let i=0,p;const at=()=>pay.P.find(p=>p.q.w=='f'&&p.at==4&&!p.done&&p.wait>.1);while(i++<400&&!(p=at()))pay.step(.04);if(!p)return'nobody';
+  const src=document.getElementById('c'),c=document.createElement('canvas'),g=c.getContext('2d');c.width=W*2;c.height=H*2;const V=B.cam.position.constructor,cam=B.cam;let n=0;const snap=()=>{g.drawImage(src,n%2*W,(n>>1)*H,W,H);n++};
+  for(const y of yaws){B.G.look=[y,-.12];for(let j=0;j<3;j++)B.step(.001);B.draw(.001);snap()}
+  let r=k.rig.mine.group;while(r.parent)r=r.parent;const M=new cam.matrixWorld.constructor();r.getObjectByName('card').getMatrixAt(p.n,M);const q=new V().setFromMatrixPosition(M),e=cam.position.clone();
+  for(const[side,far,up]of[[0,.32,.05],[1.1,1.0,.1]]){const d=e.clone().sub(q);d.y=0;d.normalize().applyAxisAngle(new V(0,1,0),side);cam.position.copy(q).addScaledVector(d,far).add(new V(0,up,0));cam.up.set(0,1,0);cam.lookAt(q);cam.fov=48;cam.near=.03;cam.updateProjectionMatrix();cam.updateMatrixWorld();B.post.render(cam,.01);snap()}
+  B.G.look=[0,0];B.G.paused=true;return JSON.stringify([q.toArray(),e.toArray(),(await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})).status])}

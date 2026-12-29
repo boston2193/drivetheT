@@ -1,4 +1,4 @@
-// Realism mode: the T as it is on a good day. No jokes, no surprise events, much calmer track and trains that behave,
+// Realism mode: the T as it is on a good day. No jokes, no surprise events (except the car on the C tracks, kept on purpose), much calmer track and trains that behave,
 // no driving help of any kind, doors and P.A. are yours, and too fast for too long means the emergency brake.
 // Off unless switched on; one switch for the Red and the Green Line. js/drive.js does the enforcing (`real`).
 import{manual}from'./manual.js';

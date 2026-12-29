@@ -40,7 +40,7 @@ void pose(inout vec3 p,inout vec3 n){float part=aR.w,sit=step(3.5,aR.z),ty=aR.z-
  else{float W=smoothstep(.74,1.02,h)*(1.-smoothstep(1.32,1.46,h));p.x*=1.+aB.x*W;p.z*=1.+aB.x*(p.z<0.?1.5:.7)*W;p.x*=1.-.13*d*smoothstep(1.05,1.34,h)*(1.-smoothstep(1.41,1.49,h));}
  float r=aR.y*aA.x/127.;if(ty>1.5){if(hv(4.)>.5)r*=.6;rx(p,n,-(max(0.,-r)*1.35+.10*abs(aA.x))*smoothstep(.56,.43,h),.49,-.012);rx(p,n,r,.88,0.);}
  else if(ty>.5){rx(p,n,(.10+.16*b+max(0.,r)*.9+.35*abs(aA.x))*smoothstep(1.21,1.09,h),1.15,.014);rx(p,n,r,1.39,0.);}
- p.x+=(1.-go)*(1.-sit)*.010*sin(uPT*.45+aB.y*50.)*smoothstep(.1,1.4,h);p.y+=aA.y;}`;
+ if(part>15.5&&part<16.5)rx(p,n,aB.z,1.39,0.);// the arm held out in front, let down by the third number of aB\n p.x+=(1.-go)*(1.-sit)*.010*sin(uPT*.45+aB.y*50.)*smoothstep(.1,1.4,h);p.y+=aA.y;}`;
 const BODY=`{float R=aR.x,FR=step(12.5,R);R*=1.-FR;vec3 c=R<.5?un(aC.x):R<1.5?un(aC.y):R<2.5?un(aC.z):R<3.5?un(aC.w):R<4.5?vec3(.020,.020,.021):R<5.5?PAC[int(hr(aB.y+7.7)*9.99)]:R<6.5?vec3(.50,.46,.38):R<7.5?vec3(.5,.7,.95):R<8.5?vec3(1.):R<9.5?PIR[un(aC.x).g<.22?int(hr(aB.y+2.3)*1.99):int(hr(aB.y+2.3)*5.99)]:R<10.5?PSH[int(hr(aB.y+4.9)*7.99)]:R<11.5?vec3(.42,.41,.39):PSO[int(hr(aB.y+6.1)*5.99)];
  vec3 t=aT.rgb*1.59375;if(R>11.5&&R<12.5||R<4.5&&R>3.5)t=mix(vec3(1.),t,.8);vP=R>6.5&&R<7.5?c:c*t;if(R>7.5&&R<9.5)vP*=mix(.42,.8,smoothstep(.02,.35,un(aC.x).g));if(R<.5)vP=mix(vP,un(aC.w)*t,aT.w);vPQ=position+vec3(0.,FR*(step(3.5,aR.z)*.42-1.675),0.);vPR=vec3(FR>.5?aR.x:R,aR.w,aB.y);}`;
 // weave, ribs, stripes and seams, worked out per pixel
