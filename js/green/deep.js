@@ -28,6 +28,8 @@ export async function Deep({scene,tmats,route,surface,track=null,end=null,mouth=
     sides:PLAT.map((p,i)=>p.lat>0||route=='c'&&i==1?1:-1),codes:TUNNEL.map(([s,v])=>[s-OFF,v]),stops:DEEP.map(([n,s],i)=>{if(route=='c'&&i==1)s=872;return[n.replace(' Convention Center',''),s-OFF,s-OFF]}),sights:SAY.map(([s,t])=>[s-45-OFF,t]),
     frame:s=>route=='c'?B2(s+OFF):tk.frame(s+OFF),
     flush(s){tube.flush(s+OFF)},
+    // where a passenger can stand at stop k (js/green/rider.js)
+    stand:k=>{const p=PLAT[k];return{men:()=>crowd.p.filter(q=>q.on&&q.k==k).map(q=>[q.s-OFF,q.l]),l0:1.5+.62,l1:1.5+Math.min(2.6,p.depth-.8),half:20,y:s=>tk.frame(s+OFF).y+.30}},
     // the ride's own speed down here, in metres a second: quick through the tunnels, slow past the platforms, crawling round the famous curve
     pace(s,k=1){const S=s+OFF,Z=[...PLAT.map(p=>[p.s-p.h-6,p.s+p.h,6]),[1165,1420,6.5]];let v=25;const back=k<0;for(const[a,b,q]of Z){const d=S<a?a-S:S>b?S-b:0,on=back?S>=a:S<=b;if(on)v=Math.min(v,Math.sqrt(q*q+2*2.6*Math.max(0,d-3)))}return v*k},
     around:s=>s+OFF>last+80?[]:cars.map(t=>({t,d:Math.max(0,Math.abs(t.s-t.dir*t.L/2-s-OFF)-t.L/2)})),
