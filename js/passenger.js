@@ -1,7 +1,7 @@
 // Passenger mode, shared by the Red and the Green Line: you stand on a platform, the train you would otherwise drive comes in by itself, you walk in through an open door,
 // ride as far as you like and get off again. Then you wait for the next one, like everybody else.
 // Each page says how its own world works through `o`: where the platform is, where the doors are, and how to send a train.
-import{Vector3,Euler}from'three';
+import{SPUD}from'./fade.js';import{Vector3,Euler}from'three';
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),TOUCH=()=>matchMedia('(pointer:coarse)').matches,SPEED=1.55;
 const FEET={ArrowUp:'ArrowUp',KeyW:'ArrowUp',ArrowDown:'ArrowDown',KeyS:'ArrowDown',ArrowLeft:'ArrowLeft',KeyA:'ArrowLeft',ArrowRight:'ArrowRight',KeyD:'ArrowRight'};
 // what the operator is told is no use to a rider: only news about the ride and the weather gets through
@@ -30,7 +30,7 @@ export function passenger(o){
   P.leave=()=>{if(!P.aboard||P.go||!docked()||D.at==null)return;P.eye.copy(cam.position);if(G.view=='seat'){E.setFromQuaternion(cam.quaternion,'YXZ');P.yaw=E.y;G.look=[0,0]}else{o.seatEye(P.eye);P.yaw=o.yaw(D.s);G.look=[0,0]}P.k=D.at;const n=near();if(!n)return;P.aboard=false;const f=n.d.out.clone().sub(n.d.in).setY(0).normalize();walk([P.eye.clone(),n.d.in.clone(),n.d.out.clone(),n.d.out.clone().addScaledVector(f,.55)],'out',n.d);G.walk=null};
   P.act=()=>P.over?o.menu():P.aboard?P.leave():P.board();
   P.sit=()=>{if(!P.aboard||P.go)return;G.view='seat';if(!G.walk){G.walk=o.rise();return}if(!o.canSit())return;const f=$('fade');f.classList.add('on');setTimeout(()=>{if(P.aboard&&!P.go){G.walk=null;G.look=[0,0]}f.classList.remove('on')},260)};
-  P.look=()=>{if(!P.aboard||P.go)return;G.view=G.view=='seat'?'chase':'seat';G.look=[0,0]};
+  P.look=()=>{if(!P.aboard||P.go||SPUD.on&&G.view=='seat')return;G.view=G.view=='seat'?'chase':'seat';G.look=[0,0]};
   P.skip=()=>{if(P.aboard||P.go||P.over)return;const f=$('fade');f.classList.add('on');setTimeout(()=>{if(P.on&&!P.aboard){send(true);o.settle?.()}f.classList.remove('on')},280)};
   P.words=t=>!P.on||!t?t:P.aboard&&NEWS.test(t)?t.replace(/ ?(Press H|Hold W|Honk at it)[^.]*\.?$/,'').replace(/Drive slow\w*\.?/,''):/^(Sound|Here comes the (rain|snow)|The (rain|snow) is|Snow\.)/.test(t)?t:'';
   // seconds until it is here, roughly the way the countdown signs would put it
@@ -42,7 +42,7 @@ export function passenger(o){
     text(T,t);if(performance.now()>said||here||P.aboard)text(S,s);
     show($('paxGo'),P.over||!busy&&here&&(P.aboard?D.at>P.boarded||D.at==last:true),P.over?'Main menu':P.aboard?'Get off'+key('E'):'Get on'+key('E'));
     show($('paxSkip'),P.over||!P.aboard&&!busy&&!here&&(o.stopS(P.k)-D.s>200||D.k>=P.k&&D.at==null&&wait>3),P.over?`Start again at ${stops[P.home].name}`:'Skip the wait');
-    show($('paxSit'),P.aboard&&!busy&&G.view=='seat'&&(G.walk||o.canSit())&&(!G.walk||o.canSit()),G.walk?'Sit down'+key('Q'):'Stand up'+key('Q'));show($('paxCam'),P.aboard&&!busy,(G.view=='seat'?'Look from outside':'Back inside')+key('C'))};
+    show($('paxSit'),P.aboard&&!busy&&G.view=='seat'&&(G.walk||o.canSit())&&(!G.walk||o.canSit()),G.walk?'Sit down'+key('Q'):'Stand up'+key('Q'));show($('paxCam'),P.aboard&&!busy&&!SPUD.on,(G.view=='seat'?'Look from outside':'Back inside')+key('C'))};
   P.step=dt=>{if(!P.on||!dt)return;const K=o.feet();wait+=dt;
     if(P.go){const g=P.go,a=g.pts[g.i],b=g.pts[g.i+1];V.subVectors(b,P.eye);const L=V.length(),m=SPEED*dt;
       if(L<=m){P.eye.copy(b);g.i++;if(g.i>=g.pts.length-1){P.go=null;if(g.to=='in'){P.aboard=true;P.boarded=D.at??P.k;G.at=null;o.enter(g.door,P.yaw+G.look[0]);G.look[0]=0;G.view='seat'}else{[P.s,P.l]=o.where(P.eye,P.k);if(P.k==last)P.over=true;stand();wait=0;if(!P.over){said=0}}}}

@@ -69,3 +69,10 @@ export function loft(b,track,fn,s0,s1,ds,{uv=.25,col=[1,1,1],smooth=false,tint=n
       for(const[P,n,u,h]of[[A,na,along,A[2]??1],[B,nb,along+L,B[2]??1]]){const l=Math.hypot(...n)||1;b.p.push(f.x+f.rx*P[0],f.y+P[1],f.z+f.rz*P[0]);b.n.push(f.rx*n[0]/l,n[1]/l,f.rz*n[0]/l);b.u.push((s-u0)*uv,u*uv);const q=h*(tint?tint(s,P[0],P[1]):1);b.c.push(col[0]*q,col[1]*q,col[2]*q)}}
     for(let i=0;i<N;i++){const a=base+i*2;b.i.push(a,a+1,a+3,a,a+3,a+2)}along+=L}
 }
+
+// One long shape cut into stretches along the ground, so the graphics chip only gets the ones in sight. They share the same points; each knows its own part of the list of triangles.
+export function slices(root,step=130,min=2e4){const L=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.index&&o.geometry.index.count/3>=min&&!Array.isArray(o.material)&&!o.material.transparent&&o.onBeforeRender===T.Object3D.prototype.onBeforeRender)L.push(o)});
+  for(const o of L){const g=o.geometry,I=g.index.array,P=g.attributes.position,by=new Map();for(let i=0;i<I.length;i+=3){const a=I[i],k=Math.floor(P.getX(a)/step)*4096+Math.floor(P.getZ(a)/step);let q=by.get(k);if(!q)by.set(k,q=[]);q.push(I[i],I[i+1],I[i+2])}
+    if(by.size<3)continue;const J=new I.constructor(I.length),ix=new T.BufferAttribute(J,1),v=new T.Vector3();let n=0;for(const q of by.values()){const b=new T.Box3();J.set(q,n);for(let i=0;i<q.length;i++)b.expandByPoint(v.fromBufferAttribute(P,q[i]));const p=new T.BufferGeometry();for(const k in g.attributes)p.setAttribute(k,g.attributes[k]);p.setIndex(ix);p.setDrawRange(n,q.length);p.boundingBox=b;p.boundingSphere=b.getBoundingSphere(new T.Sphere());n+=q.length;
+      const m=new T.Mesh(p,o.material);m.name=o.name;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.visible=o.visible;m.matrix.copy(o.matrix);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.layers.mask=o.layers.mask;m.userData=o.userData;m.customDepthMaterial=o.customDepthMaterial;o.parent.add(m)}
+    o.removeFromParent()}return root}
