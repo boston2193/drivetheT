@@ -3,13 +3,13 @@ import{Track,soften}from'../../track.js';import{GTrack,pchip,SEP}from'../gtrack.
 // The two tracks rarely run side by side up here: they split round Haymarket, lie on two levels at North Station and go round different sides of the
 // Brickbottom yards. So each has its own line and its own heights; `s` on the inbound one is roughly the place beside it on the outbound one.
 export const NP=-915,NEND=-3768;// the mouth of the tunnel at Science Park; the buffer stops at Union Square
-// platforms [from, to]; out/in: where the front of the train stops; os/is: side of the platform, seen by the driver (1 = right)
+// platforms [from, to]; out/in: where the train stops (its nose is 10.5 m further on, the marker 12); os/is: side of the platform, seen by the driver (1 = right)
 export const NSTOPS=[
-  {name:'Union Square',p:[-3723,-3655],out:-3657,in:-3719,os:-1,is:-1},
+  {name:'Union Square',p:[-3723,-3655],out:-3669.5,in:-3708.5,os:-1,is:-1},
   {name:'Lechmere',p:[-2089,-1984],out:-2003,in:-2069,os:-1,is:-1},
-  {name:'Science Park/West End',p:[-1237,-1168],out:-1172,in:-1233,os:1,is:1},
+  {name:'Science Park/West End',p:[-1237,-1168],out:-1182.5,in:-1222.5,os:1,is:1},
   {name:'North Station',p:[-504,-375],out:-396,in:-483,os:-1,is:1},
-  {name:'Haymarket',p:[-83,4],out:-7,in:-74,os:-1,is:-1}];
+  {name:'Haymarket',p:[-83,4],out:-10.5,in:-68.5,os:-1,is:-1}];
 // heights of the rails. Outdoors both tracks share them (tools/build_glx.py uses the same list)
 const UP=[[-3800,2.9],[-3560,2.95],[-3330,4.0],[-3240,4.8],[-3150,4.0],[-3000,3.05],[-2945,3.05],[-2896,4.0],[-2690,9.7],[-2640,10.4],[-2400,10.4],[-2090,9.8],[-1985,9.8],[-1700,9.6],[-1240,9.0],[-1165,8.9],[-1047,3.4],[-916,-3.4]];
 const HO=[...UP,[-820,-4.6],[-520,-5.4],[-355,-5.4],[-240,-3.6],[-92,-1.5],[14,-1.5],[212,3]],HI=[...UP,[-820,-3.9],[-690,-2.2],[-520,.1],[-345,.1],[-215,-.9],[-92,-1.5],[14,-1.5],[205,3],[384,3]];
@@ -22,7 +22,7 @@ export class LTrack extends GTrack{
   constructor(g,d,H,S){super([...g.out,...d.c],d.step,[...HO,...H.filter(q=>q[0]>212)],[]);this.s0=g.s0;this.len=this.end=this.len+g.s0;const low=[],a=new Track(soften([...g.out,...d.c.slice(0,400)],4,()=>8),4);
     // how far away the inbound track is, for whoever needs just that
     const N=[];for(let i=0;i+3<g.inn.length;i+=2)for(let k=0;k<4;k++)N.push([g.inn[i]+(g.inn[i+2]-g.inn[i])*k/4,g.inn[i+1]+(g.inn[i+3]-g.inn[i+1])*k/4]);for(let s=g.s0+8;s<62;s+=s>-130?8:24){const f=dirAt(a,s-g.s0);let b=1e9,v=4;for(const[x,z]of N){const u=(x-f.x)*f.tx+(z-f.z)*f.tz,l=-((x-f.x)*f.rx+(z-f.z)*f.rz);if(Math.abs(u)<1.2&&l>1&&Math.abs(u)+l*.2<b){b=Math.abs(u)+l*.2;v=l}}if(b<1e9)low.push([s,v])}
-    this.S=pchip([...low,...SEP.filter(q=>q[0]>90),...S])}
+    /* from Government Center on they are neighbours again */this.S=pchip([...low,[222,4.2],[384,4.2],...SEP.filter(q=>q[0]>390),...S])}
   xz(s){return super.xz(s-this.s0)}
 }
 const dirAt=(t,s)=>{const[x,z]=t.xz(s),[a,b]=t.xz(s-1.5),[c,d]=t.xz(s+1.5),l=Math.hypot(c-a,d-b)||1,tx=(c-a)/l,tz=(d-b)/l;return{x,z,tx,tz,rx:-tz,rz:tx}};
