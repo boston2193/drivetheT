@@ -67,7 +67,7 @@ export class Drive{
     const hold=this.v<.02&&f<=.02;let acc=this.a-(this.v>0?drag:0)-(hold?0:9.81*g*.6);
     const v0=this.v;this.v=Math.max(0,this.v+acc*dt);if(hold)this.v=0;if(v0>0&&this.v==0){if(this.a<-.72)this.harsh++;this.a=0;this.skip=false;if(!this.auto&&this.at==null&&this.notch>0&&this.atMark())this.notch=0/* it has pulled up at the platform by itself: the lever goes back to the middle */;this.emit('stopped')}
     this.s+=(v0+this.v)/2*dt;if(this.v>.5&&this.at!=null){this.at=null}
-    const o=this.want?1:0;if(o&&this.hold>0){this.hold-=dt;if(this.hold<=0)this.emit('opening',this.k)}if(this.door!=o&&(o?!(this.hold>0):this.clock-this.leave>=(this.doorDelay||0))){const d0=this.door;this.door=Math.max(0,Math.min(1,this.door+Math.sign(o-this.door)*dt/1.9));if(this.door==1&&d0<1)this.emit('opened',this.k);if(this.door==0&&d0>0)this.emit('closed',this.k)}
+    const o=this.want?1:0;if(o&&this.hold>0){this.hold-=dt;if(this.hold<=0)this.emit('opening',this.k)}if(this.door!=o&&(o?!(this.hold>0):this.clock-this.leave>=(this.doorDelay||0))){const d0=this.door;this.door=Math.max(0,Math.min(1,this.door+Math.sign(o-this.door)*dt/(this.travel?.[o]??1.9)));if(this.door==1&&d0<1)this.emit('opened',this.k);if(this.door==0&&d0>0)this.emit('closed',this.k)}
     if(this.at!=null&&this.want&&!(this.hold>0)){this.dwell+=dt;const t=this.stops[this.k];if(!this.ready&&this.k<this.stops.length-1&&this.dwell>7){this.ready=true;this.emit('ready')}
       if(this.k==this.stops.length-1&&this.dwell>5&&!this.done&&!this.both){this.done=true;this.emit('done')}}
     // a missed station: carry on to the next one, or end the run at the last
