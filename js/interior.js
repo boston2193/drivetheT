@@ -5,6 +5,7 @@ import{cv,ctex,rr}from './train.js';import{PHONE}from'./phone.js';import{card as
 // o: x inner wall, top wall top, ceil, skin(y) outer half width, wins [[z,w]], wy [sill,head], rad, doors, dw, z0,z1 ends, benches [[z,w]], seat/shell/wall/pole/trim colours
 // Signs, screens and posters share the lower half of the same picture: name -> x, y, width, height in pixels
 const TILE={lcd:[0,1024,640,360],evac:[640,1024,300,600],prio:[0,1384,640,240],map:[940,1024,360,600],ride:[1300,1024,748,96],talk:[1300,1130,210,330],isa:[1520,1130,150,150],num:[1680,1130,240,90],arrow:[1520,1290,400,120],bags:[1520,1420,400,120],exit:[100,1640,300,110],smoke:[100,1760,420,170],caution:[420,1640,220,110],pass:[540,1760,480,130],blue:[1040,1700,140,240],notice:[1310,1560,280,300],led:[1600,1560,440,90],strip:[0,1640,56,400],info:[1600,1680,440,160]};
+for(let i=0;i<8;i++)TILE['dr'+i]=[100+i*106,1950,100,46];// the little number over every door light
 const uvOf=n=>{const[x,y,w,h]=TILE[n];return[(x+2)/4096,1-(y+h-2)/2048,(x+w-2)/4096,1-(y+2)/2048]};
 // the picture is 4096 wide: signs, the line map and eight cards on the left, ten more cards and twelve posters on the right (js/ads.js)
 const CU=q=>q<8?[q%2*.25,1-(Math.floor(q/2)+1)*(200/2048)]:[.5+q%2*.25,1-(Math.floor((q-8)/2)+1)*(200/2048)];for(let i=0;i<12;i++)TILE['ad'+i]=[2048+i%6*341,1004+Math.floor(i/6)*522,340,510];
@@ -27,8 +28,12 @@ function signs(g){const F=(n,s,w=700)=>g.font=w+' '+s+'px Helvetica,Arial',at=(n
   at('notice','#bdbdb6',()=>{for(let i=0;i<9;i++)tx(['EMERGENCY DOOR','RELEASE. PULL THE','HANDLE BEHIND','THIS PANEL','','DO NOT USE EXCEPT','WHEN DIRECTED BY','THE TRAIN CREW',''][i],140,44+i*30,20,'#b04038',700,'center')});
   at('led','#0b0505',()=>{F(0,54);g.textAlign='center';g.fillStyle='#ff5030';g.fillText('RED LINE',220,65);g.fillStyle='rgba(0,0,0,.55)';for(let i=0;i<110;i++)g.fillRect(i*4,0,1.4,90);for(let i=0;i<23;i++)g.fillRect(0,i*4,440,1.4)});
   at('strip','#f2d21a',(w,h)=>{g.translate(w/2,h/2);g.rotate(-Math.PI/2);tx('KEEP HANDS CLEAR',0,14,38,'#111',700,'center')});
+  for(let i=0;i<8;i++)at('dr'+i,'#eceae0',(w,h)=>tx((i<4?'A':'B')+(i%4+1),w/2,h/2+13,36,'#15171a',700,'center'));
   at('info','#f2f1ea',()=>{tx('In case of emergency',20,56,38,'#1e6b34');lines(20,80,380,4,18,'#667',7)});
 }
+// The small red light of every door: on a white plate at the very top of the door post, facing the aisle (the user's photo of a 1900; the older cars have the same).
+// The first of two doors has it on its rear post and the second on its front one, so it is always the bench side. Gives [x, y, z] of the bulb for side s, door j at d
+export const lampAt=(o,s,d,j,n)=>[s*(o.x-.066),o.top-(o.style==2?.122:.086),d+(n==4&&j%2?-1:1)*(o.dw+.041)];
 // Rails and poles: bright down the middle, dark at the edges, the way polished tube looks under strip lights
 export const railShader=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','float ndv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);float tb=.10+.62*smoothstep(.35,.80,ndv)*(1.-.55*smoothstep(.80,.90,ndv))+.75*smoothstep(.93,.985,ndv);totalEmissiveRadiance=diffuseColor.rgb*tb*.62;diffuseColor.rgb*=.25+.75*tb; /*rail*/')};
 let fabs={};export function fabric(kind){if(fabs[kind])return fabs[kind];const[c,g]=cv(512,512),old=kind!=1800;let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647;g.fillStyle=old?'#54504f':'#666261';g.fillRect(0,0,512,512);
@@ -60,6 +65,7 @@ export function cabin(inn,lit,card,o){
       if(st<2){const F=[.30,.30,.29];for(let z=a+.16;z<b-.08;z+=.42)for(const y of[o.wy[0]-.085,o.top-.035,1.30])if(y<o.wy[0]||!W.some(([c,w])=>Math.abs(z-c)<w/2+.04)||y>o.wy[1]+.02)inn.add(new T.CylinderGeometry(.0075,.0075,.006,6),M(s*(X-.002),y,z,0,0,Math.PI/2),F)}}
     for(const[c,w]of W){const y0=o.wy[0],y1=Math.min(o.wy[1],o.top-.005),q=rr(-w/2-.035,w/2+.035,y0-.035,y1+.028,o.rad+.05);q.holes.push(rr(-w/2+.03,w/2-.03,y0+.03,y1-.03,o.rad-.005,T.Path));inn.add(ex(q,Math.max(.05,o.skin((y0+y1)/2)-X-.02)),at(X-.014,0,c),o.sill||o.trim);
       if(st<2){const k=rr(-w/2+.028,w/2-.028,y0+.028,y1-.028,o.rad);k.holes.push(rr(-w/2+.055,w/2-.055,y0+.055,y1-.055,o.rad-.02,T.Path));inn.add(ex(k,.02),at(X+.030,0,c),[.02,.02,.022])}}
+    o.doors.forEach((d,j)=>{const[x,y,z]=lampAt(o,s,d,j,o.doors.length),h=st==2?.112:.082,q=rr(-.031,.031,-h/2,h/2,.016),f=s*Math.PI/2;inn.add(ex(q,.008),M(s*(X-.065),y,z,-f),[.80,.80,.77]);inn.add(new T.CylinderGeometry(.0215,.0235,.006,18),M(x-s*.001,y,z,0,0,Math.PI/2),[.35,.35,.34]);inn.add(new T.SphereGeometry(.0185,14,6,0,Math.PI*2,0,Math.PI/2),M(x-s*.002,y,z,0,0,s*Math.PI/2),[.20,.012,.008]);sign('dr'+((s>0?4:0)+j),s,z,y+h/2+.004,y+h/2+.004+(st==2?.030:.026),.060,.0585)});
     for(const d of o.doors){inn.box(.06,o.top-o.dy+.05,o.dw*2,M(s*(X+.02),(o.top+o.dy)/2-.02,d),wall);inn.box(.03,.012,o.dw*2-.1,M(s*(X-.02),1.152,d,0,0,0),[.75,.55,.04]);inn.box(.34,.006,o.dw*2-.06,M(s*(X-.2),1.148,d),st==2?[.20,.21,.22]:[.24,.24,.235])}
     // the sloping panel that carries the car cards
     const cw=X-o.cx,ch=o.ceil-o.top,L=Math.hypot(cw,ch),rz=Math.atan2(ch,-s*cw);inn.box(L,.016,LZ,M(s*(X+o.cx)/2,(o.top+o.ceil)/2,mz,0,0,rz),wall.map(v=>v*.95));for(const f of[.04,.96])inn.box(.018,.022,LZ,M(s*(X-cw*f-.008),o.top+ch*f-.008,mz),o.trim);

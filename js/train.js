@@ -3,7 +3,7 @@ import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
 import{crowdMesh,personShader}from './people.js';
-import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader}from './interior.js';
+import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
 // CRRC 1900-series Red Line cars, built from reference photos. Local space: -z forward, y=0 at rail top.
 export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
 export const DOORS=[-6.7,-2.05,2.6,7.25];const WINS=[[-4.375,.98],[.275,.98],[4.925,.98],[9.25,.62]];
@@ -39,7 +39,7 @@ export function shared(){
     if(sign)scr.add(new T.PlaneGeometry(w-.1,.235),M(s*(fx(yc)-.03),y1-.16,z,s*Math.PI/2))};
   for(const s of[-1,1]){frame(-9.34,1.04,2.04,3.0,s,true);WINS.forEach(([c,w],i)=>frame(c,w,2.04,3.0,s,false,i==0||i==2))}
   // door pockets
-  for(const s of[-1,1])for(const d of DOORS){for(const e of[-1,1])blk.box(.10,D1-D0,.04,M(s*1.505,(D0+D1)/2,d+e*(DW-.012)));blk.box(.10,.05,DW*2,M(s*1.47,D1-.01,d));sil.box(.16,.035,DW*2,M(s*1.49,D0,d),[.8,.8,.8]);lit.box(.03,.05,.08,M(s*1.5,3.09,d),[.12,.02,.02])}
+  for(const s of[-1,1])for(const d of DOORS){for(const e of[-1,1])blk.box(.10,D1-D0,.04,M(s*1.505,(D0+D1)/2,d+e*(DW-.012)));blk.box(.10,.05,DW*2,M(s*1.47,D1-.01,d));sil.box(.16,.035,DW*2,M(s*1.49,D0,d),[.8,.8,.8])}
   // door leaves, drawn for the centre-closed position; [front leaf, rear leaf] x [body, gasket, glass]
   const leaf=e=>s=>{const b=new Builder(),k=new Builder(),g=new Builder();for(const d of DOORS){const c=d+e*(DW/2-.004),W=DW-.012,sh=rr(-W/2,W/2,D0+.02,D1-.02,.015);sh.holes.push(rr(-.215,.215,1.90,2.84,.09,T.Path));const q=new T.ExtrudeGeometry(sh,{depth:.032,bevelEnabled:false,curveSegments:6});const U=q.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*.5,U.getY(i)*.5);
       b.add(q,M(s*1.474,0,c,s*Math.PI/2));const f=rr(-.235,.235,1.88,2.86,.105);f.holes.push(rr(-.195,.195,1.92,2.82,.075,T.Path));k.add(new T.ExtrudeGeometry(f,{depth:.012,bevelEnabled:false,curveSegments:6}),M(s*1.504,0,c,s*Math.PI/2));k.box(.04,D1-D0-.05,.022,M(s*1.49,(D0+D1)/2,d+e*.012));k.box(.004,.62,.05,M(s*1.470,2.42,d+e*.052),[75,56,2]);g.add(new T.PlaneGeometry(.41,.92),M(s*1.496,2.37,c,s*Math.PI/2))}return[b,k,g].map(x=>x.geometry())};
@@ -122,17 +122,26 @@ function maskMaps(dest,num){
 let TX;export const tx=()=>TX||(TX={brush:(()=>{const f=fbm(6,4,3),g=fbm(64,3,8);const s=surface((x,y)=>{const n=f(x,y),q=g(x*.06,y);return[q*.35+n*.1,.78+.1*q+.06*n,.79+.1*q+.06*n,.8+.1*q+.06*n,.20+.16*q+.22*n,1]},{bump:.18});for(const k of['map','normalMap','roughnessMap'])s[k].repeat.set(.5,1);return s})(),
   ribs:(()=>{const s=surface((x,y)=>{const w=y*30%1,r=w<.55?1:0,k=.74*(.8+.2*r);return[r*.6+Math.sin(w*6.28)*.12,k,k*1.01,k*1.03,.5,1]},{size:512,bump:1.1});return s})()});
 // Everything a train of any fleet needs once its cars exist: follow the track, pick up light, work the doors.
-export function rig(track,list,U,DZ,open){
+export function rig(track,list,U,DZ,open,post){
   const v=new T.Vector3();
-  // a red light over every door, lit on the side whose doors are not shut and locked
-  const lamp=new T.MeshBasicMaterial({color:new T.Color(6,.30,.08)});for(const c of list){const u=c.userData,inner=u.leaves[1][0].parent;u.door={};for(const s of[-1,1]){const b=new Builder();for(const d of DZ){b.box(.075,.055,.15,M(s*1.555,3.06,d));}const m=u.door[s]=new T.Mesh(b.geometry(),lamp);m.visible=false;m.castShadow=false;inner.add(m)}}
+  // the red light on every door post inside (js/interior.js puts the plate there): it flashes while the doors chime and shut, and nothing shows outside
+  const lamp=new T.MeshBasicMaterial({color:new T.Color(2.4,.10,.012)}),n=DZ.length,bulbs=(s,L)=>{const b=new Builder();for(const j of L){const[x,y,z]=lampAt(post,s,DZ[j],j,n);b.add(new T.SphereGeometry(.0205,14,7,0,Math.PI*2,0,Math.PI/2),M(x-s*.002,y,z,0,0,s*Math.PI/2))}const m=new T.Mesh(b.geometry(),lamp);m.visible=m.castShadow=false;return m};
+  if(post)for(const c of list){const u=c.userData,inner=u.leaves[1][0].parent;u.door={};for(const s of[-1,1])inner.add(u.door[s]=bulbs(s,DZ.map((_,j)=>j)))}
+  // which doors are chiming: right and left in the direction of travel
+  const flash=(r,l)=>{if(post)for(const c of list){const u=c.userData;for(const s of[-1,1])u.door[s].visible=!!((u.flip?-s:s)>0?r:l)}};
+  // one door that has given up: {i car, s side of travel, j door}. Its leaves stay where they are while the others slide, and its light stays on. fault() mends it
+  let bad=null;const fault=q=>{if(bad){for(const[m,g]of bad.was)m.geometry=g;for(const m of bad.own)m.parent.remove(m);bad=null}if(!q||!post)return;const u=list[q.i].userData,s=u.flip?-q.s:q.s;bad={q,was:[],own:[]};
+    const cut=(g,keep)=>{const N=g.index.count/n,a=g.index.array,o=new T.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(new T.BufferAttribute(keep?a.slice(q.j*N,(q.j+1)*N):Uint32Array.from([...a.slice(0,q.j*N),...a.slice((q.j+1)*N)]),1));o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;return o};
+    for(const g of u.leaves[s])for(const m of[...g.children]){const w=m.geometry,e=new T.Mesh(cut(w,true),m.material);e.castShadow=m.castShadow;e.receiveShadow=true;e.renderOrder=m.renderOrder;bad.was.push([m,w]);m.geometry=cut(w,false);g.parent.add(e);bad.own.push(e)}
+    const l=bulbs(s,[q.j]);l.visible=true;l.scale.setScalar(1.0004);u.leaves[s][0].parent.add(l);bad.own.push(l)};
   const ra=[0,0,0],rb=[0,0,0];const place=(s,lat=()=>0,dir=1,rough=null,body=null)=>{list.forEach((c,i)=>{const mid=s-dir*(CAR/2+i*PITCH);if(rough){rough(mid+dir*7,ra);rough(mid-dir*7,rb)}const a=track.point(mid+dir*7,lat(mid+dir*7)+(rough?ra[1]:0)),b=track.point(mid-dir*7,lat(mid-dir*7)+(rough?rb[1]:0));if(rough){a[1]+=ra[0];b[1]+=rb[0]}c.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);const dx=a[0]-b[0],dy=a[1]-b[1],dz=a[2]-b[2];c.rotation.set(Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(-dx,-dz),rough?.7*ra[2]+.3*rb[2]:0,'YXZ');if(body){const q=body.at(i),e=c.rotation.y;c.rotation.x+=q.p;c.rotation.z+=q.r;c.position.y+=q.y;c.position.x-=Math.sin(e)*q.x;c.position.z-=Math.cos(e)*q.x}c.updateMatrixWorld()})};
   const relight=lamps=>list.forEach((c,i)=>{for(const k of[0,1]){v.set(0,0,k?5.4:-5.4).applyMatrix4(c.matrixWorld);sample(U,i*2+k,v.x,v.y,v.z,lamps,2.3)}});
   // side: +1 right-hand platform in the direction of travel, -1 left, 0 both
   // left: opening of the left side when the two sides move separately (o is then the right side)
-  const doors=(o,side,left)=>{for(const c of list){const u=c.userData;for(const s of[-1,1]){const t=left!=null?((u.flip?-s:s)>0?o:left)*open:(side==0||s==(u.flip?-side:side))?o*open:0;u.door[s].visible=t>.004;u.leaves[s][0].position.z=-t;u.leaves[s][1].position.z=t}}};
-  const doorS=s=>list.flatMap((c,i)=>DZ.map(d=>s-CAR/2-i*PITCH-(i%2?-d:d)));
-  return{place,relight,doors,doorS};
+  const doors=(o,side,left)=>{for(const c of list){const u=c.userData;for(const s of[-1,1]){const t=left!=null?((u.flip?-s:s)>0?o:left)*open:(side==0||s==(u.flip?-side:side))?o*open:0;u.leaves[s][0].position.z=-t;u.leaves[s][1].position.z=t}}};
+  // where the doors that work are, on one side (side 0: every door there is)
+  const doorS=(s,side=0)=>list.flatMap((c,i)=>DZ.flatMap((d,j)=>bad&&side&&bad.q.i==i&&bad.q.s==side&&bad.q.j==j?[]:[s-CAR/2-i*PITCH-(i%2?-d:d)]));
+  return{place,relight,doors,doorS,flash,fault};
 }
 // where the poles stand along a car (js/interior.js puts them there): at the ends of the benches, and on the old cars two more along each long bench
 export const poleZ=(b,style)=>b.flatMap(([c,w])=>[c-w/2-.035,c+w/2+.035,...(style<2&&w>3?[c-w/6,c+w/6]:[])]).filter(z=>Math.abs(z)<8.2);
@@ -174,9 +183,9 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     if(riders)ride(inner,rm,r,seats(IN),seed*100+i*7,i==2,.45,8,1.13,.91,poleZ(IN.benches,2));
     root.add(c);list.push(c);
   }
-  const{place,relight,doors,doorS}=rig(track,list,U,DOORS,.665);
+  const{place,relight,doors,doorS,flash,fault}=rig(track,list,U,DOORS,.665,{x:1.40,top:3.06,style:2,dw:DW});
   let xmas=null;const holiday=on=>{if(on&&!xmas)xmas=string(list);if(xmas)xmas.set(on)};
-  return{group:root,cars:list,place,relight,doors,doorS,holiday,twinkle:t=>xmas&&xmas.tick(t),len:cars*PITCH-GAP,mats};
+  return{group:root,cars:list,place,relight,doors,doorS,flash,fault,holiday,twinkle:t=>xmas&&xmas.tick(t),len:cars*PITCH-GAP,mats};
 }
 // Holiday light strings: along both eaves and around the leading cab
 export function string(cars,old=false){
