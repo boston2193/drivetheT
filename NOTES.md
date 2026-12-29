@@ -347,3 +347,8 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Loading does not freeze the page any more** (user: "chrome page unresponsive right before loading is done"). js/rest.js: `rest()` gives the browser a turn every 60 ms inside the long builders (tunnel, tube, street, houses, things, trees, D scene), `drained()` waits for the graphics chip without blocking, `unveil()` draws the first picture a few surfaces at a time. js/textures.js: `preheat()` before the materials are made, `cook()` paints them in pieces. Longest freeze with nothing cached: Red 3.3 -> 0.8 s, C 4.0 -> 0.6 s, D 4.7 -> 0.5 s; loading takes as long as before (Red +0.6 s).
 - The builders are async now: await them. Do not use `compileAsync` on computers: it prepares surfaces that are never drawn and took over 20 s. No timers while loading: in a background tab each waits a whole second (`nap()` does not).
 - Measure loading only with the test tab in front.
+
+## Update 18
+- **Doors on both sides** (user, Park Street going in): js/green/run.js keeps the doors per side (`R.on(1)` right, `R.on(-1)` left, `R.other`); a stop with a platform on each side has `both` (third value in INS, js/green/deep.js). V and L turn to one side, then the other, then back. The phone button and automatic doors work both sides together.
+- **Past the last stop** (user: could not close the doors at Government Center): `D.onward` in js/drive.js lets a line go on at its last stop. Doors shut, power, and after some 35 m `turnRound` opens the same line the other way, at its first stop. Self-driving stays on.
+- **Last stops** (user): nobody gets on, people only get off (`off` in js/green/payers.js, `last` in Crowd.open of js/people.js).
