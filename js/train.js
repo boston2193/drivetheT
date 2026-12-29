@@ -30,7 +30,7 @@ export function shared(){
     const B=yc<1.65&&!inD(zc)&&yc>.92?red:sil,x0=fx(y0)*s,x1=fx(y1)*s,q=[[x0,y0,a],[x0,y0,b],[x1,y1,b],[x1,y1,a]],uv=[a*.5,y0*.5,b*.5,y0*.5,b*.5,y1*.5,a*.5,y1*.5];
     s<0?B.quad(...q,uv):B.quad(q[1],q[0],q[3],q[2],[uv[2],uv[3],uv[0],uv[1],uv[6],uv[7],uv[4],uv[5]])}
   // panel seams, sill rail and drip rail
-  for(const s of[-1,1]){sil.box(.03,.035,CAR-.9,M(s*1.555,1.65,.2));sil.box(.045,.04,CAR-.9,M(s*1.475,3.17,.2));sil.box(.03,.05,CAR-.9,M(s*1.5,.86,.2));
+  /* the trim along the side stops at every doorway: it used to run straight across the open doors */const strip=(x,y,w,h)=>{let a=-(CAR-.9)/2+.2;const end=(CAR-.9)/2+.2;for(const d of[...DOORS].sort((p,q)=>p-q)){const b=d-DW;if(b>a)sil.box(w,h,b-a,M(x,y,(a+b)/2));a=Math.max(a,d+DW)}if(end>a)sil.box(w,h,end-a,M(x,y,(a+end)/2))};for(const s of[-1,1]){strip(s*1.555,1.65,.03,.035);sil.box(.045,.04,CAR-.9,M(s*1.475,3.17,.2));sil.box(.03,.05,CAR-.9,M(s*1.5,.86,.2));
     for(const z of[-9.0,-7.75,-5.35,-3.35,-.72,1.27,3.95,5.9,8.35])blk.box(.012,2.1,.012,M(s*(fx(2)-.002),2.05,z,0,0,0),[.7,.7,.7])}
   // window units: rounded black gasket, tinted glass
   const frame=(z,w,y0,y1,s,sliding,sign)=>{const sh=rr(-w/2-.045,w/2+.045,y0-.045,y1+.045,.11);sh.holes.push(rr(-w/2+.03,w/2-.03,y0+.03,y1-.03,.085,T.Path));const g=new T.ExtrudeGeometry(sh,{depth:.035,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:6}),yc=(y0+y1)/2,tilt=(fx(y1)-fx(y0))/(y1-y0);
@@ -166,8 +166,8 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
   mats.stl=P(new T.MeshStandardMaterial({roughness:.35,metalness:.1,vertexColors:true,envMapIntensity:.3}),railShader);mats.stl.customProgramCacheKey=()=>'rail';
   mats.scr.color.setScalar(1.8);mats.lit.color.setScalar(1);
   wear(mats.sil,.55,.45);wear(mats.red,.55,.45);wear(mats.roof,.7,.45);
-  mats.inn.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vColor.rgb*.42;')})(mats.inn.onBeforeCompile);mats.inn.customProgramCacheKey=()=>'inn';
-  const rm=P(new T.MeshStandardMaterial({roughness:.8,emissive:0xffffff,envMapIntensity:.1}),personShader),old=rm.onBeforeCompile;rm.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.50;')};rm.customProgramCacheKey=()=>'rider';
+  mats.inn.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vColor.rgb*.34;/* a little dimmer in here (user) */')})(mats.inn.onBeforeCompile);mats.inn.customProgramCacheKey=()=>'inn';
+  const rm=P(new T.MeshStandardMaterial({roughness:.8,emissive:0xffffff,envMapIntensity:.1}),personShader),old=rm.onBeforeCompile;rm.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vP*.42;')};rm.customProgramCacheKey=()=>'rider';
   const list=[],r=rng(seed*31),lights=[];
   for(let i=0;i<cars;i++){
     const c=new T.Group(),q={sky:1,L:[0,0,0,0,1,0]};c.userData=q;const A=i==0,Z=i==cars-1,flip=i%2==1; // cars run in back-to-back pairs, cabs outward

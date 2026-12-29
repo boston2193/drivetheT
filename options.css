@@ -12,3 +12,10 @@
 #roll #back{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));background:rgba(255,255,255,.12);font-size:17px;padding:11px 18px;min-height:44px}#roll #back:hover{background:rgba(255,255,255,.24)}
 @media(hover:none),(pointer:coarse){.opts summary{padding:14px 2px}.opts .in{padding-left:4px}.seg button{min-height:44px}}
 @media(max-width:720px){#menu::before{background:linear-gradient(90deg,rgba(8,9,11,.86),rgba(8,9,11,.70))!important}}
+/* passenger mode: the first question in the menu, and the panel you ride with (js/passenger.js) */
+.ways{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.pick label{font-weight:600}.pick select{font:inherit;color:var(--ink);background:#1b1d20;border:1px solid var(--line);border-radius:4px;padding:10px 12px;max-width:340px}.pick select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}.pick>small{color:var(--mute)}
+body:not(.rider) .rides-only,.rider .drives-only,.rider #testOpt,.rider [data-options=help],.rider #menu details:has([data-options=help]){display:none!important}
+.paxing :is(#trip,#speed,#lever,#btns,#ahead,#warn),.paxing #pause :is([data-options=help],#keys){display:none!important}
+#pax{left:16px;bottom:16px;padding:13px 18px 15px;max-width:min(520px,calc(100vw - 32px));border-left:6px solid var(--red,var(--green));z-index:1}#paxT{font-size:23px;font-weight:700;line-height:1.15}#paxS{font-size:17px;margin-top:3px;min-height:1.4em}
+#pax .row{margin-top:10px;gap:8px}#pax .hot{background:var(--amber);border-color:var(--amber);color:#141414;font-weight:700}#pax button{touch-action:none}#paxFeet,#paxStop{display:none}
+@media(hover:none),(pointer:coarse){#pax{left:var(--l);right:var(--r);bottom:var(--b);max-width:none;padding:10px 14px 12px}#paxT{font-size:20px}#paxS{font-size:15px}#pax button{min-height:44px;flex:1 1 auto}#paxStop{display:block}#paxFeet{display:flex;gap:8px;margin-top:8px}#paxFeet button{flex:1;user-select:none;-webkit-user-select:none}.paxing :is(#ann,#cap){top:var(--t)}.paxing #msg{top:calc(var(--t) + 60px)}}

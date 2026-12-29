@@ -282,3 +282,15 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - CharlieCards: js/green/charliecard.js draws the card, js/green/payers.js puts it in the right hand. At the front door they tap the farebox, at the others the reader on the post. js/green/charlie.js is something else (the sandwich event). Riders used to vanish while paying (height was NaN): fixed.
 - The number of a rider's body stays the same from the first step to the last (`p.n`), so nobody changes clothes halfway.
 - Dev helpers: tools/pic.js (trolley pictures), tools/reddoor.js, tools/tap.js, tools/doorlight.js.
+
+## 28 December, late: passenger mode, stop stickers, dimmer lights
+
+- **Passenger mode** (`js/passenger.js`, shared): you stand on a platform, the train drives itself in, you walk on through an open door, ride, sit or walk about, get off anywhere and wait for the next one. `js/game.js` (Red) and `js/green/rider.js` (C and D) tell it where platforms and doors are and how to send a train. It is the same train you would drive, put back up the line each time.
+  - `G.pax` is set while it is on. `G.at` is where you stand when you are not aboard (null when you are): everything that follows the viewer uses `G.at ?? the train's position`, everything that belongs to the train does not.
+  - `snd.far` (0 to 1) is how much of your own train you hear from the platform.
+  - The menu question is `js/ridemenu.js` (`drivet.ride`, `redline.wait`, `greenline.wait` in the browser's storage). `?ride=Coolidge Corner` on a Green page goes straight to that platform. On the Green pause card there is a button to switch between riding and driving.
+  - Trains only run outbound. Testing: the doors are found from the train as last drawn, so draw at least once before boarding.
+- **Stop sticker** on the Type 7 and 8 front doors (`stopLeaf` in `js/beacon/shell.js`), after the user's photo of 3626: all red, windows too, STATE / ST / OP / LAW in thin serif letters. 9 and 10 have none.
+- The yellow bars across the front doors of the 7, 8 and 9 are gone (user).
+- **Lights inside** are lower: `DIM` in `js/green/saloonlit.js` for the Green Line (most), the emissive factors in `js/train.js` and `js/fleets.js` for the Red.
+- The trim strip on the 1900s stops at the doorways now.

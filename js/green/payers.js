@@ -34,7 +34,7 @@ export function payers({scene,rig,run,snd,talk,lamps,world,G,cab}){
     return k==10?to(g*.97,b+.11,-g*Math.PI/2):q.w=='f'?to(.49,1.17,.64):to(g*(k==7?.60:.79),b+(k==7?.03:.08),Math.PI+(g>0?.9:-.6))};
   // the walk: along the platform, in, a tap on the reader by the door, then along the aisle and out of your life
   const way=(q,i,y0)=>{const k=G.kind,g=q.g,d=(q.a+q.b)/2,H=floorAt(k,d),z=q.far?-1:1,tap=spot(q),W=q.w=='f'?z:R()<.5?1:-1,L=carLen(k),e=lim(d+W*(2.4+R()*2),3.3,L-3.3);return[[g*2.35,d+(i%2?-1:1)*(2.2+i*.8),y0],[g*2.2,d+(i%2?-.25:.25),y0],[g*1.62,d,y0],[g*1.12,d,lerp(y0,H,.5)],[tap[0],tap[1],H,tap[2]],[g*.16,q.w=='f'?q.far?q.a-.35:q.b+.35:d+W*.7],[0,lerp(d,e,.7)],[0,e]]};
-  return{P,get busy(){return P.some(p=>p.at<5&&p.at>=1)},waits(w){return P.some(p=>p.at<5&&p.at>=1&&(w=='b'||p.q.w==w))},
+  return{P,gates,get busy(){return P.some(p=>p.at<5&&p.at>=1)},waits(w){return P.some(p=>p.at<5&&p.at>=1&&(w=='b'||p.q.w==w))},
     // one stop's worth: sometimes nobody, usually one or two, now and then a queue
     open(which){const all=gates().filter(q=>!shutG(q)&&(!which||q.w==which));if(!all.length||R()>.82)return 0;const gated=world.under(G.s)<.5,y0=gated?.30:.18;/* under() is 1 outdoors. Under ground they paid at the faregates (user): they just walk on */if(!which){P.length=0;said=0;worn.fill(-1);m.dress()}const n=Math.min(N-P.length,which?2:1+Math.floor(R()*5));
       for(let i=0;i<n;i++){const k=R(),q=all[i%all.length];let s=0;while(P.some(z=>z.n==s))s++;/* the same body from the first step to the last */P.push({n:s,w:way(q,i,y0),q,done:gated,free:gated,at:0,f:0,ph:R()*6,h:.94+R()*.12,yaw:0,wait:0,pays:k<.72,slow:k>.67&&k<.72||k>.96,t:Math.floor(i/all.length)*.8+R()*.6})}return n},
