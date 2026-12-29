@@ -271,5 +271,14 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Type 7 motors** (user: "a little motor sounds not too pronounced"): `WHINE[7]`, only gears, audible under power, close to nothing while coasting. A stand-in until there is a recording.
 - **Green doors open without any ding or beep** (user: "only pa that is that"). beep18.wav is no longer played.
 - **Crossings on the C without a traffic light** (user's rule: no light for the road, none for the train; checked on OpenStreetMap): Westbourne Terrace, Winthrop Road, Strathmore Road, Ayr Road. Fourth value on a gap in js/beacon/core.js; STOP signs in js/beacon/stray.js. Washington Street keeps its light.
+- **Light over the Green doors** (user): tiny, reddish orange, under the box above each door, flashes with each of the three closing beeps. `blink`/`beeping` in js/green/doors.js, times measured in sounds/greendoor.wav; js/green/run.js sets it per closing door.
 - **Trolley signals on Beacon Street are all white** (user): bar lying down = stop, triangle = caution, bar standing up = go. Never red, yellow or green.
 - **The car on the tracks** (user): `Stray` in js/beacon/stray.js, at Westbourne Terrace and Winthrop Road only, about a third of the times you come by (`?stray` = always). It leaves after one to three gongs or horns, or by itself after 75 s. Drive for me honks by itself. Other trolleys and the street traffic wait for it, and afterwards it joins the traffic. In Realism mode it still happens, with plain messages instead of jokes.
+
+## 28 December, evening: Type 7 nose, Red Line door lights, dead doors, CharlieCards
+- Type 7 outside: js/beacon/nose7.js, after the side photo of car 3614. Nose is half an ellipse from above, two flat windshields under a sign box that swells out, roof rolls into it, lamps in a hollow in the green, ribbed black bumper. `front7(x,y)` says where the front is; js/noel.js, the sign and the numbers use it through `frontAt`.
+- Red Line door lights are INSIDE only: a white plate with a red light at the top of the bench-side door post (js/interior.js `lampAt`). `me.flash(right,left)` lights them; js/game.js flashes them while the doors chime and shut. Nothing on the outside of the train.
+- Older Red trains: 4 rides in 10 have one door out of service (`breakDoor` in js/game.js, `fault` in js/train.js). It stays shut, its light stays on, nobody uses it. `?dead` makes sure of one. Never on the 1900s.
+- CharlieCards: js/green/charliecard.js draws the card, js/green/payers.js puts it in the right hand. At the front door they tap the farebox, at the others the reader on the post. js/green/charlie.js is something else (the sandwich event). Riders used to vanish while paying (height was NaN): fixed.
+- The number of a rider's body stays the same from the first step to the last (`p.n`), so nobody changes clothes halfway.
+- Dev helpers: tools/pic.js (trolley pictures), tools/reddoor.js, tools/tap.js, tools/doorlight.js.
