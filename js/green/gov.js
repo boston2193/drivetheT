@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from 'three';import{IN}from'../flip.js';
 import{M,loft}from '../geo.js';
 import{bakedMat}from '../light.js';
 import{cv,ctex}from '../train.js';
@@ -79,7 +79,7 @@ export function*buildGov(c,{b,sg,em,bulk,track,g,sec,name,plan:Q}){
   for(let s=Q.e0+9,i=0;s<Q.e1-6;s+=i%3==1?4.4:11,i++){const p=Q.loop.point(s,-2.26,1.02),w=Q.loop.yaw(s);b('dark').box(.06,2.25,1.25,M(p[0],p[1],p[2],w),[.18,.18,.19]);for(const e of[-.68,.68]){const q=Q.loop.point(s+e,-2.24,1.05);b('silver').box(.09,2.3,.09,M(q[0],q[1],q[2],w))}}yield;
   // ---- ends of the hall
   bulk(z,[[2.3,-.5],[2.3,H],[-6.5,H],[-6.5,-.5]],sec.old(z),'wall');
-  {const p=Q.loop.point(Q.L1+3,-2.3),q=Q.inb.point(Q.I1+3,2.3),m=new T.Mesh(new T.PlaneGeometry(Math.hypot(p[0]-q[0],p[2]-q[2]),6),new T.MeshBasicMaterial({color:0,side:T.DoubleSide}));m.position.set((p[0]+q[0])/2,Y+2.2,(p[2]+q[2])/2);m.rotation.y=Math.atan2(-(q[2]-p[2]),q[0]-p[0]);g.add(m)}
+  {const p=Q.loop.point(Q.L1+3,-2.3),q=Q.inb.point(Q.I1+(Q.north&&IN?.1:3),Q.north&&IN?-2.29:2.3),m=new T.Mesh(new T.PlaneGeometry(Math.hypot(p[0]-q[0],p[2]-q[2]),6),new T.MeshBasicMaterial({color:0,side:T.DoubleSide}));m.position.set((p[0]+q[0])/2,Y+2.2,(p[2]+q[2])/2);m.rotation.y=Math.atan2(-(q[2]-p[2]),q[0]-p[0]);g.add(m)}
   // ---- columns, with their mirror image under the polished floor
   const cols=[];for(let x=5103;x<5184;x+=6.4)for(let v=-1992;v<-1906;v+=6.4)if(Q.free(x+3.2,v+2.5,1.15))cols.push([x+3.2,v+2.5]);
   for(const s of run(Q.e0+5,Q.e1-4,6.4)){const p=Q.loop.point(s,4.1);if(Q.free(p[0],p[2],1)&&!cols.some(q=>Math.hypot(q[0]-p[0],q[1]-p[2])<3.4))cols.push([p[0],p[2]])}

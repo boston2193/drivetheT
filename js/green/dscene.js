@@ -16,8 +16,8 @@ export async function buildD(tk,d,U){
 
   await rest();const bm=makeMaterials(),V=o=>new T.MeshStandardMaterial({vertexColors:true,...o}),mats={ballast:rich(bm.ballast,'ballast',2.2),land:rich(bm.grass,'grass',2.7),far:rich(bm.grass,'land',2.7),forest:rich(bm.ground,'forest',2),concrete:rich(bm.concrete,'slab'),asphalt:rich(bm.asphalt,'asphalt',2.3),paving:rich(bm.paving,'slab'),wall:V({roughness:.85}),pane:V({roughness:.10,metalness:.1,envMapIntensity:1.2}),steel:bm.steel,rust:bm.rust,metal:V({roughness:.5,metalness:.35}),yellow:V({roughness:.7}),dome:dome(),clear:clearGlass(),wood:bm.wood,rock:rich(bm.concrete,'slab'),hedge:hedgeMaterial(),glow:new T.MeshBasicMaterial({vertexColors:true,color:0xffffff})};
   await rest();glows(mats);
-  await rest();{const h=houseMats(U);Object.assign(mats,{brick:h.brick,siding:h.siding,stone:h.stone,roof:h.slate,flat:h.tar,glass:h.glass})}
-  await rest();const END=(tk.n-3)*tk.step,B=new Blocks(),r=rng(5),sep=s=>tk.sep(s),X=(g,s,w)=>g>0?w:-sep(s)-w;
+  await rest();let H;{const h=H=houseMats(U);Object.assign(mats,{brick:h.brick,siding:h.siding,stone:h.stone,roof:h.slate,flat:h.tar,glass:h.glass})}
+  await rest();const END=tk.len-2*tk.step,B=new Blocks(),r=rng(5),sep=s=>tk.sep(s),X=(g,s,w)=>g>0?w:-sep(s)-w;
   await rest();const G=(w,s)=>{const v=d.g[w],f=clamp((s-d.g0)/d.gs,0,v.length-1.001),i=Math.floor(f);return lerp(v[i],v[i+1],f-i)};
   await rest();const inside=(p,x,z)=>{let c=false;for(let a=0,b=p.length-2;a<p.length;b=a,a+=2)if((p[a+1]>z)!=(p[b+1]>z)&&x<(p[b]-p[a])*(z-p[a+1])/(p[b+1]-p[a+1])+p[a])c=!c;return c};
   // a survey point that falls in the water gives its level; otherwise the lowest land beside the line
@@ -93,5 +93,5 @@ export async function buildD(tk,d,U){
   await rest();const NT=1300,ties=new T.InstancedMesh(new T.BoxGeometry(2.55,.17,.24),mats.wood,NT);ties.frustumCulled=false;ties.receiveShadow=true;ties.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(72).fill(1),3));const have=new Int32Array(NT).fill(-1);
   await rest();const lay=s=>{const h=NT/2,i0=Math.floor(s/.61-h*.30);let ch=false;for(let k=0;k<h;k++){const i=i0+k,j=((i%h)+h)%h;if(have[j]==i)continue;have[j]=i;ch=true;const q=i*.61,ok=q>PORTAL-2&&q<END;for(const t of[0,1]){if(!ok){ties.setMatrixAt(j*2+t,M(0,-900,0));continue}const l=t?-sep(q):0,p=tk.point(q,l,-.215);ties.setMatrixAt(j*2+t,M(p[0],p[1],p[2],tk.yaw(q),Math.atan(tk.frame(q).grade)))}}if(ch)ties.instanceMatrix.needsUpdate=true};
   await rest();group.add(ties);const herd=new Herd(kinds,items,{shadow:70});group.add(herd.group);let win=-1e9;const near=(s,cam)=>{if(Math.abs(s-win)<60)return;win=s;const f=v=>{let a=0,b=items.length;while(a<b){const c=a+b>>1;items[c].at<v?a=c+1:b=c}return a};herd.items=items.slice(f(s-1040),f(s+1040))};
-  return{group,herd,flow:extra.flow,HP,PL,mats,leaf,END,land,sidings,park,tris:B.tris,n:{houses:nb,trees:items.length},lakes,X,update(s,cam){for(const m of built.children)m.visible=inReach(m,cam.position);for(const q of signs)q.visible=Math.abs(q.userData.s-s)<520;lay(s);near(s);wild.update(s);herd.update(cam);extra.herd.update(cam)}}
+  return{group,herd,flow:extra.flow,HP,PL,mats,base:bm,H,leaf,END,land,sidings,park,tris:B.tris,n:{houses:nb,trees:items.length},lakes,X,update(s,cam){for(const m of built.children)m.visible=inReach(m,cam.position);for(const q of signs)q.visible=Math.abs(q.userData.s-s)<520;lay(s);near(s);wild.update(s);herd.update(cam);extra.herd.update(cam)}}
 }

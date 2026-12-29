@@ -3,8 +3,8 @@ import{IN}from'../flip.js';
 // counted along the inbound rails themselves, because those swing far away from ours at Park Street, Kenmore and Government Center.
 export const DR=IN?-1:1;
 // frame(s): where the inbound track is beside outbound metre s; rail(s): its height; the ride runs from s=b down to s=a
-export function turn({frame,rail,a,b}){
-  const P=[];let l=0,o=null;for(let s=b;s>=a;s-=2){const f=frame(s);if(o)l+=Math.hypot(f.x-o[1],f.z-o[2]);P.push(o=[l,f.x,f.z,s])}
+export function turn({frame,rail,a,b,fine=-1e9/* below this, look twice as closely */}){
+  const P=[];let l=0,o=null;for(let s=b;s>=a;s-=s<fine?.5:2){const f=frame(s);if(o)l+=Math.hypot(f.x-o[1],f.z-o[2]);P.push(o=[l,f.x,f.z,s])}
   const H=2,n=Math.floor(l/H)+1,X=new Float64Array(n),Z=new Float64Array(n),S=new Float64Array(n);for(let i=0,k=0;i<n;i++){const d=i*H;while(k<P.length-2&&P[k+1][0]<d)k++;const p=P[k],q=P[k+1],t=(d-p[0])/(q[0]-p[0]||1);X[i]=p[1]+(q[1]-p[1])*t;Z[i]=p[2]+(q[2]-p[2])*t;S[i]=p[3]+(q[3]-p[3])*t}
   const clampI=u=>{const f=Math.min(n-2.001,Math.max(1,u/H)),i=Math.floor(f);return[i,f-i]},cr=(A,i,t)=>{const p=A[i-1],q=A[i],r=A[i+1],w=A[Math.min(n-1,i+2)];return .5*(2*q+(r-p)*t+(2*p-5*q+4*r-w)*t*t+(3*q-p-3*r+w)*t*t*t)};
   const at=u=>{const e=Math.min(n-2.001,Math.max(1,u/H))*H,x=u-e,[i,t]=clampI(u);if(!x)return[cr(X,i,t),cr(Z,i,t)];/* past either end it runs straight on */const j=x<0?1:n-2,k=x<0?2:n-3,d=Math.hypot(X[j]-X[k],Z[j]-Z[k])||1,q=Math.abs(x)/d;return[X[j]+(X[j]-X[k])*q,Z[j]+(Z[j]-Z[k])*q]};
