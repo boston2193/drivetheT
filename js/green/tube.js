@@ -1,4 +1,4 @@
-import{lean,PHONE}from'../phone.js';import{wayOuts}from'../exitsign.js';import{noPass,endGate}from'../gate.js';
+import{lean,PHONE}from'../phone.js';import{SPUD}from'../fade.js';import{wayOuts}from'../exitsign.js';import{noPass,endGate}from'../gate.js';
 import{IN}from'../flip.js';import * as T from 'three';
 import{Builder,M,rng,loft,flip}from '../geo.js';
 import{Lamps,bakedMat}from '../light.js';
@@ -149,5 +149,5 @@ export function buildTube(track,mats,scene,o){
   return{group:G,live,PIECES,lamps,mats:m,G0,gov:gp,led,
     update(s,ms=2.5){for(const c of live)if(far(c,s))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&ahead(c,s,PHONE?650:1000,200)){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done)done()}return false},
     flush(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&ahead(c,s,fwd,back)){begin(c);while(!it.next().done);done()}},
-    show(s,on){G.visible=on;if(on)for(const c of live)if(c.g)c.g.visible=c.ok&&near(c,s)<(PHONE?380:800)}}
+    show(s,on){G.visible=on;if(on)for(const c of live)if(c.g)c.g.visible=c.ok&&near(c,s)<(PHONE||SPUD.on?380:800)}}
 }
