@@ -21,7 +21,7 @@ const E=new T.Euler(),Q=new T.Matrix4(),WAIT=['The driver waved. They think you 
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 export class Stray{
   // cars: the Traffic of the street; force: always, for testing
-  constructor(R,St,cars,force){this.R=R;this.St=St;this.cars=cars;this.force=force;this.last=null;this.seen=0;
+  constructor(R,St,cars,force){this.R=R;this.St=St;this.cars=cars;this.force=force;this.last=null;this.seen=0;this.dr=1;/* -1: driving toward downtown */
     this.at=R.gaps.map((q,i)=>({q,i})).filter(o=>PLACES.includes(o.q[2])).map((o,n)=>{const m=mouthOf(R,o.q)[0];if(!m)return null;const g=m[1],c=o.q[0],sg=m[0]+g*1.9,O=St.O(g,sg),far=-g,lane=St.I(far,c)+1.95,mid=g>0?-.2:-1.0,P=[[sg,g*(O+24)],[sg,g*(O+3.6)],[c+g*.9,g*(St.I(g,c)+1)],[c+g*.7,mid]];
       // out of the side street, over the near road and onto the tracks, then left into the far road
       const a=P[3],b=[c+g*.2,far*lane],e=[c+far*12,far*lane];for(let k=1;k<=12;k++){const t=k/12,u=1-t;P.push([u*u*a[0]+2*u*t*b[0]+t*t*e[0],u*u*a[1]+2*u*t*b[1]+t*t*e[1]])}
@@ -39,11 +39,11 @@ export class Stray{
   // must the traffic on side g of crossing i let it through?
   road(i,g){return this.at.some(o=>o.i==i&&(o.near&&g==o.g||o.away&&g==o.far))}
   // where a trolley coming up to it has to stop, and where the car itself is
-  ahead(s){for(const o of this.at)if(o.track&&o.q[0]-1>s&&o.q[0]-s<200)return{stop:o.q[0]-(o.q[1]/2+2.4),hit:o.q[0]-1.6};return null}
+  ahead(s){const k=this.dr;for(const o of this.at)if(o.track&&(o.q[0]-s)*k>1&&(o.q[0]-s)*k<200)return{stop:o.q[0]-k*(o.q[1]/2+2.4),hit:o.q[0]-k*1.6};return null}
   // s: our front end, null when nobody is driving; honks: a counter that goes up with every gong and horn
   step(dt,{s,v,auto,honks,others,say,ring}){const honk=honks!==this.seen;this.seen=honks;this.gapT=(this.gapT||0)-dt;if(s!=null&&this.last!=null&&Math.abs(s-this.last)>40)this.reset();const was=this.last;this.last=s;
-    for(const o of this.at){const c=o.q[0],d=s==null?1e9:c-s;
-      if(o.state=='idle'){if(s!=null&&was!=null&&d<=270&&d>200&&c-was>270){if(this.force||Math.random()<.35){o.state='come';o.car.off=false;o.car.v=5;o.q0=0;o.t=0;/* taken back from the traffic it joined last time */const m=this.cars.moving.indexOf(o.car);if(m>=0)this.cars.moving.splice(m,1);this.put(o)}else o.state='done'}}
+    for(const o of this.at){const c=o.q[0],d=s==null?1e9:(c-s)*this.dr;
+      if(o.state=='idle'){if(s!=null&&was!=null&&d<=270&&d>200&&(c-was)*this.dr>270){if(this.force||Math.random()<.35){o.state='come';o.car.off=false;o.car.v=5;o.q0=0;o.t=0;/* taken back from the traffic it joined last time */const m=this.cars.moving.indexOf(o.car);if(m>=0)this.cars.moving.splice(m,1);this.put(o)}else o.state='done'}}
       else if(o.state=='done'){if(d>400||d<-500)o.state='idle'}
       else if(o.state=='come'){o.near=d<190;if(d<0||d>420){this.end(o);continue}
         if(this.drive(o,o.stop,dt)&&(o.t+=dt)>1&&d<150){if(d<v*v/1.6+26||others.some(t=>Math.abs(t.s-t.dir*t.L/2-c)<t.L/2+42)){this.end(o);continue}o.state='cross';o.track=true}}
