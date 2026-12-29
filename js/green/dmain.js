@@ -6,11 +6,11 @@ import{Trolley,trolleyMats}from '../beacon/trolley.js';import{TIME}from '../beac
 import{GTrack,DEPTH}from './gtrack.js';import{Deep}from './deep.js';import{rideKit}from './ride.js';import{buildD,PORTAL}from './dscene.js';import{consist}from'./payers.js';import{DECK,SCHOOL,YARDFROGS}from'./dlook.js';
 import{patch}from '../light.js';import{personShader,Crowd,Nearby}from '../people.js';
 import{curveCodes,span}from'./run.js';import{speedSign}from'../tunnel.js';import{Blocks857}from'./signals.js';
-import{TRAIL,TRAIL_SLOW}from'./trail.js';import{rush}from'../fade.js';import{Env,Post}from '../env.js';import{gfx,early,dress,light,crisp}from '../gfx.js';import{onMax,tired}from'../maxgfx.js';import{PHONE,lean,letGo,ready,breathe,guard,wide}from '../phone.js';import{JOKES,linger}from '../jokes.js';
+import{TRAIL,TRAIL_SLOW}from'./trail.js';import{rush}from'../fade.js';import{Env,Post}from '../env.js';import{gfx,early,dress,light,crisp}from '../gfx.js';import{onMax,tired}from'../maxgfx.js';import{PHONE,lean,letGo,ready,breathe,guard,wide}from '../phone.js';import{linger}from '../jokes.js';import{remarks}from'../loading.js';
 // The D branch: Government Center to Riverside. Under downtown it shares js/green/tube.js with the C branch.
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),DEV=Q.has('dev');
-const pile=[...JOKES].sort(()=>Math.random()-.5);let shown=0;
-const load=async p=>{const w=DEV?0:linger()-(performance.now()-shown);if(shown&&w>0)await new Promise(r=>setTimeout(r,w));$('loadText').textContent=pile.pop();$('loadBar').style.transform=`scaleX(${p})`;shown=performance.now();await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,150)})};
+const remark=remarks('d');let shown=0;
+const load=async p=>{const w=DEV?0:linger()-(performance.now()-shown);if(shown&&w>0)await new Promise(r=>setTimeout(r,w));remark(p);$('loadBar').style.transform=`scaleX(${p})`;shown=performance.now();await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,150)})};
 // how much of the sky a building over the tracks takes away
 const roofed=s=>[DECK,SCHOOL].reduce((m,q)=>Math.max(m,ss(q[0]+2,q[0]+12,s)*(1-ss(q[1]-2,q[1]+5,s))),0);
 const set=()=>{const c=consist();return{cars:c.length,types:c}};

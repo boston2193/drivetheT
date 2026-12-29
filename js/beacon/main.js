@@ -10,10 +10,10 @@ import{Trolley,trolleyMats}from './trolley.js';
 import{retype}from './landmarks.js';
 import{makeMaterials}from '../textures.js';
 import{soft,inReach,rush}from'../fade.js';import{Env,Post}from '../env.js';import{gfx,early,dress,light,crisp}from '../gfx.js';import{onMax,tired}from'../maxgfx.js';import{PHONE,lean,letGo,ready as prep,breathe,guard,wide}from '../phone.js';
-import{JOKES,linger}from '../jokes.js';import{Deep,JOIN}from '../green/deep.js';import{span}from '../green/run.js';import{rideKit}from '../green/ride.js';
+import{linger}from '../jokes.js';import{remarks}from'../loading.js';import{Deep,JOIN}from '../green/deep.js';import{span}from '../green/run.js';import{rideKit}from '../green/ride.js';
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),DEV=Q.has('dev');
-const pile=[...JOKES].sort(()=>Math.random()-.5);let shown=0;
-const load=async p=>{const w=DEV?0:linger()-(performance.now()-shown);if(shown&&w>0)await new Promise(r=>setTimeout(r,w));$('loadText').textContent=pile.pop();$('loadBar').style.transform=`scaleX(${p})`;shown=performance.now();await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,150)})};
+const remark=remarks('c');let shown=0;
+const load=async p=>{const w=DEV?0:linger()-(performance.now()-shown);if(shown&&w>0)await new Promise(r=>setTimeout(r,w));remark(p);$('loadBar').style.transform=`scaleX(${p})`;shown=performance.now();await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,150)})};
 import{rich}from './rich.js';import{ready}from './harvardst.js';
 // how white each kind of ground gets, and exposure for snowy skies
 const BACK=new T.Matrix4().makeTranslation(0,0,11.2),FL=new T.Color(),M4N=new T.Matrix4(),SEXP={day:.98,sunset:1.45,night:1.30},REXP={day:1.2,sunset:2.0,night:1.45},snowOver=m=>new Map(Object.entries({ballast:{k:.80},asphalt:{k:.72},lot:{k:.8},steel:{k:.45},rust:{k:.6},paint:{k:.72},glass:null,pane:null,yellow:{k:.8}}).filter(([k])=>m[k]).map(([k,v])=>[m[k],v]));

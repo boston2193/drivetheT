@@ -306,3 +306,15 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
   - The big scenes are staged southbound and outbound only. Picking one while going the other way opens the page in that direction.
 - **Menu** (user: the important things on top, the rest in the drop-downs): line, drive or ride, direction, station, train, time of day, then the button. Weather, help, holiday train, graphics, scenes, test and controls are the drop-downs. The station lists follow the direction (`FROM`, `LISTS` in `js/ridemenu.js`).
 - Type 9 ads sit inside their housing, and the Red Line ads next to the cab no longer reach into it.
+
+## 28 Dec, evening: loading pictures, gallery, busker, fare gates, 1200 front
+- Loading screen: js/loading.js (one remark plus drawing, about 3 s each, bar under the words, never makes loading longer). Remarks in js/jokes.js; arrays belong together and play in order. Pictures loadart/*.webp are drawn by tools/sketches.js and tools/sketches2.js, matched by the start of the remark in js/sketches.js. The user loves the style: keep it simple, one gag, readable at a glance. A new remark needs a new drawing.
+- js/gallery.js: loading gallery, button in the top right of the main menu (user).
+- js/busker.js: a guitarist with the user's own Harvard recording (sounds/busker.m4a, only the parts without voices). About one underground station in six, never two in a row; ?busk forces it. Standing places were measured with tools/busktest.js `spots()`.
+- js/gates.js: fare gate sounds in underground stations, from the user's recording.
+- js/leanout.js: Red Line cab windows slide open to lean out; no power until the operator sits again. Charlie on the Green Line: the operator leans out of the left window.
+- Waiting riders face the track (they used to face the wall).
+- Type 9: upright curved windshield; roof lines are painted, not metal; crisper edges on all trolleys.
+- 'End of the line' on the Green Line is said once (it was picked again every frame and flickered).
+- Orange Line in the opening: 1200 front after the user's photo (js/fleets.js, k==1200; tools/look1200.js).
+- README.md with docs/*.jpg (own screenshots).
