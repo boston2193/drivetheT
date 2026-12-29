@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{nap}from'./rest.js';import * as T from 'three';
 // Phones and tablets. The game runs whole on them; it just has to fit. Safari on an iPhone closes a page that holds about a gigabyte,
 // and freezes while a surface is being prepared, so on a phone: shapes are stored in fewer bytes, pictures at half size, the main copy of
 // both is let go once the graphics chip has its own, and the surfaces are prepared in the background with the loading screen still moving.
@@ -28,7 +28,7 @@ export const letGo=()=>{for(const c of small.keys())c.width=c.height=0;small.cle
 // prepare every surface without freezing the page. `look` sets the scene up the way it will be drawn, one call for each different set of lights
 export async function ready(R,scene,cam,target,looks,tell=()=>{}){R.debug.checkShaderErrors=new URLSearchParams(location.search).has('dev');if(!PHONE)return;
   for(const look of looks){look();R.setRenderTarget(target);const p=R.compileAsync(scene,cam);R.setRenderTarget(null);await Promise.race([p,new Promise(r=>setTimeout(r,45e3))]);tell()}}
-export const breathe=()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,120)});
+export const breathe=()=>PHONE?new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,120)}):nap();
 // sound: decoded at a lower rate, which is a third to a half of the memory
 export function dec(c,b,rate=32000){if(PHONE)try{return new OfflineAudioContext(1,1,rate).decodeAudioData(b)}catch{}return c.decodeAudioData(b)}
 // play even when the ringer switch is off, like a video does

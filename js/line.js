@@ -1,4 +1,4 @@
-import{lean,PHONE}from'./phone.js';import{SPUD}from'./fade.js';import{redWays,backWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{stopAt}from'./drive.js';import{IN,SUM,Flip,turnStops}from'./flip.js';
+import{calmly}from'./rest.js';import{lean,PHONE}from'./phone.js';import{SPUD}from'./fade.js';import{redWays,backWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{stopAt}from'./drive.js';import{IN,SUM,Flip,turnStops}from'./flip.js';
 import * as T from 'three';
 import{Builder,M,rng,loft,flip}from './geo.js';
 import{bakedMat}from './light.js';
@@ -150,6 +150,7 @@ export function buildLine(track,ug,scene){
   return{group:G,live,PIECES,
     update(s,ms=2.5){for(const c of live)if(c.a>hi(s,650,1950)||c.b<lo(s,650,1950))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&c.a<hi(s,250,PHONE?850:1300)&&c.b>lo(s,250,PHONE?850:1300)){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done){for(const o of job.g.children)o.visible=false;job.hid=job.g.children.slice();done()}}return false},
     // everything close to s, right now
+    async settle(s,back=160,fwd=330){for(const c of live)if(c.a>hi(s,650,1950)||c.b<lo(s,650,1950))drop(c);if(it){await calmly(it);done()}for(const c of PIECES)if(!c.g&&c.a<hi(s,back,fwd)&&c.b>lo(s,back,fwd)){begin(c);await calmly(it);done()}},
     flush(s,back=160,fwd=330){for(const c of live)if(c.a>hi(s,650,1950)||c.b<lo(s,650,1950))drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&c.a<hi(s,back,fwd)&&c.b>lo(s,back,fwd)){begin(c);while(!it.next().done);done()}},
     // a finished piece is handed to the graphics card one part per frame, so the picture never stops for it
     show(s,on){G.visible=on;if(!on)return;const R=PHONE||SPUD.on?460:980;let q=null,e=R+20;for(const c of live)if(c.g){const d=near(c,s);c.g.visible=c.ok&&d<R;if(c.ok&&c.hid?.length&&d<e){e=d;q=c}}if(q)q.hid.pop().visible=true}}
