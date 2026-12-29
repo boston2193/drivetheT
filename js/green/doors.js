@@ -8,7 +8,8 @@ const LOOK={7:{inn:[.60,.54,.42],out:y=>y<1.5?[.008,.20,.062]:[.78,.79,.77],cut:
 // A tiny reddish orange light pokes out from under the box above every door and flashes with each closing beep (user). js/green/run.js says which doors are beeping: c the center ones, f the one beside a cab
 export const blink={c:false,f:false,c2:false,f2:false};/* c2, f2: the other side, at a stop with a platform on both */
 // when the three beeps sound in sounds/greendoor.wav, seconds from the start
-const BEEPS=[[.06,.46],[.76,1.14],[1.46,1.74]];export const beeping=t=>BEEPS.some(([a,b])=>t>=a&&t<b);
+const BEEPS=[[.06,.46],[.76,1.14],[1.46,1.74]];// the 9s and 10s alternate a high and a low one (sounds/shut9.m4a)
+const BEEPS9=[[.1,.5],[1.3,1.7],[2.6,3.05],[3.85,4.25],[4.85,5.35]];export const beeping=(t,type)=>(type>=9?BEEPS9:BEEPS).some(([a,b])=>t>=a&&t<b);
 const glow=(...c)=>{const m=new T.MeshBasicMaterial();m.color.setRGB(...c);return m},UNLIT=glow(.11,.022,.008),LIT=glow(2.0,.11,.008),BULB=new T.SphereGeometry(.022,14,7,0,Math.PI*2,Math.PI/2,Math.PI/2);
 const under=type=>type==7?2.405:type==10?2.28:2.345;// the underside of that box
 const top=type=>type==7?2.41:type==10?2.42:2.35;// they fold under the boxes over the doorways
