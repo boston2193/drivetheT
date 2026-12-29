@@ -28,7 +28,8 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
     .replace('#include <color_fragment>',`
 { float st=floor(vB.x+.5);bool GL=st>2.5&&st<3.5||st>4.5&&st<5.5;float sd=vB.y,H=vB.z;gRough=.9;gMetal=0.;gEmit=vec3(0);gWin=0.;gTilt=vec2(0);gBr=0.;
   vec3 wall;vec2 cell;vec4 win;float r2=fract(sd*17.3),r3=fract(sd*53.7);
-  if(st>8.5){wall=mix(vec3(.16,.155,.15),vec3(.34,.33,.31),r2)*(.85+.3*h1(floor(vW*.35)));gRough=.95;diffuseColor.rgb=wall;}
+  if(st>8.5){vec2 g9=abs(fract(vW*vec2(.16,.105)+sd)-.5);wall=mix(vec3(.16,.155,.15),vec3(.34,.33,.31),r2)*(.93+.10*sin(vW.x*.21+sd*30.)*sin(vW.y*.17+sd*11.));wall*=1.-.16*(1.-smoothstep(.004,.004+fwidth(vW.x)*.2,min(g9.x,g9.y)));gRough=.95;diffuseColor.rgb=wall;
+   if(vB.w>.5){float f=clamp(vW.y/max(H,1.),0.,1.);vec3 cc=r2<.40?vec3(1.,.93,.80):r2<.58?vec3(.35,.55,1.):r2<.74?vec3(1.,.55,.18):r2<.86?vec3(.55,.30,1.):vec3(1.,.16,.10);gEmit=cc*(.05+.30*(1.-f))*step(.34,r3);}}
   else{
    if(st<.5){wall=r2<.35?vec3(.27,.125,.09):r2<.6?vec3(.33,.18,.13):r2<.8?vec3(.22,.115,.09):vec3(.42,.35,.28);cell=vec2(2.3+.5*r3,3.3);win=vec4(.28,.72,.24,.76);}
    else if(st<1.5){wall=r2<.4?vec3(.38,.17,.11):r2<.65?vec3(.52,.42,.32):r2<.85?vec3(.46,.44,.41):vec3(.30,.13,.09);cell=vec2(3.1+r3,3.5);win=r3<.28?vec4(.03,.97,.32,.76):vec4(.2,.8,.25,.78);}
@@ -48,12 +49,28 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
    float spand=GL?pulse(q.y,.80,1.,w.y):0.;
    vec3 tint=r2<.45?vec3(.30,.44,.50):r2<.75?vec3(.26,.36,.44):vec3(.40,.46,.46);if(st>4.5&&st<5.5)tint=vec3(.66,.80,.78);
    vec3 glass=GL?mix(tint,tint*.7,spand):vec3(.035,.042,.05);
+   // close up a window has a frame, a rail across the middle, a blind somebody left half down, and a shadow under its lintel
+   float nr=1.-far,fx=(fract(q.x)-win.x)/(win.y-win.x),fy=(fract(q.y)-win.z)/(win.w-win.z),wx=w.x/(win.y-win.x),wy=w.y/(win.w-win.z),rl=0.;
+   if(!GL){float e=.055*min(1.,1.3/((win.y-win.x)*cell.x)),fr=1.-smoothstep(e,e+wx,fx)*smoothstep(e,e+wx,1.-fx)*smoothstep(.04,.04+wy,fy)*smoothstep(.04,.04+wy,1.-fy);float pn=max(1.,floor((win.y-win.x)*cell.x/1.25)),px=abs(fract(fx*pn+.5)-.5)/pn;fr=max(fr,(1.-smoothstep(.012,.012+wx,px))*step(1.5,pn));fr=max(fr,(1.-smoothstep(.022,.022+wy,abs(fy-.5)))*step(st,1.5));
+    float bh=h1(id*2.31+sd*7.),bl=step(.42,bh)*smoothstep(0.,wy+.01,fy-(1.-fract(bh*13.7)*.85));rl=bl*nr;glass=mix(glass,mix(vec3(.30,.285,.25),vec3(.22,.235,.25),fract(bh*31.))*(.9+.1*sin(fy*120.)),bl*nr*.85);
+    glass*=1.-.55*nr*smoothstep(.80,.98,fy);glass=mix(glass,(fract(sd*29.3)<.55?vec3(.42,.41,.37):vec3(.055,.06,.062)),fr*nr);
+    if(st<2.5){float sl=pulse(q.y,win.z-.045,win.z,w.y)*pulse(q.x,win.x-.03,win.y+.03,w.x);wall=mix(wall,vec3(.42,.40,.35),sl*nr*.7);wall*=1.-.22*nr*gx*smoothstep(.12,0.,abs(fract(q.y)-win.z+.10))*h1(id+3.3);}}
    diffuseColor.rgb=mix(wall,glass,k);gWin=k;
-   gRough=mix(.9,GL?.13:.24,k);gMetal=k*(GL?.82:.35);
+   gRough=mix(.9,GL?.13:.24+.4*rl,k);gMetal=k*(GL?.82:.35*(1.-rl));
    gTilt=(vec2(h1(id+sd),h1(id.yx+sd*3.))-.5)*(GL?.035:.05)*k*(1.-far);
-   // far away several windows share a dot: they still go on and off one group at a time, never one even grey sheet
-   float fw=max(w.x,w.y)*1.15,lv=max(0.,log2(max(fw,1e-4))),l0=exp2(floor(lv)),l1=l0*2.,on=mix(step(1.-uLit,h1(floor(q/l0)+sd*91.+floor(lv)*3.)),step(1.-uLit,h1(floor(q/l1)+sd*91.+floor(lv)*3.+3.)),lv<=0.?0.:fract(lv));
-   vec2 idl=floor(q/l0);gEmit=k*on*mix(vec3(1.,.60,.26),r3>.72?vec3(.80,.92,1.):vec3(1.,.80,.50),h1(idl*1.7+sd))*(.16+.62*h1(idl*3.1+sd)*h1(idl*5.3+sd))*(1.+.35*min(lv,3.));
+   // night. Offices: a few whole floors still lit, some wings with the cleaners in, single desks; homes: here and there. Far away several windows share a dot and go on and off as a group, floor by floor, never as one even grey sheet
+   float office=step(1.5,st),fw=max(w.x,w.y)*.62,lv=max(0.,log2(max(fw,1e-4))),lf=lv<=0.?0.:fract(lv);vec3 em=vec3(0);
+   for(int i=0;i<2;i++){float l=exp2(floor(lv)+float(i));vec2 c=floor(q/l);float wt=i==0?1.-lf:lf,fl=h1(vec2(c.y*7.13,sd*131.)),zn=h1(vec2(floor(c.x/(3.+floor(r2*5.))),c.y)+sd*57.),pb=office>.5?(fl>.85?.90:zn>.74?.62:.13):.34+.16*zn;
+    float on=step(1.-pb*clamp(uLit*2.3,0.,1.),h1(c+sd*91.+3.*l)),br=.30+.70*h1(c*3.1+sd);vec3 tone=office>.5?mix(mix(vec3(1.,.84,.62),vec3(.90,.95,1.),smoothstep(.3,.8,r3)),vec3(1.,.72,.42),step(.86,h1(c*1.7+sd))):mix(vec3(1.,.62,.28),vec3(1.,.83,.58),h1(c*1.7+sd));if(office<.5&&h1(c*4.7+sd)>.95)tone=vec3(.42,.60,1.);
+    em+=wt*mix(on*br,pb*.62*step(.02,uLit),clamp(lv*.24,0.,.72))*tone;}
+   // the ceiling lights are at the top of the room, a blind keeps most of it in, and something always stands on the windowsill
+   float room=mix(1.,(.50+.75*smoothstep(0.,1.,fy))*(1.-.62*rl)*mix(1.,.55,step(fy,.16+.12*h1(vec2(floor(q.x*7.),id.y)))*step(st,2.5)),nr);
+   gEmit=k*em*room*(office>.5?.29:.30);
+   // the lobby stays on all night, and tall towers wear a coloured crown
+   if(H>34.&&office>.5){float lb=1.-smoothstep(5.,5.6,vW.y);gEmit=mix(gEmit,mix(vec3(1.,.80,.54),vec3(.93,.96,1.),r2)*(.35+.35*gx),lb*max(k,.25));}
+   if(H>72.&&r3>.34){vec3 cc=r2<.40?vec3(1.,.93,.80):r2<.58?vec3(.35,.55,1.):r2<.74?vec3(1.,.55,.18):r2<.86?vec3(.55,.30,1.):vec3(1.,.16,.10);float cr=smoothstep(H-9.,H-.5,vW.y);gEmit+=cc*cr*(.10+.30*gx);}
+   // street lamps reach the bottom of every wall
+   gEmit+=(1.-k)*wall*vec3(1.,.66,.36)*exp(-max(vW.y,0.)/4.5)*.16;
   }}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRough;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMetal;')
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(gBr>.01){vec3 bn=texture2D(uBn,vW*.42+vB.y*7.).xyz*2.-1.;vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),tx=normalize(cross(up,normal)+1e-4);normal=normalize(normal+(tx*bn.x+up*bn.y)*gBr);}\nif(gWin>.01){vec3 tx=normalize(cross(vec3(0.,1.,0.),normal)+1e-4);normal=normalize(normal+tx*gTilt.x+vec3(0.,1.,0.)*gTilt.y);}')
@@ -63,25 +80,28 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
   return m;
 }
 export function buildBuildings(list,U){
-  const P=[],N=[],W=[],B=[],I=[],r=rng(3);
-  const wall=(a,b,y0,y1,st,sd,H,u0,base)=>{const dx=b.x-a.x,dz=b.y-a.y,l=Math.hypot(dx,dz);if(l<.05)return l;const k=P.length/3,nx=dz/l,nz=-dx/l;
-    P.push(a.x,y0,a.y, b.x,y0,b.y, b.x,y1,b.y, a.x,y1,a.y);for(let i=0;i<4;i++){N.push(nx,0,nz);B.push(st,sd,H,0)}
+  const P=[],N=[],W=[],B=[],I=[],r=rng(3),red=[];
+  const wall=(a,b,y0,y1,st,sd,H,u0,base,cr=0)=>{const dx=b.x-a.x,dz=b.y-a.y,l=Math.hypot(dx,dz);if(l<.05)return l;const k=P.length/3,nx=dz/l,nz=-dx/l;
+    P.push(a.x,y0,a.y, b.x,y0,b.y, b.x,y1,b.y, a.x,y1,a.y);for(let i=0;i<4;i++){N.push(nx,0,nz);B.push(st,sd,H,cr)}
     W.push(u0,y0-base,u0+l,y0-base,u0+l,y1-base,u0,y1-base);I.push(k,k+2,k+1,k,k+3,k+2);return l};
   const roof=(p,y,sd,flip)=>{const k=P.length/3;for(const q of p){P.push(q.x,y,q.y);N.push(0,flip?-1:1,0);W.push(q.x,q.y);B.push(9,sd,0,0)}
     let t;try{t=T.ShapeUtils.triangulateShape(p,[])}catch{return}for(const[a,b,c]of t)flip?I.push(k+a,k+b,k+c):I.push(k+a,k+c,k+b)};
   for(const b of list){
-    const p=pairs(b.slice(3)),sd=r();let st=b[0],cx=0,cz=0;for(const q of p){cx+=q.x/p.length;cz+=q.y/p.length}if(Math.hypot(cx-31,cz-1345)<30&&b[1]>200)st=5;else if(Math.hypot(cx+576,cz-1580)<30&&b[1]>200)st=6;
+    const p=pairs(b.slice(3)),sd=r();b.sd=sd;/* js/closeup.js puts sills and lintels on the same windows */let st=b[0],cx=0,cz=0;for(const q of p){cx+=q.x/p.length;cz+=q.y/p.length}if(Math.hypot(cx-31,cz-1345)<30&&b[1]>200)st=5;else if(Math.hypot(cx+576,cz-1580)<30&&b[1]>200)st=6;
     const base=b.y??GROUND+hill(cx,cz),top=base+b[1],bot=b[2]>0?base+b[2]:b.y!=null?b.y-.3:GROUND-1;let u=0;
     for(let i=0;i<p.length;i++)u+=wall(p[i],p[(i+1)%p.length],bot,top,st,sd,b[1],u,base);
     roof(p,top,sd);if(b[2]>0)roof(p,bot,sd,true);
-    if(b[1]>26&&b[2]<1){const s=.45+r()*.2,h=3+r()*4,q=p.map(v=>new T.Vector2(cx+(v.x-cx)*s,cz+(v.y-cz)*s));for(let i=0;i<q.length;i++)wall(q[i],q[(i+1)%q.length],top,top+h,9,sd,h,0,top);roof(q,top+h,sd)}
+    if(b[1]>26&&b[2]<1){const s=.45+r()*.2,h=3+r()*4,q=p.map(v=>new T.Vector2(cx+(v.x-cx)*s,cz+(v.y-cz)*s));for(let i=0;i<q.length;i++)wall(q[i],q[(i+1)%q.length],top,top+h,9,sd,h,0,top,b[1]>72?1:0);roof(q,top+h,sd);
+      /* a mast on some, and a red lamp for the aeroplanes on every tall one */if(b[1]>88){const mast=b[1]>105&&r()<.6?9+r()*16:0;if(mast){const c=[[-.35,-.35],[.35,-.35],[.35,.35],[-.35,.35]].map(e=>new T.Vector2(cx+e[0],cz+e[1]));for(let i=0;i<4;i++)wall(c[i],c[(i+1)%4],top+h,top+h+mast,9,sd,mast,0,top+h)}red.push(cx,top+h+mast+.8,cz);if(b[1]>165)for(const k of[0,p.length>>1])red.push(p[k].x,top+1,p[k].y)}}
     if(st>0&&st<4&&b[1]<60&&b[2]<1&&p.length<40&&Math.hypot(cx,cz)<1500){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.y);z1=Math.max(z1,q.y)}const ins=(x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].y>z)!=(p[j].y>z)&&x<(p[j].x-p[i].x)*(z-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c;return c};
       if((x1-x0)*(z1-z0)>350)for(let k=0;k<5;k++){const x=x0+(x1-x0)*(.15+.7*r()),z=z0+(z1-z0)*(.15+.7*r()),a=1+r()*1.8,e=1+r()*2.6,h=1.2+r()*1.8;if(![[-a,-e],[a,-e],[a,e],[-a,e]].every(q=>ins(x+q[0]*1.3,z+q[1]*1.3)))continue;const c=[[-a,-e],[a,-e],[a,e],[-a,e]].map(q=>new T.Vector2(x+q[0],z+q[1]));for(let i=0;i<4;i++)wall(c[i],c[(i+1)%4],top,top+h,9,sd,h,0,top);roof(c,top+h,(sd+k*.17)%1)}}
     if(st==0&&b[1]<20&&cx>-300&&r()<.7)for(let k=0;k<2;k++){const q=p[Math.floor(r()*p.length)],x=q.x+(cx-q.x)*.2,z=q.y+(cz-q.y)*.2,a=.5,c=[[-a,-1],[a,-1],[a,1],[-a,1]].map(e=>new T.Vector2(x+e[0],z+e[1]));for(let i=0;i<4;i++)wall(c[i],c[(i+1)%4],top,top+1.8,9,sd,2,0,top);roof(c,top+1.8,sd)}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));
   g.setAttribute('aW',new T.Float32BufferAttribute(W,2));g.setAttribute('aB',new T.Float32BufferAttribute(B,4));g.setIndex(I);
-  const m=new T.Mesh(g,facadeMaterial(U));m.castShadow=m.receiveShadow=true;return m;
+  const m=new T.Mesh(g,facadeMaterial(U));m.castShadow=m.receiveShadow=true;
+  if(red.length){const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(red,3));const pm=new T.PointsMaterial({color:0xffffff,size:4.2,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}),e=new T.Points(q,pm);pm.onBeforeCompile=s=>{/* a lamp a mile off is a pinprick */s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vD;').replace('#include <fog_vertex>','#include <fog_vertex>\nvD=-mvPosition.z;gl_PointSize=size*clamp(700./vD,.42,1.15);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vD;').replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=clamp(1500./vD,.28,1.);');s.fragmentShader=s.fragmentShader.replace('#include <map_particle_fragment>','diffuseColor.a*=smoothstep(.5,.12,length(gl_PointCoord-.5));')};e.frustumCulled=false;e.onBeforeRender=()=>{const n=U.lit.value>.2,t=performance.now()/1000;pm.color.setRGB(n?3.2*(.35+.65*Math.max(0,Math.sin(t*2.1))**2):0,n?.10:0,n?.06:0);pm.opacity=n?1:0};m.add(e)}
+  return m;
 }
 function flat(poly,holes,y,mat,s=.12){
   const all=[...poly,...holes.flat()],t=T.ShapeUtils.triangulateShape(poly,holes),g=new T.BufferGeometry(),P=[],N=[],V=[],C=[],I=[];

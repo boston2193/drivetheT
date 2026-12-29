@@ -9,6 +9,8 @@ import{ShaderPass}from 'three/addons/postprocessing/ShaderPass.js';
 export const TIMES={
   sunset:{az:262,el:8.5,sun:0xffc07e,power:8.5,hemi:.35,fog:0xc7ab98,dens:.00015,exp:.54,lit:.07,ray:2.0,mie:.0035,cov:.36,lamp:2.5,env:.75},
   day:{az:205,el:46,sun:0xfff1dc,power:11,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.36,lit:.03,ray:1.1,mie:.003,cov:.45,lamp:0,env:.8},
+  // the Orange Line runs due south, into the sun: more light from the sky, or everything you see is the dark side
+  orangeday:{az:226,el:47,sun:0xfff1dc,power:10,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.38,lit:.03,ray:1.1,mie:.0024,cov:.42,lamp:0,env:1.35,amb:0xb8a282,ambk:1.5},
   // Beacon Street runs west, so its midday sun stands off to the left and lights the north side of the street
   beaconday:{az:158,el:52,sun:0xfff0da,power:9,hemi:.3,fog:0xa9bfd4,dens:.00016,exp:.40,lit:.03,cap:1.9,ray:1.25,mie:.0016,cov:.40,lamp:0,env:1.9,amb:0xb8a282,ambk:2.6},
   beaconsunset:{az:285,el:10,sun:0xffb568,power:9,hemi:.35,fog:0xc9ae9a,dens:.00022,exp:.52,lit:.07,cap:2.6,ray:2.0,mie:.0022,cov:.38,lamp:2.5,env:1.9},

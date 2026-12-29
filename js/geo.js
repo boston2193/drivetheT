@@ -62,12 +62,12 @@ export const M=(x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1)=>new T.Matrix4().compose(new T.V
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 // Sweep whose cross-section can change along the way. Points right -> left over the top face inwards, left -> right outwards.
-export function loft(b,track,fn,s0,s1,ds,{uv=.25,col=[1,1,1],smooth=false,tint=null,u0=s0}={}){
-  const N=Math.max(1,Math.ceil((s1-s0)/ds)),R=[];for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N;R.push([s,track.frame(s),fn(s)])}const m=R[0][2].length;let along=0;
-  for(let k=0;k<m-1;k++){const base=b.p.length/3,A0=R[0][2][k],B0=R[0][2][k+1],L=Math.hypot(B0[0]-A0[0],B0[1]-A0[1]);if(L<1e-5)continue;
-    for(const[s,f,p]of R){const A=p[k],B=p[k+1],nr=(U,V)=>{const x=V[0]-U[0],y=V[1]-U[1],l=Math.hypot(x,y)||1;return[-y/l,x/l]};let na=nr(A,B),nb=na;if(smooth){if(k>0){const q=nr(p[k-1],A);if(q[0]*na[0]+q[1]*na[1]>.6)na=[na[0]+q[0],na[1]+q[1]]}if(k<m-2){const q=nr(B,p[k+2]);if(q[0]*nb[0]+q[1]*nb[1]>.6)nb=[nb[0]+q[0],nb[1]+q[1]]}}
+export function loft(b,track,fn,s0,s1,ds,{uv=.25,col=[1,1,1],smooth=false,tint=null,u0=s0,real=false/* the pattern keeps its size where the shape gets wider */}={}){
+  const N=Math.max(1,Math.ceil((s1-s0)/ds)),R=[];for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N;R.push([s,track.frame(s),fn(s)])}const m=R[0][2].length;let along=0;const own=real?R.map(()=>0):null;
+  for(let k=0;k<m-1;k++){const base=b.p.length/3,A0=R[0][2][k],B0=R[0][2][k+1],L0=Math.hypot(B0[0]-A0[0],B0[1]-A0[1]),al0=along;if(L0<1e-5&&!own)continue;
+    for(const[ri,[s,f,p]]of R.entries()){const A=p[k],B=p[k+1],L=own?Math.hypot(B[0]-A[0],B[1]-A[1]):L0,along=own?own[ri]:al0;if(own)own[ri]+=L;const nr=(U,V)=>{const x=V[0]-U[0],y=V[1]-U[1],l=Math.hypot(x,y)||1;return[-y/l,x/l]};let na=nr(A,B),nb=na;if(smooth){if(k>0){const q=nr(p[k-1],A);if(q[0]*na[0]+q[1]*na[1]>.6)na=[na[0]+q[0],na[1]+q[1]]}if(k<m-2){const q=nr(B,p[k+2]);if(q[0]*nb[0]+q[1]*nb[1]>.6)nb=[nb[0]+q[0],nb[1]+q[1]]}}
       for(const[P,n,u,h]of[[A,na,along,A[2]??1],[B,nb,along+L,B[2]??1]]){const l=Math.hypot(...n)||1;b.p.push(f.x+f.rx*P[0],f.y+P[1],f.z+f.rz*P[0]);b.n.push(f.rx*n[0]/l,n[1]/l,f.rz*n[0]/l);b.u.push((s-u0)*uv,u*uv);const q=h*(tint?tint(s,P[0],P[1]):1);b.c.push(col[0]*q,col[1]*q,col[2]*q)}}
-    for(let i=0;i<N;i++){const a=base+i*2;b.i.push(a,a+1,a+3,a,a+3,a+2)}along+=L}
+    for(let i=0;i<N;i++){const a=base+i*2;b.i.push(a,a+1,a+3,a,a+3,a+2)}along+=L0}
 }
 
 // One long shape cut into stretches along the ground, so the graphics chip only gets the ones in sight. They share the same points; each knows its own part of the list of triangles.
@@ -76,3 +76,8 @@ export function slices(root,step=130,min=2e4){const L=[];root.traverse(o=>{if(o.
     if(by.size<3)continue;const J=new I.constructor(I.length),ix=new T.BufferAttribute(J,1),v=new T.Vector3();let n=0;for(const q of by.values()){const b=new T.Box3();J.set(q,n);for(let i=0;i<q.length;i++)b.expandByPoint(v.fromBufferAttribute(P,q[i]));const p=new T.BufferGeometry();for(const k in g.attributes)p.setAttribute(k,g.attributes[k]);p.setIndex(ix);p.setDrawRange(n,q.length);p.boundingBox=b;p.boundingSphere=b.getBoundingSphere(new T.Sphere());n+=q.length;
       const m=new T.Mesh(p,o.material);m.name=o.name;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.visible=o.visible;m.matrix.copy(o.matrix);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.layers.mask=o.layers.mask;m.userData=o.userData;m.customDepthMaterial=o.customDepthMaterial;o.parent.add(m)}
     o.removeFromParent()}return root}
+
+// where along the line is this point? Asked millions of times while loading, so each square of the map keeps the points around it in one plain list, and the last answer is kept too.
+// grid: Map 'i,j' (30 m squares) -> [[x,z,s],...]; miss: the answer when nothing is near
+export function whereabouts(grid,miss){const near=new Map();let lx,lz,lq;return(x,z)=>{if(x===lx&&z===lz)return lq;const i=Math.floor(x/30),j=Math.floor(z/30),k=i*65536+j;let L=near.get(k);if(!L){const o=[];for(let a=i-1;a<=i+1;a++)for(let c=j-1;c<=j+1;c++)for(const e of grid.get(a+','+c)||[])o.push(e[0],e[1],e[2]);near.set(k,L=new Float64Array(o))}
+  let b=1e9,q=miss;for(let n=0;n<L.length;n+=3){const u=L[n]-x,v=L[n+1]-z,d=u*u+v*v;if(d<b){b=d;q=L[n+2]}}lx=x;lz=z;return lq=q}}
