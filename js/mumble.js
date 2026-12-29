@@ -1,10 +1,10 @@
 // The announcement, as you actually hear it: somebody talking fast into a bad microphone. No words, only the right number of syllables.
-// Each stop is "next stop" plus its own name. A capital is a stressed syllable, the letter is the shape of the mouth, and a dot is a tiny breath.
-const SAY=[0,'eO.Aa','eO.Eo','eO.Ea.eAI','eO.A.eIE','eO.AI','eO.Au.OI','eO.UEa','eO.Oe'];
+// The operators of the 1700s and 1500s have no recorded voice, so this is theirs. Next = "next stop" and the name, here = the name and "this is a Red Line train to Ashmont" (or Alewife), shut = "the doors are closing, please stand clear". A capital is a stressed syllable, the letter is the shape of the mouth, and a dot is a tiny breath.
+const NAME={Porter:'Oa.Ea',Harvard:'Aa',Central:'Eo',Kendall:'Ea.eAI',Charles:'A.eIE',Park:'AI',Downtown:'Au.OI',South:'UEa',Broadway:'Oe'},END={Ashmont:'Ao',Alewife:'Aa.I'};
+const line=(k,what,to)=>what=='shut'?'aOa.Oi.IaE':!NAME[k]?'':what=='here'?NAME[k]+'...iIa.EIa.u'+(END[to]||''):'eO.'+NAME[k];
 const MOUTH={a:[690,1180],e:[540,1720],i:[330,2150],o:[560,900],u:[370,1020]};
-export const syllables=k=>(SAY[k]||'').replace(/\./g,'').length;
-export function mumbled(rate,k,rnd=Math.random){
-  const w=SAY[k];if(!w)return null;const S=[],pace=.93+rnd()*.14,base=112+rnd()*14;let t=.03;
+export function mumbled(rate,k,what='next',to='',rnd=Math.random){
+  const w=line(k,what,to);if(!w)return null;const S=[],pace=.93+rnd()*.14,base=112+rnd()*14;let t=.03;
   for(let i=0;i<w.length;i++){const ch=w[i];if(ch=='.'){t+=.035*pace;continue}const big=ch<'a',v=MOUTH[ch.toLowerCase()],last=i==w.length-1,d=((big?.142:.104)+rnd()*.016+(last?.05:0))*pace;
     S.push({t,d,big,f1:v[0]*(.95+rnd()*.1),f2:v[1]*(.95+rnd()*.1),hiss:rnd()<.55?.10+rnd()*.12:0});t+=d}
   const n=Math.ceil((t+.12)*rate),out=new Float32Array(n),r=[[0,0],[0,0],[0,0]],span=t;let ph=0,f1=400,f2=1300,amp=0,air=0,s=0,wob=0;

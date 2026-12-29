@@ -4,12 +4,14 @@ import{M,rng}from'../geo.js';
 // the paint; the red leaf on the 7's and 8's front door that quotes the law to drivers; the bolts and ribs on the 9.
 const BLK=[.014,.014,.015],CH=[.50,.51,.51],U1=[0,0,1,0,1,1,0,1];
 // where the red leaf sits on the picture sheet (1024 x 512)
+// how wide the metal is on either side of the glass in one door leaf, from photos: the glass is well under half the leaf, with nearly round ends (user: "each leaf and window is really wide"). n leaves in the doorway, each w wide
+export const leafRim=(type,n,w)=>type==10?.15:n>2?w*.285:n==1?w*.29:w*.245,leafEnd=(type,n,w)=>type==10?.12:(w/2-leafRim(type,n,w))*.94;
 export const STOP=[330/1024,0,402/1024,0,402/1024,1,330/1024,1];export const STOP8=STOP.map((v,i)=>i%2?v:v+76/1024),stopOn=type=>type==8?STOP8:STOP;
 // From the user's photo of 3626: the whole leaf is red from top to bottom, its windows too (a film you half see through), each with a thin white rim; thin serif letters stand in them, STATE above and LAW below
-export function stopLeaf(g,type=7){const x=type==8?406:330,w=72,H=type==8?[.42,2.345]:[.41,2.41],Y=y=>512-(y-H[0])/(H[1]-H[0])*512,m=x+w/2+3,win=type==8?[[1.28,2.24],[.60,1.08]]:[[1.62,2.30],[.80,1.38]];g.fillStyle='#b00c1f';g.fillRect(x,0,w,512);
-  for(const[a,e]of win){g.fillStyle='#8c1c26';g.beginPath();g.roundRect(m-19,Y(e),38,Y(a)-Y(e),15);g.fill();g.strokeStyle='#efe6df';g.lineWidth=1.8;g.stroke()}
+export function stopLeaf(g,type=7){const x=type==8?406:330,w=72,H=type==8?[.42,2.345]:[.41,2.41],Y=y=>512-(y-H[0])/(H[1]-H[0])*512,m=x+w/2+3,win=type==8?[[1.18,2.22],[.56,1.05]]:[[1.62,2.30],[.80,1.38]];g.fillStyle='#b00c1f';g.fillRect(x,0,w,512);
+  for(const[a,e]of win){g.fillStyle='#8c1c26';g.beginPath();g.roundRect(m-16,Y(e),32,Y(a)-Y(e),14);g.fill();g.strokeStyle='#efe6df';g.lineWidth=1.8;g.stroke()}
   g.fillStyle='#f6efe8';g.textAlign='center';g.textBaseline='middle';g.font='400 17px "Times New Roman",Times,serif';g.fillText('STATE',m-2,Y(win[0][1])-9,62);g.fillText('LAW',m-2,Y(win[1][0])+11,46);
-  for(const[k,[a,e]]of win.entries()){const h=Y(a)-Y(e);[...(k?'OP':'ST')].forEach((c,i)=>{g.save();g.translate(m,Y(e)+h*(i?.745:.265));g.scale(k==0?.92:1,h/2/62);g.font='400 74px "Times New Roman",Times,serif';g.fillText(c,0,3,31);g.restore()})}}
+  for(const[k,[a,e]]of win.entries()){const h=Y(a)-Y(e);[...(k?'OP':'ST')].forEach((c,i)=>{g.save();g.translate(m,Y(e)+h*(i?.745:.265));g.scale(k==0?.92:1,h/2/62);g.font='400 74px "Times New Roman",Times,serif';g.fillText(c,0,3,25);g.restore()})}}
 export function trim(type,S,{b,P,K,PR,pl,h,cab,rear,L,front,face}){const r=rng(type*97+(rear?13:0)+(cab?1:5));
   // a rail that follows the nose from one side, round the front, to the other
   const wrap=(k,y,out,rad,c,back,n=5)=>{const w=pl(PR,y),pts=[];for(const[x]of S.plan)pts.push([x*w/1.32+out*(x>.9?.8:0),y,front(x,y)-out-h]);const ds=[];for(let d=S.plan[0][1]+.22;d<back;d+=.45)ds.push(d);ds.push(back);for(const d of ds)pts.unshift([w*K(d)+out,y,d-h]);const line=[...pts,...pts.slice().reverse().filter(p=>p[0]>.001).map(p=>[-p[0],p[1],p[2]])];for(let i=0;i<line.length-1;i++)b[k].bar(line[i],line[i+1],rad,c,n)};

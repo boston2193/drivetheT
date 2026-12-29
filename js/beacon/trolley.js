@@ -1,4 +1,4 @@
-import{curtain}from'../green/curtain.js';import{PLAN}from'../green/saloon.js';import{wear}from'./wear.js';import{Bodies}from'../sway.js';import * as T from 'three';
+import{leafRim}from'./shell.js';import{curtain}from'../green/curtain.js';import{PLAN}from'../green/saloon.js';import{wear}from'./wear.js';import{Bodies}from'../sway.js';import * as T from 'three';
 import{Buf,lerp,TRACK2}from './core.js';
 import{M,rng}from '../geo.js';
 import{cv,ctex,ledTexture,tlogo}from '../train.js';import{carDoors}from'../green/doors.js';import{detail10}from'../green/ten.js';import{TEN,CHAIN,GAP}from'../green/tenspec.js';import{detail,detailMats,frontAt,CAR}from './trolley3d.js';
@@ -8,11 +8,11 @@ const GRN=[.008,.20,.062],TEAL=[.0,.135,.10],SIL=[.33,.34,.345],WHT=[.78,.79,.77
 const side=[[1.22,.34],[1.30,.62],[1.32,.80],[1.32,1.25],[1.32,1.5],[1.32,2.5],[1.31,2.75],[1.27,2.95],[1.12,3.15],[.80,3.30],[0,3.36]];
 // body colour by height, windows [bottom, top, width, gap], doors [middle, width, leaves] from the front (f) or the joint (j), rings of the nose [from the tip, width, shrink]
 const SPEC={
-  7:{L:10.9,mid:0,first:3600,body:y=>y<1.5?GRN:y<2.95?WHT:GRY,win:[1.58,2.42,1.3,.16],doors:h=>[[-h+1.55,1.15,4],[h-3.1,1.5,4]],nose:[[.75,1,0],[.50,.93,0],[.27,.80,.005],[.09,.55,.01],[0,.25,.02]],
+  7:{L:10.9,mid:0,first:3600,body:y=>y<1.5?GRN:y<2.95?WHT:GRY,win:[1.62,2.48,1.21,.06],doors:h=>[[-h+1.74,1.08,4],[-h+7.49,1.38,4]],nose:[[.75,1,0],[.50,.93,0],[.27,.80,.005],[.09,.55,.01],[0,.25,.02]],
     face:(y,q)=>y<.62?['dark',[.02,.02,.02]]:y<1.5?['body',GRN]:y<2.5?q>0?['glass',DK]:['body',WHT]:y<2.75?['body',q>1?DK:WHT]:y<2.95?['body',WHT]:['body',GRY]},
-  8:{L:9.6,mid:3,first:3800,body:y=>y<.8?TEAL:SIL,win:[1.28,2.44,1.38,.07],doors:h=>[[-h+2.55,1.25,4],[h-2.0,1.5,4]],nose:[[1.5,1,0],[1.05,.975,0],[.6,.91,.02],[.27,.81,.04],[.07,.69,.07],[0,.60,.10]],
+  8:{L:9.6,mid:3,first:3800,body:y=>y<.8?TEAL:SIL,win:[1.63,2.56,1.58,.28],doors:h=>[[-h+1.40,1.04,4],[-h+6.52,1.44,4]],nose:[[1.5,1,0],[1.05,.975,0],[.6,.91,.02],[.27,.81,.04],[.07,.69,.07],[0,.60,.10]],
     face:(y,q)=>y<.62?['dark',[.03,.03,.03]]:y<1.25?['body',q>1?MASK:y<.8?TEAL:SIL]:y<2.5?q>0?['glass',DK]:['body',MASK]:y<2.75?['body',q>0?MASK:SIL]:['body',SIL]},
-  9:{L:9.6,mid:3,first:3900,body:y=>y<1.25?SLV:y<2.95?GRN:y<3.15?SLV:GRY,win:[1.44,2.40,1.15,.42],doors:h=>[[-h+3.0,1.35,2],[h-2.0,1.35,2]],nose:[[1.25,1,0],[.85,.985,0],[.45,.93,.015],[.18,.83,.04],[.04,.71,.07],[0,.63,.10]],
+  9:{L:9.6,mid:3,first:3900,body:y=>y<1.5?SLV:y<2.75?GRN:y<3.15?SLV:GRY,win:[1.74,2.54,1.52,.32],doors:h=>[[-h+1.38,1.0,1],[-h+6.93,1.63,2]],nose:[[1.25,1,0],[.85,.985,0],[.45,.93,.015],[.18,.83,.04],[.04,.71,.07],[0,.63,.10]],
     face:(y,q)=>y<.62?['dark',[.02,.02,.02]]:y<1.25?['body',q>1?[.012,.013,.014]:WHT]:y<2.5?q>1?['glass',DK]:['body',q>0?[.012,.013,.014]:GRN]:y<2.95?['body',q>0?[.012,.013,.014]:GRN]:y<3.15?['body',WHT]:['body',GRY]}};
 // riders, seats and yellow poles seen through the windows: four windows side by side
 const inside=(()=>{let t;return()=>{if(t)return t;const[c,g]=cv(1024,256),r=rng(5);for(let i=0;i<4;i++){const x=i*256,q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#fff0d8');q.addColorStop(.25,'#e8cfae');q.addColorStop(1,'#6b5a48');g.fillStyle=q;g.fillRect(x,0,256,256);g.fillStyle='#fffaf0';g.fillRect(x,14,256,14);g.fillStyle='#b98a12';g.fillRect(x+60+i*34,0,7,256);g.fillStyle='#24463a';for(let k=0;k<3;k++)g.fillRect(x+12+k*84,176,62,80);for(let k=0;k<1+i%3;k++){const X=x+34+r()*180,s=r()<.4?1.35:1,y=256-96*s;g.fillStyle=['#2a2f3a','#4a2a26','#30402f','#3a3340','#1f2428'][r()*5|0];g.beginPath();g.ellipse(X,y+80*s,34*s,58*s,0,0,7);g.fill();g.fillStyle=['#6b4630','#3c261c','#8a6248'][r()*3|0];g.beginPath();g.arc(X,y+6,17*s,0,7);g.fill();g.fillStyle='#1b1512';g.beginPath();g.arc(X,y+1,18*s,3.3,6.2);g.fill()}}return t=ctex(c)}})();
@@ -29,16 +29,16 @@ function piece(type,L,cab,rear){const S=SPEC[type],b={body:new Buf(),glass:new B
   let z=Zf+(type==9?.1:.12);const band=(a,e)=>{const n=Math.max(1,Math.round((e-a+wg)/(ww+wg))),w=(e-a-(n-1)*wg)/n;if(e-a<.35)return;if(type==8)for(const g of[1,-1])flat('dark',g,1.323,a-.04,e+.04,w0-.05,w1+.05,MASK);for(let i=0;i<n;i++)for(const g of[1,-1]){const z0=a+i*(w+wg),k=Math.floor(r()*4)/4;flat('dark',g,1.325,z0-.03,z0+w+.03,w0-.03,w1+.03,[.03,.03,.03]);flat('win',g,1.329,z0,z0+w,w0,w1,[1,1,1],[k,0,k+.25,0,k+.25,1,k,1]);if(type==7)flat('dark',g,1.332,z0,z0+w,w1-.26,w1-.235,[.05,.05,.05])}};
   for(const[m,w]of doors){band(z,m-w/2-.16);z=m+w/2+.16}band(z,h-.18);
   for(const[m,w,n]of doors)for(const g of[1,-1]){
-    if(type==9){slope('body',g,1.324,m-w/2-.12,m+w/2+.12,.70,m-w/2-.55,m+w/2+.55,1.26,GRN);}
-    flat('dark',g,1.326,m-w/2,m+w/2,.36,2.62,[.04,.04,.042]);const q=w/n;for(let i=0;i<n;i++){const a=m-w/2+i*q+.015,e=a+q-.03,o=n>2?.05:.10;
+    if(type==9){if(m>-h+3)flat('body',g,1.324,m-w/2-.35,h,1.05,1.5,GRN);}
+    flat('dark',g,1.326,m-w/2,m+w/2,.36,2.62,[.04,.04,.042]);const q=w/n;for(let i=0;i<n;i++){const a=m-w/2+i*q+.015,e=a+q-.03,o=leafRim(type,n,q)-.015;
       if(type==7){flat('body',g,1.334,a,e,.40,1.5,GRN);flat('body',g,1.334,a,e,1.5,2.58,WHT);flat('win',g,1.338,a+o,e-o,1.62,2.46,[1,1,1],[.02,0,.1,0,.1,1,.02,1]);flat('glass',g,1.338,a+o,e-o,.62,1.36,DK)}
-      else if(type==8){flat('body',g,1.334,a,e,.40,2.58,SIL);flat('win',g,1.338,a+o,e-o,.72,2.46,[1,1,1],[.27,0,.35,0,.35,1,.27,1])}
+      else if(type==8){flat('body',g,1.334,a,e,.40,2.58,SIL);flat('win',g,1.338,a+o,e-o,.60,2.22,[1,1,1],[.27,0,.35,0,.35,1,.27,1])}
       else{flat('body',g,1.334,a,e,.40,2.58,GRN);flat('win',g,1.338,a+o,e-o,1.18,2.46,[1,1,1],[.52,.2,.65,.2,.65,1,.52,1]);flat('win',g,1.338,a+o,e-o,.58,.92,[1,1,1],[.52,0,.65,0,.65,.2,.52,.2])}}
     b.lamp.box(g*1.33,2.66,m,.04,.05,.14,0,[.7,.22,.02])}
   if(cab)for(const g of[1,-1]){const[m,w]=doors[0];if(type!=9)flat('mark',g,1.337,m+w/2+.02,m+w/2+.24,.62,2.5,[1,1,1],[.69,0,1,0,1,1,.69,1]);const d=.44,y=type==7?1.12:type==8?1.0:.96,zt=type==7?.6:.2;flat('mark',g,1.334,zt-d/2,zt+d/2,y-d/2,y+d/2,[1,1,1],[0,.375,.625,.375,.625,1,0,1])}
-  if(type==7)for(const g of[1,-1]){flat('body',g,1.325,Zf,h,1.47,1.52,[.022,.022,.023]);if(cab)for(const y of[.9,1.4])flat('dark',g,1.326,-h+2.7,-h+6.0,y,y+.02,[.01,.09,.03])}
-  if(type==8)for(const g of[1,-1])for(const q of cab?[-h+4.6]:[0])slope('body',g,1.325,q-1.5,q+1.5,.78,q-1.0,q+1.0,1.06,TEAL);
-  if(type==9)for(const g of[1,-1]){flat('body',g,1.327,Zf,h,.665,.715,GRN);const a=cab?-.15:-.95,e=cab?h-3.7:.95;if(e-a>1&&cab){flat('dark',g,1.327,-h+4.5,-h+6.6,.80,1.20,[.03,.03,.03]);flat('body',g,1.33,-h+4.55,-h+6.55,.84,1.16,[.72,.73,.72])}}
+  if(type==7)for(const g of[1,-1]){if(cab)for(const y of[.78,1.44])for(const[a,e]of[[4.28,6.42],[8.45,10.3]])flat('body',g,1.326,-h+a,-h+e,y,y+.025,[.40,.41,.37])}
+  if(type==8)for(const g of[1,-1])for(const q of cab?[-h+3.47]:[0])flat('dark',g,1.324,q-1.3,q+1.2,.34,.60,DK);
+  if(type==9)for(const g of[1,-1]){flat('body',g,1.327,Zf,h,.69,.735,GRN);const a=cab?-.15:-.95,e=cab?h-3.7:.95;if(e-a>1&&cab){flat('dark',g,1.327,-h+2.26,-h+4.25,.84,1.46,[.03,.03,.03]);flat('body',g,1.33,-h+2.30,-h+4.21,.88,1.42,SLV)}}
   if(cab){const R=S.nose.map(([d,k,s])=>side.map(([x,y])=>[x*k,lerp(y,1.6,s*(y>2.4?1:.35)),-h+d]));
     for(let q=0;q<R.length-1;q++)for(let i=0;i<side.length-1;i++)for(const g of[1,-1]){const p=v=>[g*v[0],v[1],v[2]],A=R[q][i],B=R[q+1][i],C=R[q+1][i+1],D=R[q][i+1],[k,c]=S.face((side[i][1]+side[i+1][1])/2,q);g>0?b[k].quad(p(A),p(B),p(C),p(D),U1,c):b[k].quad(p(B),p(A),p(D),p(C),U1,c)}
     const E=R[R.length-1];for(let i=0;i<side.length-1;i++){const a=E[i],c=E[i+1],[k,cc]=S.face((side[i][1]+side[i+1][1])/2,9);b[k].quad([a[0],a[1],a[2]],[-a[0],a[1],a[2]],[-c[0],c[1],c[2]],[c[0],c[1],c[2]],U1,cc)}
@@ -53,9 +53,9 @@ function piece(type,L,cab,rear){const S=SPEC[type],b={body:new Buf(),glass:new B
   // the accordion at the joint
   for(const e of cab?[1]:[1,-1])for(let i=0;i<3;i++)b.dark.box(0,.5,e*(h+.02+i*.065),2.42-(i%2)*.12,2.62,.05,0,i%2?[.02,.02,.02]:[.075,.08,.08]);
   // underside, wheels, roof
-  b.dark.box(0,.12,0,2.2,.26,L-(cab?1.6:.2),0,[.03,.03,.03]);for(const q of cab?(type==7?[-h+3.6,h-.3]:[-h+4.6]):[0])for(const e of[-.9,.9]){if(q+e>h)continue;for(const g of[-.72,.72])b.dark.add(new T.CylinderGeometry(.33,.33,.12,20),M(g,.33,q+e,0,0,Math.PI/2),[.10,.095,.09])}
+  b.dark.box(0,.12,0,2.2,.26,L-(cab?1.6:.2),0,[.03,.03,.03]);for(const q of cab?(type==7?[-h+3.4,h-.3]:[-h+3.48]):[0])for(const e of[-.9,.9]){if(q+e>h)continue;for(const g of[-.72,.72])b.dark.add(new T.CylinderGeometry(.33,.33,.12,20),M(g,.33,q+e,0,0,Math.PI/2),[.10,.095,.09])}
   if(type==7)for(const[zz,l]of[[-h+3.0,2.6],[h-3,1.8]])b.body.box(0,3.3,zz,1.5,.30,l,0,[.30,.31,.31]);
-  else{const a=cab?-h+2.6:-h,l=h-a-.1;for(const g of[1,-1])b.body.box(g*.88,3.16,a+l/2,.07,type==8?.46:.34,l,0,type==8?SIL:WHT);b.body.box(0,3.3,a+l/2,1.6,.2,l,0,[.25,.26,.26]);if(cab)b.body.quad([.92,3.18,a-.9],[-.92,3.18,a-.9],[-.92,3.6,a],[.92,3.6,a],U1,type==8?SIL:WHT)}
+  else{const a=cab?-h+(type==8?1.5:2.25):-h,l=h-a-.1;for(const g of[1,-1])b.body.box(g*.88,3.16,a+l/2,.07,type==8?.46:.34,l,0,type==8?SIL:WHT);b.body.box(0,3.3,a+l/2,1.6,.2,l,0,[.25,.26,.26]);if(cab)b.body.quad([.92,3.18,a-.9],[-.92,3.18,a-.9],[-.92,3.6,a],[.92,3.6,a],U1,type==8?SIL:WHT)}
   const gm={};for(const k in b)if(b[k].m)gm[k]=b[k].geometry();return gm}
 // a flat picture bent to the front of a Type 7
 const bent=(w,h,x,y)=>{const g=new T.PlaneGeometry(w,h,16,2),p=g.attributes.position,o=frontAt(7,x,y);for(let i=0;i<p.count;i++)p.setZ(i,o-frontAt(7,x-p.getX(i),y+p.getY(i)));g.computeVertexNormals();return g};
