@@ -1,4 +1,4 @@
-import{lean,PHONE}from'../phone.js';import{SPUD}from'../fade.js';import{wayOuts}from'../exitsign.js';import{noPass,endGate}from'../gate.js';
+import{rest,calmly}from'../rest.js';import{lean,PHONE}from'../phone.js';import{SPUD}from'../fade.js';import{wayOuts}from'../exitsign.js';import{noPass,endGate}from'../gate.js';
 import{IN}from'../flip.js';import * as T from 'three';
 import{Builder,M,rng,loft,flip}from '../geo.js';
 import{Lamps,bakedMat}from '../light.js';
@@ -22,8 +22,8 @@ const LOOK={ // R = back wall from the track, H = ceiling, tile = wall colour, b
 // the countdown boards, all eight lines of them on one picture
 const board2=()=>{const[c,g]=cv(640,144),t=ctex(c);t.userData.live=true;t.write=(a,b)=>{g.fillStyle='#0a0705';g.fillRect(0,0,640,144);g.fillStyle='#ff9a1f';g.font='700 46px "Courier New",monospace';g.textBaseline='middle';g.fillText(a,14,46,612);g.fillText(b,14,102,612);t.needsUpdate=true};t.write('B Boston Coll      1 min','B Boston Coll      2 min');return t};
 // o.end: where the tunnel stops being ours; o.mouth: how the last stretch narrows to meet what comes next [from, right wall, left wall beyond the far track, height]
-export function buildTube(track,mats,scene,o){
-  const m=boreMats(parkMats(govMats(tunnelMats()))),gp=govPlan(track),tm=dirt(bedMats(mats),mats),G=new T.Group();scene.add(G);const lamps=new Lamps(()=>0),sep=s=>track.sep(s);m.tint=m.prop;{const f1=fbm(4,6,91),f2=fbm(18,5,92),g=fbm(64,3,93),q=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};m.conc=grimy(new T.MeshStandardMaterial({...surface((x,y)=>{const n=f1(x,y),k=f2(x,y),c=q(.007,.0,Math.abs(f1((x+.37)%1,(y+.21)%1)-.5)),v=(.235+.07*n+.06*g(x,y))*(1-.18*q(.5,.75,k))*(1-.42*c);return[n*.15+k*.1-c*.3,v,v*.97,v*.89,.86-.3*q(.6,.8,n)]},{bump:.7,size:1024}),roughness:1,metalness:0,vertexColors:true}),'floor');
+export async function buildTube(track,mats,scene,o){
+  const m0=parkMats(govMats(tunnelMats()));await rest();const m=boreMats(m0);await rest();const gp=govPlan(track),tm=dirt(bedMats(mats),mats),G=new T.Group();scene.add(G);const lamps=new Lamps(()=>0),sep=s=>track.sep(s);m.tint=m.prop;{const f1=fbm(4,6,91),f2=fbm(18,5,92),g=fbm(64,3,93),q=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};m.conc=grimy(new T.MeshStandardMaterial({...surface((x,y)=>{const n=f1(x,y),k=f2(x,y),c=q(.007,.0,Math.abs(f1((x+.37)%1,(y+.21)%1)-.5)),v=(.235+.07*n+.06*g(x,y))*(1-.18*q(.5,.75,k))*(1-.42*c);return[n*.15+k*.1-c*.3,v,v*.97,v*.89,.86-.3*q(.6,.8,n)]},{bump:.7,size:1024}),roughness:1,metalness:0,vertexColors:true}),'floor');
   // the brown brick of Hynes' walls, and Kenmore's walls of dark ribbed steel
   const id=(a,b)=>((Math.sin(a*91.7+b*37.3)*43758.5)%1+1)%1;m.brk=grimy(new T.MeshStandardMaterial({...surface((x,y)=>{const w=Math.floor(y*26),u=x*9+(w%2)*.5,c=Math.floor(u),U=u-c,W=y*26-w,e=q(0,.05,Math.min(U,1-U))*q(0,.14,Math.min(W,1-W)),h=id(w,c%9),v=(.80+.30*f1(x,y))*(.72+.5*h);return[e*.4+h*.08,...[0,1,2].map(i=>([.15,.13,.115][i]+([.255,.135,.085][i]*v-[.15,.13,.115][i])*e)),.80]},{bump:.8,size:1024}),roughness:1,metalness:0,vertexColors:true}),'soot');
   m.ribp=grimy(new T.MeshStandardMaterial({...surface((x,y)=>{const u=x*11,U=u-Math.floor(u),r=q(.10,.26,U)*(1-q(.74,.90,U)),n=f1(x,y),v=(.075+.035*n)*(.55+.6*r)*(1-.6*q(.985,1,x));return[r*.7,v,v*1.0,v*1.04,.50+.2*n]},{bump:1.3}),roughness:1,metalness:0,vertexColors:true}),'soot')}
@@ -37,16 +37,16 @@ export function buildTube(track,mats,scene,o){
   const over=IN?{sep:()=>0,height:s=>track.height(s),frame(s){const P=q=>{const f=track.frame(q),d=track.sep(q);return[f.x-f.rx*d,f.z-f.rz*d]},[x0,z0]=P(s-1),[x1,z1]=P(s+1),[x,z]=P(s),l=Math.hypot(x1-x0,z1-z0),tx=(x1-x0)/l,tz=(z1-z0)/l;return{...track.frame(s),x,z,tx,tz,rx:-tz,rz:tx}},point(s,l=0,u=0){const f=this.frame(s);return[f.x+f.rx*l,f.y+u,f.z+f.rz*l]},yaw(s){const f=this.frame(s);return Math.atan2(-f.tx,-f.tz)}}:null,crossed=c=>IN&&c.k=='single'&&c.a>=1400,at0=at,trk0=track,sep0=sep;
   // distance d outwards from the track on side g: 1 = ours, -1 = the inbound one
   const X=(g,s,d)=>g>0?d:-sep(s)-d;
-  const r0=rng(41);for(const c of PIECES){c.l=[];if(!c.st){lampRow(c.l,{a:c.a,z:c.b,edge:(s,g)=>c.k=='single'?g*2.10:g>0?A(s):-sep(s)-B1(s),sep:crossed(c)?()=>0:sep,track:crossed(c)?over:track,r:r0,dim:dimmed,lamps,lone:c.k=='single'})}
+  const r0=rng(41);for(const c of PIECES){await rest();c.l=[];if(!c.st){lampRow(c.l,{a:c.a,z:c.b,edge:(s,g)=>c.k=='single'?g*2.10:g>0?A(s):-sep(s)-B1(s),sep:crossed(c)?()=>0:sep,track:crossed(c)?over:track,r:r0,dim:dimmed,lamps,lone:c.k=='single'})}
     else if(c.k=='gov')for(const[x,z,,h]of gp.lamps)lamps.add([x,3+h-.2,z],[4.1,4.0,3.7]);
     else if(c.k=='hall'){c.l=hallLamps(track,c.h,c.a,c.b,r0);if(c.h.part)lampRow(c.l,{a:c.a,z:c.b,edge:(s,g)=>g>0?c.h.Rf(s):c.h.Lf(s),sep,track,r:r0,dim:q=>q,lamps});for(const q of c.l)if(!q.tb)lamps.add(track.point(q.s,q.l,q.y-.2),[q.f*q.q*q.w[0],q.f*q.q*q.w[1],q.f*q.q*q.w[2]])}
     else{const d=c.p;c.X=GREEN[d.name]?prep(GREEN[d.name],{}).map(e=>({...e,s:(c.a+c.b)/2+e.o,fl:FL,top:FL+e.h,x:s=>e.g>0?d.R:-sep(s)-d.R})):[];exitLamps(track,c.X,(p,q)=>lamps.add(p,q));const H=d.H-.22,rows=[[s=>2.9,H],[s=>-sep(s)-2.9,H]],j=d.old?.72:1;
       for(let s=c.a+1.3;s<c.b;s+=2.72)for(const[f,y,dim=1]of rows){const u=r0(),q=(u<(d.old?.12:.04)?.05:u<.2?.5:.9+.15*r0())*j*dim;if(dim<1&&r0()<.5)continue;const w=q<.5?[1,.85,.62]:[1,.98,.90];c.l.push({s,l:f(s),y,q,w,st:1});lamps.add(track.point(s,f(s),y-.2),[4.3*q*w[0],4.2*q*w[1],3.8*q*w[2]])}}}
   pack(lamps.tubes,12100,16800,2.2);
-  const poster=posterStrip(0);
+  await rest();const poster=posterStrip(0);await rest();
   const sm=new Map(),led=board2(),own=t=>{const m=/^([WE])([|#])(.+)$/.exec(t);return m&&(m[2]=='|'?greenPlate:greenPanel)(m[3],m[1]=='W')},smat=t=>sm.get(t)||sm.set(t,t=='LED'?new T.MeshBasicMaterial({map:led,color:new T.Color(1.7,1.7,1.7)}):LIT.has(t)?new T.MeshBasicMaterial({map:t=='adlit'?posterStrip(1):SIGN[t](),color:new T.Color(1.25,1.25,1.22)}):bakedMat(new T.MeshStandardMaterial({map:SIGN[t]?SIGN[t]():t=='poster'?poster:/^\d/.test(t)?speedSign(+t):own(t)||signTexture(t),roughness:.35,envMapIntensity:.4}))).get(t);
   sm.set('chain',bakedMat(new T.MeshStandardMaterial({map:boardTex(),roughness:.5,emissive:0xffffff,emissiveMap:boardTex(),emissiveIntensity:.05})));sm.set('tags',markMat());sm.set('otile',oldTileMat());sm.set('link',linkMat());for(const[s,l,y]of workLamps)lamps.add(track.point(s,l,y-.15),s>3000?[11,9.6,7.4]:[3.4,2.5,1.4]);const tube=tubeMat(),black=new T.MeshBasicMaterial({color:0,side:T.DoubleSide}),GRN=[.01,.20,.085];
-  const LONG=[...DEEP.map(([,s,,h],i)=>[s+h,i<DEEP.length-1?DEEP[i+1][1]-DEEP[i+1][3]:mo])].filter(q=>q[1]-q[0]>450);
+  await rest();const LONG=[...DEEP.map(([,s,,h],i)=>[s+h,i<DEEP.length-1?DEEP[i+1][1]-DEEP[i+1][3]:mo])].filter(q=>q[1]-q[0]>450);
   const WAYS=wayOuts(DEEP.map(([n,s,,h])=>[n,s-h,s+h]),['WESTBOUND','EASTBOUND'],{end:mo,only:/Copley|Hynes/});sm.set('ways',WAYS.material());sm.set('waylit',WAYS.cover());sm.set('nopass',bakedMat(new T.MeshStandardMaterial({map:noPass(),roughness:.45,envMapIntensity:.4})));WAYS.glow(lamps,track,apart,2.2);
   function*make(c){if(crossed(c))yield*build(c,over,(s,l,y,ry=0)=>{const p=over.point(s,l,y);return M(p[0],p[1],p[2],over.yaw(s)+ry,Math.atan(over.frame(s).grade))},()=>0,true);else yield*build(c,track,at0,sep,false)}
   function*build(c,track,at,sep,X2){
@@ -148,6 +148,8 @@ export function buildTube(track,mats,scene,o){
   const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{lean(job.g,{keep:true});G.add(job.g);job.ok=true;job=it=null},near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0,far=(c,s)=>IN?c.a>s+500||c.b<s-1400:c.a>s+1400||c.b<s-500,ahead=(c,s,f,b)=>IN?c.b>s-f&&c.a<s+b:c.a<s+f&&c.b>s-b;
   return{group:G,live,PIECES,lamps,mats:m,G0,gov:gp,led,
     update(s,ms=2.5){for(const c of live)if(far(c,s))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&ahead(c,s,PHONE?650:1000,200)){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done)done()}return false},
+    // the same without holding up the page, for the loading screen
+    async settle(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){await calmly(it);done()}for(const c of PIECES)if(!c.g&&ahead(c,s,fwd,back)){begin(c);await calmly(it);done()}},
     flush(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&ahead(c,s,fwd,back)){begin(c);while(!it.next().done);done()}},
     show(s,on){G.visible=on;if(on)for(const c of live)if(c.g)c.g.visible=c.ok&&near(c,s)<(PHONE||SPUD.on?380:800)}}
 }
