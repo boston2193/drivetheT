@@ -318,3 +318,9 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - 'End of the line' on the Green Line is said once (it was picked again every frame and flickered).
 - Orange Line in the opening: 1200 front after the user's photo (js/fleets.js, k==1200; tools/look1200.js).
 - README.md with docs/*.jpg (own screenshots).
+
+## 28 December 2026, late: potato graphics
+- **Potato** (user: "driving fun but not scenery fun", no outside or trackside view because that draws too much) is step -1 of the graphics slider, so saved numbers 0 to 3 keep their meaning. Everything asks `SPUD.on` (js/fade.js): fog instead of a sky and nothing drawn past 460 m (`haze` in js/gfx.js), short reach for trims, signs, hedges (`NEAR` in js/fade.js), plainest trees, cars and people, no shadows, no river mirror, no skyline or boats, a still picture behind the menu, C only switches between the cab and the seat, no walking the street or flying. The cab keeps all its parts.
+- **Downtown tunnel in slices** (`slices` in js/geo.js): it used to be one giant shape that was always drawn whole. Now every graphics level only draws the stretches in sight. Not on phones, where shapes are packed differently.
+- **Loading screen:** "Loading" with three dots coming and going under the bar (user). They are plain CSS, so they move while the page is busy. The message for a page that cannot load, and its Try again button, are visible again (they were hidden behind the drawings).
+- Tools: `tools/potato.js` (cost and picture of a place per level), `tools/parts.js` (what every part of the scene costs), `tools/spudtest.js`.

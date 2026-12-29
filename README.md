@@ -38,7 +38,7 @@ Almost everything works by pressing the buttons in the cab. On a phone, tap them
 | Arrows | walk around, as a passenger |
 | P | pause |
 
-Want it harder? Turn on realism mode or full manual under **Driving help**. Slow computer? Turn **Graphics** down.
+Want it harder? Turn on realism mode or full manual under **Driving help**. Slow computer? Turn **Graphics** down. The lowest step, Potato, keeps the cab and drops most of the scenery and the outside view.
 
 ## The loading screen
 
