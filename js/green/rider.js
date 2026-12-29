@@ -8,7 +8,7 @@ export function greenRider({G,cam,kit,stops,min,name,plat,settle,clear,street,fr
     point:(k,s,l)=>at(s,l,plat(k).y(s,l)),yaw:s=>{const f=frame(s);return Math.atan2(-f.tx,-f.tz)},stopS,gone:k=>street(stops[k].s)?420:210,
     strip:k=>{const p=plat(k);return{s:stopS(k)-14+(p.shift||0),half:p.half??20,side:stops[k].side,l0:p.l0,l1:p.l1}},spawn:k=>stopS(k)-4.6,people:k=>plat(k).men?.(),free,
     where:(v,k)=>{let s=G.at??stopS(k);for(let i=0;i<4;i++){const f=frame(s);s+=(v.x-f.x)*f.tx+(v.z-f.z)*f.tz}const f=frame(s);return[s,(v.x-f.x)*f.rx+(v.z-f.z)*f.rz]},
-    doors:()=>kit.pay.gates().map(q=>{const d=(q.a+q.b)/2,o=new Vector3(),n=new Vector3(),k=lim(D.at??P.k,0,stops.length-1);inCar(kit.rig.mine,G.kind,q.g*2.35,0,d,o);inCar(kit.rig.mine,G.kind,q.g*.2,floorAt(G.kind,d)+1.5,d,n);o.y=plat(k).y(D.s-d,q.g*2.35)+EYE;return{q,d,in:n,out:o}}),
+    doors:()=>kit.pay.gates().filter(q=>q.g==R.side).map(q=>{const d=(q.a+q.b)/2,o=new Vector3(),n=new Vector3(),k=lim(D.at??P.k,0,stops.length-1);inCar(kit.rig.mine,G.kind,q.g*2.35,0,d,o);inCar(kit.rig.mine,G.kind,q.g*.2,floorAt(G.kind,d)+1.5,d,n);o.y=plat(k).y(D.s-d,q.g*2.35)+EYE;return{q,d,in:n,out:o}}),
     enter:(n,yaw)=>{inCar(kit.rig.mine,G.kind,0,1,n.d,new Vector3(),Q);E.setFromQuaternion(Q,'YXZ');G.walk={k:G.kind,l:n.q.g*.2,d:n.d,h:yaw-E.y-SEAT[G.kind][2],up:1,go:0};G.jump=1},
     rise:()=>walk.start(G.kind,SEAT[G.kind]),canSit:()=>true,seatEye:v=>{const S=CAR[G.kind],[x,d]=SEAT[G.kind],o=kit.rig.mine.parts[0].o;o.updateMatrixWorld();v.set(x,S.high+1.2,d-.02-S.L/2).applyMatrix4(o.matrixWorld)},
     settle:()=>{settle(G.at??G.s);G.jump=1},off:()=>{G.view='cab';G.look=[0,0];G.jump=1;D.auto=false;R.autoDoor=!real.on&&localStorage.getItem('greenline.autodoors')=='1';R.marks()},

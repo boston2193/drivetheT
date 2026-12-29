@@ -6,7 +6,7 @@ const pl=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t
 const slot=(z0,z1,y0,y1,r)=>{const h=new T.Path();h.moveTo(z0+r,y0);h.lineTo(z1-r,y0);h.absarc(z1-r,y0+r,r,-Math.PI/2,0,false);h.lineTo(z1,y1-r);h.absarc(z1-r,y1-r,r,0,Math.PI/2,false);h.lineTo(z0+r,y1);h.absarc(z0+r,y1-r,r,Math.PI/2,Math.PI,false);h.lineTo(z0,y0+r);h.absarc(z0+r,y0+r,r,Math.PI,Math.PI*1.5,false);return h};
 const LOOK={7:{inn:[.60,.54,.42],out:y=>y<1.5?[.008,.20,.062]:[.78,.79,.77],cut:[1.49]},8:{inn:[.50,.49,.45],out:y=>y<.55?[.30,.31,.31]:[.335,.345,.345],cut:[.55]},9:{inn:[.34,.345,.35],out:y=>y<1.05?[.30,.312,.318]:[.008,.20,.062],cut:[1.05]},10:{inn:[.70,.71,.705],out:()=>[.010,.215,.085],cut:[.5]}},STEEL=[.34,.345,.35],BLK=[.02,.021,.022];
 // A tiny reddish orange light pokes out from under the box above every door and flashes with each closing beep (user). js/green/run.js says which doors are beeping: c the center ones, f the one beside a cab
-export const blink={c:false,f:false};
+export const blink={c:false,f:false,c2:false,f2:false};/* c2, f2: the other side, at a stop with a platform on both */
 // when the three beeps sound in sounds/greendoor.wav, seconds from the start
 const BEEPS=[[.06,.46],[.76,1.14],[1.46,1.74]];export const beeping=t=>BEEPS.some(([a,b])=>t>=a&&t<b);
 const glow=(...c)=>{const m=new T.MeshBasicMaterial();m.color.setRGB(...c);return m},UNLIT=glow(.11,.022,.008),LIT=glow(2.0,.11,.008),BULB=new T.SphereGeometry(.022,14,7,0,Math.PI*2,Math.PI/2,Math.PI/2);
@@ -39,4 +39,4 @@ export function carDoors(type,S,rear,{off,yo=0,mats,bake,glass=true,sign=false,t
     /* its little black holder; beside the cab there is no box, so there it is a bracket on the door frame */{const h=new Buf();beside?h.box(-g*(ln+.03)/2,ly-.010,lz,ln+.03,.026,.06,0,BLK,.5,true):h.box(-g*ln,ly-.010,lz,.056,.014,.056,0,BLK,.5,true);if(bake)bake(h);H.add(new T.Mesh(h.geometry(),mats('dark')))}
     const door={bulb,side:rear?-g:g,front:!S.whole&&!rear&&q.a<3,back:!S.whole&&rear&&q.a<3,k:-1,set(k){if(k==this.k)return;this.k=k;const e=sm(k);for(const p of ps){if(p.o){p.o.position.x=g*.10*Math.min(1,e*5);p.o.position.z=p.z+p.slide*e*p.w*.94;continue}const h=e*1.43,f=p.s*g;p.a.position.set(0,0,p.z);p.a.rotation.y=-f*h;p.b.position.set(-g*Math.sin(h)*p.w,0,p.z+p.s*Math.cos(h)*p.w);p.b.rotation.y=f*h}}};door.set(0);all.push(door)}
   // k, f 0..1: how far the center doors and the one beside a cab are open, on that side. The back half is the front half turned round: on the left the "front door" is the one at the back
-  return{group:G,set(k,side=1,f=k){for(const d of all){const n=d.front||d.back;d.set(d.side==side?n?f:k:0);d.bulb.material=d.side==side&&blink[n?'f':'c']?LIT:UNLIT}}}}
+  return{group:G,set(k,side=1,f=k,k2=0,f2=0){for(const d of all){const n=d.front||d.back,m=d.side==side;d.set(m?n?f:k:n?f2:k2);d.bulb.material=blink[(n?'f':'c')+(m?'':'2')]?LIT:UNLIT}}}}
