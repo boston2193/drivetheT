@@ -1,4 +1,4 @@
-import{PHONE}from'../phone.js';import * as T from 'three';
+import{rest}from'../rest.js';import{PHONE}from'../phone.js';import * as T from 'three';
 import{Buf,clamp,lerp}from './core.js';
 import{Herd}from './herd.js';
 import{rng,M}from '../geo.js';import{AMT,BARE,snowy}from'../snow.js';
@@ -34,11 +34,11 @@ export function treeKinds(){
   const tex=twigTexture(),lm=leafMaterial(tex),f=fbm(10,4,77),bark=new T.MeshStandardMaterial({...surface((x,y)=>{const n=f(x*3%1,y*.5),k=.09+.13*n;return[n,k*1.1,k,k*.86,.95]},{size:256,bump:3}),roughness:1,vertexColors:true});bark.normalScale.set(.8,.8);{bark.onBeforeCompile=s=>{s.uniforms.uT=TIME;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;const float aS=0.;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n'+WIND+'\n#endif')}}
   const forms=[{H:15,R:6.0,fork:4.6,spread:1.05,rad:.27},{H:13,R:5.2,fork:4.0,spread:1.1,rad:.22},{H:16.5,R:5.6,fork:5.2,spread:.95,rad:.30},{H:10.5,R:3.9,fork:3.2,spread:1.0,rad:.15},{H:3.1,R:1.75,fork:.55,spread:1.25,rad:.045}].map((o,i)=>grow(100+i*7,{...o,n:i==4?[620,240,36]:i==3?[2200,760,90]:[3600,900,110],z:i==4?[.52,.80,1.5]:i==3?[.62,.95,2.1]:[.86,1.36,2.9]}));
   const kinds=forms.map((g,i)=>({r:i==4?2.4:i==3?6:11,lods:(i==4?PHONE?[[22,40],[70,200],[260]]:[[26,60],[80,300],[300]]:PHONE?[[40,26],[100,200],[950]]:[[44,40],[120,260],[1050]]).map(([d,cap],l)=>({d,cap,parts:[{geo:g.leaves[l],mat:lm,tint:true,depth:lm.userData.depth,cast:l<2},{geo:g.wood[l],mat:bark,cast:l<2}]}))}));return{kinds,lm}}
-export function buildTrees(R,St,isFree,more=[]){
-  const{kinds,lm}=treeKinds(),items=[],r=rng(33),st=R.d.stops;
-  const put=(k,x,y,z,s,c,tall=1)=>{const e=M(x,y,z,r()*6.283,(r()-.5)*.05,0,s).elements;e[4]*=tall;e[5]*=tall;e[6]*=tall;items.push({k,x,y,z,s:s*tall,m:new Float32Array(e),c})},HILL=s=>s>2205&&s<2838,LEAFY=s=>s>2130&&s<2900,green=q=>{const t=r();if(t<.07)return[1.55,1.02,.42];if(t<.17)return[1.22,1.08,.62];const k=.72+.45*r();return[k*(.80+.25*r()),k*(1+.08*r()),k*(.62+.3*r())]};
-  const plat=(s,g)=>platAt(s,g,4);
-  for(const g of[1,-1]){for(let s=380+r()*5;s<St.END-14;){const shop=St.shop(g,s),step=shop?9.2+r()*3.6:6.3+r()*2.6;if(!R.mouth(s,g,2.5)&&!R.gap(s,3)&&!(g<0&&(s>3262&&s<3289||s>4093&&s<4116)||g>0&&s>4066&&s<4084)){const w=St.O(g,s)+(shop?.95:1.05)+r()*.2,p=R.at(s,g*w,St.Y(g,s)+.12),gap=r();if(gap>(shop?.10:.05)){const small=shop||r()<.12,k=small?3:Math.floor(r()*3);put(k,...p,small?.80+.34*r():(LEAFY(s)?1.02:.90)+.34*r(),green(),LEAFY(s)?1.12:1)}}s+=step}
+export async function buildTrees(R,St,isFree,more=[]){
+  await rest();const{kinds,lm}=treeKinds(),items=[],r=rng(33),st=R.d.stops;
+  await rest();const put=(k,x,y,z,s,c,tall=1)=>{const e=M(x,y,z,r()*6.283,(r()-.5)*.05,0,s).elements;e[4]*=tall;e[5]*=tall;e[6]*=tall;items.push({k,x,y,z,s:s*tall,m:new Float32Array(e),c})},HILL=s=>s>2205&&s<2838,LEAFY=s=>s>2130&&s<2900,green=q=>{const t=r();if(t<.07)return[1.55,1.02,.42];if(t<.17)return[1.22,1.08,.62];const k=.72+.45*r();return[k*(.80+.25*r()),k*(1+.08*r()),k*(.62+.3*r())]};
+  await rest();const plat=(s,g)=>platAt(s,g,4);
+  await rest();for(const g of[1,-1]){for(let s=380+r()*5;s<St.END-14;){await rest();const shop=St.shop(g,s),step=shop?9.2+r()*3.6:6.3+r()*2.6;if(!R.mouth(s,g,2.5)&&!R.gap(s,3)&&!(g<0&&(s>3262&&s<3289||s>4093&&s<4116)||g>0&&s>4066&&s<4084)){const w=St.O(g,s)+(shop?.95:1.05)+r()*.2,p=R.at(s,g*w,St.Y(g,s)+.12),gap=r();if(gap>(shop?.10:.05)){const small=shop||r()<.12,k=small?3:Math.floor(r()*3);put(k,...p,small?.80+.34*r():(LEAFY(s)?1.02:.90)+.34*r(),green(),LEAFY(s)?1.12:1)}}s+=step}
     // the planted strip beside the tracks
     for(let s=510;s<CC0-60;){const e=St.kerb(g,s)-(g>0?1.62:4.72);if(e>2.5&&!(g>0&&HILL(s))&&!R.gap(s,6)&&!plat(s,g)){const w=St.kerb(g,s)-1.3-(e>6?r()*2:0);if(r()>.12){const p=R.pt(s,g*w,.05);const k=e>4.2?Math.floor(r()*3):3;put(k,...p,(k==3?.86:.74)+.32*r(),green())}}s+=6.4+r()*3.4}
     // trees in the strip between a platform's fence and the road, where there is room for one
@@ -46,13 +46,13 @@ export function buildTrees(R,St,isFree,more=[]){
     // small garden trees between the pavement and the houses
     for(let s=400;s<St.END-14;s+=9+r()*14){if(St.shop(g,s)||R.mouth(s,g,3)||g<0&&s>3236&&s<3306||s>4196)continue;const w=St.bk(g,s)+1.4+r()*1.4,p=R.pt(s,g*w,.1);if(isFree(p[0],p[2],2.2))put(3,...p,.34+.3*r(),green())}}
   // the big shade trees in the middle of Washington Square, west of the crossing
-  for(const[s,g,k,q]of[[2944,1,0,1.12],[2957,1,2,.95],[2949,-1,1,1.0],[2963,-1,0,.9]]){const e=St.kerb(g,s);if(e>(g>0?3.4:6.6))put(k,...R.pt(s,g*(e-1.35),.05),q,[.9,1.05,.72])}
+  await rest();for(const[s,g,k,q]of[[2944,1,0,1.12],[2957,1,2,.95],[2949,-1,1,1.0],[2963,-1,0,.9]]){const e=St.kerb(g,s);if(e>(g>0?3.4:6.6))put(k,...R.pt(s,g*(e-1.35),.05),q,[.9,1.05,.72])}
   // the wooded bank from Brandon Hall to Washington Square: tall trees packed up the slope, brush underneath
-  for(let s=2208;s<2836;s+=1.9){const e=St.kerb(1,s)-1.2;if(e<4.6||R.gap(s,5))continue;const z=platAt(s,1,1),low=z?backOf(z,1,St.kerb(1,s))+1.15:3.9;if(e>low+.5&&r()<.9){const w=lerp(low,e,Math.pow(r(),.8)),p=R.pt(s+(r()-.5)*2,w,-.05);put(Math.floor(r()*3),...p,.86+.34*r(),green(),1.12+.30*r())}
+  await rest();for(let s=2208;s<2836;s+=1.9){const e=St.kerb(1,s)-1.2;if(e<4.6||R.gap(s,5))continue;const z=platAt(s,1,1),low=z?backOf(z,1,St.kerb(1,s))+1.15:3.9;if(e>low+.5&&r()<.9){const w=lerp(low,e,Math.pow(r(),.8)),p=R.pt(s+(r()-.5)*2,w,-.05);put(Math.floor(r()*3),...p,.86+.34*r(),green(),1.12+.30*r())}
     for(let k=0;k<3;k++){if(r()<.2)continue;const w=lerp(low-.3,e+.3,r()),p=R.pt(s+(r()-.5)*2.7,w,-.1),q=green();put(4,...p,.55+.65*r(),q.map(v=>v*.86))}}
   // shrubs at the foot of the street trees and along the garden edges
-  for(const g of[1,-1])for(let s=505;s<St.END-14;s+=5+r()*9){if(St.shop(g,s)||R.mouth(s,g,2)||R.gap(s,5)||g<0&&s>3236&&s<3306||s>4196)continue;const w=St.bk(g,s)+.9+r()*2.2,p=R.pt(s,g*w,.05);if(isFree(p[0],p[2],1.3))put(4,...p,.3+.35*r(),green())}
-  for(const p of more)put(r()<.7?3:0,...p,.72+.3*r(),green());
+  await rest();for(const g of[1,-1])for(let s=505;s<St.END-14;s+=5+r()*9){if(St.shop(g,s)||R.mouth(s,g,2)||R.gap(s,5)||g<0&&s>3236&&s<3306||s>4196)continue;const w=St.bk(g,s)+.9+r()*2.2,p=R.pt(s,g*w,.05);if(isFree(p[0],p[2],1.3))put(4,...p,.3+.35*r(),green())}
+  await rest();for(const p of more)put(r()<.7?3:0,...p,.72+.3*r(),green());
   // yards and hills behind
-  for(let s=20;s<St.END+90;s+=11.5)for(let w=-262;w<=262;w+=11.5){const a=Math.abs(w);if(a<37)continue;const q=s+(r()-.5)*10,v=w+(r()-.5)*10;if(q>4015&&q<4232&&v<-46&&v>-128||q>3236&&q<3306&&v<0&&v>-48||q>4196&&q<4280&&a<60)continue;if(r()>(a<120?(LEAFY(q)?.85:.66):.42))continue;const p=R.pt(clamp(q,10,St.END),v,-.1);if(!isFree(p[0],p[2],2.6))continue;{const big=LEAFY(q)&&v>-120;put(r()<(big?.08:.3)?3:Math.floor(r()*3),...p,(big?.86:.66)+.42*r(),green(),big?1.22:1)}}
-  const h=new Herd(kinds,items,{shadow:80});return{herd:h,group:h.group,n:items.length,leaf:lm}}
+  for(let s=20;s<St.END+90;s+=11.5)for(let w=-262;w<=262;w+=11.5){if(w==-262)await rest();const a=Math.abs(w);if(a<37)continue;const q=s+(r()-.5)*10,v=w+(r()-.5)*10;if(q>4015&&q<4232&&v<-46&&v>-128||q>3236&&q<3306&&v<0&&v>-48||q>4196&&q<4280&&a<60)continue;if(r()>(a<120?(LEAFY(q)?.85:.66):.42))continue;const p=R.pt(clamp(q,10,St.END),v,-.1);if(!isFree(p[0],p[2],2.6))continue;{const big=LEAFY(q)&&v>-120;put(r()<(big?.08:.3)?3:Math.floor(r()*3),...p,(big?.86:.66)+.42*r(),green(),big?1.22:1)}}
+  await rest();const h=new Herd(kinds,items,{shadow:80});return{herd:h,group:h.group,n:items.length,leaf:lm}}

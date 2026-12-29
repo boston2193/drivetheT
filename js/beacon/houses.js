@@ -1,4 +1,4 @@
-import{PHONE}from'../phone.js';import * as T from 'three';
+import{rest}from'../rest.js';import{PHONE}from'../phone.js';import * as T from 'three';
 import{brickSurface}from '../bricks.js';
 import{Blocks,clamp,lerp}from './core.js';
 import{surface,fbm}from '../textures.js';
@@ -64,12 +64,12 @@ function stoop(f,u,w,y0,y1,c){const h=y1-y0,n=Math.max(2,Math.round(h/.175)),ris
   const D=.9+run*(n-1);for(const g of[-1,1]){const x=u+g*(w/2+.02),B=f.B.at(f.s,'iron');B.bar(f.P(x,y1+.92,.05),f.P(x,y1+.92,.85),.02);B.bar(f.P(x,y1+.92,.85),f.P(x,y0+.95,D),.02);for(let i=0;i<5;i++){const t=i/4,o=lerp(.85,D,t);B.bar(f.P(x,lerp(y1,y0+rise,t),o),f.P(x,lerp(y1+.92,y0+.95,t),o),i==0||i==4?.022:.011,[1,1,1],4)}for(const o of[.1,.35,.6])B.bar(f.P(x,y1,o),f.P(x,y1+.92,o),.011,[1,1,1],4)}return D}
 const awn=(f,u0,u1,y,c,d=1.25)=>{const b=f.B.at(f.s,'cloth'),P=(u,Y,o)=>f.P(u,Y,o);b.quad(P(u0,y-.75,d),P(u1,y-.75,d),P(u1,y,.05),P(u0,y,.05),[0,0,1,0,1,1,0,1],c,mul(c,.9));b.quad(P(u0,y-1,d),P(u1,y-1,d),P(u1,y-.75,d),P(u0,y-.75,d),[0,0,1,0,1,1,0,1],mul(c,.9));for(const[u,g]of[[u0,1],[u1,-1]]){const a=P(u,y-.75,d),q=P(u,y,.05),e=P(u,y-.75,.05);g>0?b.quad(e,a,q,q,[0,0,1,0,0,1,0,1],mul(c,.8)):b.quad(a,e,q,q,[0,0,1,0,0,1,0,1],mul(c,.8))}};
 // ---------------- the whole set
-export function buildHouses(R,St,U){
-  const B=new Blocks(),d=R.d,fronts=[],mats=houseMats(U),shown=new Map();mats.lsign=landmarkSign();let shopN=0;
-  const hung=(r,q=0)=>CELL(q*4+Math.floor(r()*4),0),color=(b,r)=>{const g=Math.sign(b.w),s=b.s,t=['red','red','dark','orange','tan','red'][Math.floor(r()*6)];
+export async function buildHouses(R,St,U){
+  await rest();const B=new Blocks(),d=R.d,fronts=[],mats=houseMats(U),shown=new Map();mats.lsign=landmarkSign();let shopN=0;
+  await rest();const hung=(r,q=0)=>CELL(q*4+Math.floor(r()*4),0),color=(b,r)=>{const g=Math.sign(b.w),s=b.s,t=['red','red','dark','orange','tan','red'][Math.floor(r()*6)];
     if(g<0){if(s<645)return'orange';if(s<800)return r()<.6?'red':'stone';if(s<910)return'buff';if(s<1100)return['red','buff','red','tan'][Math.floor(s/45)%4];if(s>2260&&s<2420)return r()<.6?'cream':'lime';if(s>2460&&s<2760)return['red','lime','tan','orange'][Math.floor(s/40)%4];if(s>3570&&s<3760)return Math.floor(s/48)%2?'tan':'red';if(s>3815&&s<4060)return Math.floor(s/36)%2?'red':'buff'}
     else{if(s>640&&s<900)return s<800?'red':'lime';if(s>1360&&s<1460)return s>1395?'white':'red';if(s>3255&&s<3390)return'red';if(s>3930&&s<4060)return'cream';if(s>1150&&s<1300)return'red'}return t};
-  for(const b of d.b){const r=rng(Math.round(Math.abs(b.p[0]*13+b.p[1]*7))),n0=b.p.length/2;let P=[];for(let i=0;i<n0;i++)P.push([b.p[i*2],b.p[i*2+1],b.m.includes(i)]);
+  for(const b of d.b){await rest();const r=rng(Math.round(Math.abs(b.p[0]*13+b.p[1]*7))),n0=b.p.length/2;let P=[];for(let i=0;i<n0;i++)P.push([b.p[i*2],b.p[i*2+1],b.m.includes(i)]);
     for(let k=0;k<2;k++)for(let i=0;i<P.length&&P.length>4;i++){const a=P[(i+P.length-1)%P.length],c=P[i],e=P[(i+1)%P.length],x=c[0]-a[0],z=c[1]-a[1],p=e[0]-c[0],q=e[1]-c[1],l=Math.hypot(x,z)*Math.hypot(p,q)||1;if(Math.abs(x*q-z*p)/l<.05&&x*p+z*q>0&&a[2]==c[2]){P.splice(i,1);i--}}
     const n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n,[cs,cw]=R.loc(cx,cz);if(cs<20||cs>St.END-4)continue;const near=b.s!=null&&Math.abs(b.w)<47&&b.s0!=null,LC=P.map(p=>R.loc(p[0],p[1])),ys=LC.map(([s,w])=>R.H(clamp(s,0,St.END),w)),lo=Math.min(...ys),hi=near?Math.max(...LC.map(([s,w])=>Math.abs(w)<Math.abs(b.w)+4?R.H(s,w):-99))+.16:Math.max(...ys);
     const isShop=/retail|supermarket|commercial/.test(b.t)||!b.plain&&near&&St.shop(Math.sign(b.w),b.s)&&Math.abs(b.w)<(b.w>0?21:37)&&b.s>1500,tower=b.l>=7,house=!near&&(b.A<330)&&!/apart|retail|school|church|university|office/.test(b.t),garage=b.l<=1&&!isShop&&b.A<90,name=b.n||'',pierce=/Pierce/.test(name),temple=/Ohabei|All Saints/.test(name);
@@ -145,5 +145,5 @@ export function buildHouses(R,St,U){
         const cl=new T.CylinderGeometry(1.45,1.45,.1,40),C0=f.P(W2/2,Yb+15,.05),mt=new T.Matrix4().makeRotationFromEuler(new T.Euler(Math.PI/2,0,0)).premultiply(new T.Matrix4().makeRotationY(a)).setPosition(...C0);B.at(cs,'trim').add(cl,mt,[.035,.032,.03]);const Tm=B.at(cs,'trim'),cu=W2/2,cy=Yb+15;for(let k=0;k<12;k++){const t=k/12*6.2832;Tm.bar(f.P(cu+Math.sin(t)*1.12,cy+Math.cos(t)*1.12,.115),f.P(cu+Math.sin(t)*1.32,cy+Math.cos(t)*1.32,.115),k%3?.03:.055,[.80,.76,.62],4)}Tm.bar(f.P(cu,cy,.13),f.P(cu-.5,cy+.62,.13),.05,[.80,.76,.62],4);Tm.bar(f.P(cu,cy,.13),f.P(cu+.25,cy+1.1,.13),.036,[.80,.76,.62],4);
         const e=W2/2+.5,t=[ax,Yb+h0+9.2,az],A=[ax-ux*e+nx*e,Yb+h0+.3,az-uz*e+nz*e],D=[ax+ux*e+nx*e,Yb+h0+.3,az+uz*e+nz*e];B.at(cs,'slate').quad(A,D,t,t,[0,0,3,0,1.5,4,1.5,4],[.9,.9,.95])}B.at(cs,'iron').bar([ax,Yb+h0+9,az],[ax,Yb+h0+11,az],.05)}
     if(near)fronts.push(info)}
-  const W=1300,far={brick:{far:W},stone:{far:W},siding:{far:W},slate:{far:W},tar:{far:W,cast:false},glass:{far:W,cast:false},copper:{far:W},trim:{far:820},cloth:{far:620},iron:{far:PHONE?170:230},detail:{far:PHONE?300:400,cast:false},sign:{far:900,cast:false},lsign:{far:900,cast:false}};const G=B.build(mats,far);return{group:G,fronts,mats,tris:B.tris};
+  await rest();const W=1300,far={brick:{far:W},stone:{far:W},siding:{far:W},slate:{far:W},tar:{far:W,cast:false},glass:{far:W,cast:false},copper:{far:W},trim:{far:820},cloth:{far:620},iron:{far:PHONE?170:230},detail:{far:PHONE?300:400,cast:false},sign:{far:900,cast:false},lsign:{far:900,cast:false}};const G=await B.settle(mats,far);return{group:G,fronts,mats,tris:B.tris};
 }
