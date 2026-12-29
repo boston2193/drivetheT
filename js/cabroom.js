@@ -41,8 +41,8 @@ function glimpse(kind){const c=document.createElement('canvas');c.width=192;c.he
 
 const vest=()=>{const c=document.createElement('canvas');c.width=256;c.height=340;const g=c.getContext('2d'),p=new Path2D('M62 6 Q84 30 84 62 L116 150 L122 336 L8 336 L10 150 Q34 118 26 70 L30 16 Z M194 6 Q172 30 172 62 L140 150 L134 336 L248 336 L246 150 Q222 118 230 70 L226 16 Z M66 8 Q128 40 190 8 L180 60 L140 152 L116 152 L76 60 Z');g.fillStyle='#c9e21c';g.fill(p);g.save();g.clip(p);g.fillStyle='rgba(40,60,0,.20)';for(let i=0;i<256;i+=4)for(let j=0;j<340;j+=4)g.fillRect(i,j,1.6,1.6);for(const[x,y,w,h]of[[38,0,30,340],[188,0,30,340],[0,206,256,34],[0,276,256,34]]){g.fillStyle='#f0601a';g.fillRect(x,y,w,h);g.fillStyle='#cfd3d4';w>h?g.fillRect(x,y+h*.28,w,h*.44):g.fillRect(x+w*.28,y,w*.44,h)}g.fillStyle='rgba(20,20,10,.16)';for(let i=0;i<40;i++){g.beginPath();g.ellipse(Math.random()*256,120+Math.random()*220,3+Math.random()*16,2+Math.random()*8,Math.random()*3,0,7);g.fill()}g.restore();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 
-export function cabRoom(G,kind,tx,env){
-  const K=SKIN[kind],old=kind!=1900,worn=kind<1800,joke=!strict(),bag=new Map(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),ONE=new T.Vector3(1,1,1);
+export function cabRoom(G,kind,tx,env,OL=false){
+  const K=OL&&kind==1500?{side:0xbdb394,back:0xb3a988,low:0x8a4a34,ceil:0xb5ad95,floor:0x2a1c15,old:1}/* a 1200: cream and salmon */:SKIN[kind],old=kind!=1900,worn=kind<1800,joke=!strict(),bag=new Map(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),ONE=new T.Vector3(1,1,1);
   const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,envMapIntensity:env,...o}),bump={normalMap:tx.normalMap,normalScale:new T.Vector2(.18,.18)};
   const rub=std(0x08090a,{roughness:.7}),chr=std(0xc4c7ca,{roughness:.24,metalness:1,envMapIntensity:.8}),alu=std(0x8d9195,{roughness:.42,metalness:.9,envMapIntensity:.6}),blk=std(0x101214,{roughness:.5}),hide=std(kind==1800?0x2b2e33:0x1d2024,{roughness:kind==1800?.82:.40,...bump,normalScale:new T.Vector2(.35,.35)}),dk=std(0x2c3033,{roughness:.6}),low=std(K.low,{roughness:.55,...bump}),skin=std(K.side,{roughness:.55,...bump});
   const put=(g,m,x=0,y=0,z=0,ry=0,rx=0,rz=0)=>{g=g.index?g.toNonIndexed():g;for(const k in g.attributes)if(!/^(position|normal|uv)$/.test(k))g.deleteAttribute(k);g.applyMatrix4(M.compose(V.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),ONE));bag.has(m)||bag.set(m,[]);bag.get(m).push(g)};
@@ -53,7 +53,7 @@ export function cabRoom(G,kind,tx,env){
 
   // ---- right wall: u = z
   const HOLE=[.345,1.355,.965,1.895,.10],side=(q)=>{const b=board(DEEP,TOP,K.side,K.old,q>0?3+kind:8+kind);b.flip=q<0;b.panel(.02,1.96,1.42,2.40,.34);b.panel(1.44,1.02,2.56,2.40,.28);b.panel(1.44,.12,2.56,1.00,.28,-.05);b.line(0,.10,DEEP,.10);b.wear();b.greasy(1.42,1.35,.22);b.greasy(.86,.98,.45,.18);return b};
-  {const b=side(1);if(kind==1800||worn)b.card(1.50,1.90,.34,.20,'#e7e4d8',[['CAR 0'+({1800:1812,1700:1718,1500:1520})[kind],.050],[({1800:'BOMBARDIER 1993',1700:'UTDC 1988',1500:'PULLMAN-STANDARD 1969'})[kind],.022]]);
+  {const b=side(1);if(kind==1800||worn)b.card(1.50,1.90,.34,.20,'#e7e4d8',[['CAR 0'+(OL?1246:({1800:1812,1700:1718,1500:1520})[kind]),.050],[OL?'HAWKER SIDDELEY 1979':({1800:'BOMBARDIER 1993',1700:'UTDC 1988',1500:'PULLMAN-STANDARD 1969'})[kind],.022]]);
     if(worn)b.card(1.92,1.30,.26,.17,'#b5121b',[['WATCH YOUR',.030,'#fff'],['HAND',.052,'#fff']]);b.card(2.16,1.94,.30,.15,'#e8c21a',[['CAUTION',.040],['600 V BEHIND PANEL',.020]]);if(joke)b.card(1.52,1.52,.24,.16,'#f3ecc0',[['if it rattles',.026,'#24408a'],['it is original',.026,'#24408a']],{tilt:.05});
     // a shape in x,y turned so that its x runs back along the wall and it faces the room
     skinOn(b,HOLE,m=>{m.rotation.y=-PI/2;m.position.set(1.4975,0,0)})}

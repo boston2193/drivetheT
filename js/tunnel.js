@@ -1,5 +1,5 @@
 import{rest,calmly}from'./rest.js';import * as T from 'three';
-import{redWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{RED}from'./exitplan.js';import{Builder,M,rng,loft,flip}from './geo.js';
+import{redWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{prep,span,blocked,exitLamps,wayOut}from'./exits.js';import{RED}from'./exitplan.js';import{Builder,M,rng,loft,flip,whereabouts}from './geo.js';
 import{Lamps,bakedMat}from './light.js';
 import{surface,fbm}from './textures.js';
 import{buildTrack}from './bridge.js';import{signTexture,plate,panel,posterRow,CARDINAL}from'./signs.js';
@@ -22,12 +22,12 @@ export const PLAT=[ // the platforms you stop at: lat = platform edge from the s
 const K0=7508-HALF,K1=7508+HALF,P0=9660-HALF,P1=9660+HALF;
 export const under=s=>{const d=s<8400?PORTAL_W-s:s-PORTAL_E;return d<=0?1:Math.pow(Math.max(0,1-d/42),2)};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-const sub=(p,d=.8,ns=[])=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=ns[i]||(ns[i]=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/d)));for(let k=1;k<=n;k++)o.push([0,1,2].map(q=>(a[q]??1)+((b[q]??1)-(a[q]??1))*k/n))}return o};
+export const sub=(p,d=.8,ns=[])=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=ns[i]||(ns[i]=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/d)));for(let k=1;k<=n;k++)o.push([0,1,2].map(q=>(a[q]??1)+((b[q]??1)-(a[q]??1))*k/n))}return o};
 // noise stretched along one axis (tiles cleanly), for drips and streaks; and slow noise along the line, for soot
 const aniso=(px,py,oct,seed)=>{const L=[];for(let o=0;o<oct;o++){const r=rng(seed+o*13),X=px<<o,Y=py<<o,a=new Float32Array(X*Y);for(let i=0;i<a.length;i++)a[i]=r();L.push([X,Y,a])}
   return(x,y)=>{let s=0,g=1,t=0;for(const[X,Y,a]of L){const u=x*X,v=y*Y,i=Math.floor(u),j=Math.floor(v),f=u-i,h=v-j,p=f*f*(3-2*f),q=h*h*(3-2*h),A=i%X,B=(i+1)%X,C=j%Y*X,D=(j+1)%Y*X;s+=g*((a[C+A]*(1-p)+a[C+B]*p)*(1-q)+(a[D+A]*(1-p)+a[D+B]*p)*q);t+=g;g*=.55}return s/t}};
 const slow=(()=>{const h=i=>((Math.sin(i*127.1)*43758.5)%1+1)%1;return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return h(i)*(1-u)+h(i+1)*u}})();
-const soot=(s,x,y)=>{const side=x>-1.9?0:57;return(.62+.62*slow(s/9+side)*(.6+.8*slow(s/2.3+side*3)))*(y>3?.72:y<.9?.7:1)};
+export const soot=(s,x,y)=>{const side=x>-1.9?0:57;return(.62+.62*slow(s/9+side)*(.6+.8*slow(s/2.3+side*3)))*(y>3?.72:y<.9?.7:1)};
 // Speed signs: small white plates reading S over the speed. [position, mph, 1 = tunnel wall / 0 = post outdoors]
 import{IN,Flip}from'./flip.js';
 export const SIGNS=IN?[[4950,40,1],[5390,25,1],[5594,25,0],[5780,25,0],[6090,25,0],[6428,25,0],[6630,40,1],[6820,25,1],[7020,40,1]]:[[7602,40,1],[7788,25,1],[7992,25,0],[8330,25,0],[8640,25,0],[8826,25,0],[9030,40,1],[9468,25,1]];
@@ -67,7 +67,7 @@ export async function buildUnderground(track,mats,extend){
   const G=new T.Group(),f1=fbm(4,6,61),f2=fbm(16,5,62),g4=fbm(64,3,63);
   const m=tunnelMats();
   const lampS=new Map();{for(let s=2560;s<11840;s+=4){const f=track.frame(s),k=Math.floor(f.x/30)+','+Math.floor(f.z/30);(lampS.get(k)||lampS.set(k,[]).get(k)).push([f.x,f.z,s])}}
-  const sOf=(x,z)=>{let b=1e9,r=8400;const i=Math.floor(x/30),j=Math.floor(z/30);for(let a=i-1;a<=i+1;a++)for(let c=j-1;c<=j+1;c++){const l=lampS.get(a+','+c);if(l)for(const q of l){const d=(q[0]-x)**2+(q[1]-z)**2;if(d<b){b=d;r=q[2]}}}return r};
+  const sOf=whereabouts(lampS,8400);
   const lamps=new Lamps((x,z)=>under(sOf(x,z)));
   stationMats(m);const B={},S2={};for(const k in m)B[k]=new Builder();const outs=(k,s0,R)=>{const L=prep(RED[k],{}).map(e=>({...e,s:s0+e.o,fl:1.165,top:1.165+e.h,x:s=>e.g>0?R:-track.sep(s)-R}));exitLamps(track,L,(p,q)=>lamps.add(p,q));return L},dig=L=>{for(const e of L)for(const _ of wayOut({b:k=>B[k],sg:t=>S2[t]||(S2[t]=new Builder()),em,tk:track},e));};const em=new Builder(),blue=new Builder(),flk=[];
   const at=(s,l,y,ry=0)=>{const p=track.point(s,l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry,Math.atan(track.frame(s).grade))};
