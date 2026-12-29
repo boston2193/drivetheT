@@ -2,12 +2,15 @@
 // const f=await import('/tools/fuzz.js'); f.go(f.all()); later f.state
 export const state={n:0,of:0,bad:[],now:'',done:false,ms:[]};
 export const all=()=>{const L=[];for(const f of[1900,1800,1700,1500])L.push(['index.html?fleet='+f]);
-  for(const g of['0','1'])L.push(['index.html?fleet=1500',{'redline.graphics':g}]);for(const q of['time=day&rain=1','snow=1','holiday=1','holiday=drive','from=Broadway','from=Charles','phone','fleet=9999'])L.push(['index.html?'+q]);
+  for(const g of['-1','0','1'])L.push(['index.html?fleet=1500',{'redline.graphics':g}]);for(const q of['time=day&rain=1','snow=1','holiday=1','holiday=drive','from=Broadway','from=Charles','phone','fleet=9999'])L.push(['index.html?'+q]);
   L.push(['index.html',{'drivet.holiday':'2','redline.from':'nowhere'}],['index.html',{'drivet.realism':'1'}],['index.html?fleet=1900',{'redline.max':'1'}]);
-  for(const p of['beacon.html','dline.html']){for(const t of[7,8,9,10])L.push([p+'?type='+t]);for(const q of['type=7&holiday=drive','type=10&holiday=drive','holiday=1','time=day&rain=1','snow=1','from=street','from=mid','from=kenmore','from=nowhere','type=3','phone&type=10','at=5'])L.push([p+'?'+q]);for(const g of['0','1'])L.push([p+'?type=8',{'redline.graphics':g}]);L.push([p+'?type=8',{'drivet.realism':'1','drivet.manual':'1'}],[p+'?type=9',{'redline.max':'1'}],[p+'?type=10',{'drivet.holiday':'2'}])}
+  for(const p of['beacon.html','dline.html']){for(const t of[7,8,9,10])L.push([p+'?type='+t]);for(const q of['type=7&holiday=drive','type=10&holiday=drive','holiday=1','time=day&rain=1','snow=1','from=street','from=mid','from=kenmore','from=nowhere','type=3','phone&type=10','at=5'])L.push([p+'?'+q]);for(const g of['-1','0','1'])L.push([p+'?type=8',{'redline.graphics':g}]);L.push([p+'?type=8',{'drivet.realism':'1','drivet.manual':'1'}],[p+'?type=9',{'redline.max':'1'}],[p+'?type=10',{'drivet.holiday':'2'}])}
   for(const p of['index.html','beacon.html','dline.html'])for(const q of['dir=in','dir=in&time=night','time=night','dir=in&snow=1&time=night','dir=in&rain=1&time=day','dir=in&from=mid','dir=in&from=Central','dir=in&phone'])L.push([p+'?'+q]);
   for(const p of['beacon.html','dline.html'])for(const q of['dir=in&ride=Copley','dir=in&ride=Government Center','dir=in&type=7&holiday=1','dir=in&type=10&holiday=drive'])L.push([p+'?'+q]);
+  // potato graphics everywhere
+  for(const p of['index.html','beacon.html','dline.html'])for(const q of['time=night','dir=in&rain=1&time=day','snow=1','phone','holiday=drive'])L.push([p+'?'+q,{'redline.graphics':'-1'}]);
   return L};
+export const spuds=()=>all().filter(l=>l[1]?.['redline.graphics']=='-1');
 export async function go(L,per=45000){Object.assign(state,{n:0,of:L.length,bad:[],done:false,ms:[]});const S=localStorage,was={...S};
   for(const[u,set]of L){state.now=u+(set?JSON.stringify(set):'');for(const k of['redline.graphics','drivet.holiday','redline.from','greenline.type','greenline.from','redline.max','drivet.realism','drivet.manual','redline.dir','greenline.dir','redline.from.in','greenline.from.in','drivet.ride'])S.removeItem(k);if(set)for(const k in set)S.setItem(k,set[k]);
     sessionStorage.setItem('drivet.boot',JSON.stringify({n:9,t:Date.now()+1e6}));const f=document.createElement('iframe');f.style.cssText='position:fixed;left:0;top:0;width:480px;height:300px;z-index:99999;border:0';f.src='/'+u;const E=[],t0=performance.now();document.body.append(f);
