@@ -30,7 +30,7 @@ export const BLOCK=110;
 export class Blocks{
   constructor(){this.b=new Map()}
   at(s,k){const i=Math.floor(s/BLOCK),q=i+'|'+k;let b=this.b.get(q);if(!b)this.b.set(q,b=new Buf());return b}
-  build(mats,opt={}){const G=new T.Group();this.tris=0;for(const[q,b]of this.b){if(!b.m)continue;const[i,k]=q.split('|'),o=opt[k]||{},m=b.mesh(mats[k],o.cast!==false,o.recv!==false);m.userData={block:+i,far:o.far||1e9};if(o.order)m.renderOrder=o.order;this.tris+=b.m/3;G.add(m)}this.b.clear();return G}
+  build(mats,opt={}){const G=new T.Group();this.tris=0;for(const[q,b]of this.b){if(!b.m)continue;const[i,k]=q.split('|'),o=opt[k]||{},m=b.mesh(mats[k],o.cast!==false,o.recv!==false);m.userData={k,block:+i,far:o.far||1e9};if(o.order)m.renderOrder=o.order;this.tris+=b.m/3;G.add(m)}this.b.clear();return G}
 }
 export const TRACK2=-3.1,PORTAL=352,LAST=4120;
 export class Route{
