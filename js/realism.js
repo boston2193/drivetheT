@@ -1,5 +1,5 @@
 // Realism mode: the T as it is on a good day. No jokes, no surprise events (except the car on the C tracks, kept on purpose), much calmer track and trains that behave,
-// no driving help of any kind, doors and P.A. are yours, and too fast for too long means the emergency brake.
+// no driving help of any kind, doors and (on the trains without an automatic voice) the P.A. are yours, and too fast for too long means the emergency brake.
 // Off unless switched on; one switch for the Red and the Green Line. js/drive.js does the enforcing (`real`).
 import{manual}from'./manual.js';
 const KEY='drivet.realism',Q=new URLSearchParams(location.search);
@@ -15,4 +15,4 @@ mark();document.addEventListener('click',e=>{if(e.target.closest?.('[data-real]'
 export const raw=()=>manual.on||real.on;
 // what the game tells you, without its asides: the first sentence, and any other that says what to do
 export const plain=t=>{if(!strict()||!t)return t;return t.split(/(?<=[.?!]) /).filter((x,i)=>!i||/\b(press|hold|close|open|slow|brakes?|doors?|button|key|stop|move|back to)\b/i.test(x)).join(' ')};
-export const NOTE={on:'Realism mode. No driving help, no automatic doors, and the P.A. (T) is yours. Too fast for too long and the emergency brake comes on',off:'Realism mode is off. The T is itself again'};
+export const NOTE={on:'Realism mode. No driving help, no automatic doors, and on trains without an automatic voice the P.A. (T) is yours. Too fast for too long and the emergency brake comes on',off:'Realism mode is off. The T is itself again'};
