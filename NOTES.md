@@ -324,3 +324,12 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Downtown tunnel in slices** (`slices` in js/geo.js): it used to be one giant shape that was always drawn whole. Now every graphics level only draws the stretches in sight. Not on phones, where shapes are packed differently.
 - **Loading screen:** "Loading" with three dots coming and going under the bar (user). They are plain CSS, so they move while the page is busy. The message for a page that cannot load, and its Try again button, are visible again (they were hidden behind the drawings).
 - Tools: `tools/potato.js` (cost and picture of a place per level), `tools/parts.js` (what every part of the scene costs), `tools/spudtest.js`.
+
+## Update 15
+- **Night light** (js/lamplight.js): one map of the light seen from above (lamps, shop windows, floodlights, ground height), read by every standard material. It replaced the flat discs of light on the ground, which were cut off wherever the ground was not level. `lampPower` sets how strong. Photos of the Longfellow and Coolidge Corner at night are bright: keep detail visible.
+- **Ballast** (STONES in js/textures.js): two shifted readings of the stones plus large patches of dirt and rust, so nothing repeats.
+- **Green cabs**: the wall behind the operator is flat across the car, only the curtain opening slants (js/green/curtain.js). The light over the doors is at the front edge of the front door, where the operator can see it.
+- **Riders who are boarding** are lit by the trolley's own lamps once they are inside (GLOW in js/green/payers.js).
+- **Potato graphics** has a painted skyline round the bridge (js/farcity.js), one drawing for all of it.
+- **The opening** (js/montage.js) has ten shots: four are drawn live, six are filmed from the game (clips/intro-*.mp4, tools/introshots.js + introfilm.js + frames.swift). A clip that has not loaded in time is left out that round; potato, reduced motion and data saver play none. After changing how the trolleys look, film them again.
+
