@@ -129,8 +129,8 @@ export function cabRoom(G,kind,tx,env){
   // the bar for your feet under the desk
   tube([[.22,.03,.70],[.22,.17,.70],[1.08,.17,.70],[1.08,.03,.70]],.016,chr,60,10);
 
-  // ---- side windows: a metal trim with its screws, a sash that slides, its post and its latch
-  for(const q of[1,-1]){const X=q*1.478;box(.030,.900,.046,rub,X,1.43,.90,0,0,0,.006);box(.020,.88,.018,alu,X-q*.010,1.43,.90,0,0,0,.004);box(.026,.028,.50,rub,X+q*.004,1.872,.64);box(.026,.036,.96,rub,X+q*.002,1.000,.85);box(.030,.085,.026,chr,X-q*.026,1.34,.90,0,0,0,.005);box(.034,.018,.060,chr,X-q*.040,1.355,.875,0,0,0,.006);
+  // ---- side windows: a metal trim with its screws, the track of the sash that slides (the sash is in cab.js: it moves)
+  for(const q of[1,-1]){const X=q*1.478;box(.026,.028,.50,rub,X+q*.004,1.872,.64);box(.026,.036,.96,rub,X+q*.002,1.000,.85);
     for(const z of[.30,.58,.86,1.14,1.40])for(const y of[.932,1.928])cyl(.0075,.0075,.006,chr,q*1.494,y,z,0,0,PI/2,10);for(const y of[1.12,1.43,1.74])for(const z of[.306,1.394])cyl(.0075,.0075,.006,chr,q*1.494,y,z,0,0,PI/2,10)}
   // the door in the nose: hinges, a lock box, a wedge of rubber along its edge, a sticker that means well
   for(const y of[.35,1.00,2.02]){cyl(.012,.012,.11,chr,-.452,y,.035);box(.045,.09,.006,alu,-.478,y,.006,0,0,0,.002)}box(.011,2.1,.012,rub,-.405,1.1,.012);box(.52,.24,.008,alu,-.08,.20,.006);box(.09,.13,.045,dk,.185,.76,.028,0,0,0,.006);cyl(.012,.012,.012,chr,.185,.785,.053,0,PI/2,0,12);
