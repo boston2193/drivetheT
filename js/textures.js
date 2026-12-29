@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{calmly}from'./rest.js';import * as T from 'three';
 import{rng}from './geo.js';import{PHONE}from './phone.js';
 // Every surface is generated here: colour, normal and roughness come from one height function.
 // Stones that never repeat: the same picture is read twice at shifted places that change every metre or so, and dirt, rust and grease are laid over it on a larger scale
@@ -29,12 +29,16 @@ export function fbm(per,oct,seed,gain=.5){const L=[];for(let o=0;o<oct;o++)L.pus
 function cells(per,seed){const r=rng(seed),p=[];for(let i=0;i<per*per;i++)p.push([r(),r(),r()]);const m=q=>((q%per)+per)%per;
   return(x,y)=>{const X=x*per,Y=y*per,i=Math.floor(X),j=Math.floor(Y);let a=9,b=9,id=0,dx=0,dy=0;
     for(let q=-1;q<2;q++)for(let w=-1;w<2;w++){const c=p[m(j+w)*per+m(i+q)],d=Math.hypot(i+q+c[0]-X,j+w+c[1]-Y);if(d<a){b=a;a=d;id=c[2];dx=X-(i+q+c[0]);dy=Y-(j+w+c[1])}else if(d<b)b=d}return[a,b,id,dx,dy]}}
+// while a page is loading, the pictures of the materials are only noted down here, and painted a few rows at a time by cook()
+const oven={on:false,todo:[]};export const preheat=()=>{oven.on=true};export async function cook(){while(oven.todo.length)await calmly(oven.todo.shift());oven.on=false}
 export function surface(fn,{size=SZ,bump=2,srgb=true}={}){if(PHONE)size>>=1;
   const H=new Float32Array(size*size),C=new Uint8Array(size*size*4),R=new Uint8Array(size*size*4),N=new Uint8Array(size*size*4);
-  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const k=j*size+i,[h,r,g,b,ro,me=0]=fn((i+.5)/size,(j+.5)/size);H[k]=h;
-    const e=v=>Math.max(0,Math.min(255,255*(srgb?Math.pow(Math.max(v,0),1/2.2):v)));C.set([e(r),e(g),e(b),255],k*4);R.set([255,ro*255,me*255,255],k*4)}
-  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const g=(a,b)=>H[((j+b+size)%size)*size+(i+a+size)%size];
-    const x=(g(-1,0)-g(1,0))*bump*size/64,y=(g(0,-1)-g(0,1))*bump*size/64,l=1/Math.hypot(x,y,1);N.set([(x*l*.5+.5)*255,(y*l*.5+.5)*255,(l*.5+.5)*255,255],(j*size+i)*4)}
+  const paint=function*(){
+  for(let j=0;j<size;j++){if(j%8==7)yield;for(let i=0;i<size;i++){const k=j*size+i,[h,r,g,b,ro,me=0]=fn((i+.5)/size,(j+.5)/size);H[k]=h;
+    const e=v=>Math.max(0,Math.min(255,255*(srgb?Math.pow(Math.max(v,0),1/2.2):v)));C.set([e(r),e(g),e(b),255],k*4);R.set([255,ro*255,me*255,255],k*4)}}
+  for(let j=0;j<size;j++){if(j%16==15)yield;for(let i=0;i<size;i++){const g=(a,b)=>H[((j+b+size)%size)*size+(i+a+size)%size];
+    const x=(g(-1,0)-g(1,0))*bump*size/64,y=(g(0,-1)-g(0,1))*bump*size/64,l=1/Math.hypot(x,y,1);N.set([(x*l*.5+.5)*255,(y*l*.5+.5)*255,(l*.5+.5)*255,255],(j*size+i)*4)}}};
+  if(oven.on)oven.todo.push(paint());else for(const _ of paint());
   const mk=(d,s)=>{const t=new T.DataTexture(d,size,size);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?4:16;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
   return{map:mk(C,srgb),normalMap:mk(N),roughnessMap:mk(R),metalnessMap:null};
 }

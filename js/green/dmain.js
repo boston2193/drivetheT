@@ -1,4 +1,4 @@
-import{Pools,litPanes,night}from'../night.js';import{lampMap,lampPower,lampSee}from'../lamplight.js';import{LAMPS}from'./dlook.js';import{greenRider}from'./rider.js';import{cabSun}from'./cablit.js';import{plowTick}from'../plow.js';
+import{rest,drained,unveil}from'../rest.js';import{preheat,cook}from'../textures.js';import{Pools,litPanes,night}from'../night.js';import{lampMap,lampPower,lampSee}from'../lamplight.js';import{LAMPS}from'./dlook.js';import{greenRider}from'./rider.js';import{cabSun}from'./cablit.js';import{plowTick}from'../plow.js';
 import{stopPosts}from'./stops.js';import{Festive,deepSpots,dSpots}from'../festive.js';import{Director,picker}from'../scenes.js';import{SNOW,AMT,snowy,Snowfall}from '../snow.js';import{GlassPass}from'../rain.js';import{GreenRain,RAIN}from'./rainy.js';import{winter}from '../beacon/trees.js';
 import * as T from 'three';import{IN}from'../flip.js';import{DR,turn,turnCodes,mirror}from'./turn.js';
 import{clamp,lerp,ss}from '../beacon/core.js';
@@ -22,7 +22,7 @@ const BACK=new T.Matrix4().makeTranslation(0,0,11.2),FL=new T.Color(),SEXP={day:
 async function main(){
   const canvas=$('c');guard(canvas);const R3=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:DEV});R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFShadowMap;R3.toneMapping=T.ACESFilmicToneMapping;const scene=new T.Scene(),U={lit:{value:.1}},env=new Env(R3,scene,U);
   await load(.1);const d=await fetch('data/dline.json').then(r=>{if(!r.ok)throw Error('The D branch map did not load ('+r.status+')');return r.json()}),tk=new GTrack(d.c,d.step,[...DEPTH,[4180,-7],[4430,-5],[4560,lerp(-5,d.y[0][1],.55)],...d.y],[[4520,4.2],...d.sep.filter(q=>q[0]>4540)]);
-  await load(.3);const tmats=trolleyMats(U),D=buildD(tk,d,U);scene.add(D.group);
+  await load(.3);preheat();const tmats=trolleyMats(U),D=await buildD(tk,d,U);scene.add(D.group);
   await load(.75);const deep=await Deep({scene,tmats,route:'d',track:tk,end:PORTAL,mouth:[4560,2.1,2.1,4.5]});scene.add(deep.group);const head=new T.SpotLight(0xfff3dc,0,150,.95,1,1.2);scene.add(head,head.target);
   // people at the outdoor stops, lit by the sky
   const pm=patch(new T.MeshStandardMaterial({roughness:.82}),null,personShader),crowd=new Crowd(tk,{at:(x,y,z,o)=>{o.fill(0);return o},sky:()=>1,},pm,D.PL);crowd.o=[0,0,0,0,1,0];crowd.p.forEach((p,i)=>{p.y=.12;p.s=D.PL[p.k].s+(p.s-D.PL[p.k].s)*.55;if(i%68>9&&i%68<34||i%68>=58)p.on=false;crowd.put(p,i)});crowd.flush();const see=new Nearby(crowd.m,false,24,190);scene.add(crowd.m,...see.two);
@@ -80,8 +80,8 @@ async function main(){
   addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||G.paused)return;if(/^Arrow|^Space$/.test(e.code))e.preventDefault();if(e.repeat)return;G.key[e.code]=true;if(e.code=='KeyN')setSnow(!SNOW.on);});addEventListener('keyup',e=>G.key[e.code]=false);addEventListener('blur',()=>G.key={});
   let dg=null;canvas.addEventListener('pointerdown',e=>{if(G.mode=='ride')return;dg=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!dg)return;G.look[0]+=(e.clientX-dg[0])*.0032;G.look[1]=clamp(G.look[1]+(e.clientY-dg[1])*.0032,-1.4,1.4);dg=[e.clientX,e.clientY]});for(const n of['pointerup','pointercancel'])canvas.addEventListener(n,()=>dg=null);
   // draw one spot outdoors and one below ground behind the loading screen, so nothing has to be prepared on the way
-  if(PHONE){lean(scene);letGo();await ready(R3,scene,cam,post.c.renderTarget1,[()=>{}]);await breathe()}
-  {const s=G.s;post.size(64,64,1);for(const q of[U_(5400),s]){if(PHONE)await breathe();G.s=q;deep.flush(Math.min(wo(q),PORTAL-60));G.jump=1;draw(0)}const gl=R3.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));fit();G.s=s}
+  await cook();if(PHONE){lean(scene);letGo()}await ready(R3,scene,cam,post.c.renderTarget1,[()=>{}]);await breathe();
+  {const s=G.s;post.size(64,64,1);for(const q of[U_(5400),s]){await breathe();G.s=q;await deep.settle(Math.min(wo(q),PORTAL-60));G.jump=1;if(!PHONE)await unveil(R3,scene,()=>draw(0));draw(0);await drained(R3)}fit();G.s=s}
   hud();sight();$('loading').hidden=true;$('hud').hidden=false;if(Q.has('scene'))dir.offer(Q.get('scene'));
   let t0=performance.now(),tick=0;const loop=t=>{requestAnimationFrame(loop);if(G.hold3)return;const dt=t-t0;if(dt<15||early(t,t0))return;t0=t;tired(dt/1000);if(todo){todo=false;fit()}const d=G.paused?0:dir.step(Math.min(.05,dt/1000));if(d)step(d);draw(d);if(!(++tick%20))sight();avg+=(Math.min(dt,100)-avg)*.03;if(++held>150){if(avg>(gfx.fps==30||SPUD.on?42:25)&&pr>(SPUD.on?.5:.8)){pr=Math.max(SPUD.on?.5:.8,pr-.2);todo=true;held=0}}};
   if(DEV){const R={at:(s,w,y)=>{const p=tk.point(s,w,0);return[p[0],y,p[2]]},yT:s=>tk.height(s),yaw:s=>tk.yaw(s)};window.B={wo,U:U_,way,line,dir,kit,sig,clear,G,D,R,deep,tk,cam,draw:x=>{if(G.mode=='fly')G.near=near(G.fly[0],G.fly[2])[0];draw(x)},step,place,R3,post,scene,setTime,setSnow,toMode,env,fit,St:{},T,cars,goto:s=>{G.near=s}};G.hold3=true}

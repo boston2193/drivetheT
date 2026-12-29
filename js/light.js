@@ -41,7 +41,7 @@ export class Lamps{
   at(x,y,z,o=[0,0,0,0,0,0],skip=false){let r=0,g=0,b=0,X=0,Y=0,Z=0,W=0;const i=Math.floor(x/CELL),j=Math.floor(z/CELL);
     for(let a=i-1;a<=i+1;a++)for(let c=j-1;c<=j+1;c++){const l=this.g.get(a+','+c);if(l)for(const q of l){if(skip&&q[6])continue;const dx=q[0]-x,dy=q[1]-y,dz=q[2]-z,d2=dx*dx+dy*dy+dz*dz;if(d2>R*R)continue;const f=1-d2/(R*R),k=f*f/(d2+1.2),d=Math.sqrt(d2)+.01,w=k*(q[3]+q[4]+q[5]);r+=q[3]*k;g+=q[4]*k;b+=q[5]*k;X+=dx/d*w;Y+=dy/d*w;Z+=dz/d*w;W+=w}}
     W=W||1;o[0]=r;o[1]=g;o[2]=b;o[3]=X/W;o[4]=Y/W;o[5]=Z/W;return o}
-  bake(root){root.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const P=m.geometry.attributes.position,n=P.count,L=new Float32Array(n*3),D=new Float32Array(n*4),o=[],sk=!!m.material.userData?.grime;let px=1e9,py=1e9,pz=1e9;
-      for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.abs(x-px)+Math.abs(y-py)+Math.abs(z-pz)>.06){this.at(x,y,z,o,sk);o[6]=this.sky(x,z);px=x;py=y;pz=z}L[i*3]=o[0];L[i*3+1]=o[1];L[i*3+2]=o[2];D[i*4]=o[3];D[i*4+1]=o[4];D[i*4+2]=o[5];D[i*4+3]=o[6]}
-      m.geometry.setAttribute('aL',new T.BufferAttribute(L,3));m.geometry.setAttribute('aD',new T.BufferAttribute(D,4))});return root}
+  *bake(root){const all=[];root.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh)all.push(m)});for(const m of all){const P=m.geometry.attributes.position,n=P.count,L=new Float32Array(n*3),D=new Float32Array(n*4),o=[],sk=!!m.material.userData?.grime;let px=1e9,py=1e9,pz=1e9;
+      for(let i=0;i<n;i++){if(i%3000==2999)yield;const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.abs(x-px)+Math.abs(y-py)+Math.abs(z-pz)>.06){this.at(x,y,z,o,sk);o[6]=this.sky(x,z);px=x;py=y;pz=z}L[i*3]=o[0];L[i*3+1]=o[1];L[i*3+2]=o[2];D[i*4]=o[3];D[i*4+1]=o[4];D[i*4+2]=o[5];D[i*4+3]=o[6]}
+      m.geometry.setAttribute('aL',new T.BufferAttribute(L,3));m.geometry.setAttribute('aD',new T.BufferAttribute(D,4))}return root}
 }
