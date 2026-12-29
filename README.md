@@ -13,7 +13,7 @@ A 3D game about driving Boston's subway, right in the browser. Part relaxed sigh
 | **Red Line** | Porter to JFK/UMass, over the Longfellow Bridge | 1500s, 1700s, 1800s, 1900s |
 | **Orange Line** | Wellington to Massachusetts Avenue, southbound | 1200s, 1400s |
 | **Green Line C** | Government Center to Cleveland Circle, down the middle of Beacon Street | Type 7, 8, 9 and 10 |
-| **Green Line D** | Government Center to Riverside | Type 7, 8, 9 and 10 |
+| **Green Line D** | Union Square to Riverside, over the Charles on the Lechmere Viaduct | Type 7, 8, 9 and 10 |
 
 Both directions work (the Orange Line only goes south for now). Go at midday, sunset or night, in clear weather, rain or snow. If you would rather not work, ride as a passenger: wait on a platform, get on, and get off wherever you like.
 
