@@ -10,7 +10,7 @@ A 3D game about driving Boston's subway, right in the browser. Part relaxed sigh
 
 | Line | Route | Trains |
 | --- | --- | --- |
-| **Red Line** | Porter to Broadway, over the Longfellow Bridge | 1500s, 1700s, 1800s, 1900s |
+| **Red Line** | Porter to JFK/UMass, over the Longfellow Bridge | 1500s, 1700s, 1800s, 1900s |
 | **Orange Line** | Wellington to Massachusetts Avenue, southbound | 1200s, 1400s |
 | **Green Line C** | Government Center to Cleveland Circle, down the middle of Beacon Street | Type 7, 8, 9 and 10 |
 | **Green Line D** | Government Center to Riverside | Type 7, 8, 9 and 10 |

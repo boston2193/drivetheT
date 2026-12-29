@@ -6,7 +6,7 @@ const fit=(g,t,s,w,k=700)=>{F(g,s,k);const m=g.measureText(t).width;if(m>w)F(g,s
 const arrow=(g,x,y,r,a)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=INK;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle=PAPER;g.fillRect(-r*.62,-r*.10,r*.85,r*.20);g.beginPath();g.moveTo(r*.66,0);g.lineTo(r*.05,-r*.46);g.lineTo(r*.05,-r*.20);g.lineTo(r*.05,r*.46);g.fill();g.restore()};
 const WAYS={'→':0,'↓':Math.PI/2,'←':Math.PI,'↑':-Math.PI/2};
 // ---- one line of letters. Names stay white on red; everything that tells you where to go is black on white
-export const NAMES=new Set(['PORTER','HARVARD','CENTRAL','KENDALL','KENDALL/MIT','KENDALL / MIT','CHARLES/MGH','PARK STREET','DOWNTOWN CROSSING','SOUTH STATION','BROADWAY','EMERGENCY EXIT']);
+export const NAMES=new Set(['PORTER','HARVARD','CENTRAL','KENDALL','KENDALL/MIT','KENDALL / MIT','CHARLES/MGH','PARK STREET','DOWNTOWN CROSSING','SOUTH STATION','BROADWAY','ANDREW','EMERGENCY EXIT']);
 export function signTexture(t,line=RED){const[c,g]=cv(1024,152);g.textAlign='center';g.textBaseline='middle';
   if(NAMES.has(t)){g.fillStyle=line;g.fillRect(0,0,1024,152);g.fillStyle='#fff';fit(g,t,96,980);g.fillText(t,512,81);return ctex(c)}
   if(/^DANGER/.test(t)){g.fillStyle=PAPER;g.fillRect(0,0,1024,152);g.strokeStyle='#c01a1f';g.lineWidth=8;g.strokeRect(9,9,1006,134);g.fillStyle='#c01a1f';fit(g,t,88,950);g.fillText(t,512,81);return ctex(c)}
