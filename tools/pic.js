@@ -1,0 +1,5 @@
+// Dev helper: pictures of the trolley from points given in its own space. setup(), then await pic('name',[[doorSet,[x,y,z],[look at],fov],…],'seat')
+export function setup(){const B=window.B,k=B.kit;k.snd.on=false;
+  window.pic=async(name,L,view='seat',W=900,H=620)=>{k.rig.show(view);B.G.paused=false;if(!window.docked){k.run.dock(9);window.docked=1;for(let j=0;j<20;j++)B.step(.05)}const V=B.cam.position.constructor,src=document.getElementById('c'),c=document.createElement('canvas'),g=c.getContext('2d');c.width=W*Math.min(2,L.length);c.height=H*Math.ceil(L.length/2);B.draw(.01);
+    L.forEach(([di,p,t,f],n)=>{const G=k.rig.mine.doors[di].group;G.updateWorldMatrix(true,false);const v=B.cam;v.position.set(...p).applyMatrix4(G.matrixWorld);v.fov=f||60;v.near=.05;v.updateProjectionMatrix();v.up.set(0,1,0);v.lookAt(new V(...t).applyMatrix4(G.matrixWorld));v.updateMatrixWorld();B.post.render(v,.01);g.drawImage(src,n%2*W,Math.floor(n/2)*H,W,H)});B.G.paused=true;
+    return(await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})).status}}

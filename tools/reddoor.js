@@ -1,0 +1,7 @@
+// Dev helper: the little red lights on the door posts inside the Red Line cars, and a door that is out of service.
+// pics(name, fleets): two pictures a fleet, doors closing with the lights lit; the dead door (page opened with ?dead) stands in the middle of the second one
+export async function pics(name,fl=[1900,1800,1700,1500],w=800,h=600){const K=window.K,G=window.G,D=window.D,c=document.createElement('canvas');c.width=w*2;c.height=h*fl.length;const g=c.getContext('2d'),out=[];K.snd.on=false;let i=0;
+  for(const f of fl){K.choose(f);K.start();await new Promise(r=>setTimeout(r,300));G.hold=true;K.snd.hush(true);const side=K.PLAT[D.k].side<0?-1:1;if(f!=1900)K.me.fault({i:2,s:side,j:1});D.door=.8;D.want=0;D.leave=D.clock;K.draw(0);
+    const u=K.me.cars[2].userData,m=K.me.cars[2].matrixWorld,V=K.T.Vector3,s=(u.flip?-1:1)*side,z=f==1900?-2.05:.4,shot=(p,q,fov)=>{const a=new V(...p).applyMatrix4(m),b=new V(...q).applyMatrix4(m);G.view='free';G.p=a.toArray();G.q=b.toArray();G.fov=fov;G.r=60;K.R.setPixelRatio(1);K.R.setSize(w*1.5,h*1.5,false);K.post.size(w*1.5,h*1.5,1);K.cam.aspect=w/h;D.door=.8;D.want=0;D.leave=D.clock;K.draw(0);D.door=.8;D.want=0;D.leave=D.clock;K.draw(0);g.drawImage(K.R.domElement,i%2*w,(i>>1)*h,w,h);i++};
+    shot([s*.55,2.72,z+(f==1900?-1.5:1.5)],[s*1.34,2.86,z+(f==1900?-.76:.68)],42);shot([-s*.75,2.5,z+.1],[s*1.4,2.3,z],92);out.push([f,u.door[s].visible,u.door[-s].visible,K.me.doorS(D.s,side).length,K.me.doorS(D.s).length])}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return JSON.stringify(out)}

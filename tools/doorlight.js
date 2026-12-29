@@ -1,0 +1,11 @@
+// Dev helper: pictures of the little light over the doors while they close. setup(), then await shoot('name')
+export function setup(){const B=window.B,k=B.kit,src=document.getElementById('c'),V=B.cam.position.constructor;
+  const bulbs=root=>{const o=[];root.traverse(m=>{if(m.isMesh&&m.geometry.parameters?.radius===.022)o.push(m)});return o};
+  window.shoot=async(name,view='seat',W=640,H=400)=>{const c=document.createElement('canvas'),g=c.getContext('2d'),R=k.run;c.width=W*3;c.height=H*2;const note=[];
+    k.rig.show(view);R.dock(view=='seat'&&window.AT_||9);B.G.paused=false;for(let j=0;j<40;j++)B.step(.05);
+    let n=0;const snap=(b,back,txt)=>{b.updateWorldMatrix(true,false);const p=new V().setFromMatrixPosition(b.matrixWorld),par=b.parent.matrixWorld,g0=Math.sign(b.position.x)||1,dir=new V(g0,0,0).transformDirection(par),al=new V(0,0,1).transformDirection(par),v=B.cam;v.position.copy(p).addScaledVector(dir,back).addScaledVector(al,-.45*back).add(new V(0,-.42*back,0));v.fov=58;v.near=.05;v.updateProjectionMatrix();v.up.set(0,1,0);v.lookAt(p.x,p.y-.12*back,p.z);v.updateMatrixWorld();B.post.render(v,.01);g.drawImage(src,n%3*W,Math.floor(n/3)*H,W,H);g.fillStyle='#ff0';g.font='16px Arial';g.fillText(txt,n%3*W+8,Math.floor(n/3)*H+20);n++};
+    const all=view=='cab'?k.cab.group?bulbs(k.cab.group):[]:k.rig.mine.doors.flatMap(d=>bulbs(d.group)),side=()=>all.map(b=>[b,b.material.color.r]);
+    B.draw(.01);note.push(all.length,'lit open '+side().filter(q=>q[1]>1).length);snap(all[1]||all[0],1.1,'open');
+    // press the close button by the same way the desk does
+    R.D.dwell=0;R.D.ready=true;R.busy=0;R.w.c=R.w.f=0;R.D.want=0;const lit=[];let t=0,on=null;for(let j=0;j<54;j++){B.step(.05);t+=.05;B.draw(.01);const L=side().filter(q=>q[1]>1).map(q=>q[0]);lit.push(L.length);if(L.length)on=L;if(Math.abs(t-.25)<.01){snap(on?.[1]||on?.[0]||all[0],1.1,'t .25');snap(on?.[0]||all[0],.5,'t .25 first')}if(Math.abs(t-.6)<.01)snap(on?.[1]||all[0],1.1,'t .60');if(Math.abs(t-.95)<.01)snap(on?.[1]||all[0],2.2,'t .95 far');if(Math.abs(t-2.5)<.01)snap(on?.[1]||all[0],1.1,'t 2.5')}
+    B.G.paused=true;note.push(lit.join(''));return note.join(' | ')+' '+(await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})).status}}
