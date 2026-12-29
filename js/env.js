@@ -8,11 +8,11 @@ import{ShaderPass}from 'three/addons/postprocessing/ShaderPass.js';
 // Times of day: sun compass bearing + elevation, light colours, haze, exposure.
 export const TIMES={
   sunset:{az:262,el:8.5,sun:0xffc07e,power:8.5,hemi:.35,fog:0xc7ab98,dens:.00015,exp:.54,lit:.07,ray:2.0,mie:.0035,cov:.36,lamp:2.5,env:.75},
-  day:{az:205,el:46,sun:0xfff1dc,power:11,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.36,lit:.03,ray:1.1,mie:.003,cov:.45,lamp:0,env:.8},
+  day:{az:205,el:46,sun:0xfff1dc,power:11,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.355,lit:.03,cap:2,ray:1.1,mie:.003,cov:.38,cs:.0003,cd:.6,lamp:0,env:1.05},
   // the Orange Line runs due south, into the sun: more light from the sky, or everything you see is the dark side
-  orangeday:{az:226,el:47,sun:0xfff1dc,power:10,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.38,lit:.03,ray:1.1,mie:.0024,cov:.42,lamp:0,env:1.35,amb:0xb8a282,ambk:1.5},
+  orangeday:{az:226,el:47,sun:0xfff1dc,power:10,hemi:.3,fog:0xa9bed0,dens:.00012,exp:.38,lit:.03,cap:2,ray:1.1,mie:.0024,cov:.38,cs:.0003,cd:.6,lamp:0,env:1.35,amb:0xb8a282,ambk:1.5},
   // Beacon Street runs west, so its midday sun stands off to the left and lights the north side of the street
-  beaconday:{az:158,el:52,sun:0xfff0da,power:9,hemi:.3,fog:0xa9bfd4,dens:.00016,exp:.40,lit:.03,cap:1.9,ray:1.25,mie:.0016,cov:.40,lamp:0,env:1.9,amb:0xb8a282,ambk:2.6},
+  beaconday:{az:158,el:52,sun:0xfff0da,power:9,hemi:.3,fog:0xa9bfd4,dens:.00016,exp:.40,lit:.03,cap:1.9,ray:1.25,mie:.0016,cov:.39,cs:.00028,cd:.55,lamp:0,env:1.9,amb:0xb8a282,ambk:2.6},
   beaconsunset:{az:285,el:10,sun:0xffb568,power:9,hemi:.35,fog:0xc9ae9a,dens:.00022,exp:.52,lit:.07,cap:2.6,ray:2.0,mie:.0022,cov:.38,lamp:2.5,env:1.9},
   // storms: no sun to speak of, one heavy grey sky, and air thick enough to hide the far skyline between gusts
   stormsunset:{az:262,el:58,sun:0xa8b4c4,power:.42,hemi:.35,fog:0x59606a,dens:.00105,exp:1.5,lit:.30,lamp:9,env:1.25,storm:1,zen:0x262b33,warm:.55,amb:0x59606a,ambk:1},
@@ -22,6 +22,8 @@ export const TIMES={
   snowsunset:{az:262,el:50,sun:0xb9c2dc,power:.45,hemi:.35,fog:0x5f6678,dens:.0026,exp:1.45,lit:.42,lamp:10,env:1.1,storm:1,zen:0x3a4152,warm:.35,amb:0x5f6678,ambk:1},
   // night: a moon, a few stars, and the glow a city puts on its own sky. Nearly all the light comes from lamps, windows and trains
   night:{az:236,el:34,sun:0xa9bdea,power:.85,hemi:.3,fog:0x343648,dens:.00016,exp:1.45,lit:.42,lamp:9,env:1.55,night:1,star:1,zen:0x0a1226,warm:0,amb:0x343c54,ambk:1},
+  // beside open railway land there are few lamps: more of the light comes from the sky the city lights up
+  orangenight:{az:236,el:34,sun:0xa9bdea,power:1.5,hemi:.3,fog:0x363748,dens:.00018,exp:1.5,lit:.42,lamp:9,env:3.1,night:1,star:1,zen:0x0a1226,warm:0,amb:0x4a4a58,ambk:1},
   beaconnight:{az:262,el:36,sun:0xa9bdea,power:1.5,hemi:.3,fog:0x323444,dens:.00026,exp:1.4,lit:.42,lamp:9,env:2.6,night:1,star:1,zen:0x0a1226,warm:0,amb:0x3a3f52,ambk:1},
   stormnight:{az:262,el:58,sun:0x8c9cc0,power:.2,hemi:.3,fog:0x35323a,dens:.00095,exp:1.45,lit:.42,lamp:10,env:1.4,storm:1,night:1,zen:0x0b0d14,warm:0,amb:0x1d2029,ambk:1},
   snownight:{az:262,el:50,sun:0xaab6da,power:.26,hemi:.3,fog:0x4a4650,dens:.0021,exp:1.35,lit:.42,lamp:10,env:1.0,storm:1,night:1,zen:0x1d2029,warm:0,amb:0x31333f,ambk:1},
@@ -46,7 +48,7 @@ export class Env{
     this.sun=new T.DirectionalLight(0xffffff,1);this.sun.castShadow=true;const s=this.sun.shadow;s.mapSize.set(4096,4096);s.bias=-.00025;s.normalBias=.035;s.radius=2.2;const c=s.camera;c.near=1;c.far=900;this.range=95;scene.add(this.sun,this.sun.target);
     scene.fog=new T.FogExp2(0,0);this.pm=new T.PMREMGenerator(renderer)}
   set(name){const t=this.t=TIMES[name],next=t.storm||t.night?this.dome:this.clear;this.storm=t.storm||0;if(next!=this.sky){this.sky.parent.add(next);this.sky.removeFromParent();next.visible=this.sky.visible;this.sky=next}this.night=t.night||0;const u=t.storm||t.night?this.clear.material.uniforms:this.sky.material.uniforms,d=this.dir=new T.Vector3().setFromSphericalCoords(1,(90-t.el)*Math.PI/180,Math.PI-t.az*Math.PI/180);
-    if(t.storm||t.night){const q=this.dome.material.uniforms;q.star.value=t.star||0;q.hor.value.set(t.fog);q.zen.value.set(t.zen);q.sun.value.set(d.x,t.star?d.y:0,d.z);q.warm.value=t.warm}else{u.cap.value=t.cap||1e9;u.rayleigh.value=t.ray;u.mieCoefficient.value=t.mie;u.mieDirectionalG.value=.8;u.sunPosition.value.copy(d);u.cloudCoverage.value=t.cov;u.cloudDensity.value=.42;u.cloudScale.value=.00017;u.time.value=40}
+    if(t.storm||t.night){const q=this.dome.material.uniforms;q.star.value=t.star||0;q.hor.value.set(t.fog);q.zen.value.set(t.zen);q.sun.value.set(d.x,t.star?d.y:0,d.z);q.warm.value=t.warm}else{u.cap.value=t.cap||1e9;u.rayleigh.value=t.ray;u.mieCoefficient.value=t.mie;u.mieDirectionalG.value=.8;u.sunPosition.value.copy(d);u.cloudCoverage.value=t.cov;u.cloudDensity.value=t.cd||.42;u.cloudScale.value=t.cs||.00017;u.time.value=40}
     this.sun.color.set(t.sun);this.sun.intensity=t.power;this.scene.fog.color.set(t.fog);this.scene.fog.density=t.dens;
     const es=new T.Scene();u.showSunDisc.value=0;const p=this.sky.parent;es.add(this.sky);const g=new T.Mesh(new T.CircleGeometry(7000,48),new T.MeshBasicMaterial({color:new T.Color(t.fog).multiplyScalar(.35)}));g.rotation.x=-1.5708;const v=new T.Mesh(new T.SphereGeometry(5000,24,12),new T.MeshBasicMaterial({color:new T.Color(t.amb??0x8a7f78).multiplyScalar(t.ambk??1.6),transparent:true,opacity:.55,side:T.BackSide,depthWrite:false}));es.add(v);g.position.y=-120;es.add(g);
     if(this.rt)this.rt.dispose();this.rt=this.pm.fromScene(es,.01,1,20000);this.scene.environment=this.rt.texture;this.scene.environmentIntensity=t.env;p.add(this.sky);u.showSunDisc.value=1;

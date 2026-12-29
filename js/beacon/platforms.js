@@ -64,11 +64,11 @@ export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
     for(const x of K.x){const y=(R.gap(x)?.118:.113)+R.yT(x),A=(s,w,h=0)=>R.at(s,w,y+h);B.at(x,'stone').quad(A(x-1.25,-4.72),A(x-1.25,1.62),A(x+1.25,1.62),A(x+1.25,-4.72),Q1,YEL);for(const g of[1,-1])for(let k=0;k<8;k++)for(let j=0;j<2;j++)B.at(x,'dots').box(...A(x-1.05+k*.3,g>0?1.9+j*.25:-5.0-j*.25,.005),.08,.016,.08,R.yaw(x),YEL)
       for(const g of[1,-1]){const e=E0(g),w=g*(e+.55),q=(a,b)=>R.at(a,g*b,R.yT(x)+.128),Q=[q(x-1.6,e),q(x-1.6,e+1.7),q(x+1.6,e+1.7),q(x+1.6,e)];B.at(x,'concrete').quad(...(g>0?Q:[Q[1],Q[0],Q[3],Q[2]]),[0,0,.4,0,.4,.8,0,.8],[.95,.94,.9])}}
     for(const g of[1,-1])for(const p of g>0?K.o:K.i){
-      const e0=E0(g),back=s=>backOf(p,g,St.kerb(g,s)),h=s=>R.yT(s)+rise(p,s),P=(s,w,y)=>R.at(s,g*w,y),fl=K.floor||'concrete',us=fl=='plat'?.8:.3,fc=K.tint||(fl=='plat'?[.95,.92,.88]:K.old?[.80,.79,.75]:[1.02,1.0,.96]);
+      const e0=E0(g),back=s=>backOf(p,g,St.kerb(g,s)),h=s=>R.yT(s)+rise(p,s),P=(s,w,y)=>R.at(s,g*w,y),fl=K.floor||'concrete',us=fl=='plat'?.8:.3,fc=K.tint||(fl=='plat'?[.95,.92,.88]:K.old?[.80,.79,.75]:[.86,.83,.77]);
       const nodes=[];{const seg=(a,b)=>{const n=Math.max(1,Math.ceil((b-a)/3));for(let k=0;k<n;k++)nodes.push(lerp(a,b,k/n))};if(p.flat)seg(p.wa,p.wb);else{seg(p.wa,p.a);seg(p.a,p.b);seg(p.b,p.wb)}nodes.push(p.wb)}
       for(let k=0;k<nodes.length-1;k++){const s=nodes[k],e=nodes[k+1],m=(s+e)/2,yaw=R.yaw(m),w0=back(s),w1=back(e),y0=h(s),y1=h(e),q=(k,a,b,c2,d2,uv,col)=>{const Q=g>0?[a,b,c2,d2]:[b,a,d2,c2];B.at(s,k).quad(...Q,uv,col)},up=!p.flat&&m>p.a&&m<p.b,t=up?.68:0;
         q(fl,P(s,e0+t,y0),P(s,w0,y0),P(e,w1,y1),P(e,e0+t,y1),[(e0+t)*us,s*us,w0*us,s*us,w1*us,e*us,(e0+t)*us,e*us],fc);
-        if(up){q('stone',P(s,e0+.08,y0),P(s,e0+.68,y0),P(e,e0+.68,y1),P(e,e0+.08,y1),Q1,YEL);const n=Math.round((e-s)/.3);for(let a=0;a<n;a++)for(let j=0;j<2;j++)B.at(s,'dots').box(...P(s+(a+.5)*(e-s)/n,e0+.22+j*.3,lerp(y0,y1,(a+.5)/n)),.07,.012,.07,yaw,YEL);q('stone',P(s,e0,y0),P(s,e0+.08,y0),P(e,e0+.08,y1),P(e,e0,y1),Q1,[.6,.6,.58])}
+        if(up){q('dome',P(s,e0+.08,y0),P(s,e0+.68,y0),P(e,e0+.68,y1),P(e,e0+.08,y1),[0,s/.6,1,s/.6,1,e/.6,0,e/.6],[1.08,1.08,1.08]);q('stone',P(s,e0,y0),P(s,e0+.08,y0),P(e,e0+.08,y1),P(e,e0,y1),Q1,[.6,.6,.58])}
         q('stone',P(s,e0,y0-.5),P(s,e0,y0),P(e,e0,y1),P(e,e0,y1-.5),Q1,[.42,.41,.39]);q('stone',P(s,w0,y0),P(s,w0,y0-.6),P(e,w1,y1-.6),P(e,w1,y1),Q1,[.5,.49,.47]);
         if(!K.old&&!p.flat&&up&&k%2==0)B.at(s,'black').quad(...(a=>g>0?a:[a[1],a[0],a[3],a[2]])([P(s,e0+.7,y0+.004),P(s,w0-.05,y0+.004),P(s+.02,w0-.05,y0+.004),P(s+.02,e0+.7,y0+.004)]),Q1,[.25,.25,.24]);
         if(p.flat)continue;
