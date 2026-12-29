@@ -1,8 +1,8 @@
 import*as T from'three';import{Buf,lerp}from'../beacon/core.js';
-// The front of the seats, after the user's photo of 3671 (28 Dec): a big panel that swings out to a steel post, then the opening with the car's number over it, slanting back
+// The front of the seats, after the user's photo of 3671 (28 Dec): a big panel, flat across the car like the user's drawing (29 Dec: never swinging out toward the riders), a steel post, then the opening with the car's number over it, slanting back
 // to the front door, with the curtain and the farebox in it, then one more panel with the exit sign. The same on the 7, 8 and 9; only what the panels are made of differs.
 // Two points per piece: [metres right of the middle, metres back from the nose]
-export const front=(N,S)=>{const d=N.dp,q=(S.Rd||S.Ld)[0];return{strip:[-.90,d+.018],post:[-.10,d+.27],end:[.74,q.a-.045],top:2.50}};
+export const front=(N,S)=>{const d=N.dp,q=(S.Rd||S.Ld)[0];return{strip:[-.90,d+.018],post:[-.10,d+.018],end:[.74,q.a-.045],top:2.50}};
 // a straight piece from p to q: at(t, y, o) = t metres along, y up, o toward the seats
 export const piece=(p,q)=>{const x=q[0]-p[0],z=q[1]-p[1],l=Math.hypot(x,z),u=[x/l,z/l];return{l,at:(t,y,o=0)=>[p[0]+u[0]*t-u[1]*o,y,p[1]+u[1]*t+u[0]*o]}};
 // the curtain hangs from a rail in the opening. k: 0 = it hangs there, 1 = stowed against the post
