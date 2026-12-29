@@ -1,0 +1,5 @@
+// Dev helper: riders in the doorway and at the farebox, seen from the cab and from the seat. go(name,[types],[stops],[times]) on beacon.html?dev or dline.html?dev
+export async function go(name,types=[7,8,9,10],stops=[0,9],times=['day','night'],views=['cab']){const X=window.B,G=X.G,K=X.kit,out=[];G.hold3=true;
+  for(const time of times){X.setTime(time);for(const t of types)for(const st of stops){K.pick(t,true);await new Promise(r=>setTimeout(r,250));X.toMode('ride');K.run.dock(st);K.run.D.want=true;K.run.w.f=K.run.w.c=1;K.run.k.f=K.run.k.c=1;K.pay.clear();for(let i=0;i<20&&K.pay.P.length<4;i++)K.pay.open();
+    for(const v of views){G.view=v;G.look=v=='cab'?[-1.35,0]:[0,0];for(let i=0;i<14;i++)X.draw(.03);let j=0;for(const p of K.pay.P){p.t=0;p.done=false;p.free=false;p.at=[4,3,5,2,4,3,5][j++]??2;p.f=p.at==4?0:.5;p.wait=0}X.draw(.001);const nm=name+'-'+time+'-'+t+'-'+st+'-'+v;await fetch('/shot/'+nm,{method:'POST',body:X.R3.domElement.toDataURL('image/png')});out.push(nm+' '+K.pay.P.length+' side '+K.run.side)}}}
+  return out.join('\n')}

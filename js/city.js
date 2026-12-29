@@ -51,8 +51,9 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
    diffuseColor.rgb=mix(wall,glass,k);gWin=k;
    gRough=mix(.9,GL?.13:.24,k);gMetal=k*(GL?.82:.35);
    gTilt=(vec2(h1(id+sd),h1(id.yx+sd*3.))-.5)*(GL?.035:.05)*k*(1.-far);
-   float on=mix(step(1.-uLit,h1(id+sd*91.)),uLit,far);
-   gEmit=k*on*mix(vec3(1.,.62,.28),vec3(.95,.85,.66),h1(id*1.7))*(.25+.6*mix(h1(id*3.1),.5,far));
+   // far away several windows share a dot: they still go on and off one group at a time, never one even grey sheet
+   float fw=max(w.x,w.y)*1.15,lv=max(0.,log2(max(fw,1e-4))),l0=exp2(floor(lv)),l1=l0*2.,on=mix(step(1.-uLit,h1(floor(q/l0)+sd*91.+floor(lv)*3.)),step(1.-uLit,h1(floor(q/l1)+sd*91.+floor(lv)*3.+3.)),lv<=0.?0.:fract(lv));
+   vec2 idl=floor(q/l0);gEmit=k*on*mix(vec3(1.,.60,.26),r3>.72?vec3(.80,.92,1.):vec3(1.,.80,.50),h1(idl*1.7+sd))*(.16+.62*h1(idl*3.1+sd)*h1(idl*5.3+sd))*(1.+.35*min(lv,3.));
   }}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRough;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMetal;')
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(gBr>.01){vec3 bn=texture2D(uBn,vW*.42+vB.y*7.).xyz*2.-1.;vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),tx=normalize(cross(up,normal)+1e-4);normal=normalize(normal+(tx*bn.x+up*bn.y)*gBr);}\nif(gWin>.01){vec3 tx=normalize(cross(vec3(0.,1.,0.),normal)+1e-4);normal=normalize(normal+tx*gTilt.x+vec3(0.,1.,0.)*gTilt.y);}')

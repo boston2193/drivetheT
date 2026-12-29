@@ -5,6 +5,7 @@ import{makeLegacy}from'./fleets.js';
 import{Motes}from'./fx.js';
 import{stormWater}from'./rain.js';
 import{PHONE,lean}from'./phone.js';
+import{SPUD}from'./fade.js';
 // The opening: a few shots, one after the other, behind the menu. The Longfellow, a station, and the Orange Line on the bridge over the Mystic
 // before Wellington, where a 1200 does what a 1200 did there in July 2022. Everyone got off that one all right.
 const X0=-206,Z0=-4116,WL=2.62,DECK=11.4,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=t=>{t=cl(t);return t*t*(3-2*t)};
@@ -68,7 +69,7 @@ function boats(){const b=new Builder(),d=new Builder(),r=rng(31),G=new T.Group()
   G.add(b.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.35})),d.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.9})));return G}
 
 export class Montage{
-  constructor({scene,mats,U,cap,fade,hide}){Object.assign(this,{cap,fade,hide});this.t=0;this.i=0;this.T=0;this.on=false;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  constructor({scene,mats,U,cap,fade,hide}){Object.assign(this,{cap,fade,hide});this.t=0;this.i=0;this.T=0;this.V=[0,1].map(()=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.className='clip';v.style.display='none';document.getElementById('c').after(v);return v});this.on=false;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;
     const G=this.group=new T.Group(),r=rng(77);G.visible=false;scene.add(G);
     // the river widens toward the marina; the banks wander
     const P=[],bank=(x,k)=>k*(150+16*Math.sin(x*.013+k)+9*Math.sin(x*.041+2*k)+(k>0?46*Math.exp(-(((x+40)/170)**2)):0));for(let x=-900;x<=900;x+=30)P.push(X0+x,Z0+bank(x,-1));for(let x=900;x>=-900;x-=30)P.push(X0+x,Z0+bank(x,1));
@@ -89,12 +90,18 @@ export class Montage{
     this.wash=new T.Mesh(new T.PlaneGeometry(34,5.2),gm({polygonOffset:true,polygonOffsetFactor:-4}));this.wash.rotation.y=-Math.PI/2;G.add(this.halo,this.wash);
     lean(G)}
   // shots: [seconds, what the camera does]. The menu is on the left, so on a wide screen the subject stands to the right of the middle
-  get list(){return this.L??=[{d:9,k:'long'},{d:this.still?1e9:16.5,k:'orange'},{d:8,k:'under'},{d:8.5,k:'near'}]}
+  // 'clip' = filmed from this game beforehand (tools/introfilm.js): the other lines, night and snow would each need a world of their own. One that has not arrived in time is left out this round
+  get list(){const v=n=>({d:7.45,k:'clip',src:'clips/intro-'+n+'.mp4'});return this.L??=[{d:9,k:'long'},v('street'),{d:this.still?1e9:16.5,k:'orange'},v('night'),{d:8,k:'under'},v('rain'),{d:8.5,k:'near'},v('bridge'),v('snow'),v('woods')]}
+  get clip(){return this.on&&this.k=='clip'}
+  film(i){return this.V[this.list.slice(0,i).filter(q=>q.k=='clip').length%2]}
+  fetch(){if(this.still||this.dull||SPUD.on||navigator.connection?.saveData)return;for(let n=1;n<=2;n++){const i=(this.i+n)%this.list.length,q=this.list[i];if(q.k!='clip')continue;const v=this.film(i);if(v.src_==q.src)return;if(this.clip&&v==this.film(this.i))return;v.src_=q.src;v.src=q.src;v.load();return}}
+  next(){const L=this.list;do{this.i=(this.i+1)%L.length}while(L[this.i].k=='clip'&&!(!SPUD.on&&!this.dull&&this.film(this.i).src_==L[this.i].src&&this.film(this.i).readyState>=3));this.show()}
+  show(){for(const v of this.V)if(!this.clip||v!=this.film(this.i)){v.style.display='none';if(!v.paused)v.pause()}if(this.clip){const v=this.film(this.i);v.currentTime=0;v.style.display='block';v.play().catch(()=>{/* some phones play nothing by themselves while saving power */if(this.clip&&v.paused&&v.style.display=='block'){this.dull=true;this.t=1e3}})}}
   get k(){return this.on?this.list[this.i].k:''}get deep(){return this.k=='under'}
-  warm(i){this.on=true;this.i=i;this.t=i==1?BURST+3:1}
-  stop(){if(!this.on)return;this.on=false;this.group.visible=false;this.cap.className='';this.fade.classList.remove('on')}
+  warm(k){this.on=true;this.i=this.list.findIndex(q=>q.k==k);this.t=k=='orange'?BURST+3:1}
+  stop(){if(!this.on)return;this.on=false;for(const v of this.V){v.style.display='none';if(v.src_){v.src_='';v.pause();v.removeAttribute('src');v.load()}}this.group.visible=false;this.cap.className='';this.fade.classList.remove('on')}
   // call it before the picture is drawn while the menu is up
-  step(dt){this.T+=dt;if(!this.on){this.on=true;this.i=this.t=0;this.spark.live=0}if(this.still)return;const q=this.list[this.i];this.t+=dt;if(this.t>q.d-.34)this.fade.classList.add('on');if(this.t>q.d){this.i=(this.i+1)%this.list.length;this.t=0;this.burst=false;setTimeout(()=>this.on&&this.fade.classList.remove('on'),130)}
+  step(dt){this.T+=dt;if(!this.on){this.on=true;this.i=this.t=0;this.spark.live=0}if(this.still)return;const q=this.list[this.i];this.t+=dt;if(this.t>.8)this.fetch();if(this.t>q.d-.34)this.fade.classList.add('on');if(this.t>q.d){this.next();this.t=0;this.burst=false;setTimeout(()=>this.on&&this.fade.classList.remove('on'),130)}
     const o=this.k=='orange';this.group.visible=o;const u=this.t-BURST;this.cap.className=o&&u>1.5&&this.t<q.d-.3?u>3.7?'on two':'on':'';if(o)this.orange(dt)}
   orange(dt){const t=this.t,u=t-BURST,s=-66+run(t),f=cl(u/.25);this.train.place(s,undefined,1);const cs=at(s-32.35),c=-66+V0*BURST-32.35;
     this.u.uT.value=Math.max(0,u);this.u.uCar.value.set(c,0);this.fire.visible=this.smoke.visible=this.inside.visible=u>0;const j=.82+.18*Math.sin(t*23)*Math.sin(t*13.7+1)+.1*Math.sin(t*41),fl=u>0?1+2.6*Math.exp(-u*5):0,p=this.u.uN;p.value=u>0?.55+.45*ez(u/3)+.5*Math.exp(-u*3):0;
