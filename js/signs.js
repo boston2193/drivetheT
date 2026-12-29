@@ -42,9 +42,9 @@ export const posterStrip=(()=>{const M={};return(k=0)=>M[k]??=(()=>{const q=PHON
 // three side by side, for a frame 1.9 wide and .95 high
 export const posterRow=(()=>{const M={};return(n=0)=>M[n]??=(()=>{const[c,g]=cv(1024,512);g.fillStyle='#101113';g.fillRect(0,0,1024,512);for(let i=0;i<3;i++)adPoster(g,posterOrder[(n*3+i+2)%12],i*341+11,10,319,492);return ctex(c)})()})();
 // ---- the Green Line. Under the name: which way these trains go
-const GW={'Government Center':'COPLEY & WEST','Park Street':'COPLEY & WEST',Boylston:'COPLEY & WEST',Arlington:'COPLEY & WEST',Copley:'KENMORE & WEST','Hynes Convention Center':'KENMORE & WEST',Kenmore:'B, C & D WEST'},GE={'Government Center':'NORTH STATION & NORTH','Park Street':'GOV CTR & NORTH'},DN=LD;
+const GW={'Government Center':'COPLEY & WEST','Park Street':'COPLEY & WEST',Boylston:'COPLEY & WEST',Arlington:'COPLEY & WEST',Copley:'KENMORE & WEST','Hynes Convention Center':'KENMORE & WEST',Kenmore:'B, C & D WEST',Haymarket:'COPLEY & WEST','North Station':'COPLEY & WEST','Science Park/West End':'COPLEY & WEST',Lechmere:'COPLEY & WEST','Union Square':'COPLEY & WEST'},GE={'Government Center':'NORTH STATION & NORTH','Park Street':'GOV CTR & NORTH',Haymarket:'NORTH STATION & NORTH','North Station':'LECHMERE & NORTH','Science Park/West End':'LECHMERE & NORTH',Lechmere:'UNION SQUARE & MEDFORD','Union Square':'THIS IS AS FAR AS IT GOES'},DN=LD;
 export const greenWay=(n,out)=>'GREEN LINE - '+(out?GW[n]||'RIVERSIDE':GE[n]||'PARK ST & NORTH');
-const GAT={'Government Center':[258,214],'Park Street':[240,234],Boylston:[222,252],Arlington:[208,262],Copley:[192,262],'Hynes Convention Center':[170,262],Kenmore:[150,262]};
+const GAT={'Government Center':[258,214],'Park Street':[240,234],Boylston:[222,252],Arlington:[208,262],Copley:[192,262],'Hynes Convention Center':[170,262],Kenmore:[150,262],Haymarket:[262,190],'North Station':[262,168],'Science Park/West End':[252,138],Lechmere:[238,118],'Union Square':[222,96]};
 export const greenPlate=(n,out)=>plate(n.toUpperCase(),greenWay(n,out),GRN);
 export const greenPanel=(n,out)=>{const i=DN.indexOf(n);return panel(n,greenWay(n,out),{line:GRN,green:true,big:i<0?1:.64,at:GAT[n]||[146-76*i/12,265+65*i/12]})};
 export const CARDINAL={'+':'RED LINE - ASHMONT/BRAINTREE','-':'RED LINE - ALEWIFE'};

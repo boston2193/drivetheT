@@ -157,7 +157,7 @@ export function buildTrees(list){
   leaves.castShadow=leaves.receiveShadow=trunk.castShadow=true;leaves.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex,alphaTest:.42,side:T.DoubleSide});
   const G=new T.Group();G.add(leaves,trunk);G.winter=on=>{leaves.customDepthMaterial.map=on?bt:tex};return G;
 }
-export function buildLandmarks(mats){
+export function buildLandmarks(mats,near=false/* the planetarium is drawn elsewhere, for a closer look */){
   const G=new T.Group(),b=new Builder(),gold=new T.MeshStandardMaterial({color:0xd9a02c,roughness:.22,metalness:1});
   let[x,z]=geo(42.35835,-71.06372);const y=GROUND+hill(x,z)+17; // State House
   b.box(18,9,18,M(x,y+2,z,.4),[1,.9,.78]);b.add(new T.CylinderGeometry(8,8,5,32),M(x,y+8,z),[1,.95,.85]);
@@ -168,7 +168,7 @@ export function buildLandmarks(mats){
   // 111 Huntington's open lattice dome
   {const X=-491,Z=1655,Y=152,k=[1.1,1.12,1.12],tb=(g,m)=>b.add(g,m,k);for(let i=0;i<9;i++)tb(new T.TorusGeometry(13.5,.42,5,28,Math.PI),M(X,Y,Z,i/9*Math.PI));for(const a of[.02,.35,.7,1.05])tb(new T.TorusGeometry(13.5*Math.cos(a),.38,5,36),M(X,Y+13.5*Math.sin(a),Z,0,Math.PI/2));b.add(new T.CylinderGeometry(15,16.5,16,8),M(X,Y-8,Z),[.95,.93,.88]);b.box(.6,14,.6,M(X,Y+19,Z),k)}
   // Museum of Science planetarium dome, and the Hatch Shell on the Esplanade
-  [x,z]=geo(42.36745,-71.07125);b.add(new T.SphereGeometry(12,32,14,0,6.3,0,1.6),M(x,12,z),[1.25,1.25,1.22]);b.add(new T.CylinderGeometry(12.4,12.4,10,32),M(x,7,z),[.8,.78,.74]);
+  [x,z]=geo(42.36745,-71.07125);if(!near){b.add(new T.SphereGeometry(12,32,14,0,6.3,0,1.6),M(x,12,z),[1.25,1.25,1.22]);b.add(new T.CylinderGeometry(12.4,12.4,10,32),M(x,7,z),[.8,.78,.74])}
   [x,z]=geo(42.35735,-71.07375);for(let i=0;i<5;i++){const g=new T.SphereGeometry(8+i*1.5,28,10,0,Math.PI,0,Math.PI/2);b.add(g,M(x,GROUND,z,2.5).multiply(M(0,0,i*1.2)),[1.05,1.0,.9])}
   // the Citgo sign over Kenmore Square
   {const[c,q]=[document.createElement('canvas')].map(c=>[c,c.getContext('2d')])[0];c.width=c.height=256;q.fillStyle='#f4f4f4';q.fillRect(0,0,256,256);const f=(h,p)=>{q.fillStyle=h;q.beginPath();p.forEach(([a,b],i)=>i?q.lineTo(a,b):q.moveTo(a,b));q.fill()};f('#e8461c',[[128,24],[222,182],[34,182]]);f('#c21d12',[[128,24],[222,182],[128,182]]);f('#ff7a3a',[[128,96],[178,182],[78,182]]);q.fillStyle='#1d3f94';q.font='700 60px Helvetica,Arial';q.textAlign='center';q.fillText('CITGO',128,242);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;[x,z]=geo(42.34868,-71.09575);const m=new T.Mesh(new T.PlaneGeometry(22,22),new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.35,roughness:.6}));m.position.set(x,44,z);m.lookAt(0,30,0);G.add(m);b.box(20,34,20,M(x,17,z),[.7,.6,.5])}
