@@ -2,7 +2,7 @@ import{noPass,endGate}from'./gate.js';import{signTexture,plate,CARDINAL}from'./s
 import * as T from 'three';
 import{SPECS,carGeometry}from './roadcars.js';
 import{Builder,M,rng,loft}from './geo.js';
-import{SIGNS,speedSign}from './tunnel.js';
+import{SIGNS,speedSign}from './tunnel.js';import{IN,wo}from'./flip.js';
 import{railTexture}from './textures.js';
 import{BRIDGE0 as B0,BRIDGE1 as B1,PORTAL_W,PORTAL_E}from './track.js';
 import{GROUND}from './city.js';
@@ -134,8 +134,8 @@ export function buildCars(track,n=32,scene=null){
   const LB=Z1-Z0,lanes=[0,1,2,3].map(j=>cars.filter(k=>(k.g>0?1:0)+2*k.lane==j)),away=M(0,-500,0);for(const L of lanes){for(const k of L){k.q=k.g>0?k.s-Z0:Z1-k.s;k.vt=k.v}L.sort((a,b)=>b.q-a.q);L.forEach((k,i)=>{if(i)k.q=Math.min(k.q,L[i-1].q-9)})}
   let sn=false;const swap=on=>{sn=on;let n=0;lanes.forEach((L,j)=>{const k=L[1+j%2];if(!k)return;k.set0??=k.set;k.j0??=k.j;for(const q in k.set)k.set[q].setMatrixAt(k.j,away);k.set=on?pw:k.set0;k.j=on?n++:k.j0;k.pl=on?PLOWLEN:0;k.vm=on?5.2:0;k.c=PLOWCOL[j%3].slice()});for(const q in pw)pw[q].visible=on};
   const update=dt=>{if(SNOW.on!=sn)swap(SNOW.on);plowTick(dt,scene?.fog?.color);for(const L of lanes){L.sort((a,b)=>b.q-a.q);L.forEach((k,i)=>{const g=i?L[i-1].q-k.q-7-(k.pl||0)-(L[i-1].pl||0):1e9,w=Math.min(k.vm||k.vt,Math.sqrt(Math.max(0,g)*3));k.v=Math.max(0,k.v+Math.max(-6*dt,Math.min(1.8*dt,w-k.v)));k.q+=k.v*dt});for(const k of L)if(k.q>LB)k.q=Math.min(0,...L.map(o=>o.q-11));for(const k of L)k.s=k.g>0?Z0+k.q:Z1-k.q}
-    cars.forEach((k,i)=>{if(k.pl){plowSpeed(k);C.setRGB(...k.c);for(const q in pw)if(pw[q].tint){pw[q].setColorAt(k.j,C);pw[q].instanceColor.needsUpdate=true}}if(k.q<0){for(const q in k.set){k.set[q].setMatrixAt(k.j,away);k.set[q].instanceMatrix.needsUpdate=true}return}const l=k.lane?9.72+2.75*ss(R0,R0+30,k.s):6.67+3.2*ss(B1-75,B1+3,k.s),up=k.s>R0,yr=q=>rampY(track,q),p=track.point(k.s,-track.sep(k.s)/2+k.g*l,-.42),gr=up?(yr(k.s+1)-yr(k.s-1))/2:track.frame(k.s).grade,m=M(p[0],up?yr(k.s):p[1],p[2],track.yaw(k.s)+(k.g>0?-Math.PI/2:Math.PI/2),0,-k.g*Math.atan(gr));for(const q in k.set){k.set[q].setMatrixAt(k.j,m);k.set[q].instanceMatrix.needsUpdate=true}})};update(0);
-  return{group:G,update};
+    cars.forEach((k,i)=>{if(k.pl){plowSpeed(k);C.setRGB(...k.c);for(const q in pw)if(pw[q].tint){pw[q].setColorAt(k.j,C);pw[q].instanceColor.needsUpdate=true}}if(k.q<0){for(const q in k.set){k.set[q].setMatrixAt(k.j,away);k.set[q].instanceMatrix.needsUpdate=true}api.lights?.hide(i);return}const l=k.lane?9.72+2.75*ss(R0,R0+30,k.s):6.67+3.2*ss(B1-75,B1+3,k.s),up=k.s>R0,yr=q=>rampY(track,q),p=track.point(k.s,-track.sep(k.s)/2+k.g*l,-.42),gr=up?(yr(k.s+1)-yr(k.s-1))/2:track.frame(k.s).grade,m=M(p[0],up?yr(k.s):p[1],p[2],track.yaw(k.s)+(k.g>0?-Math.PI/2:Math.PI/2),0,-k.g*Math.atan(gr));api.lights?.g.visible&&!k.pl&&api.lights.put(i,m);for(const q in k.set){k.set[q].setMatrixAt(k.j,m);k.set[q].instanceMatrix.needsUpdate=true}});api.lights?.done()},api={group:G,update,lights:null};update(0);
+  return api;
 }
 // Charles/MGH: straight side platforms on columns above Charles Circle, white flat roofs, dark glass outside,
 // maroon back walls with paned windows; then a walled ramp that sinks into Beacon Hill.
@@ -192,7 +192,7 @@ export function buildCharles(track,mats,U){
   const h=track.height(PORTAL_E);for(const g of[1,-1])B.gra.box(6,8+h,2,at(PORTAL_E,g*7.9,8-(8+h)/2),[.9,.88,.85]);B.gra.box(21.8,2.6,2.4,at(PORTAL_E,0,6.6),[.95,.93,.9]);
   B.gra.sweep(track,[[-7.2,-14],[-7.2,6.2],[7.2,6.2],[7.2,-14]],PORTAL_E+.5,9330,5,{lat:c,col:[.9,.88,.85]});
   // white speed signs on posts beside the open-air track
-  for(const[s,n,t]of SIGNS)if(!t){const wl=s>S1,l=wl?4.22:4.45,p=(y,z=0)=>{const q=track.point(s+z,c(s)+l,y);return M(q[0],q[1],q[2],track.yaw(s))};if(!wl)B.irn.box(.06,2.2,.06,p(1.2,.05));B.pnt.box(.44,.62,.02,p(2.35),[.9,.9,.88]);const q=new T.Mesh(new T.PlaneGeometry(.42,.6),new T.MeshStandardMaterial({map:speedSign(n),roughness:.5,color:0xdddddd}));q.applyMatrix4(p(2.35).multiply(M(0,0,.013)));G.add(q)}
+  for(const[s0,n,t]of SIGNS)if(!t){const s=wo(s0),wl=s>S1,g=IN?-1:1,l=(wl?4.22:4.45)*g,p=(y,z=0)=>{const q=track.point(s+z*g,c(s)+l,y);return M(q[0],q[1],q[2],track.yaw(s)+(IN?Math.PI:0))};if(!wl)B.irn.box(.06,2.2,.06,p(1.2,.05));B.pnt.box(.44,.62,.02,p(2.35),[.9,.9,.88]);const q=new T.Mesh(new T.PlaneGeometry(.42,.6),new T.MeshStandardMaterial({map:speedSign(n),roughness:.5,color:0xdddddd}));q.applyMatrix4(p(2.35).multiply(M(0,0,.013)));G.add(q)}
   // leaving Charles: the home signal for the crossovers before Park (an interlocking, INT for short) on the ramp wall, with its white board
   {const s=8848,l=4.16,p=(y,x=0,z=0)=>{const q=track.point(s,c(s)+l+x,y);return M(q[0],q[1],q[2],track.yaw(s)).multiply(M(0,0,z))},put=(g,m,y,x,z)=>{const e=new T.Mesh(g,m);e.applyMatrix4(p(y,x,z));G.add(e);return e};
     const k=document.createElement('canvas');k.width=512;k.height=440;const g=k.getContext('2d');g.fillStyle='#f5f5f1';g.fillRect(0,0,512,440);g.strokeStyle='#111';g.lineWidth=10;g.strokeRect(14,14,484,412);g.fillStyle='#0b0b0b';g.textAlign='center';g.font='700 90px Helvetica,Arial';['ENTERING','PARK','INT'].forEach((t,i)=>g.fillText(t,256,128+i*122));const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;

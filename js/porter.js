@@ -1,5 +1,5 @@
 import * as T from 'three';
-import{loft,M,flip}from'./geo.js';import{CARDINAL}from'./signs.js';
+import{loft,M,flip}from'./geo.js';import{CARDINAL}from'./signs.js';import{IN}from'./flip.js';
 // Porter, from photos: one great round shell of pale ribbed panels holds both platforms. Yours is the upper one, on the LEFT of the train, with the curved wall
 // close on the right; a white railing looks down on the northbound platform, a flight of stairs lower. Stairs and an escalator climb from the middle.
 // x = metres right of your track, y = height over your rails
@@ -16,7 +16,7 @@ export function*porter({c,b,sg,em,r,track,sec,prev,next}){
   for(let s=a+3.4,i=0;s<z;s+=6.8,i++){loft(b('prop'),track,()=>shell(.994),s-.035,s+.035,.07,{smooth:true,col:i%3?[.24,.235,.22]:[.42,.41,.38]});yield}
   b('prop').sweep(track,[[-.03,-.03],[-.03,.03],[.03,.03],[.03,-.03],[-.03,-.03]],a,z,3,{lat:()=>wx(1.12)-.06,y:()=>1.06,col:[.62,.61,.57]});
   for(const[s,q]of[[a,prev],[z,next]])if(q){const n=sec.tube(),sh=new T.Shape([[4.2,-4.8],[4.2,9.6],[-16,9.6],[-16,-4.8]].map(q=>new T.Vector2(...q)));for(const[l,h]of[[0,0],[LT,F2-F]])sh.holes.push(new T.Path(n.map(q=>new T.Vector2(q[0]*.99+l,q[1]+h))));const g=new T.ShapeGeometry(sh,1),k=g.clone();b('wall').add(g,at(s,0,0),[1.1,1.06,1],.2);flip(k);b('wall').add(k,at(s,0,0),[1.1,1.06,1],.2);
-      const f=new T.PlaneGeometry(5.4,6),e=s==a?-1:1;for(const t of[0,Math.PI])sg('dark0').add(f,at(s+e*1.2,LT,F2-F+1.9,t),[0,0,0])}yield;
+      const f=new T.PlaneGeometry(5.4,6),e=s==a?-1:1;for(const t of[0,Math.PI])sg('dark0').add(f,/* the tube you do not drive in is only a black hole */IN?at(s+e*1.2,0,1.9,t):at(s+e*1.2,LT,F2-F+1.9,t),[0,0,0])}yield;
   // ---- your platform
   sw('ceil',[[-1.64,F],[-1.64,.4,.8],[-1.64,-.5,.35]]);sw('yellow',[[-2.25,F+.001],[-1.64,F+.001]],{uv:1.64});sw('pt',line(RL,F,-2.25,F,.8),{uv:.62});yield;
   // brown kerb and the white pipe railing
@@ -55,6 +55,8 @@ export function*porter({c,b,sg,em,r,track,sec,prev,next}){
     // ---- signs over the platform
     const hung=(k,s,l,y,w,h)=>{b('dark').box(w+.07,h+.07,.09,at(s,l,y),[.5,.5,.5]);for(const e of[-1,1])b('dark').box(.03,1.3,.03,at(s,l+e*w*.42,y+h/2+.65),[1,1,1]);flat(k[0],s-.05,l,y,w,h,1);flat(k[1]||k[0],s+.05,l,y,w,h,-1)},IN='plate|RED LINE|INBOUND  TO ASHMONT & BRAINTREE';
     for(const s of[p0-47,p0+3.4])hung([IN],s,-3.6,3.72,2.2,.50);hung(['EXIT TO STREET','EXIT TO STREET'],S-1.4,-4.6,3.72,2.3,.34);hung(['EXIT','EXIT'],p0-22,-4.2,3.72,1.4,.34)}yield;
+  // going north you stop down here: lamps along the brown wall over the lower platform
+  if(IN)for(let s=a+2.7;s<z-1;s+=5.4){b('dark').box(.12,.16,2.5,at(s,RL-.07,.50),[1.6,1.6,1.6]);em.box(.07,.10,2.3,at(s,RL-.14,.48),[4.6,4.5,4.0])}
   // ---- seats against the railing, bins, lamps
   for(let s=a+12;s<z-4;s+=15){if(s>S-4&&s<block[1]+1||open(s+1.2)||open(s-1.2))continue;b('dark').box(.46,.06,2.4,at(s,RL+.72,F+.46),[2.2,1.3,.7]);for(const e of[-1,0,1])b('steel').box(.38,.44,.06,at(s+e,RL+.72,F+.22));b('dark').add(new T.CylinderGeometry(.30,.28,.92,18),at(s+2.2,RL+.72,F+.46),[.5,.5,.52])}
   for(const e of c.l){const v=e.q,w=e.w;em.box(.17,.05,2.5,at(e.s,e.l,e.y),[5*v*w[0],4.9*v*w[1],4.4*v*w[2]]);b('dark').box(.30,.08,2.72,at(e.s,e.l,e.y+.07),[2.2,2.2,2.2]);if(Math.round(e.s)%2==0)b('dark').box(.03,wy(e.l)-e.y,.03,at(e.s,e.l,(wy(e.l)+e.y)/2),[1.4,1.4,1.4])}}

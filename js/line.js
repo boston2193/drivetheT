@@ -1,4 +1,4 @@
-import{lean,PHONE}from'./phone.js';import{redWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{stopAt}from'./drive.js';
+import{lean,PHONE}from'./phone.js';import{redWays,backWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{stopAt}from'./drive.js';import{IN,SUM,Flip,turnStops}from'./flip.js';
 import * as T from 'three';
 import{Builder,M,rng,loft,flip}from './geo.js';
 import{bakedMat}from './light.js';
@@ -16,10 +16,10 @@ FIX.forEach((f,i)=>{if(f[3])return;f[0]=f[0]||FIX[i-1][1];f[1]=f[1]||FIX[i+1][0]
 export const PIECES=[];for(const[a,b,k,p]of FIX){if(p){PIECES.push({a,b,k,p,st:true});continue}const n=Math.max(1,Math.round((b-a)/110));for(let i=0;i<n;i++)PIECES.push({a:a+(b-a)*i/n,b:a+(b-a)*(i+1)/n,k})}
 // where the other track runs in a tube of its own and cannot be seen
 export const apart=s=>s<4650;
-export const LSIGNS=[[2850,40],[4118,25],[4768,40],[6228,25],[6424,40],[7400,25],[10492,40],[10556,25],[10802,40],[11528,25]];
+export const LSIGNS=IN?[[2892,40],[3618,25],[3864,40],[3928,25],[7996,25],[8190,40],[9652,25],[10300,40],[11568,25]]:[[2850,40],[4118,25],[4768,40],[6228,25],[6424,40],[7400,25],[10492,40],[10556,25],[10802,40],[11528,25]];
 const sub=(p,d=.9)=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/d));for(let k=1;k<=n;k++)o.push([0,1,2].map(q=>(a[q]??1)+((b[q]??1)-(a[q]??1))*k/n))}return o};
 // the signs that say how far it is to the next way out
-const WAYS=redWays(PLAT);
+const WAYS=redWays(PLAT),BACK=IN?backWays(turnStops(PLAT)):null;
 const DIM={porter:{R:6,H:4.5},harvard:{R:6.1,H:4.55},central:{R:5.84,H:4.35},dtx:{R:5.7,H:4.35},south:{R:6.5,H:4.85},broadway:{R:2.2,H:4.5}};
 export function buildLine(track,ug,scene){
   const m=stationMats(ug.mats),tm=ug.tm,lamps=ug.lamps,sep=s=>track.sep(s),G=new T.Group();scene.add(G);
@@ -30,9 +30,9 @@ export function buildLine(track,ug,scene){
   // the same number of points in every slice, whatever the width
   const cnt=[1,4,1,5,1,4,1],NB=(s,p)=>{const o=[p[0]];for(let i=1;i<p.length;i++)for(let k=1,n=cnt[i-1];k<=n;k++)o.push([0,1,2].map(q=>(p[i-1][q]??1)+((p[i][q]??1)-(p[i-1][q]??1))*k/n));return o};
   const edge=(k,s,g)=>k=='tube'?g*2.2:k=='arch'?(()=>{const w=sep(s),h=2.1+.5*ss(10540,10610,s)*(1-ss(10800,10870,s));return g>0?h:-w-h})():(()=>{const a=2.08+.45*ss(6225,6290,s)*(1-ss(6390,6450,s));return g>0?a:-sep(s)-a})();
-  const at=(s,l,y,ry=0)=>{const p=track.point(s,l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry,Math.atan(track.frame(s).grade))};
+  const atOf=track=>(s,l,y,ry=0)=>{const p=track.point(s,l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry,Math.atan(track.frame(s).grade))},at=atOf(track),rail=IN?new Flip(track):track,north=c=>IN&&c.k=='tube';// north: a tube built along the northbound track, in metres of the ride
   // ---- every lamp on the line is placed at once, because each piece is lit by its neighbours' lamps too
-  WAYS.glow(lamps,track,apart);const r0=rng(77);for(const c of PIECES){c.l=[];if(c.st&&RED[c.k]){const R=DIM[c.k].R;c.X=prep(RED[c.k],{}).map(e=>({...e,s:c.p.s+e.o,fl:1.165,top:1.165+e.h,x:s=>e.g>0?R:-sep(s)-R}));exitLamps(track,c.X,(p,q)=>lamps.add(p,q))}if(!c.st){for(let s=c.a+2+r0()*2;s<c.b;s+=5.4){const two=c.k!='tube'&&r0()<.25;for(const g of two?[1,-1]:[1]){const y=c.k=='box'?3.3:2.75,e=edge(c.k,s,g)-g*(c.k=='tube'?.10:.13),u=r0(),ft=fate(r0()),dead=!ft,q=u<.2?.45+.25*r0():u<.5?.75+.2*r0():.95+.25*r0(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],C=w.map((v,i)=>v*4.6*q*(ft<0&&i==2?-.8-.4*u:1));c.l.push({s,l:e,y,g,c:dead?[.05,.045,.035]:C,dead});if(!dead){const f=track.frame(s);lamps.tube({s,p:track.point(s,e,y),yaw:track.yaw(s),c:C,wall:edge(c.k,s,g)+(c.k=='tube'?sep(s)/2:sep(s)/2)},[-g*.5*f.rx,-g*.5*f.rz])}}}}
+  WAYS.glow(lamps,track,apart);if(BACK)BACK.glow(lamps,rail,u=>apart(SUM-u));const r0=rng(77);for(const c of PIECES){c.l=[];if(c.st&&RED[c.k]){const R=DIM[c.k].R;c.X=prep(RED[c.k],{}).map(e=>({...e,s:c.p.s+e.o,fl:1.165,top:1.165+e.h,x:s=>e.g>0?R:-sep(s)-R}));exitLamps(track,c.X,(p,q)=>lamps.add(p,q))}if(!c.st){const nt=north(c),A=nt?SUM-c.b:c.a,Z=nt?SUM-c.a:c.b,tr=nt?rail:track;for(let s=A+2+r0()*2;s<Z;s+=5.4){const two=c.k!='tube'&&r0()<.25;for(const g of two?[1,-1]:[1]){const y=c.k=='box'?3.3:2.75,e=edge(c.k,s,g)-g*(c.k=='tube'?.10:.13),u=r0(),ft=fate(r0()),dead=!ft,q=u<.2?.45+.25*r0():u<.5?.75+.2*r0():.95+.25*r0(),w=u<.62?[1.08,.88,.56]:[1.02,.98,.86],C=w.map((v,i)=>v*4.6*q*(ft<0&&i==2?-.8-.4*u:1));c.l.push({s,l:e,y,g,c:dead?[.05,.045,.035]:C,dead});if(!dead){const f=tr.frame(s),w=SUM-s;lamps.tube({s:nt?w:s,p:tr.point(s,e,y),yaw:tr.yaw(s),c:C,wall:nt?rail.off(w)[0]-edge(c.k,s,g)+sep(w)/2:edge(c.k,s,g)+sep(s)/2},[-g*.5*f.rx,-g*.5*f.rz])}}}}
     else if(SPLIT[c.k]){c.X=plan(c.k,c.p.s);exitLamps(track,c.X,(p,q)=>lamps.add(p,q));c.l=splitLamps(c.k,c,r0,(p,q)=>lamps.add(track.point(...p),q))}
     else if(LIGHTS[c.k]){const d=DIM[c.k],W=c.k=='dtx'?[1,.98,.84]:c.k=='broadway'?[1,.97,.80]:[1,.98,.92];for(const[t,L,l,y,k]of LIGHTS[c.k](d))for(let dark=0,s=c.a+L/2+(t[0]=='x'?.3:0);s<c.b-.2;s+=L){const w=sep(s),x=t[0]=='c'?-w/2:t[0]=='d'?(t[1]?-w+l:l):t[1]?-w-l:l,u=r0(),q=c.k=='dtx'?u<.34&&!dark?.02:u<.58?.5:.85+.2*r0():u<.04?.05:u<.12?.5:.9+.15*r0();dark=q<.1;c.l.push({s,l:x,y,q,w:q<.6?[1,.85,.62]:W,st:1,t:t[0],L});const n=k*q*(c.k=='dtx'?1.9:L/2.72);lamps.add(track.point(s,x,y-(t[0]=='c'?.75:.25)),[4.3*n*W[0],4.2*n*W[1],3.7*n*W[2]])}}
     else{const d=DIM[c.k],rows=c.k=='porter'?[[3.2,5.0],['n',5.0]]:c.k=='harvard'?[[2.3,d.H-.2],[4.4,d.H-.2],[-1.75,3.95]]:c.k=='broadway'?[['i',d.H-.25],['j',d.H-.25]]:[[2.75,d.H-.25],['n',d.H-.25]];
@@ -46,10 +46,11 @@ export function buildLine(track,ug,scene){
     return ctex(tileset(1280,512,N,Mh,(x,y,r)=>{if(y==0||y==Mh-1)return r()<.5?[222,60,16]:[0,0,7];for(const[a,b,w,h,c]of q)if(x>=a&&x<a+w&&y>=b&&y<b+h)return r()<.16?[0,0,7]:c;return r()<.2?[0,0,7]:r()<.5?[224,72,24]:[222,70,32]})[0])})();
   const framed=(()=>{const N=44,Mh=16,[c,g,a,b]=tileset(1408,512,N,Mh,(x,y)=>{const e=Math.min(x,y,N-1-x,Mh-1-y);return e==1?(x+y)%2?[221,50,44]:[221,46,50]:e==2?[4,66,38]:[44,16,86]});for(const x of[1,N-3])for(const y of[1,Mh-3]){const X=(x+1)*a,Y=(y+1)*b;g.fillStyle='#2c4f9e';g.fillRect(X-a,Y-b,2*a,2*b);g.fillStyle='#e9b422';g.beginPath();g.moveTo(X,Y-b);g.lineTo(X+a,Y);g.lineTo(X,Y+b);g.lineTo(X-a,Y);g.fill();g.fillStyle='#b3201f';g.fillRect(X-7,Y-7,14,14)}return ctex(c)})();
   const sm=new Map(),smat=t=>sm.get(t)||sm.set(t,bakedMat(new T.MeshStandardMaterial({map:LOOKS[t]?LOOKS[t]():t=='poster'?posterSheet():t.startsWith('panel')?panel(...t.slice(6).split('|')):t.startsWith('plate')?plate(...t.slice(6).split('|')):t=='glass'?glass:t=='mosaic'?mosaic:t=='framed'?framed:/^\d/.test(t)?speedSign(+t):signTexture(t),roughness:t=='glass'?.12:.35,envMapIntensity:.4}))).get(t);
-  sm.set('ways',WAYS.material());sm.set('nopass',bakedMat(new T.MeshStandardMaterial({map:noPass(),roughness:.45,envMapIntensity:.4})));sm.set('waylit',WAYS.cover());const tube=tubeMat(),black=new T.MeshBasicMaterial({color:0x000000,side:T.DoubleSide});
+  sm.set('ways',WAYS.material());if(BACK)sm.set('waysN',BACK.material());sm.set('nopass',bakedMat(new T.MeshStandardMaterial({map:noPass(),roughness:.45,envMapIntensity:.4})));sm.set('waylit',WAYS.cover());const tube=tubeMat(),black=new T.MeshBasicMaterial({color:0x000000,side:T.DoubleSide});
   // ---- one piece, a little at a time
-  function*make(c){
-    const B={},S={},b=k=>B[k]||(B[k]=new Builder()),sg=k=>S[k]||(S[k]=new Builder()),em=new Builder(),r=rng(Math.round(c.a)),{a,b:z,k}=c,both=k!='tube'&&k!='harvard'&&k!='porter',far=s=>-sep(s),zero=()=>0;
+  function*make(c){if(north(c))yield*build(c,rail,atOf(rail),SUM-c.b,SUM-c.a,true);else yield*build(c,track,at,c.a,c.b,false)}
+  function*build(c,track,at,a,z,nt){
+    const WS=nt?BACK:WAYS,B={},S={},b=k=>B[k]||(B[k]=new Builder()),sg=k=>S[k]||(S[k]=new Builder()),em=new Builder(),r=rng(Math.round(c.a)),{k}=c,both=k!='tube'&&k!='harvard'&&k!='porter',far=s=>-sep(s),zero=()=>0;
     // a flat board on the wall: g = 1 on the right, -1 on the left; part = which slice of the picture
     const board=(t,s,l,y,w,h,g,u0=0,u1=1)=>{let v0=0,v1=1;if(t=='poster'){h*=1.12;w=Math.min(w,h*.70);const row=Math.floor(s/9)&1;v0=row*.5;v1=v0+.5;[u0,u1]=u0<u1?[Math.round(u0*6)/6,Math.round(u0*6)/6+1/6]:[u0,u1]}sg(t).quad(track.point(s+g*w/2,l,y-h/2),track.point(s-g*w/2,l,y-h/2),track.point(s-g*w/2,l,y+h/2),track.point(s+g*w/2,l,y+h/2),[u0,v0,u1,v0,u1,v1,u0,v1])};
     // track
@@ -62,7 +63,7 @@ export function buildLine(track,ug,scene){
     yield;
     const bulk=(s,outer,inner,mat)=>{const sh=new T.Shape([...outer,...inner.slice().reverse()].map(q=>new T.Vector2(q[0],q[1]))),g=new T.ShapeGeometry(sh),h=g.clone();b(mat).add(g,at(s,0,0),[1,1,1],.2);flip(h);b(mat).add(h,at(s,0,0),[1,1,1],.2)};
     if(!c.st){
-      const N={},Wy={},busy=g=>[...cases(a,z,a+17+g*7,43),...g>0?LSIGNS.map(q=>q[0]):[]],own=k=='tube',DR=WAYS.doors(a,z);for(const g of[1,-1]){Wy[g]=WAYS.spots(a,z,g,busy(g));N[g]=nookAt(a,z,g,[...busy(g),...Wy[g],...DR])}const y0=k=='tube'?{1:.42}:{},ed=(s,g)=>edge(k,s,g),BY={};for(const g of[1,-1])BY[g]=k=='box'?N[g]:baysAt(a,z,g,N[g],[...busy(g),...Wy[g],...DR]);for(const g of[1,-1]){for(const s of Wy[g])WAYS.hang(sg('ways'),b('dark'),track,at,ed,s,g,own);for(const s of DR)WAYS.door(sg('ways'),sg('waylit'),b('dark'),track,at,ed,s,g,own&&g>0?.42:0)}const Nd={};for(const g of[1,-1])Nd[g]=[...N[g],...DR].sort((p,q)=>p-q);
+      const N={},Wy={},busy=g=>[...cases(a,z,a+17+g*7,43),...IN&&!nt?g<0?LSIGNS.map(q=>SUM-q[0]):[]:g>0?LSIGNS.map(q=>q[0]):[]],own=k=='tube',DR=WS.doors(a,z);for(const g of[1,-1]){Wy[g]=WS.spots(a,z,g,busy(g));N[g]=nookAt(a,z,g,[...busy(g),...Wy[g],...DR])}const y0=k=='tube'?{1:.42}:{},ed=(s,g)=>edge(k,s,g),BY={};for(const g of[1,-1])BY[g]=k=='box'?N[g]:baysAt(a,z,g,N[g],[...busy(g),...Wy[g],...DR]);for(const g of[1,-1]){for(const s of Wy[g])WS.hang(sg(nt?'waysN':'ways'),b('dark'),track,at,ed,s,g,own);for(const s of DR)WS.door(sg(nt?'waysN':'ways'),sg('waylit'),b('dark'),track,at,ed,s,g,own&&g>0?.42:0)}const Nd={};for(const g of[1,-1])Nd[g]=[...N[g],...DR].sort((p,q)=>p-q);
       yield*cutWall(b('wall'),track,sec[k],a,z,1.5,{uv:.2,smooth:k!='box',tint:(s,x,y)=>(.62+.5*Math.sin(s*.31+x)*Math.sin(s*.087)*.5+.25)*(y>3?.72:y<.9?.7:1)*(k=='tube'?1.25:1)},BY,y0);frames(b('prop'),track,ed,N,y0);yield;tags(sg('tags'),track,ed,a,z,{1:[...N[1],...DR],[-1]:[...N[-1],...DR]},r,6,k=='tube'?.6:.5);yield;
       if(k=='tube'){// where one day's concrete met the next, and a low walkway along the right side
         for(let s=a+2;s<z;s+=7.2){loft(b('wall'),track,()=>sec.tube().map(p=>[p[0]*.994,1.6+(p[1]-1.6)*.994,.4]),s-.07,s+.07,.14,{uv:.2,smooth:true});yield}
@@ -73,16 +74,17 @@ export function buildLine(track,ug,scene){
       for(const g of[1,-1]){const e=s=>edge(k,s,g),run=(y,q,col,off,i,L)=>cable(b('dark'),track,ed,g,a,z,2,{y,q,col,off,i,sag:s=>.04*Math.abs(Math.sin(s*.87))},L);
         for(const[i,[y,q,c]]of[[1.25,.032,[.4,.4,.42]],[1.42,.042,[1.3,.7,.3]],[1.62,.026,[.9,.9,.95]],[1.88,.046,[.55,.55,.57]]].entries()){run(y,q,c,.1,i,Nd[g]);yield}run(2.46,g<0?.062:.045,g<0?[2.9,.35,.25]:[1.1,1.1,1.1],.15,0,[]);yield;
         for(let s=a+2;s<z;s+=3.6)if(!DR.some(q=>Math.abs(q-s)<1.1))b('dark').box(.05,1.2,.07,at(s,e(s)-g*.03,1.7),[1,.95,.85]);for(let s=a+17+g*7;s<z-4;s+=43){b('dark').box(.24,.85,.6,at(s,e(s)-g*.2,1.75),[1.7,1.75,1.7]);b('dark').box(.03,.09,.05,at(s+.2,e(s)-g*.33,1.75),[3,3,3])}yield}
-      for(const[s,n]of LSIGNS)if(s>=a&&s<z){const l=k=='tube'?1.98:1.80;b('white').box(.03,.5,.36,at(s,l+.03,2.62),[.25,.25,.25]);const p=track.frame(s),w=new Builder(),q=at(s,l-.2,2.62),V=[[-.17,-.24],[.17,-.24],[.17,.24],[-.17,.24]].map(([x,y])=>new T.Vector3(x,y,0).applyMatrix4(q).toArray());sg(''+n).quad(...V,[0,0,1,0,1,1,0,1]);b('dark').box(.42,.04,.04,at(s-.03,l-.05,2.62))}
+      for(const[s,n]of LSIGNS)if((IN&&!nt?SUM-s:s)>=a&&(IN&&!nt?SUM-s:s)<z){const at=atOf(rail),l=k=='tube'?1.98:1.80;b('white').box(.03,.5,.36,at(s,l+.03,2.62),[.25,.25,.25]);const w=new Builder(),q=at(s,l-.2,2.62),V=[[-.17,-.24],[.17,-.24],[.17,.24],[-.17,.24]].map(([x,y])=>new T.Vector3(x,y,0).applyMatrix4(q).toArray());sg(''+n).quad(...V,[0,0,1,0,1,1,0,1]);b('dark').box(.42,.04,.04,at(s-.03,l-.05,2.62))}
       const halo=[];for(const q of c.l)fixture({metal:b('dark'),em,halo,at},q.s,q.l,q.y,q.g,q.c,q.dead);{const h=haloMesh(track,halo);if(h)c.g.add(h)}yield;
       yield*clutter({b,track,at,edge:ed,sec:sec[k],a,z,bays:BY,keep:Nd,lamps:c.l.map(q=>[q.s,q.g,q.y]),far:both?far:null,seed:Math.round(a)+7,low:y0,duct:k!='box'});
+      if(IN&&k=='box'&&a==4640){/* the two tubes from Harvard end here, side by side */const o=sec.box(a),sh=new T.Shape([[o[0][0]+.3,-.55],[o[0][0]+.3,5],[-7.2,5],[-7.2,-.55]].map(q=>new T.Vector2(...q)));sh.holes.push(new T.Path(sec.tube().map(([x,y])=>new T.Vector2(x*.99-sep(a),Math.max(-.54,y)))));const g=new T.ShapeGeometry(sh),h=g.clone();flip(h);for(const q of[g,h])b('wall').add(q,at(a+.02,0,0),[1.1,1.06,1],.2);const f=new T.PlaneGeometry(3.9,4.1);for(const e of[0,Math.PI])sg('dark0').add(f,at(a+.08,0,1.75,e),[0,0,0])}
     }else yield*station(c,{b,sg,em,board,bulk,r,far,zero});
-    if(a==2600||z==11800){const q=new T.Mesh(new T.PlaneGeometry(24,12),black);q.applyMatrix4(at(a==2600?a+.5:z-.5,-3,2));c.g.add(q)}
+    if(c.a==2600||c.b==11800){const q=new T.Mesh(new T.PlaneGeometry(24,12),black);q.applyMatrix4(at(a==2600?a+.5:z-.5,nt?0:-3,2));c.g.add(q)}
     // turn the shapes into meshes, working out the light and the dirt on each corner a slice at a time
     const todo=[...Object.entries(B).map(([k,b])=>[b,m[k]||tm[k]]),...Object.entries(S).map(([k,b])=>[b,smat(k)])],F=new Map(),fr=s=>F.get(s)||F.set(s,Object.assign(track.frame(s),{c:track.sep(s)/2})).get(s),o=[];
     for(const[b,mt]of todo){if(!b.p.length)continue;const g=b.geometry();yield;const P=g.attributes.position,n=P.count,L=new Float32Array(n*3),D=new Float32Array(n*4),A=mt.userData?.grime?new Float32Array(n*3):null;let px=1e9,py=0,pz=0;
       for(let i=0;i<n;i++){if(i%900==899)yield;const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.abs(x-px)+Math.abs(y-py)+Math.abs(z-pz)>.06){lamps.at(x,y,z,o,!!A);px=x;py=y;pz=z}L[i*3]=o[0];L[i*3+1]=o[1];L[i*3+2]=o[2];D[i*4]=o[3];D[i*4+1]=o[4];D[i*4+2]=o[5];
-        if(A){const s=ug.sOf(x,z),f=fr(s),dx=x-f.x,dz=z-f.z,d=dx*f.tx+dz*f.tz;A[i*3]=s+d;A[i*3+1]=dx*f.rx+dz*f.rz+f.c;A[i*3+2]=y-f.y-f.grade*d}}
+        if(A){const w=ug.sOf(x,z),s=nt?SUM-w:w,f=fr(s),dx=x-f.x,dz=z-f.z,d=dx*f.tx+dz*f.tz,l=dx*f.rx+dz*f.rz;A[i*3]=nt?w-d:s+d;A[i*3+1]=nt?rail.off(w)[0]-l+sep(w)/2:l+f.c;A[i*3+2]=y-f.y-f.grade*d}}
       g.setAttribute('aL',new T.BufferAttribute(L,3));g.setAttribute('aD',new T.BufferAttribute(D,4));if(A)g.setAttribute('aG',new T.BufferAttribute(A,3));const q=new T.Mesh(g,mt);q.receiveShadow=false;c.g.add(q);yield}
     if(em.p.length)c.g.add(new T.Mesh(em.geometry(),tube));
   }
@@ -90,7 +92,8 @@ export function buildLine(track,ug,scene){
   function*station(c,{b,sg,em,board:board0,bulk,r,far,zero}){
     // the gates at the ends of the platforms (js/gate.js); the front of the train stops just short of the one ahead
     {const p=c.p||PLAT.find(q=>Math.abs(q.s-(c.a+c.b)/2)<2),G=(wall,s,end,l0,l1)=>endGate({wall,box:(w,h,d,s,l,y,q=[1.5,1.5,1.55])=>b('dark').box(w,h,d,at(s,l,y),q),sign:sg('nopass'),at,track,s,end,l0,l1}),k=c.k,O={porter:[-1.64,-6.4],harvard:[1.64,7.95],broadway:[-1.64,s=>far(s)+1.64]}[k]||[1.64,DIM[k].R-.02],f=stopAt(p)+1.15;
-      const[w1,w0]={porter:[0,1],central:[1,0],dtx:[0,1],south:[1,0]}[k]||[0,0];G(w1,p.s+f,c.b,...O);G(w0,p.s-66.6,c.a,...O);if(!OWN.has(k)&&k!='broadway'&&k!='harvard'&&k!='porter')for(const g of[1,-1])G(g>0?1-w1:1-w0,p.s+g*66.4,g>0?c.b:c.a,s=>far(s)-1.64,s=>far(s)-DIM[k].R+.02);yield}
+      const[w1,w0]={porter:[0,1],central:[1,0],dtx:[0,1],south:[1,0]}[k]||[0,0];G(w1,p.s+f,c.b,...O);G(w0,p.s-66.6,c.a,...O);if(!OWN.has(k)&&k!='broadway'&&k!='harvard'&&k!='porter')for(const g of[1,-1])G(g>0?1-w1:1-w0,p.s+g*66.4,g>0?c.b:c.a,s=>far(s)-1.64,s=>far(s)-DIM[k].R+.02);
+      if(IN&&(k=='harvard'||k=='porter')){const at=atOf(rail),u=SUM-p.s;for(const[s,end]of[[u+66.35,SUM-c.a],[u-66.6,SUM-c.b]])endGate({box:(w,h,d,s,l,y,q=[1.5,1.5,1.55])=>b('dark').box(w,h,d,at(s,l,y),q),sign:sg('nopass'),at,track:rail,s,end,l0:-1.64,l1:k=='harvard'?-5.95:-5.25})}yield}
     if(SPLIT[c.k]){const i=PIECES.indexOf(c);yield*split({k:c.k,c,b,sg,em,board:board0,bulk,r,track,sec,prev:PIECES[i-1],next:PIECES[i+1]});return}
     const XO=c.X||[],board=(t,s,l,y,w,h,g,...q)=>{if(!(blocked(XO,g,s,w,y-h/2)&&Math.abs(l-(g>0?DIM[c.k].R:far(s)-DIM[c.k].R))<.5))board0(t,s,l,y,w,h,g,...q)};
     const{a,b:z,k,p}=c,d=DIM[k],name=p.name.toUpperCase().replace('/',' / '),L=s=>k=='harvard'?-2.15:far(s)-d.R,top=s=>{if(k=='central')return vault(d,sep(s));if(k!='porter')return[[d.R,d.H],[d.R*.4,d.H],[(d.R+L(s))/2,d.H],[L(s)*.6,d.H],[L(s),d.H]];const w=d.R-L(s),o=[];for(let i=0;i<=24;i++){const v=i/24*Math.PI;o.push([d.R-w/2+w/2*Math.cos(v),d.H+5.2*Math.sin(v)])}return o},rim=s=>k=='central'?[[d.R,-.55],[d.R,5.05],[L(s),5.05],[L(s),-.55]]:[[d.R,-.55],...top(s),[L(s),-.55]];
@@ -143,11 +146,11 @@ export function buildLine(track,ug,scene){
   // ---- the stream
   const live=new Set();let job=null,it=null;
   const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{lean(job.g,{keep:true});G.add(job.g);job.ok=true;job=it=null};
-  const near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0;
+  const near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0,/* what lies behind and ahead */lo=(s,b,f)=>IN?s-f:s-b,hi=(s,b,f)=>IN?s+b:s+f;
   return{group:G,live,PIECES,
-    update(s,ms=2.5){for(const c of live)if(c.a>s+1950||c.b<s-650)drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&c.a<s+(PHONE?850:1300)&&c.b>s-250){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done){for(const o of job.g.children)o.visible=false;job.hid=job.g.children.slice();done()}}return false},
+    update(s,ms=2.5){for(const c of live)if(c.a>hi(s,650,1950)||c.b<lo(s,650,1950))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&c.a<hi(s,250,PHONE?850:1300)&&c.b>lo(s,250,PHONE?850:1300)){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done){for(const o of job.g.children)o.visible=false;job.hid=job.g.children.slice();done()}}return false},
     // everything close to s, right now
-    flush(s,back=160,fwd=330){for(const c of live)if(c.a>s+1950||c.b<s-650)drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&c.a<s+fwd&&c.b>s-back){begin(c);while(!it.next().done);done()}},
+    flush(s,back=160,fwd=330){for(const c of live)if(c.a>hi(s,650,1950)||c.b<lo(s,650,1950))drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&c.a<hi(s,back,fwd)&&c.b>lo(s,back,fwd)){begin(c);while(!it.next().done);done()}},
     // a finished piece is handed to the graphics card one part per frame, so the picture never stops for it
     show(s,on){G.visible=on;if(!on)return;const R=PHONE?460:980;let q=null,e=R+20;for(const c of live)if(c.g){const d=near(c,s);c.g.visible=c.ok&&d<R;if(c.ok&&c.hid?.length&&d<e){e=d;q=c}}if(q)q.hid.pop().visible=true}}
 }

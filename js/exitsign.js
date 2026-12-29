@@ -59,3 +59,5 @@ export function wayOuts(stops,bound,{end=null,far=600,open='',only=null,step=[92
       g.fillStyle='#04301a';g.textAlign='center';g.textBaseline='middle';g.font='300 84px "Helvetica Neue",Helvetica,Arial,sans-serif';[...'EMERGENCY EXIT'].forEach((l,i)=>g.fillText(l,64,58+i*74.5));return this.cv=new T.MeshBasicMaterial({map:ctex(c),color:new T.Color(.80,.82,.77)})}}}
 
 let red=null;export const redWays=(PLAT,H=68)=>red??=wayOuts(PLAT.map(p=>[p.name,p.s-H,p.s+H]).sort((a,b)=>a[1]-b[1]),['SOUTHBOUND','NORTHBOUND'],{step:[290,320],open:'Kendall/MIT'});
+// for the northbound track's own tube, counted the way you drive there
+let back=null;export const backWays=(STOPS,H=68)=>back??=wayOuts(STOPS.map(p=>[p.name,p.s-H,p.s+H]),['NORTHBOUND','SOUTHBOUND'],{step:[290,320],open:'Charles/MGH'});
