@@ -11,7 +11,7 @@ export function stopPosts({R3,scene,kit,G,world,line,ahead=12}){
     put(.045,deep?2.25:2.35,.045,F,d*.02,deep?1.42:1.15,-.07);put(.54,.67,.02,B,0,deep?1.72:1.95,-.02);const q=new T.Mesh(new T.PlaneGeometry(.52,.65),deep?sm:sm2);q.position.set(0,deep?1.72:1.95,-.004);g.add(q);
     if(deep){put(.86,.66,.05,F,0,2.56,-.04);put(.81,.61,.02,B,0,2.56,-.006);glass=new T.Mesh(new T.PlaneGeometry(.77,.5775),gm);glass.position.set(0,2.56,.006);glass.visible=false;g.add(glass)}
     g.position.set(...pt(s,d*(deep?2.06:2.12),0));g.rotation.y=yaw(s)-d*.20;scene.add(g);return{g,s,d,deep,glass,at:p.s}});let flip=0;
-  return{P,draw(dark){const o=1-dark,day=G.time=='day'?1:.62,c=(m,a,k)=>m.color.setRGB(a*k,a*k,a*k);c(sm,.62,1);c(sm2,1.9,day);c(fr,.16,1);c(fr2,.55,day);c(bk,.01,1);c(bk2,.05,day);
+  return{P,draw(dark){const o=1-dark,day=G.time=='day'?1:G.time=='night'?.2:.62,c=(m,a,k)=>m.color.setRGB(a*k,a*k,a*k);c(sm,.62,1);c(sm2,1.9,day);c(fr,.16,1);c(fr2,.55,day);c(bk,.01,1);c(bk2,.05,day);
     let near=null;for(const p of P){const e=p.s-G.s;p.g.visible=Math.abs(e)<520;if(p.glass)p.glass.visible=false;if(p.deep&&e>-1&&e<60&&G.mode=='ride')near=p}
     if(!near||G.view!='cab')return;near.glass.visible=true;if(flip=!flip)return;
     mc.position.set(...pt(near.s-.15,near.d*2.0,2.72));const b=pt(near.s-26,near.d*1.62,1.75);mc.lookAt(...b);mc.updateMatrixWorld();
