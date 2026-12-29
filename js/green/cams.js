@@ -1,4 +1,4 @@
-import{lean}from'../phone.js';import{leanStep}from'../leanout.js';
+import{lean}from'../phone.js';import{SPUD}from'../fade.js';import{leanStep}from'../leanout.js';
 import{Vector3,Quaternion,Object3D,Raycaster}from'three';import{Trolley}from'../beacon/trolley.js';import{CAR}from'../beacon/trolley3d.js';
 // The same views as the Red Line: cab, passenger seat, outside, trackside; L leans out of the window, V steps back so the door and the door buttons are in one picture.
 // The page puts the camera at the operator's eyes first (cam); from there this moves it wherever it should be.
@@ -13,7 +13,7 @@ export function greenCams({G,scene,cam,kit,tmats,world,dest,line}){
   const rig={eye,base,get yaw(){return eyaw},get mine(){return mine},near,docked,
     setKind(k){if(mine)mine.group.visible=false;own[k]??=(()=>{const t=new Trolley(tmats,{...(c=>({cars:c.length,types:c}))(consist(k)),dir:1,num:3918,dest,line,live:true});t.rough=(q,ty)=>kit.shake?.(q,ty);lean(t.group,{keep:true});scene.add(t.group);return t})();mine=own[k]},
     show(v){if(G.view==v)return;G.view=v;G.walk=null;G.look=[0,0];G.spot=null;G.lean=G.wide=false;G.ln=G.vw=G.win=0;G.jump=1;kit.run.say(NAME[v],1800)},
-    next(){rig.show(VIEWS[(VIEWS.indexOf(G.view)+1)%VIEWS.length])},
+    next(){const V=SPUD.on?VIEWS.slice(0,2)/* potato graphics has no view from outside */:VIEWS;rig.show(V[(V.indexOf(G.view)+1)%V.length])},
     lean(){if(G.v>.3)return kit.run.say('Stop the trolley before you lean out',1800);rig.show('cab');G.wide=false;G.lean=!G.lean},
     wide(){if(G.v>.3)return kit.run.say('Stop the trolley before you turn round',1800);rig.show('cab');G.look=[0,0];G.lean=false;G.wide=!G.wide;G.noWide=!G.wide;kit.run.say(G.wide?'Wide view: the door and the door buttons together':'Back to the normal view',2200)},
     // where a railfan could stand: on the platform, in a tunnel niche, by the fence

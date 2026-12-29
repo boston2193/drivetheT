@@ -22,3 +22,6 @@ body:not(.rider) .rides-only,.rider .drives-only,.rider #testOpt,.rider [data-op
 /* what matters goes on top, one row each: the name on the left, the choices beside it */
 @media(min-width:600px){#menu{max-width:780px;gap:14px}#menu .pane{gap:12px}#menu .pick{grid-template-columns:92px 1fr;gap:8px 14px;align-items:start}#menu .pick>:is(h2,label){padding-top:8px}#menu .pick>:is(.grid,select){grid-column:2}#menu .pick>p{grid-column:1/-1}#menu .pick .grid{grid-template-columns:repeat(4,1fr);gap:6px}#menu .pick .grid button{padding:7px 10px}#menu .pick .grid:has(>:nth-child(5)){grid-template-columns:repeat(3,1fr)}#menu .pick .grid:not(:has(>:nth-child(3))){grid-template-columns:repeat(2,1fr)}#menu .pick .grid:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}}
 #menu .pick .grid:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+
+/* potato graphics has no view from outside */
+.spud .around{display:none}

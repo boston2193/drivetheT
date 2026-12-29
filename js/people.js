@@ -1,4 +1,4 @@
-import{PHONE}from'./phone.js';import{FACE}from'./facepaint.js';import{RUSH}from'./fade.js';import * as T from 'three';
+import{PHONE}from'./phone.js';import{FACE}from'./facepaint.js';import{RUSH,SPUD}from'./fade.js';import * as T from 'three';
 import{M,rng}from'./geo.js';
 // The people. Their shapes are sculpted once by tools/sculpt.js and stored in data/people.bin: a body, and hair, hats, coats, arms and bags that each person wears or not.
 // Everything else is decided per person here: clothes, colours, build, the shape of the face, where they look. Nobody looks the same twice, and a new ride brings new people.
@@ -68,11 +68,14 @@ export const shooter=(m,phone)=>(m&~(1<<6|1<<7|1<<13|1<<11))|1<<12|1<<(phone?15:
 const SALT=Math.floor(Math.random()*1e9),ALL=new Set();
 // dress number i of a crowd by hand: {wear:['crop','jacket',…], co, pa, ha, sk}. Whoever is dressed by hand keeps those clothes
 export function wear(m,i,o){const A=m.geometry.attributes;(m.userData.kept??=new Set()).add(i);if(o.wear){const q=parts(o.wear);m.at.aA.setZ(i,q[0]);A.aB.setW(i,q[1])}['sk','co','pa','ha'].forEach((k,j)=>{if(o[k])A.aC.array[i*4+j]=fold(o[k])});if(o.fat!=null)A.aB.setX(i,o.fat);for(const k of['aC','aB','aA'])A[k].needsUpdate=true}
+// potato graphics: everybody one step plainer
+const plain=(m,on)=>{if(!m.userData.copy)shape(m.geometry,m.seated,on&&m.lv<3?m.lv+1:m.lv)};
+export const plainer=on=>{for(const m of ALL)plain(m,on)};
 export function crowdMesh(n,mat,seed=5,seated=false,q=1,hold=0){
   const g=personGeometry(seated,q),at={},C={};
   for(const k of['aC','aB'])g.setAttribute(k,C[k]=new T.InstancedBufferAttribute(new Float32Array(n*4),4));
   for(const[k,q]of[['aA',3],['aL',3],['aD',4]]){at[k]=new T.InstancedBufferAttribute(new Float32Array(n*q),q);at[k].setUsage(T.DynamicDrawUsage);g.setAttribute(k,at[k])}
-  const m=new T.InstancedMesh(g,mat,n);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.at=at;m.lv=level(q);m.seated=seated;
+  const m=new T.InstancedMesh(g,mat,n);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.at=at;m.lv=level(q);m.seated=seated;if(SPUD.on)plain(m,1);
   // new clothes, new faces. m.pose(i,mask) may change what somebody is doing with their arms
   m.dress=(r=Math.random)=>{for(let i=0;i<n;i++){const o=look(r,seated,hold&&hold(i));if(m.userData.kept?.has(i))continue;C.aC.setXYZW(i,fold(o.sk),fold(o.co),fold(o.pa),fold(o.ha));C.aB.setXYZW(i,o.fat,o.seed,0,o.m[1]);at.aA.setZ(i,m.pose?m.pose(i,o.m[0]):o.m[0])}for(const k in C)C[k].needsUpdate=true;at.aA.needsUpdate=true};
   m.dress(rng(seed+SALT%99991));ALL.add(m);
@@ -85,8 +88,8 @@ export function newFaces(){for(const m of ALL)if(!m.userData.copy)m.dress()}
 export async function finest(on){if(on&&!SET[0][0])await read('people0.bin');fine=on;for(const m of ALL)if(m.lv==1)shape(m.geometry,m.seated,1)}
 // Draws only the people worth drawing from where the camera is: eyes and fingers close by, plainer ones further off, nobody beyond `far`.
 export class Nearby{
-  constructor(src,seated=false,near=PHONE?26:46,far=460){this.src=src;src.visible=false;const a=PHONE?6:15;this.n1=a*a;this.n2=near*near;this.f2=far*far;this.two=[1,.5,.1].map(q=>{const m=crowdMesh(src.count,src.material,3,seated,q);m.userData.copy=1;m.count=0;m.receiveShadow=src.receiveShadow;m.instanceMatrix.setUsage(T.DynamicDrawUsage);return m});this.keys=['aC','aB','aA','aL','aD']}
-  update(c){CLOCK.value=performance.now()/1000%3600;const S=this.src,a=S.instanceMatrix.array,n=[0,0,0],w=1-.6*RUSH.value;for(let i=0;i<S.count;i++){const o=i*16,y=a[o+13];if(y<-40)continue;const dx=a[o+12]-c.x,dz=a[o+14]-c.z,d=dx*dx+dz*dz;if(d>this.f2)continue;const h=d<this.n1*w?0:d<this.n2*w?1:2,m=this.two[h],k=n[h]++;m.instanceMatrix.array.set(a.subarray(o,o+16),k*16);for(const q of this.keys){const f=S.geometry.attributes[q],t=m.geometry.attributes[q],z=f.itemSize;for(let j=0;j<z;j++)t.array[k*z+j]=f.array[i*z+j]}}
+  constructor(src,seated=false,near=PHONE?26:46,far=460){this.src=src;src.visible=false;const a=PHONE?6:15;this.n1=a*a;this.n2=near*near;this.f2=far*far;this.two=[1,.5,.1].map(q=>{const m=crowdMesh(src.count,src.material,3,seated,q);m.userData.copy=1;shape(m.geometry,seated,m.lv);m.count=0;m.receiveShadow=src.receiveShadow;m.instanceMatrix.setUsage(T.DynamicDrawUsage);return m});this.keys=['aC','aB','aA','aL','aD']}
+  update(c){CLOCK.value=performance.now()/1000%3600;const S=this.src,sp=SPUD.on,F2=sp?50*50:this.f2,N1=sp?0:this.n1,N2=sp?100:this.n2,a=S.instanceMatrix.array,n=[0,0,0],w=1-.6*RUSH.value;for(let i=0;i<S.count;i++){const o=i*16,y=a[o+13];if(y<-40)continue;const dx=a[o+12]-c.x,dz=a[o+14]-c.z,d=dx*dx+dz*dz;if(d>F2)continue;const h=d<N1*w?0:d<N2*w?1:2,m=this.two[h],k=n[h]++;m.instanceMatrix.array.set(a.subarray(o,o+16),k*16);for(const q of this.keys){const f=S.geometry.attributes[q],t=m.geometry.attributes[q],z=f.itemSize;for(let j=0;j<z;j++)t.array[k*z+j]=f.array[i*z+j]}}
     this.two.forEach((m,h)=>{m.count=n[h];m.visible=n[h]>0;if(n[h]){m.instanceMatrix.needsUpdate=true;for(const q of this.keys)m.geometry.attributes[q].needsUpdate=true}})}
 }
 // Everyone on the platforms: waiting, boarding, leaving.
