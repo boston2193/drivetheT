@@ -43,7 +43,7 @@ Want it harder? Turn on realism mode or full manual under **Driving help**. Slow
 
 ## The loading screen
 
-It has 184 drawings. They are all in the loading gallery, at the top right of the main menu.
+It has 184 drawings. They are all in the loading gallery, in the main menu.
 
 | | |
 | --- | --- |
