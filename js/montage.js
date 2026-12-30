@@ -86,7 +86,7 @@ export class Montage{
     const st=new T.CanvasTexture(sc);st.colorSpace=T.SRGBColorSpace;this.soot=new T.Mesh(new T.PlaneGeometry(17,2.25),new T.MeshStandardMaterial({map:st,transparent:true,roughness:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));
     // car 1 is turned round, and the camera stands on its left: that side is the same whichever way it faces, because these hang on the car and not on its body
     inside.position.set(-1.02,2.45,0);this.soot.position.set(-1.585,2.0,0);for(const m of[inside,this.soot]){m.rotation.y=-Math.PI/2;car.add(m)}inside.renderOrder=3;this.soot.renderOrder=3;this.inside=inside;
-    const gt=glow(),gm=(o)=>new T.MeshBasicMaterial({map:gt,color:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,...o});this.halo=new T.Sprite(new T.SpriteMaterial({map:gt,color:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));this.halo.scale.set(34,24,1);this.halo.renderOrder=6;
+    const gt=glow(),gm=(o)=>new T.MeshBasicMaterial({map:gt,color:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,...o});this.halo=new T.Sprite(new T.SpriteMaterial({map:gt,color:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false/* or the fog would colour its empty corners */}));this.halo.scale.set(34,24,1);this.halo.renderOrder=6;
     this.wash=new T.Mesh(new T.PlaneGeometry(34,5.2),gm({polygonOffset:true,polygonOffsetFactor:-4}));this.wash.rotation.y=-Math.PI/2;G.add(this.halo,this.wash);
     lean(G)}
   // shots: [seconds, what the camera does]. The menu is on the left, so on a wide screen the subject stands to the right of the middle
