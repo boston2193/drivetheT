@@ -1,4 +1,4 @@
-import{plowKind}from'../plow.js';
+import{plowKind}from'../plow.js';import{fenway}from'./fenway.js';
 import{Flow,branchRoads,roadY}from '../beacon/crossroads.js';
 import * as T from 'three';import{mergeVertices}from'three/addons/utils/BufferGeometryUtils.js';
 import{clamp,lerp,ss}from '../beacon/core.js';import{Herd}from '../beacon/herd.js';import{parkedKinds,CARCOL}from '../beacon/things.js';
@@ -8,7 +8,7 @@ import{rng,M}from '../geo.js';import{cv,ctex,tlogo}from '../train.js';import{gre
 // ---- shape of the ground: flat [s0,s1,side,'flat',out to]; slope [..,'slope',rise]; wall [..,'wall',height,rise behind,colour]
 const CO=[.60,.57,.50],ST=[.30,.27,.22];
 export const ZONES=[
-  [4876,4960,1,'flat',32],[4872,4940,-1,'flat',26],[5330,5462,1,'flat',24],[5345,5445,-1,'wall',1.0,3.2,CO],[5470,5540,-1,'slope',3],
+  [4876,4960,1,'flat',32],[4794,4962,-1,'flat',50],[5330,5462,1,'flat',24],[5345,5445,-1,'wall',1.0,3.2,CO],[5470,5540,-1,'slope',3],
   [6040,6215,1,'flat',26],[6205,6250,-1,'flat',12],[6440,6545,1,'slope',2.6],[6440,6560,-1,'flat',30],[6548,6690,1,'flat',26],[6560,6636,-1,'flat',14],[6642,6694,-1,'wall',2.4,1.5,CO],
   [7270,7340,1,'slope',3],[7364,7404,1,'flat',7],[7364,7404,-1,'flat',7],[7404,7500,1,'flat',22],[7700,7790,1,'slope',4.5],[7690,7790,-1,'slope',5],[7822,7990,1,'wall',1.3,2.8,ST],
   [8655,8755,1,'flat',15],[8820,8900,-1,'slope',4.5],[8820,8860,1,'slope',2.5],[8900,9075,1,'flat',60],[9082,9314,1,'flat',62],[9010,9085,-1,'wall',1.2,2.6,CO],[9090,9300,-1,'wall',1.6,3,ST],[9300,9405,-1,'slope',3.4],[9400,9428,1,'flat',14],
@@ -19,7 +19,7 @@ export const ZONES=[
   [15160,15235,1,'wall',1.9,2.6,'crib'],[15165,15330,-1,'wall',1.5,4,CO],[15825,15925,1,'flat',26],[15828,15920,-1,'flat',16],[16080,16190,1,'slope',2.8],[17100,17190,1,'slope',2.4],[17216,17310,1,'flat',26],[17218,17308,-1,'flat',9],
   [17345,17420,-1,'wall',1.6,3.2,'crib'],[17420,17720,1,'slope',2.6],[17900,18020,1,'slope',2],[18440,18712,1,'flat',27],[18752,18860,1,'slope',1.6],[18530,18640,-1,'flat',9]];
 // no trees here: [s0,s1,side,from,to]
-export const CLEAR=[[11895.0,11900.6,1,0,60],[11895.0,11900.6,-1,0,60],[4640,4790,1,0,60],[4640,4780,-1,0,50],[4862,4960,1,0,34],[4870,4945,-1,0,30],[5345,5450,1,0,24],[6040,6215,1,5,26],[6200,6250,-1,0,12],[6258,6444,1,0,12],[6258,6444,-1,0,12],[6440,6560,-1,0,40],[6555,6700,1,0,24],[6555,6640,-1,0,12],
+export const CLEAR=[[11895.0,11900.6,1,0,60],[11895.0,11900.6,-1,0,60],[4640,4790,1,0,60],[4640,4780,-1,0,50],[4862,4960,1,0,34],[4790,4852,-1,0,52],[4852,4898,-1,0,31],[4898,4968,-1,0,18],[5345,5450,1,0,24],[6040,6215,1,5,26],[6200,6250,-1,0,12],[6258,6444,1,0,12],[6258,6444,-1,0,12],[6440,6560,-1,0,40],[6555,6700,1,0,24],[6555,6640,-1,0,12],
   [6720,7210,1,0,12],[6720,7200,-1,0,11],[7360,7416,1,0,34],[7360,7418,-1,0,22],[7405,7500,1,0,26],[8590,8760,1,0,36],[8905,9070,1,25,75],[9060,9440,1,0,36.8],[9192,9440,1,36.8,80],[9300,9400,-1,0,8.5],[9470,9700,1,0,18],[10060,10130,1,6,60],[10960,11060,1,0,26],[13310,13412,1,0,26],[13588,13690,1,0,30],
   [14685,14740,1,0,20],[15825,15925,1,0,26],[17216,17312,1,0,26],[18440,18715,1,0,60],[18860,19160,1,9,200]];
 // fences: [s0,s1,side,a,kind,height]
@@ -32,12 +32,12 @@ const FENCES=[[4640,4776,1,4.75,'chain',1.1],[4640,4776,-1,4.75,'chain',1.8],[49
   [14980,15095,1,5.4,'chain',1.6],[15250,15550,1,6,'chain',1.6],[15690,15822,1,5.6,'gray',1.9],[15830,15918,-1,7.5,'gray',2.0],[15930,16070,1,6,'gray',1.8],[15925,16080,-1,6,'chain',1.6],[16080,16190,1,9.5,'gray',1.6],[16300,16700,1,6.6,'chain',1.5],[16500,16850,-1,6.6,'gray',1.7],
   [17000,17200,-1,6,'chain',1.5],[17440,17900,-1,7,'chain',1.5],[18060,18300,1,6.4,'chain',1.5],[18300,18440,1,6,'chain',1.8],[18440,18534,1,6.4,'iron',1.3],[18534,18618,1,5.9,'iron',1.2],[18618,18712,1,6.4,'mesh',1.5],[18860,19160,1,7,'mesh',1.6],[18760,19000,-1,6.4,'chain',1.6],[19010,19200,-1,6.4,'chain',1.6]];
 // parked cars: [s0,s1,side,a of the row's middle,'in' nose to the track or 'par' along the street,how full]
-const LOTS=[[4900,4925,-1,17,'in',.6],[5352,5442,1,8.6,'in',.85],[5360,5440,1,15.5,'in',.7],[6060,6205,1,10,'in',.8],[6560,6602,1,9.4,'in',.85],[6634,6676,1,9.4,'in',.85],[6560,6676,1,16,'in',.7],[6470,6550,-1,20,'par',.4],
+const LOTS=[[4853,4894,-1,20.6,'in',.8],[4904,4925,-1,17,'in',.6],[5352,5442,1,8.6,'in',.85],[5360,5440,1,15.5,'in',.7],[6060,6205,1,10,'in',.8],[6560,6602,1,9.4,'in',.85],[6634,6676,1,9.4,'in',.85],[6560,6676,1,16,'in',.7],[6470,6550,-1,20,'par',.4],
   [7422,7456,1,17,'in',.9],[7470,7494,1,17,'in',.8],[8664,8740,1,8.8,'in',.9],[9202,9246,1,55,'in',.85],[9202,9246,1,68,'in',.7],[10966,11052,1,12.2,'in',.85],[10966,11050,1,19,'in',.7],[13594,13684,1,8.6,'in',.85],[15832,15920,1,8.8,'in',.9],[15835,15920,1,16,'in',.75],[17222,17306,1,9.4,'in',.88],[17224,17300,1,16.5,'in',.7],
   [18446,18706,1,9.6,'par',.75],[18446,18706,1,17.4,'par',.8],[13326,13334,1,14,'in',.8]];
 // buildings the map lacks or that need their real look; the rest come from the map as they are
 export const LOOKS={ // by map position: [s, w, changes]
-  list:[[4677,-64,{col:[.50,.38,.25],wk:'brick',l:5,wide:1,frame:4}],[4740,-152,{col:[.52,.40,.27],wk:'brick',l:7,wide:1,frame:4}],[4830,-37,{col:[.30,.13,.085],wk:'brick',l:1.6,dark:1}],[4945,49,{col:[.42,.27,.16],wk:'brick',l:8}],[6612,-42,{col:[.62,.58,.50],wk:'stone',l:6,wide:1,frame:4}],[6472,-113,{col:[.30,.40,.46],wk:'stone',l:9,wide:1,frame:4}],[6540,-82,{col:[.28,.38,.45],wk:'stone',l:8,wide:1,frame:4}],[6469,-62,{col:[.42,.44,.45],wk:'stone',l:6,blind:1}],
+  list:[[4677,-64,{col:[.50,.38,.25],wk:'brick',l:5,wide:1,frame:4}],[4740,-152,{col:[.52,.40,.27],wk:'brick',l:7,wide:1,frame:4}],[4830,-37,{own:1}],[4843,-10,{own:1}],[4945,49,{col:[.42,.27,.16],wk:'brick',l:8}],[6612,-42,{col:[.62,.58,.50],wk:'stone',l:6,wide:1,frame:4}],[6472,-113,{col:[.30,.40,.46],wk:'stone',l:9,wide:1,frame:4}],[6540,-82,{col:[.28,.38,.45],wk:'stone',l:8,wide:1,frame:4}],[6469,-62,{col:[.42,.44,.45],wk:'stone',l:6,blind:1}],
     [6938,-20,{col:[.60,.60,.56],wk:'stone',l:4}],[7615,40,{col:[.36,.12,.075],wk:'brick',l:3.4,frame:0}],[8636,31,{col:[.86,.84,.78],wk:'stone',l:2.7,wide:1,frame:4}],[8710,37,{col:[.33,.11,.07],wk:'brick',l:3}],[9360,35,{col:[.62,.62,.58],wk:'stone',l:2.6,blind:1,base:1}],[9525,30,{col:[.45,.30,.25],wk:'brick',l:6}],[9530,59,{col:[.40,.26,.21],wk:'brick',l:6}],
     [9751,43,{col:[.50,.33,.18],wk:'brick',l:7}],[9880,34,{col:[.52,.38,.24],wk:'brick',l:6}],[9974,17,{col:[.50,.36,.22],wk:'brick',l:4}],[10044,24,{col:[.46,.42,.35],wk:'stone',l:4}],[10092,27,{col:[.36,.115,.075],wk:'brick',l:3.2,gable:.95,trim:1}],[10990,-32,{col:[.10,.16,.13],wk:'siding',l:3,blind:1}],[10870,-37,{col:[.36,.14,.09],wk:'brick',l:3}],
     [13322,11,{col:[.74,.62,.44],wk:'stone',l:2.4,gable:.7}],[13620,17,{col:[.88,.86,.80],wk:'stone',l:2,wide:1,frame:4}],[17347,14,{col:[.30,.10,.065],wk:'brick',l:1.6}],[17355,29,{col:[.30,.10,.065],wk:'brick',l:2.5}],[18357,35,{col:[.34,.13,.09],wk:'brick',l:3,wide:1,frame:4}],
@@ -97,7 +97,7 @@ export function dress({tk,d,B,X,land,yawOf,sep,put,group,sign,PORTAL,END,HP,snow
   {const[a,b]=DECK,wc=[.20,.19,.17];for(let s=a;s<b;s+=6){const e=Math.min(b,s+6),c=-sep(s)/2,m=(s+e)/2,w=sep(s)+13.4,p=tk.point(m,c,5.25);B.at(s,'concrete').box(...p,w,.5,e-s+.06,yawOf(m),wc,.3,true);B.at(s,'metal').box(...tk.point(s+.2,c,4.75),w-1,.5,.4,yawOf(s),[.05,.05,.045],.3,true);
       for(const g of[1,-1]){box('concrete',g,m,6.0,-.6,.5,5.9,e-s+.06,wc);box('metal',g,s+.2,5.3,-.4,.35,5.2,.35,[.06,.06,.055]);if(Math.round(s/6)%2)box('glow',g,m,5.62,3.3,.12,.10,1.6,[1,1,1]);box('concrete',g,m,6.25,5.7,.25,.95,e-s+.06,[.70,.68,.62])}}
     for(const s of[a-.2,b+.2])B.at(s,'concrete').box(...tk.point(s,-sep(s)/2,4.7),sep(s)+13.8,1.4,.5,yawOf(s),[.40,.38,.33],.3,true)}
-  school({tk,B,yawOf,sep,put,sign,strip,box});crawl({tk,B,yawOf,sep,box});
+  fenway({tk,B,yawOf,sign,gy,strip,sheet,posts,rail});school({tk,B,yawOf,sep,put,sign,strip,box});crawl({tk,B,yawOf,sep,box});
   // ---- wires and what holds them: heavy frames in the east and at the stops, single poles with long arms elsewhere
   {const over=d.roads.filter(q=>!q[2]);let s=PORTAL+20,prev=null;const PC=[.085,.06,.045],PG=[.035,.06,.052];for(;s<END-6;s+=38){let q=s;for(const o of over){const w=o[3]/2+Math.abs(o[4])*6+3;if(Math.abs(o[0]-q)<w)q=o[0]+w+1}if(q>DECK[0]-3&&q<DECK[1]+3){if(q<DECK[0]+20)q=DECK[0]-4;else if(q>DECK[1]-20)q=DECK[1]+4;else continue}if(q>7341&&q<7430){if(q<7380)q=7336;else if(q<7412)q=7420;else continue}
       const st=nearStop(d,q),yard=q>9060&&q<9420,fr=st||q<9060||q>11200&&q<13900||yard,c=st?PG:PC,b=B.at(q,'metal'),mk=(l,y)=>tk.point(q,l,y),yw=yawOf(q),lat=[2.95,-sep(q)-2.95],H=fr?7.4:8.7;
