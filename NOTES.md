@@ -352,3 +352,7 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Doors on both sides** (user, Park Street going in): js/green/run.js keeps the doors per side (`R.on(1)` right, `R.on(-1)` left, `R.other`); a stop with a platform on each side has `both` (third value in INS, js/green/deep.js). V and L turn to one side, then the other, then back. The phone button and automatic doors work both sides together.
 - **Past the last stop** (user: could not close the doors at Government Center): `D.onward` in js/drive.js lets a line go on at its last stop. Doors shut, power, and after some 35 m `turnRound` opens the same line the other way, at its first stop. Self-driving stays on.
 - **Last stops** (user): nobody gets on, people only get off (`off` in js/green/payers.js, `last` in Crowd.open of js/people.js).
+
+## Update 24
+- **First visit** (surfaces the graphics chip has never seen): `brew` in js/rest.js hands all of them over at once during loading, shadows included, and waits without holding up the page; `learn(part)` does the same during the ride for whatever is built on the way (js/line.js, js/green/tube.js, js/rlx/open.js, js/green/north/nopen.js, js/orange/odeep.js), which stays hidden until it is known. Measured with tools/cold.py (test pages that defeat the browser's cache, never to be uploaded) and tools/coldride.js: Red Line 63 s of loading -> 25 s, longest pause 26 s -> 0.9 s.
+- **Busker on the Orange Line**: `ORANGE_SPOTS` in js/busker.js, `?busk` always shows one. In front of the railing at the end of the platform, never behind it.

@@ -1,4 +1,4 @@
-import{nap}from'./rest.js';import * as T from 'three';
+import{nap,brew,teach}from'./rest.js';import * as T from 'three';
 // Phones and tablets. The game runs whole on them; it just has to fit. Safari on an iPhone closes a page that holds about a gigabyte,
 // and freezes while a surface is being prepared, so on a phone: shapes are stored in fewer bytes, pictures at half size, the main copy of
 // both is let go once the graphics chip has its own, and the surfaces are prepared in the background with the loading screen still moving.
@@ -26,7 +26,8 @@ export function live(root){if(PHONE)root.traverse(o=>{if(o.geometry)o.geometry.u
 // the big originals can go once every texture that used them has its small copy
 export const letGo=()=>{for(const c of small.keys())c.width=c.height=0;small.clear()};
 // prepare every surface without freezing the page. `look` sets the scene up the way it will be drawn, one call for each different set of lights
-export async function ready(R,scene,cam,target,looks,tell=()=>{}){R.debug.checkShaderErrors=new URLSearchParams(location.search).has('dev');if(!PHONE)return;
+export async function ready(R,scene,cam,target,looks,sun/* the light that stops throwing shadows under ground */){R.debug.checkShaderErrors=new URLSearchParams(location.search).has('dev');
+  if(!PHONE){const at=on=>()=>{const was=sun.castShadow;sun.castShadow=on;return()=>sun.castShadow=was};const L=sun?.castShadow?[at(true),at(false)]:looks,n=await brew(R,scene,cam,target,L);teach(o=>brew(R,scene,cam,target,L,4e3,o,1));return n}const tell=()=>{};
   for(const look of looks){look();R.setRenderTarget(target);const p=R.compileAsync(scene,cam);R.setRenderTarget(null);await Promise.race([p,new Promise(r=>setTimeout(r,45e3))]);tell()}}
 export const breathe=()=>PHONE?new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,120)}):nap();
 // sound: decoded at a lower rate, which is a third to a half of the memory
