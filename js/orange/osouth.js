@@ -28,13 +28,13 @@ export function buildSouth({track,mats,G,at,abs,B,pieces,trackPiece}){
   // lamp posts down the middle, and green signs with places to go instead
   for(let s=a+26;s<z-20;s+=52){iron.add(new T.CylinderGeometry(.09,.15,9.6,10),at(s,28.25,5.3),[3,3,3]);for(const e of[-1,1]){iron.box(3.6,.09,.09,at(s,28.25+e*1.8,10.05),[3,3,3]);iron.box(.9,.13,.34,at(s,28.25+e*3.6,10.0),[2.4,2.4,2.4])}}
   // Berkeley Street and Columbus Avenue stand on walls between the tracks and on the barriers
-  for(const l of[2.95,13.9,28.25])con.box(.85,up(7983)+.2,17,at(7983,l,up(7983)/2-.4),[.84,.79,.70]);for(const[s,l]of[[8118.5,3.1],[8108.5,13.9],[8095.5,28.25]])con.box(.85,up(s)+.2,13,at(s,l,up(s)/2-.4,-.75),[.84,.79,.70]);
+  for(const l of[2.95,13.9,28.25])for(const k of[-7,-2.4,2.4,7])con.box(.8,up(7983)+.2,1.2,at(7983+k,l,up(7983)/2-.4),[.84,.79,.70]);for(const[s,l,d]of[[8121,3.2,1.2],[8115.5,3.2,1.2],...[-5,0,5].flatMap(k=>[[8108.5+k,13.9,1.2],[8095.5+k,28.25,1.2]])])con.box(.8,up(s)+.2,d,at(s,l,up(s)/2-.4),[.84,.79,.70]);// along the tracks and the lanes, never across them
   // concrete slats over the railway after Berkeley Street, as in the view from above
   for(let s=7999;s<8076;s+=3.4)con.box(9.6,.5,.7,at(s,8.1,up(s)+.1),[.86,.82,.74]);for(const l of[3.35,12.8])loft(con,track,s=>[[l+.25,up(s)-.35],[l+.25,up(s)+.45],[l-.25,up(s)+.45],[l-.25,up(s)-.35],[l+.25,up(s)-.35]].reverse(),7997,8078,8,{uv:.25,col:[.86,.82,.74]});for(let s=7999;s<8076;s+=13.6)con.box(.5,up(s)+.4,.5,at(s,3.0,up(s)/2-.3),[.80,.76,.68]);
   // ================= up from under the park
   loft(grs,track,s=>{const g=up(s)+.03,t=Math.max(up(s)+.08,4.85),k=(t-g)*2.2+.4;return[[-sep(s)-3.5-k,g],[-sep(s)-3.5,t],[3.5,t],[3.5+k,g]]},RISE-6,OUT2+.5,6,{uv:.12,col:[1,.95,.85]});
   // ================= Massachusetts Avenue to Ruggles: our two tracks, and the three of the railway to the left
-  const A=OUT2,Z=END,nec=s=>{const L=[[9262,-15.4],[9450,-12.2],[9600,-7],[9868,-9.5],[10000,-10]];for(let i=1;i<L.length;i++)if(s<=L[i][0]){const[p,q]=[L[i-1],L[i]];return q[1]+(p[1]-q[1])*(q[0]-s)/(q[0]-p[0])}return-10};
+  const A=OUT2,Z=END,nec=s=>{const L=[[9262,-15.4],[9450,-12.2],[9600,-7],[9868,-10.3],[9950,-14],[10000,-16.4]];for(let i=1;i<L.length;i++)if(s<=L[i][0]){const[p,q]=[L[i-1],L[i]];return q[1]+(p[1]-q[1])*(q[0]-s)/(q[0]-p[0])}return-16.4};
   loft(gravel,track,()=>[[-29,-.58],[4.4,-.58]],A-1,Z+1,8,{uv:.45,col:[.78,.75,.70]});wall(A,Z,()=>4.0,1,1.05);wall(A,Z,()=>-28.6,-1,1.05);mouth(A,-29,4.4,[[-27.6,-sep(A)-3.2,5.1],ours(A)],-1,3.4);mouth(Z,-29,4.4,[[-28,3.4,6.0]],1,5);
   // dark ribbed noise walls by the platform, a plain fence further on
   const rib=(p,q,l,g,h)=>{loft(con,track,s=>{const x=l(s),k=[[x,-.5,.5],[x,h],[x+g*.3,h],[x+g*.3,-.5,.5]];return g>0?k:k.reverse()},p,q,5,{uv:.3,col:[.34,.30,.26]});for(let s=p+.3;s<q;s+=.62)con.box(.09,h+.3,.16,at(s,l(s)-g*.05,h/2-.15),[.42,.37,.32])};
@@ -57,7 +57,7 @@ export function buildSouth({track,mats,G,at,abs,B,pieces,trackPiece}){
     brick.box(9,3.2,16,at(q+7,c-1.5,Y+1.8),br);con.box(9.2,.3,16.2,at(q+7,c-1.5,Y+.1),[.7,.66,.6]);con.box(9.6,.35,16.6,at(q+7,c-1.5,Y+3.5),[.86,.82,.74])}
   // the footbridge at Camden Street, and the busway in front of Ruggles
   {const s=9600,y=up(s)+4.3,W=[5,5.2,5.4];con.box(52,.4,3.6,at(s,-11,y),[.92,.88,.8]);for(const e of[-1.75,1.75]){for(const h of[.2,1.35,2.6])iron.box(52,.12,.12,at(s+e,-11,y+h),W);for(let x=-26;x<=26;x+=2.6)iron.box(.1,2.5,.1,at(s+e,-11+x,y+1.4),W)}for(const l of[14.4,3.6+1.5,-6.7,-31,-36])con.box(1,y+.8,1.6,at(s,l,y/2-.4),[.86,.80,.70]);for(const e of[-1,1])for(let i=0;i<6;i++)con.box(3.4,.4,2.4,at(s+(e>0?2.6+i*2.2:-2.6-i*2.2),e>0?15.6:-37.6,y-.2-i*.72),[.92,.88,.8])}
-  {const s=9858,y=up(s)+4.6;con.box(60,1.1,7.4,at(s,-12,y),[.92,.88,.8]);for(const e of[-3.6,3.6])con.box(60,1.2,.3,at(s+e,-12,y+.9),[.95,.92,.86]);for(const l of[5.4,-7,-19,-30.5])con.box(1.3,y+.4,5,at(s,l,y/2-.4),[.86,.80,.70])}
+  {const s=9858,y=up(s)+4.6;con.box(60,1.1,7.4,at(s,-12,y),[.92,.88,.8]);for(const e of[-3.6,3.6])con.box(60,1.2,.3,at(s+e,-12,y+.9),[.95,.92,.86]);for(const l of[5.4,-9.85,-19,-30.5])con.box(1,y+.4,5,at(s,l,y/2-.4),[.86,.80,.70])}
   // Ruggles: the platform of the railway, and the station's long glass vault
   {const p=9722,q=9958,l=lerpL([[9720,-18.2],[9960,-19.6]]);loft(con,track,s=>[[l(s)-2.6,-.5],[l(s)-2.6,1.2],[l(s)+2.6,1.2],[l(s)+2.6,-.5]],p,q,8,{uv:.25,col:[.95,.92,.86]});for(let s=p+8;s<q;s+=12){iron.add(new T.CylinderGeometry(.11,.11,3.1,10),at(s,l(s),2.7),[5,5,5]);con.box(4.6,.16,11.6,at(s,l(s),4.35),[.9,.88,.84])}
     const S=END+48,c=-12;brick.box(46,15,90,at(END-12,c,up(END)+11.5).multiply(M(0,0,-51)),[.62,.42,.33]);const g=new T.CylinderGeometry(9,9,90,28,1,false,0,Math.PI);g.rotateZ(Math.PI/2);g.rotateY(Math.PI/2);glass.add(g.clone(),at(END-12,c,up(END)+19).multiply(M(0,0,-51)),[1,1,1]);for(let i=0;i<=15;i++)iron.add(new T.TorusGeometry(9.05,.14,5,28,Math.PI),at(END-12,c,up(END)+19).multiply(M(0,0,-6-i*6)),[6,6,6])}
