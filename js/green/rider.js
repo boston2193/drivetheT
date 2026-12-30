@@ -4,7 +4,7 @@ const Q=new Quaternion(),E=new Euler(0,0,0,'YXZ'),lim=(v,a,b)=>Math.max(a,Math.m
 // plat(k) = {l0,l1,y(s,l)}: how close to the edge and how far back you can stand, and how high it is there; settle(s) = you are now looking at the world from s; clear(a,b) = nobody else stands between a and b
 export function greenRider({G,cam,kit,stops,min,name,plat,settle,clear,street,free=()=>true}){const D=kit.run.D,R=kit.run,frame=kit.world.frame,stopS=k=>stops[k].s+D.sa,EYE=1.55;
   const at=(s,l,y)=>{const f=frame(s);return[f.x+f.rx*l,y,f.z+f.rz*l]};
-  const P=passenger({G,D,cam,stops,eye:EYE,len:()=>kit.rig.mine.L,joke:(a,b)=>strict()?b:a,train:()=>name,live:()=>G.mode=='ride'&&!G.paused,feet:()=>G.key,pause:()=>kit.act.pause(true),menu:()=>{location.href='./#green'},
+  const P=passenger({G,D,cam,stops,eye:EYE,len:()=>kit.rig.mine.L,joke:(a,b)=>strict()?b:a,train:()=>name,live:()=>G.mode=='ride'&&!G.paused,feet:()=>G.key,pause:()=>kit.act.pause(true),menu:()=>{location.replace('./#green')},
     point:(k,s,l)=>at(s,l,plat(k).y(s,l)),yaw:s=>{const f=frame(s);return Math.atan2(-f.tx,-f.tz)},stopS,gone:k=>street(stops[k].s)?420:210,
     strip:k=>{const p=plat(k);return{s:stopS(k)-14+(p.shift||0),half:p.half??20,side:stops[k].side,l0:p.l0,l1:p.l1}},spawn:k=>stopS(k)-4.6,people:k=>plat(k).men?.(),free,
     where:(v,k)=>{let s=G.at??stopS(k);for(let i=0;i<4;i++){const f=frame(s);s+=(v.x-f.x)*f.tx+(v.z-f.z)*f.tz}const f=frame(s);return[s,(v.x-f.x)*f.rx+(v.z-f.z)*f.rz]},

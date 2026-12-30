@@ -1,0 +1,52 @@
+/* The main menu: a front screen over the live scene, the map with its steps, settings and controls. js/mainmenu.js moves between them */
+#menu{position:fixed;inset:0;overflow:hidden;padding:0;max-width:none;--c:#da291c;--box:rgba(18,20,22,.93)}
+#menu button{border:0;border-radius:0}#menu button:focus-visible,#menu a:focus-visible,#menu summary:focus-visible{outline:3px solid #ffc72c;outline-offset:2px}
+#menu .scr{position:absolute;inset:0}
+#front{background:linear-gradient(90deg,rgba(0,0,0,.72) 0,rgba(0,0,0,.30) 36%,transparent 62%),linear-gradient(0deg,rgba(0,0,0,.62),transparent 42%)}
+#front .top{position:absolute;left:5vw;top:9vh;max-width:min(760px,90vw)}#front h1{font-size:clamp(46px,5.4vw,78px);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+#front .tee{display:inline-grid;place-items:center;width:.95em;height:.95em;border-radius:50%;background:#fff;color:#111;letter-spacing:0;margin-left:.16em;vertical-align:-.04em}#front .tee i{font-style:normal;font-size:.76em;line-height:1}
+#front .top p{margin-top:14px;font-size:19px;color:#ececec;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#front .big{position:absolute;left:5vw;bottom:8vh;width:min(420px,90vw);display:grid;gap:6px}
+#front .big button{display:block;text-align:left;padding:17px 24px;background:var(--box);border-left:8px solid var(--c,#555)}#front .big b{display:block;font-size:26px;line-height:1.2}#front .big span{color:#c3c7ca}
+#front #play{background:#fff;color:#111;border-left-color:#da291c}#front #play span{color:#444}#front .big button:hover{background:#2b2f33}#front #play:hover{background:#ffc72c}#front #play:hover span{color:#111}
+#front .side{position:absolute;right:5vw;bottom:8vh;width:234px;background:var(--box);display:grid}
+#front .side>*{display:block;width:100%;padding:11px 18px;font:400 18px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left;color:#fff;background:none;text-decoration:none}#front .side>:hover{background:#fff;color:#111}
+#front .news{position:absolute;right:5vw;top:9vh;width:290px;background:var(--box);border-top:6px solid #ffc72c;padding:12px 16px 13px;font-size:15px;color:#dcdcdc}#front .news b{display:block;font-size:17px;color:#fff;margin-bottom:3px}
+#front .fine{position:absolute;left:5vw;right:5vw;bottom:2.6vh;margin:0;color:#c9c9c9;font-size:12.5px;text-shadow:0 1px 5px #000}
+body.menu-in #soon{display:none}
+#soon{left:calc(5vw + 440px);right:calc(5vw + 254px);bottom:8vh;max-width:none;text-align:center;font-size:clamp(18px,2vw,31px)}
+/* ---- the map */
+#mapScr{background:#f4f2ec;display:grid;grid-template-columns:1fr 372px}#mapBox{position:relative;overflow:hidden;min-width:0}#mapBox svg{outline:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mapBox text{font:700 14.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1c2226;letter-spacing:-.1px}#mapBox text.w{font:italic 400 15px Georgia,serif;fill:#5f8799;letter-spacing:2px}#mapBox text.bt{fill:#fff;font-size:14px;letter-spacing:.3px}#mapBox text.k{font-weight:500;font-size:13.5px;fill:#4b545a}
+#mapBox rect:not(.b):not(.m){fill:none}#mapBox .m{fill:#fff}#mapBox .x .m{stroke:#1c2226;stroke-width:3.2}#mapBox .s{cursor:pointer;outline:none}
+#mapBox .s:is(:hover,:focus-visible,.sel) rect:not(.m){fill:#1c2226}#mapBox .s:is(:hover,:focus-visible,.sel) text{fill:#fff}#mapBox .s:is(:hover,:focus-visible,.sel) circle.m{r:10px;stroke:#1c2226;stroke-width:4}#mapBox .s:focus-visible .m{stroke:#1c2226;stroke-width:5}#mapBox .s.sel .m{fill:#ffc72c}
+#mapBox .dim text{fill:#737c81;font:500 12.5px "Helvetica Neue",Helvetica,Arial,sans-serif}#mapBox .go{fill:none;stroke:#fff;stroke-width:3.5;padding:0}
+#step{background:#101214;box-shadow:-12px 0 30px rgba(0,0,0,.25);padding:26px 26px 24px;display:flex;flex-direction:column;overflow:auto;position:relative;min-height:0}
+#menu .back{align-self:flex-start;flex:none;background:#262a2e;padding:9px 16px;min-height:42px}#menu .back:hover{background:#fff;color:#111}
+#crumb{display:flex;flex-wrap:wrap;gap:0 4px;margin:16px 0 4px;font-size:14px;color:#9aa1a7}#crumb button{background:none;padding:2px 0;font-size:14px;color:inherit;text-decoration:underline;text-underline-offset:3px}#crumb button:hover{color:#fff}#crumb b{color:#fff;padding:2px 0}#crumb i{font-style:normal;padding:2px 0}
+#step h2{font-size:30px;line-height:1.12;margin:0 0 12px;outline:none}#stepPic{height:clamp(90px,21vh,176px);flex:none;background:#23272b center/cover;margin-bottom:14px}#step p{margin:0 0 14px;color:#b4b9be}
+#step .lab{font-size:14px;color:#9aa1a7;margin:12px 0 6px;font-weight:400;line-height:1.3}#step .lab:first-child{margin-top:0}
+#step .opt{display:block;width:100%;text-align:left;padding:11px 14px;background:#1f2327;margin-bottom:6px;border-left:6px solid var(--c);font-size:17px}#step .opt small{display:block;color:#a7adb2;font-size:14px;line-height:1.35}
+#step .opt:hover,#step .opt[aria-pressed=true]{background:#fff;color:#111}#step .opt:hover small,#step .opt[aria-pressed=true] small{color:#444}
+#step .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#step .cells button{padding:10px;background:#1f2327;text-align:left;font-size:15px;min-height:44px}#step .cells button:hover{background:#3a4046}#step .cells button[aria-pressed=true]{background:#fff;color:#111}#step .cells.two{grid-template-columns:1fr 1fr}
+#menu #go{margin-top:20px;flex:none;align-self:stretch;background:var(--c);padding:16px;font-size:22px;text-align:center}#menu #go:hover{filter:brightness(1.15)}#mapScr.or #go{color:#141414}
+#nope{margin:0 0 12px;max-width:none}#step p#nope{color:#141414}
+/* ---- settings and controls */
+.sheet{background:rgba(10,11,13,.84);overflow:auto;padding:26px 5vw 5vh}.sheet>*{max-width:860px}.sheet h2{outline:none;font-size:42px;letter-spacing:-.03em;margin:22px 0 18px}.sheet section{padding:20px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:190px 1fr;gap:12px 28px;align-items:start}.sheet section>h3{margin:0;font-size:19px;line-height:1.3}.sheet section>h3 small{display:block;font-weight:400;font-size:14px;color:var(--mute)}.sheet .in{display:grid;gap:12px;min-width:0}.sheet .in.gfx{justify-items:start}
+#menu .levels button,#menu .seg button,#menu .scenes button,#menu #maxBtn{background:rgba(255,255,255,.1)}#menu .scenes button{border-left:5px solid #c8202c}#menu .scenes button.g{border-left-color:#2fa866}#menu :is(.levels,.seg,.scenes) button:hover{background:rgba(255,255,255,.2)}#menu :is(.levels,.seg) button[aria-pressed=true],#menu #maxBtn[aria-pressed=true]{background:#fff;color:#111}#menu #maxBtn{padding:10px 16px}#menu .sw{border-radius:13px;border:1px solid var(--line)}#menu .in>.tick:first-child{margin-top:0}
+.sheet .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 34px;font-size:17px}.sheet .keys div{padding:11px 0;border-top:1px solid var(--line);gap:16px}.sheet .keys dt{min-width:74px}.sheet .thumbs{font-size:17px;max-width:44em}
+/* ---- a narrower window */
+@media(max-width:1180px){#soon{left:auto;right:5vw;bottom:calc(8vh + 200px);text-align:right;max-width:46vw}}
+@media(max-width:820px){#front .news{display:none}.sheet section{grid-template-columns:1fr}.sheet h2{font-size:34px}
+  #front{background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 34%,transparent 46%,rgba(0,0,0,.72) 78%)}#front .top{top:calc(max(20px,env(safe-area-inset-top)) + 14px)}#front .top p{font-size:17px;margin-top:10px;text-wrap:balance}
+  #front .big{left:5vw;right:5vw;width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 164px)}#front .big button{padding:13px 18px}#front .big b{font-size:23px}
+  #front .side{left:5vw;right:5vw;width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px);grid-template-columns:1fr 1fr}#front .side>*{font-size:16px;padding:12px 14px;min-height:46px}
+  #front .fine{bottom:max(12px,env(safe-area-inset-bottom));font-size:11px;line-height:1.35}
+  #soon{left:5vw;right:5vw;top:calc(max(20px,env(safe-area-inset-top)) + 150px);bottom:auto;max-width:none;text-align:left;font-size:21px;line-height:1.25;padding:0;background:none;text-shadow:0 2px 14px #000,0 0 3px #000;z-index:auto}
+  /* the map on top, to push around with a finger, and the steps underneath */
+  #mapScr{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#mapScr.deep{grid-template-rows:minmax(130px,1fr) auto}#mapBox{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}#mapBox svg{position:static;display:block;width:1030px;height:772px}
+  #step{max-height:68dvh;box-shadow:0 -10px 26px rgba(0,0,0,.25);padding:14px 5vw calc(max(14px,env(safe-area-inset-bottom)) + 2px)}#stepPic{display:none}#step h2{font-size:25px;margin-bottom:10px}#crumb{margin:10px 0 2px}#step .opt{min-height:48px}#step .cells button{text-align:center;padding:8px 4px}
+  #jump{display:grid!important}}
+#jump{display:none;grid-template-columns:repeat(4,1fr);gap:6px}#jump button{background:var(--c);min-height:46px;padding:6px;font-weight:700;text-align:center}
+@media(hover:none),(pointer:coarse){#menu{padding:0}.sheet{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}}
+@media(prefers-reduced-motion:no-preference){#mapScr #step,.sheet{animation:menuin .22s ease-out}@keyframes menuin{from{opacity:0}}}

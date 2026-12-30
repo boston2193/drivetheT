@@ -5,7 +5,7 @@ const Q=new URLSearchParams(location.search),green=/beacon|dline/.test(location.
 if(Q.has('dir'))try{localStorage.setItem(KEY,Q.get('dir')=='in'?'in':'out')}catch{}
 export const IN=Q.has('scene')?false:Q.has('dir')?Q.get('dir')=='in':get()=='in';
 // the other way: the page starts again, because every sign, signal and stop is set up for one direction
-export const setDir=v=>{if((v=='in')==IN)return;try{localStorage.setItem(KEY,v)}catch{}const u=new URL(location.href);u.searchParams.delete('scene');u.searchParams.delete('from');u.searchParams.delete('at');u.searchParams.set('dir',v);const on=q=>document.querySelector('[data-'+q+'][aria-pressed=true]');for(const t of['day','sunset','night'])if(on('time='+t))u.searchParams.set('time',t);for(const k of['rain','snow'])on(k)?u.searchParams.set(k,1):u.searchParams.delete(k);location.href=u};
+export const setDir=v=>{if((v=='in')==IN)return;try{localStorage.setItem(KEY,v)}catch{}const u=new URL(location.href);u.searchParams.delete('scene');u.searchParams.delete('from');u.searchParams.delete('at');u.searchParams.set('dir',v);if(green)u.searchParams.set('go',1);const on=q=>document.querySelector('[data-'+q+'][aria-pressed=true]');for(const t of['day','sunset','night'])if(on('time='+t))u.searchParams.set('time',t);for(const k of['rain','snow'])on(k)?u.searchParams.set(k,1):u.searchParams.delete(k);location.href=u};
 export const SUM=14420,wo=s=>IN?SUM-s:s;// Porter and Broadway change places
 export const turnZones=L=>IN?L.map(([a,b])=>[SUM-b,SUM-a]).reverse():L;
 // limits [[from, mph], …]: the same stretches, entered from the other end
