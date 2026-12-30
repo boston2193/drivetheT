@@ -1,4 +1,4 @@
-import{trim,stopLeaf,stopOn,leafRim,leafEnd}from'./shell.js';import{nose7,front7,PLAN7}from'./nose7.js';import * as T from 'three';import{statue}from'../people.js';import{PHONE}from'../phone.js';import{saloonLit}from'../green/saloonlit.js';
+import{trim,stopLeaf,stopOn,leafRim,leafEnd}from'./shell.js';import{nose7,front7,PLAN7}from'./nose7.js';import * as T from 'three';import{tall,sitting,lift,statue}from'../people.js';import{PHONE}from'../phone.js';import{saloonLit}from'../green/saloonlit.js';
 import{Buf,lerp}from'./core.js';import{M,rng}from'../geo.js';import{cv,ctex,tlogo}from'../train.js';import{card as adCard,cardOrder}from'../ads.js';import{saloon,sheetTex}from'../green/saloon.js';import{nine}from'../green/sign9.js';import{TEN,front10}from'../green/tenspec.js';import{detail10,tenTex}from'../green/ten.js';
 // The trolleys up close: sheet metal with real window openings, seats and riders behind the glass, doors set into their frames, wheel sets with springs, and
 // the right face on each. Worked out from the user's own video. d = metres back from the nose, y = metres above the rail, g = +1 right side, -1 left side.
@@ -45,7 +45,7 @@ const U1=[0,0,1,0,1,1,0,1],mul=(c,k)=>c.map(v=>v*k);
 // somebody on board
 // x, y = floor, z; face 0 looks to the front of the car; coat = a colour of their own (the operator's vest)
 // someone aboard: the same people as on the platforms (js/people.js), cast in one piece with the trolley
-const RQ=new T.Quaternion(),RE=new T.Euler();export function rider(b,r,x,y,z,sit,face=0,coat,q=PHONE?.2:.5){const k=.95+r()*.08;RQ.setFromEuler(RE.set(0,-face,0));statue(b,r,new T.Matrix4().compose(new T.Vector3(x,y,z),RQ,new T.Vector3(k,k,k)),sit,q,coat)}
+const RQ=new T.Quaternion(),RE=new T.Euler();export function rider(b,r,x,y,z,sit,face=0,coat,q=PHONE?.2:.5){const k=sit?sitting(r):tall(r);if(sit)y+=lift(k);RQ.setFromEuler(RE.set(0,-face,0));statue(b,r,new T.Matrix4().compose(new T.Vector3(x,y,z),RQ,new T.Vector3(k,k,k)),sit,q,coat)}
 // the same people for the trolley you are in yourself: close enough to see their eyes
 export const riderNear=(b,r,x,y,z,sit,face,coat)=>rider(b,r,x,y,z,sit,face,coat,PHONE?.5:1);
 export function detail(type,cab,rear,leaves=true,n){if(type==10)return detail10(n);const S=CAR[type],L=cab?S.L:S.mid,h=L/2,b={body:new Buf(),dark:new Buf(),lamp:new Buf(),pane:new Buf(),inn:new Buf(),sign:new Buf(),side:new Buf()},r=rng(type*31+(rear?7:0)+(cab?0:3)),K=d=>cab?pl(S.k,d):1,P=(g,d,y,o=0)=>[g*(pl(PR,y)*K(d)+o),y,d-h],F0=cab?S.plan[0][1]:0;

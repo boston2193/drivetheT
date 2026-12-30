@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{tall}from'../people.js';import * as T from 'three';
 import{clamp,lerp,TRACK2}from './core.js';
 import{M,rng}from '../geo.js';
 import{cv,ctex}from '../train.js';
@@ -166,7 +166,7 @@ export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
           plate2('sign2',c,at(-L/2+.66,out-.05,.62),1.0,1.45,yaw+Math.PI/2,S.uv(i%2?690:1130,1020,420,640),.02);m.box(...at(-L/2+.66,out-.05,.58),.03,1.53,1.08,yaw,CH);seat(c,out-.36,L>4?.55:.62);if(L>4)plate2('sign2',c,at(L/2-.62,out-.03,.95),.9,.9,yaw+Math.PI/2,MAP1,.02)}
       }
       // ---- people waiting
-      const busy=K.old,cnt=busy?8+Math.floor(r()*7):2+Math.floor(r()*4);for(let k=0;k<cnt;k++){const s=p.a+3+r()*(p.b-p.a-6),w=e0+.95+r()*Math.max(.25,back(s)-e0-1.75);if(!clear(s)&&w>back(s)-1.5)continue;men.push({s,w:g*w,yaw:(r()-.5)*1.4-g*1.57*(r()<.7?0:1),y:h,h:.92+r()*.15})}
+      const busy=K.old,cnt=busy?8+Math.floor(r()*7):2+Math.floor(r()*4);for(let k=0;k<cnt;k++){const s=p.a+3+r()*(p.b-p.a-6),w=e0+.95+r()*Math.max(.25,back(s)-e0-1.75);if(!clear(s)&&w>back(s)-1.5)continue;men.push({s,w:g*w,yaw:(r()-.5)*1.4-g*1.57*(r()<.7?0:1),y:h,h:tall(r)})}
     }
     // the old map kiosk on the Harvard Street corner
     if(K.k=='Coolidge'){const s=1727.5,p=R.at(s,-10.6,R.H(s,-10.6)+.17),yw=R.yaw(s),U=S.uv(1570,1020,460,640);for(let k=0;k<6;k++){const a=yw+k*Math.PI/3,q=[p[0]+Math.sin(a+.52)*.62,p[1],p[2]+Math.cos(a+.52)*.62];B.at(s,'metal').bar(q,[q[0],q[1]+2.35,q[2]],.045,BLK,6);plate2('sign2',s,[p[0],p[1]+.65,p[2]],.60,1.55,a,U,.53,false)}B.at(s,'metal').add(new T.ConeGeometry(.86,.62,6),M(p[0],p[1]+2.68,p[2],yw),[.30,.32,.32]);B.at(s,'metal').add(new T.SphereGeometry(.07,10,8),M(p[0],p[1]+3.03,p[2]),BLK);
