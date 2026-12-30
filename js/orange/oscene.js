@@ -1,5 +1,5 @@
-import{earthMat}from'../earth.js';import{weeds}from'../weeds.js';import{closeUp}from'../closeup.js';import{buildSights,keep}from'./osights.js';import{scrub}from'./oopen.js';import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{buildBuildings,buildLandmarks,buildTrees,buildWater}from'../city.js';import{surface,fbm}from'../textures.js';import{rest,calmly}from'../rest.js';import{pairs,flat,lay,groundMap,roadwork,railways,fencing,parkedCars,helpers,Pieces,POWER,trackPiece}from'../outdoor.js';import{PHONE}from'../phone.js';
-import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,END,MYSTIC,FLY,PLAT}from'./otrack.js';import{outline,buildSouth,Traffic,highwayLanes,pikeLanes,carGeometry,PAINT}from'./osouth.js';
+import{earthMat}from'../earth.js';import{weeds}from'../weeds.js';import{closeUp}from'../closeup.js';import{buildSights,keep}from'./osights.js';import{scrub}from'./oopen.js';import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{buildBuildings,buildLandmarks,buildTrees,buildWater}from'../city.js';import{surface,fbm}from'../textures.js';import{rest,calmly}from'../rest.js';import{pairs,flat,lay,groundMap,roadwork,railways,fencing,parkedCars,helpers,Pieces,POWER,trackPiece}from'../outdoor.js';import{PHONE}from'../phone.js';import{crossover,ORANGE_X}from'../switchwork.js';
+import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,END,MYSTIC,FLY,PLAT,inside}from'./otrack.js';import{outline,buildSouth,Traffic,highwayLanes,pikeLanes,carGeometry,PAINT}from'./osouth.js';
 // Everything outdoors along the Orange Line: the Mystic and its bridge, I-93 overhead, the yards, the flyover at Sullivan, and the city around it all.
 export{helpers,Pieces,POWER,trackPiece};
 export async function buildOutside({track,d,w,b,mats,U,pieces}){
@@ -36,6 +36,7 @@ export async function buildOutside({track,d,w,b,mats,U,pieces}){
   G.add(await calmly(railways(d,{con,iron,vrg,pnt},mats,into)));await rest();
   // ---- our own track, a piece at a time
   const sb=()=>0,nb=s=>-sep(s);for(let s=0;s<PORTAL;s+=120)pieces.add(trackPiece(track,mats,s,Math.min(PORTAL,s+120),[{lat:sb,third:'sb'},{lat:nb,third:'nb'}]),s,s+120,900);
+  for(const x of ORANGE_X)if(inside((x[0]+x[1])/2)<=0)pieces.add(crossover(track,{...mats,box:mats.paint},x),x[0],x[1],600);
   // ---- banks of earth under the line where it stands above the ground
   const third=s=>s>1143&&s<4171?s<1600?8.2:4.3:0,earth=(A,B)=>{for(let a=A;a<B-1;a+=40){const b=Math.min(B,a+40);loft(track.height((a+b)/2)-GROUND>1.6?vrg:low,track,s=>{const h=track.height(s)-GROUND-.42,k=Math.max(.05,h)*1.55,y=GROUND-track.height(s)-.02,L=-sep(s)-third(s)-3.4;return[[3.3+k,y],[3.3,-.45],[2.4,-.50],[L+.9,-.50],[L,-.45],[L-k,y]].reverse()},a,b,6,{uv:.12})}};earth(0,MYSTIC[0]);earth(MYSTIC[1],FLY[0]);earth(FLY[1],CUT[0]);
   const F0=s=>[3.6,-sep(s)-third(s)-3.8];
