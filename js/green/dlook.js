@@ -19,14 +19,14 @@ export const ZONES=[
   [15160,15235,1,'wall',1.9,2.6,'crib'],[15165,15330,-1,'wall',1.5,4,CO],[15825,15925,1,'flat',26],[15828,15920,-1,'flat',16],[16080,16190,1,'slope',2.8],[17100,17190,1,'slope',2.4],[17216,17310,1,'flat',26],[17218,17308,-1,'flat',9],
   [17345,17420,-1,'wall',1.6,3.2,'crib'],[17420,17720,1,'slope',2.6],[17900,18020,1,'slope',2],[18440,18712,1,'flat',27],[18752,18860,1,'slope',1.6],[18530,18640,-1,'flat',9]];
 // no trees here: [s0,s1,side,from,to]
-export const CLEAR=[[11895.0,11900.6,1,0,60],[11895.0,11900.6,-1,0,60],[4640,4790,1,0,60],[4640,4780,-1,0,50],[4862,4960,1,0,34],[4790,4852,-1,0,52],[4852,4898,-1,0,31],[4898,4968,-1,0,18],[5345,5450,1,0,24],[6040,6215,1,5,26],[6200,6250,-1,0,12],[6258,6444,1,0,12],[6258,6444,-1,0,12],[6440,6560,-1,0,40],[6555,6700,1,0,24],[6555,6640,-1,0,12],
+export const CLEAR=[[8932,9110,1,0,8.9],[11895.0,11900.6,1,0,60],[11895.0,11900.6,-1,0,60],[4640,4790,1,0,60],[4640,4780,-1,0,50],[4862,4960,1,0,34],[4790,4852,-1,0,52],[4852,4898,-1,0,31],[4898,4968,-1,0,18],[5345,5450,1,0,24],[6040,6215,1,5,26],[6200,6250,-1,0,12],[6258,6444,1,0,12],[6258,6444,-1,0,12],[6440,6560,-1,0,40],[6555,6700,1,0,24],[6555,6640,-1,0,12],
   [6720,7210,1,0,12],[6720,7200,-1,0,11],[7360,7416,1,0,34],[7360,7418,-1,0,22],[7405,7500,1,0,26],[8590,8760,1,0,36],[8905,9070,1,25,75],[9060,9440,1,0,36.8],[9192,9440,1,36.8,80],[9300,9400,-1,0,8.5],[9470,9700,1,0,18],[10060,10130,1,6,60],[10960,11060,1,0,26],[13310,13412,1,0,26],[13588,13690,1,0,30],
   [14685,14740,1,0,20],[15825,15925,1,0,26],[17216,17312,1,0,26],[18440,18715,1,0,60],[18860,19160,1,9,200]];
 // fences: [s0,s1,side,a,kind,height]
 const FENCES=[[4640,4776,1,4.75,'chain',1.1],[4640,4776,-1,4.75,'chain',1.8],[4960,5140,-1,5.6,'chain',1.9],[5165,5335,-1,5.6,'chain',1.9],[5165,5320,1,7,'chain',1.6],[5350,5442,-1,5.15,'mesh',1.9],[5460,5540,-1,6,'chain',1.6],[5580,5760,1,6.4,'chain',1.7],
   [6150,6255,1,6,'chain',1.8],[6440,6550,-1,5.6,'chain',1.3],[6640,6690,1,5.2,'rail',1.2],[6722,6900,1,5,'panel',2.1],[6722,6860,-1,5.2,'tall',3.2],[6900,7120,1,5,'gray',2.2],[6860,7060,-1,4.9,'tall',3.0],[7060,7200,-1,5,'panel',2.2],[7120,7345,1,4.9,'panel',2.3],[7200,7345,-1,5.2,'chain',1.8],
   [7480,7560,1,6,'chain',1.3],[7484,7690,-1,5.2,'gray',2.0],[7830,8130,-1,5.2,'sheet',2.4],[8140,8330,-1,5.6,'tarp',2.0],[8340,8590,-1,5,'gray',2.1],[8000,8300,1,6,'chain',1.6],[8590,8655,-1,5.4,'panel',2.1],[8660,8745,-1,5.15,'mesh',2.1],[8752,8782,1,8,'tarp',1.7],
-  [8860,9034,1,6.2,'chain',1.6],[9072,9196,1,36.6,'chain',1.9],[8900,9010,-1,7,'chain',1.6],[9405,9440,-1,5.3,'chain',1.7],[9475,9660,-1,11,'gray',1.7],[9500,9745,1,6.2,'wood',2.5],[9760,10050,1,6.4,'wood',2.0],[10060,10130,1,7,'sheet',1.6],[10570,10740,-1,6.5,'gray',1.8],[10620,10880,1,11,'gray',1.7],
+  [8860,8932,1,6.2,'chain',1.6],[8932,9060,1,9.4,'chain',1.6],[9072,9196,1,36.6,'chain',1.9],[8900,9010,-1,7,'chain',1.6],[9405,9440,-1,5.3,'chain',1.7],[9475,9660,-1,11,'gray',1.7],[9500,9745,1,6.2,'wood',2.5],[9760,10050,1,6.4,'wood',2.0],[10060,10130,1,7,'sheet',1.6],[10570,10740,-1,6.5,'gray',1.8],[10620,10880,1,11,'gray',1.7],
   [10930,10962,-1,6,'chain',2],[11200,11560,-1,5.8,'chain',1.5],[11560,11880,1,6.4,'wood',1.9],[11903,12130,1,6.6,'chain',1.6],[12160,12380,1,6,'chain',1.6],[12160,12500,-1,6,'chain',1.5],[12480,12810,1,6.8,'chain',1.5],[12830,13100,1,6,'gray',1.7],[13110,13226,-1,8.6,'gray',1.7],
   [13500,13560,-1,9,'gray',1.6],[13592,13690,1,4.7,'post',.9],[13690,13860,1,5.6,'gray',1.7],[13880,14310,1,5.4,'gray',1.5],[13890,14310,-1,6.2,'gray',1.8],[14345,14520,1,9.4,'gray',1.8],[14350,14520,-1,12,'gray',1.7],[14560,14735,-1,12.5,'gray',1.8],[14600,14690,1,11.5,'gray',1.7],
   [14980,15095,1,5.4,'chain',1.6],[15250,15550,1,6,'chain',1.6],[15690,15822,1,5.6,'gray',1.9],[15830,15918,-1,7.5,'gray',2.0],[15930,16070,1,6,'gray',1.8],[15925,16080,-1,6,'chain',1.6],[16080,16190,1,9.5,'gray',1.6],[16300,16700,1,6.6,'chain',1.5],[16500,16850,-1,6.6,'gray',1.7],
@@ -51,15 +51,17 @@ export const BRIDGE=[[4787.5,{step:1,beam:DK,face:DK,wall:'block',wc:[.26,.25,.2
   [7805,{beam:[.40,.38,.33],face:[.42,.39,.34],wall:'block',wc:[.36,.33,.27]}],[8791.2,{beam:LC,face:LC,wall:'block',wc:[.33,.30,.25]}],[9447,{beam:[.45,.42,.35],face:[.60,.54,.42],wall:'brick',wc:[.16,.10,.075]}],[11080.3,{beam:DK,face:DK,truss:DK,wall:'block',wc:[.25,.23,.19]}],[13239.3,{wing:1}],[13460.8,{beam:[.5,.47,.4]}],[14794,{beam:DK,face:DK,wall:'block',wc:GR}],[15125.4,{beam:[.20,.18,.15],face:LC,wall:'flat',wc:[.34,.32,.27]}],[17328.9,{beam:DK,face:DK,wall:'flat',wc:[.45,.42,.36]}],[18730.9,{beam:DK,face:DK,wall:'block',wc:GR}]];
 export const DECK=[6265,6437],SCHOOL=[7364,7412];
 // the crawl into Reservoir: crossovers [s, +1 leaves our track, -1 joins it], and the leads into the yard [s0,s1,from,to] off our track
-export const XLEN=26,XOVER=[[8806,1],[8846,-1],[8884,1],[8884,-1],[8928,1],[8962,-1],[9000,1],[9000,-1],[9152,-1],[9252,1],[9270,-1]],LEADS=[[9030,9068,0,6.2],...[1,2,3,4,5,6,7].map(i=>[9050+16*i,9072+16*i,2.3+3.9*i,6.2+3.9*i]),[9190,9248,0,6.2]];
+// where they are in reality (OpenStreetMap, looked over on the aerial photos of 2025); the crossovers between the two tracks are in js/switchwork.js
+import{D_X}from'../switchwork.js';
+export const LEADS=[[8945,8990,0,6.2],...[1,2,3,4,5,6,7].map(i=>[9050+16*i,9072+16*i,2.3+3.9*i,6.2+3.9*i]),[9200,9243,6.2,0]];
 // every track in Reservoir Yard: [from, to, out from ours]
 export const YARD=[0,1,2,3,4,5,6,7].map(i=>[9064+16*i,i>5?9206:i>3?9316:9298,6.2+3.9*i]);
-export const YARDFROGS=[...XOVER.flatMap(([s,g])=>g>0?[s,s+11]:[s+10,s+XLEN]),...LEADS.filter(q=>q[2]==0).flatMap(q=>[q[0],q[0]+22])];
+export const YARDFROGS=[8945,8966,9222,9243];
 export const styleOf=s=>({beam:LC,face:LC,wall:'flat',wc:[.52,.49,.42],...(BRIDGE.find(q=>Math.abs(q[0]-s)<6)||[])[1]});
 // ---- the raised bed: each track rides on its own ridge of stone, and the path beside it lies BERM metres lower (as in every photo of the line).
 // berm(s,g): how much of that, 0 to 1. Level with the ground at the platforms, under the long roofs, on the bridges, among the switches and yards and beside parking lots.
 export const BERM=.52;let flats=null;
-export const bermSetup=d=>{const f=[[0,4796,0],[11886,11910,0],[...DECK,0],[...SCHOOL,0],[8796,9440,0],[19190,1e9,0]];for(const[,s]of d.stops)f.push([s-48,s+48,0]);for(const q of d.roads)if(q[2])f.push([q[0]-q[3]/2-7-90*Math.abs(q[4]),q[0]+q[3]/2+7+90*Math.abs(q[4]),0]);for(const q of LOTS)if(q[3]<12)f.push([q[0]-4,q[1]+4,q[2]]);flats=f};
+export const bermSetup=d=>{const f=[[0,4796,0],[11886,11910,0],[...DECK,0],[...SCHOOL,0],[8796,9440,0],[19190,1e9,0],...D_X.map(([a,b])=>[a-14,b+14,0])];for(const[,s]of d.stops)f.push([s-48,s+48,0]);for(const q of d.roads)if(q[2])f.push([q[0]-q[3]/2-7-90*Math.abs(q[4]),q[0]+q[3]/2+7+90*Math.abs(q[4]),0]);for(const q of LOTS)if(q[3]<12)f.push([q[0]-4,q[1]+4,q[2]]);flats=f};
 export const berm=(s,g=0)=>{let k=1;for(const q of flats){if(g&&q[2]&&q[2]!=g)continue;const e=Math.max(q[0]-s,s-q[1]);if(e<16)k=Math.min(k,e<=0?0:ss(0,16,e));if(!k)return 0}return k};
 // how far below its old level the ground lies, a metres out on side g
 export const sunk=(s,g,a)=>a<2||a>9?0:BERM*berm(s,g)*ss(2,2.75,a)*(1-ss(5.5,9,a));
@@ -121,7 +123,7 @@ export function dress({tk,d,B,X,land,yawOf,sep,put,group,sign,PORTAL,END,HP,snow
     const herd=new Herd(kinds,cars,{shadow:60});group.add(herd.group);
     // yellow work cars in Reservoir Yard, a playground and tennis courts by Dean Road, the Pearl Street side at Brookline Village
     yard({tk,B,yawOf,sign});
-    for(let w=5;w<37;w+=3.8)strip('ballast',9066,9312,1,w,Math.min(37,w+3.8),-.215,[.74,.63,.52],8);strip('land',8905,9064,1,24,62,-.19,[.95,1.35,.62],8);strip('wall',8915,8950,1,27,44,-.17,[.16,.055,.045]);strip('wall',8919,8946,1,30,41,-.155,[.05,.13,.085]);strip('land',6446,6552,-1,6.5,14,-.19,[.9,1.3,.6],8);strip('asphalt',6440,6556,-1,15.5,23,-.18,[1,1,1]);
+    for(let w=5;w<37;w+=3.8)strip('ballast',9066,9312,1,w,Math.min(37,w+3.8),-.215,[.74,.63,.52],8);/* under the lead from the switch */strip('ballast',8952,9068,1,2.2,5.6,-.20,[.74,.63,.52],8);strip('ballast',8952,9068,1,5.6,8.7,-.20,[.74,.63,.52],8);strip('land',8905,9064,1,24,62,-.19,[.95,1.35,.62],8);strip('wall',8915,8950,1,27,44,-.17,[.16,.055,.045]);strip('wall',8919,8946,1,30,41,-.155,[.05,.13,.085]);strip('land',6446,6552,-1,6.5,14,-.19,[.9,1.3,.6],8);strip('asphalt',6440,6556,-1,15.5,23,-.18,[1,1,1]);
     return{herd,flow}}
 }
 // ---- Brookline High School's new wing, standing right on top of the tracks from Cypress Street to the platforms
@@ -151,14 +153,14 @@ function school({tk,B,yawOf,sep,put,sign,strip,box}){
   {const[cc,g]=cv(1024,300);g.fillStyle='#f4f1e6';g.fillRect(0,0,1024,300);g.fillStyle='#8f1d22';g.fillRect(0,0,1024,74);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 48px Helvetica,Arial';g.fillText('BROOKLINE HIGH SCHOOL',512,39);g.fillStyle='#22201d';g.font='700 62px Helvetica,Arial';g.fillText('"I TOOK THE D LINE"',512,138);g.font='600 44px Helvetica,Arial';g.fillText('is an accepted reason for being late',512,218);const p=o(L/2+.22,c,8.0);sign(ctex(cc),M(p[0],p[1]+.6,p[2],yw+Math.PI),6.6,1.93,m)}
   // the plaza beside the platform
   strip('paving',b+4,b+82,1,5.05,12.6,-.02,[.78,.76,.72]);for(let s=b+10;s<b+78;s+=11){box('concrete',1,s,9.4,-.1,1.5,.55,4.2,[.62,.61,.57]);box('hedge',1,s,9.4,.35,1.2,.5,3.9,[.8,1,.7],.5)}}
-// ---- the slow zone into Reservoir: every switch the yard could possibly need, and a few it could not
+// ---- the slow zone into Reservoir: the leads into the yard
 function crawl({tk,B,yawOf,sep,box}){
   const ST=[.8,.75,.7],line=(s0,s1,l)=>{const n=Math.round((s1-s0)/2);for(let i=0;i<n;i++)for(const q of[-.7525,.7525]){const u=s0+(s1-s0)*i/n,v=s0+(s1-s0)*(i+1)/n;B.at(u,'steel').bar(tk.point(u,l(u)+q,-.05),tk.point(v,l(v)+q,-.05),.05,ST,4)}},ez=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
   const motor=(s,l)=>{B.at(s,'metal').box(...tk.point(s,l,-.22),.55,.34,1.1,yawOf(s),[.34,.35,.34],.3);B.at(s,'metal').box(...tk.point(s,l*.62,-.17),Math.abs(l)*.7,.05,.09,yawOf(s),[.22,.18,.15],.3)};
   const guard=(s,l)=>{for(const q of[-.62,.62])B.at(s,'steel').box(...tk.point(s,l+q,-.16),.06,.15,3.4,yawOf(s),[.55,.45,.38])};
-  for(const[s,g]of XOVER){const w=u=>-sep(u);line(s,s+XLEN,u=>{const t=ez((u-s)/XLEN);return w(u)*(g>0?t:1-t)});for(let u=s-1;u<s+XLEN+1;u+=1.22)B.at(u,'wood').box(...tk.point(u,-sep(u)/2,-.325),sep(u)+2.7,.17,.25,yawOf(u),[.62,.55,.48],.6);
-    motor(g>0?s+.6:s+XLEN-.6,1.95);const e=g>0?s+XLEN-.6:s+.6;B.at(e,'metal').box(...tk.point(e,-sep(e)-1.95,-.22),.55,.34,1.1,yawOf(e),[.34,.35,.34],.3);guard(s+XLEN*(g>0?.4:.6),0);guard(s+XLEN*(g>0?.6:.4),-sep(s))}
-  for(const[a,b,l0,l1]of LEADS){line(a,b,u=>lerp(l0,l1,ez((u-a)/(b-a))));for(let u=a;u<b;u+=1.22){const l=lerp(l0,l1,ez((u-a)/(b-a)));B.at(u,'wood').box(...tk.point(u,l,-.33),2.7,.17,.25,yawOf(u),[.62,.55,.48],.6)}if(l0==0){motor(a+.6,1.95);guard(a+22,0)}}}
+  for(const[a,b,l0,l1]of LEADS){line(a,b,u=>lerp(l0,l1,ez((u-a)/(b-a))));for(let u=a;u<b;u+=1.22){const l=lerp(l0,l1,ez((u-a)/(b-a)));B.at(u,'wood').box(...tk.point(u,l,-.33),2.7,.17,.25,yawOf(u),[.62,.55,.48],.6)}if(l0==0){motor(a+.6,1.95);guard(a+22,0)}if(l1==0){motor(b-.6,1.95);guard(b-22,0)}}
+  // from the switch along to the yard
+  line(8990,9066,()=>6.2);for(let u=8990;u<9066;u+=.8)B.at(u,'wood').box(...tk.point(u,6.2,-.33),2.5,.17,.24,yawOf(u),[.60,.53,.46],.6)}
 // ---- Reservoir Yard: wires over every track, the wire car, a work train, a tamper and a rail truck
 function yard({tk,B,yawOf,sign}){
   const BK=[.03,.03,.032],YE=[.82,.50,.02],GN=[.012,.13,.055],WH=[.80,.80,.77],SG=[.30,.31,.31];
