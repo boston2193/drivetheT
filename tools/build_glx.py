@@ -103,20 +103,35 @@ wet=lambda p:any(b[0]<p[0]<b[1] and b[2]<p[1]<b[3] and inside(p,r) for r,b in zi
 for r in water:print('water',len(r),round(area(r)),[round(v) for v in(min(q[0] for q in r),max(q[0] for q in r),min(q[1] for q in r),max(q[1] for q in r))])
 # ---- the other railways
 RY=2.9;rails=[];pts=[];TR=[c for i,c in enumerate(C) if S0+4*i<-1040]+[p for p in inn if (l:=loc(p)) and l[0]<-1040]
+def own(p):# distance to the nearer of our two tracks, and the point on it
+  best=(99,p)
+  for T in(C,inn):
+    for a,b in zip(T,T[1:]):
+      if abs(a[0]-p[0])>9 or abs(a[1]-p[1])>9:continue
+      d=(b[0]-a[0])**2+(b[1]-a[1])**2 or 1;u=max(0,min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/d));q=(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u);best=min(best,(math.dist(p,q),q))
+  return best
+nx=0
 for e in RAIL.values():
   t=e['tags']
   if e['id'] in MINE or t.get('railway') not in('rail','light_rail') or t.get('tunnel') not in(None,'no'):continue
-  o=[]
-  g=dense([P(v) for v in e['geometry']],5);up=t.get('bridge') not in(None,'no') and t['railway']=='light_rail'
+  o=[];lead=None
+  g=dense([P(v) for v in e['geometry']],2.5 if t['railway']=='light_rail' else 5);up=t.get('bridge') not in(None,'no') and t['railway']=='light_rail'
   for v in g+[None]:
     ok=v and far(v)<620 and not wet(v)
     if ok:
       l=loc(v);y=RY
       if t['railway']=='light_rail' and l and abs(l[1])<70:
         y=max(RY,hy(l[0])) if l[0]>-2900 else hy(l[0])# sidings and the Medford branch stay level with our own tracks where they leave them
-        if min(math.dist(v,c) for c in TR)<2.0:ok=False
+        # a connecting track runs on until it lies on ours; from there on it is ours
+        do,q=own(v)
+        if do<.22:
+          if o and own(o[-1][:2])[0]>.22:o.append((*q,y));nx+=1
+          elif not o:lead=(*q,y)
+          ok=False
       elif t['railway']=='light_rail' and up:y=9.6
-    if ok:o.append((*v,y));pts.append((*v,(l or(0,0))[0],(l or(0,0))[1]))
+    if ok:
+      if not o and lead:o.append(lead);nx+=1
+      lead=None;o.append((*v,y));pts.append((*v,(l or(0,0))[0],(l or(0,0))[1]))
     else:
       if len(o)>2:
         m=[o[0]]
@@ -141,6 +156,7 @@ for p in inn:
   if l and l[0]<-920:OWNG[int(p[0]//30),int(p[1]//30)].append((*p,l[0]))
 def mine(p):# (distance to our nearest track, metres along)
   a,c=int(p[0]//30),int(p[1]//30);return min(((math.dist(p,q[:2]),q[2]) for u in(-1,0,1) for v in(-1,0,1) for q in OWNG.get((a+u,c+v),())),default=(99,0))
+print('joined to ours',nx)
 # ---- roads
 WID=dict(motorway=12.6,trunk=11,motorway_link=6.8,trunk_link=6.4,primary=12.5,primary_link=6.5,secondary=11,secondary_link=6.5,tertiary=9.5)
 rd=[e for e in E('road') if e['type']=='way' and e['tags'].get('tunnel') in(None,'no') and(e['tags'].get('highway') in WID or e['tags'].get('highway') in('residential','unclassified','living_street') or e['tags'].get('highway')=='service' and e['tags'].get('service') not in('driveway','parking_aisle','drive-through'))]
