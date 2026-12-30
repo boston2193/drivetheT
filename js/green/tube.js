@@ -1,4 +1,4 @@
-import{rest,calmly}from'../rest.js';import{lean,PHONE}from'../phone.js';import{SPUD}from'../fade.js';import{wayOuts}from'../exitsign.js';import{noPass,endGate}from'../gate.js';
+import{rest,calmly,learn}from'../rest.js';import{lean,PHONE}from'../phone.js';import{SPUD}from'../fade.js';import{wayOuts}from'../exitsign.js';import{noPass,endGate}from'../gate.js';
 import{IN}from'../flip.js';import * as T from 'three';
 import{Builder,M,rng,loft,flip}from '../geo.js';
 import{Lamps,bakedMat}from '../light.js';
@@ -150,10 +150,11 @@ export async function buildTube(track,mats,scene,o){
   // ---- the stream
   const live=new Set();let job=null,it=null;
   const drop=c=>{if(job==c)job=it=null;c.g.traverse(o=>o.geometry?.dispose());G.remove(c.g);c.g=null;c.ok=false;live.delete(c)},begin=c=>{c.g=new T.Group();c.g.visible=false;live.add(c);job=c;it=make(c)},done=()=>{lean(job.g,{keep:true});G.add(job.g);job.ok=true;job=it=null},near=(c,s)=>c.a>s?c.a-s:c.b<s?s-c.b:0,far=(c,s)=>IN?c.a>s+500||c.b<s-1400:c.a>s+1400||c.b<s-500,ahead=(c,s,f,b)=>IN?c.b>s-f&&c.a<s+b:c.a<s+f&&c.b>s-b;
+  const hold=c=>{const g=c.g,p=learn(g);if(p){c.wait=g;p.then(()=>{if(c.wait==g)c.wait=null})}};/* not shown until the graphics chip knows it */
   return{group:G,live,PIECES,lamps,mats:m,G0,gov:gp,led,north,
-    update(s,ms=2.5){for(const c of live)if(far(c,s))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&ahead(c,s,PHONE?650:1000,200)){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done)done()}return false},
+    update(s,ms=2.5){for(const c of live)if(far(c,s))drop(c);const t=performance.now();while(performance.now()-t<ms){if(!it){let q=null,e=1e9;for(const c of PIECES)if(!c.g&&ahead(c,s,PHONE?650:1000,200)){const d=near(c,s);if(d<e){e=d;q=c}}if(!q)return true;begin(q)}if(it.next().done){const c=job;done();hold(c)}}return false},
     // the same without holding up the page, for the loading screen
-    async settle(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){await calmly(it);done()}for(const c of PIECES)if(!c.g&&ahead(c,s,fwd,back)){begin(c);await calmly(it);done()}},
+    async settle(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){await calmly(it);done()}for(const c of PIECES)if(!c.g&&ahead(c,s,fwd,back)){begin(c);await calmly(it);done();await learn(c.g)}},
     flush(s,back=130,fwd=300){for(const c of live)if(far(c,s))drop(c);if(it){while(!it.next().done);done()}for(const c of PIECES)if(!c.g&&ahead(c,s,fwd,back)){begin(c);while(!it.next().done);done()}},
-    show(s,on){G.visible=on;if(on)for(const c of live)if(c.g)c.g.visible=c.ok&&near(c,s)<(PHONE||SPUD.on?380:800)}}
+    show(s,on){G.visible=on;if(on)for(const c of live)if(c.g)c.g.visible=c.ok&&(!c.wait||near(c,s)<60)&&near(c,s)<(PHONE||SPUD.on?380:800)}}
 }
