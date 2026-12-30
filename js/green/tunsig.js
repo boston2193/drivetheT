@@ -1,0 +1,29 @@
+import * as T from 'three';
+import{M}from '../geo.js';import{cv,ctex}from '../train.js';import{Buf}from '../beacon/core.js';
+// The signals in the Green Line tunnels and up to Union Square: a small black head with three hooded glasses on a pipe beside the track, a number plate and a relay box underneath.
+// They really watch the trolleys: red while one is in the stretch behind the signal, yellow while the next stretch is taken, green otherwise.
+const OFF=[[.010,.045,.034],[.055,.030,.010],[.070,.012,.009]],ON=[[.22,4.6,2.2],[4.6,2.3,.12],[5.6,.20,.10]],LAT=1.86;
+// where nobody puts a signal: beside the platforms [from, to]
+export const PLATS=[[-3730,-3650],[-2094,-1978],[-1242,-1162],[-510,-370],[-90,10],[262,440],[752,902],[1088,1158],[1744,1832],[2292,2380],[3156,3244],[3834,3944]];
+const spots=(g,s0,s1)=>{const E=PLATS.filter(([a,b])=>b>s0&&a<s1),L=[];/* leaving a platform, and coming up to one */for(const[a,b]of E){L.push(g>0?b+5:a-5,g>0?a-46:b+46)}L.push(g>0?s0+30:s1-30,g>0?s1:s0);
+  const ok=s=>s>=s0&&s<=s1&&!E.some(([a,b])=>s>a-3&&s<b+3),K=[];for(const s of L.filter(ok).sort((a,b)=>a-b))if(!K.length||s-K[K.length-1]>42)K.push(s);const o=[];K.forEach((s,i)=>{o.push(s);const e=K[i+1];if(e==null||E.some(([a,b])=>a>s-6&&b<e+6))return;const n=Math.floor((e-s)/165);for(let k=1;k<=n;k++)o.push(s+(e-s)*k/(n+1))});return o.filter(ok)};
+let halo;const glow=()=>{if(halo)return halo;const[c,g]=cv(64,64),k=g.createRadialGradient(32,32,2,32,32,32);k.addColorStop(0,'rgba(255,255,255,.75)');k.addColorStop(.25,'rgba(255,255,255,.22)');k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.fillRect(0,0,64,64);return halo=ctex(c)};
+export class TunnelSignals{
+  // way: {1:s=>{x,y,z,tx,tz,rx,rz}, -1:…} the rail under each direction; runs: {1:[[from,to]…], -1:…}; dark(s): under the ground
+  constructor({way,runs,dark}){this.group=new T.Group();this.sig={1:[],[-1]:[]};for(const g of[1,-1]){for(const[a,b]of runs[g]||[])for(const s of spots(g,a,b))this.sig[g].push({s,g,now:-1});this.sig[g].sort((a,b)=>(a.s-b.s)*g)}
+    const list=[...this.sig[1],...this.sig[-1]],N=list.length,cols=8,[c,x]=cv(1024,Math.ceil(N/cols)*80),rows=c.height/80,C=this.C=new T.Color();x.fillStyle='#d8d3c2';x.fillRect(0,0,c.width,c.height);x.textAlign='center';x.textBaseline='middle';x.font='700 58px Helvetica,Arial';
+    const B={u:new Buf(),o:new Buf()},P={u:new Buf(),o:new Buf()},lens=this.lens=new T.InstancedMesh(new T.SphereGeometry(.106,18,6,0,6.284,0,1.0),new T.MeshBasicMaterial(),N*3),hal=this.halo=new T.InstancedMesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:glow(),transparent:true,depthWrite:false,blending:T.AdditiveBlending}),N);lens.frustumCulled=hal.frustumCulled=false;
+    const n={1:612,[-1]:613};this.at=[];
+    list.forEach((o,i)=>{o.i=i;o.n=(o.g>0?'W':'E')+n[o.g];n[o.g]+=2;const f=way[o.g](o.s),g=o.g,un=dark(o.s),b=un?B.u:B.o,k=un?.55:1,yaw=Math.atan2(-f.tx,-f.tz)+(g>0?0:Math.PI),nx=Math.sin(yaw),nz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),x0=f.x+f.rx*g*LAT,z0=f.z+f.rz*g*LAT,W=(u,y,e)=>[x0+rx*u+nx*e,f.y+y,z0+rz*u+nz*e],col=(r,q,w)=>[r*k,q*k,w*k],BLK=col(.020,.021,.024),HI=col(.050,.052,.058),PIPE=col(.17,.17,.165);
+      b.bar(W(0,-.45,-.16),W(0,2.95,-.16),.036,PIPE,8);b.box(...W(0,-.42,-.16),.20,.10,.20,yaw,PIPE);for(const y of[1.72,2.72])b.box(...W(0,y,-.12),.09,.05,.12,yaw,HI);
+      b.box(...W(0,1.62,0),.32,1.20,.15,yaw,BLK,.5,true);b.box(...W(0,2.82,0),.25,.035,.11,yaw,HI);for(const e of[-1,1])b.box(...W(e*.163,1.64,0),.008,1.16,.13,yaw,HI);
+      for(let j=0;j<3;j++){const y=2.60-j*.38,q=y=>M(...W(0,y,.078),yaw);b.add(new T.TorusGeometry(.124,.015,6,22),q(y),HI);b.add(new T.CylinderGeometry(.136,.127,.21,14,1,true,.85,4.58),M(...W(0,y,.175),yaw,Math.PI/2),BLK);b.add(new T.CylinderGeometry(.128,.120,.205,14,1,true,.85,4.58).scale(-1,1,1),M(...W(0,y,.175),yaw,Math.PI/2),BLK);lens.setMatrixAt(i*3+j,M(...W(0,y,.030),yaw,Math.PI/2));lens.setColorAt(i*3+j,C.setRGB(...OFF[j]))}
+      b.box(...W(0,1.36,.0),.27,.185,.025,yaw,BLK);{const u=i%cols/cols,v=1-(Math.floor(i/cols)+1)/rows,w=un?[.42,.42,.40]:[1,1,1];P[un?'u':'o'].quad(W(-.125,1.37,.028),W(.125,1.37,.028),W(.125,1.535,.028),W(-.125,1.535,.028),[u,v,u+1/cols,v,u+1/cols,v+1/rows,u,v+1/rows],w)}
+      b.box(...W(0,.50,-.05),.24,.42,.16,yaw,col(.23,.24,.235));b.box(...W(.09,.68,.035),.02,.06,.015,yaw,HI);b.bar(W(.06,.90,-.06),W(.08,1.63,-.05),.016,HI,5);this.at.push(j=>M(...W(0,2.60-j*.38,.31),yaw));hal.setMatrixAt(i,this.at[i](0));hal.setColorAt(i,C.setRGB(0,0,0));
+      x.fillStyle='#1d2022';x.fillText(o.n,(i%cols+.5)*128,(Math.floor(i/cols)+.54)*80,116);x.strokeStyle='rgba(70,50,30,.45)';x.lineWidth=5;x.strokeRect(i%cols*128+3,Math.floor(i/cols)*80+3,122,74)});
+    const map=ctex(c);if(B.u.n)this.group.add(B.u.mesh(new T.MeshBasicMaterial({vertexColors:true}),false),P.u.mesh(new T.MeshBasicMaterial({map,vertexColors:true}),false));if(B.o.n)this.group.add(B.o.mesh(new T.MeshStandardMaterial({roughness:.5,metalness:.3,vertexColors:true}),false),P.o.mesh(new T.MeshStandardMaterial({map,roughness:.6,vertexColors:true}),false));this.group.add(lens,hal)}
+  // trains: [{dir,s,L}] with s the front end. 0 green, 1 yellow, 2 red
+  update(trains){let hit=false;for(const g of[1,-1]){const A=this.sig[g],full=A.map((o,i)=>{const a=o.s*g,z=A[i+1]?A[i+1].s*g:a+300;return trains.some(t=>t.dir==g&&t.s*g>a&&t.s*g-t.L<z)});A.forEach((o,i)=>{const n=full[i]?2:full[i+1]?1:0;if(n==o.now)return;o.now=n;hit=true;for(let k=0;k<3;k++)this.lens.setColorAt(o.i*3+k,this.C.setRGB(...(k==n?ON:OFF)[k]));this.halo.setMatrixAt(o.i,this.at[o.i](n));this.halo.setColorAt(o.i,this.C.setRGB(...ON[n].map(v=>v*.13)))})}
+    if(hit){this.lens.instanceColor.needsUpdate=this.halo.instanceColor.needsUpdate=this.halo.instanceMatrix.needsUpdate=true}}
+  stopAt(s,v,k=1){for(const o of this.sig[k]){const e=o.s-k*3,d=(e-s)*k;if(o.now==2&&d>-.3&&d<150&&d>v*v/2.2-1)return e}return null}
+}

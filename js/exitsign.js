@@ -44,11 +44,11 @@ export function wayOuts(stops,bound,{end=null,far=600,open='',only=null,step=[92
     // where they go between a and z on side g; skip = what is on the wall already
     spots(a,z,g,skip=[]){const o=[],D=this.doors(a-3,z+3);for(const s of spotsAt[g])if(s>=a&&s<z)for(const d of[0,1.6,-1.6,3.2,-3.2,4.8,-4.8,6.4,-6.4])if(s+d>a+1&&s+d<z-1&&!taken(skip,s+d,1.15)&&!taken(D,s+d,1.9)){if(find(s+d))o.push(s+d);break}return o},
     // hang one: b = the shared builder, dark = for its brackets, own = 1 when both walls belong to our track
-    hang(b,dark,track,at,edge,s,g,own){const f=find(s);if(!f)return;const[p,q]=f,A=[q.n,ft(q.a-s)],R=[p.n,ft(s-p.b)],[l,r]=g>0?[A,R]:[R,A],i=cells.get(key(l[0],r[0],bound[g>0||own?0:1])),X=i%COL*(CW+6)+3,Y=Math.floor(i/COL)*(CH+6)+3,W=.56,H=.84,y0=2.04,L=t=>edge(t,g)-g*.2;
+    hang(b,dark,track,at,edge,s,g,own){const f=find(s);if(!f)return;const[p,q]=f,A=[q.n,ft(q.a-s)],R=[p.n,ft(s-p.b)],[l,r]=g>0?[A,R]:[R,A],i=cells.get(key(l[0],r[0],bound[g>0||own?0:1])),X=i%COL*(CW+6)+3,Y=Math.floor(i/COL)*(CH+6)+3,W=.56,H=.84,y0=1.38,L=t=>edge(t,g)-g*.045;/* flat on the wall, below the cables (the player) */
       const quad=(x0,x1,a,c,u0,u1,v0,v1)=>{const S=x=>s+g*W*(.5-x/200),P=(x,y)=>track.point(S(x),L(S(x)),y0+H*(.5-y/300));b.quad(P(x0,c),P(x1,c),P(x1,a),P(x0,a),[u0/SIZE,1-v1/SIZE,u1/SIZE,1-v1/SIZE,u1/SIZE,1-v0/SIZE,u0/SIZE,1-v0/SIZE])},cell=(x0,x1,a,c)=>quad(x0,x1,a,c,X+x0*PX,X+x1*PX,Y+a*PX,Y+c*PX);
       cell(0,200,0,C1-BAND);cell(0,200,C1+BAND,C2-BAND);cell(0,200,C2+BAND,300);
       for(const[[,n],c,m]of[[l,C1,112],[r,C2,88]]){const t=String(n),w=t.length*DW+FTW;let x=m-w/2;cell(0,x,c-BAND,c+BAND);for(const k of t){const u=+k*30+15;quad(x,x+DW,c-BAND,c+BAND,u-DW*PX/2,u+DW*PX/2,DY,DY+BAND*2*PX);x+=DW}quad(x,x+FTW,c-BAND,c+BAND,FTX,FTX+FTW*PX,DY,DY+BAND*2*PX);cell(x+FTW,200,c-BAND,c+BAND)}
-      for(const y of[y0-.30,y0+.30])dark.box(.20,.035,.05,at(s,edge(s,g)-g*.095,y),[1.1,1,.9])},
+      dark.box(.03,H-.04,W-.04,at(s,edge(s,g)-g*.022,y0),[.5,.5,.5])},
     // the way out itself (the player): a plain steel push-door, and beside it a tall light whose cover says EMERGENCY EXIT, thin letters one under the other
     door(b,lit,dark,track,at,edge,s,g,y=0){const e=edge(s,g),B=(o,d,w,h,l,q,c)=>dark.box(w,h,l,at(s+d,e-g*o,y+q),c),F=[2.6,2.55,2.4],D=[4.9,5.1,5.2];
       for(const d of[-.53,.53])B(.05,d,.14,2.14,.09,1.07,F);B(.05,0,.14,.10,1.15,2.10,F);B(.06,0,.05,2.04,.97,1.03,D);B(.092,0,.012,.24,.90,.16,[7,7,7]);B(.13,0,.045,.055,.74,1.02,[10,10,10]);for(const d of[-.35,.35])B(.105,d,.05,.12,.07,1.02,[6,6,6]);for(const q of[.3,1.03,1.8])B(.095,g*.47,.02,.11,.03,q,[7,7,7]);

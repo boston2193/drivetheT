@@ -57,7 +57,7 @@ export function*dress({b,sg,em,track,at,r,a,z,ed,N,far,roof,lone,old,div,curb}){
   for(const g of lone?[]:[1,-1]){let s=curb?z:a;while(s<z-.05){const w=Math.min(z-s,2.2+r()*2.6),h=.03+.07*r()-(g<0?.10:0),c=.85+.4*r(),m=s+w/2;if(flat(m,g)&&r()<.95)b('wall').box(.44,h+.32,w-.04,at(m,ed(m,g)-g*(.235+.02*r()),(h-.32)/2,(r()-.5)*.012),[c*1.08,c,c*.84],.2);s+=w}yield;
     if(g>0||!PHONE)wire(b('cable'),track,s=>{const o=.26+.13*Math.sin(s*.21+g)+.05*Math.sin(s*.93),f=ss(.42,.50,o);return curb&&!lone?[ed(s,g)-g*(.115+.045*Math.sin(s*.21+g)+.02*Math.sin(s*.93)),TOP+.034]:[ed(s,g)-g*(o+.10*f),.125-.24*f-(g<0?.10:0)]},a,z,.8,.028,[1.15,1.0,.8],6);yield}
   // the boards, and little orange squares that shine back at the headlights
-  if(!lone||1){const O=s=>s>4060?21+Math.round((s-4440)/30.48):Math.round(s/30.48);for(let i=Math.ceil((a-4440)/30.48);;i++){const s=4440+i*30.48;if(s>=z)break;if(s<a+.1)continue;mark({b,sg,at},s,ed(s,1)-(lone?.1:0),2.02,1,O(s));if(div)mark({b,sg,at},s+9,far(s+9)/2+DW,2.02,-1,O(s+9))}
+  if(!lone||1){const O=s=>s>4060?21+Math.round((s-4440)/30.48):Math.abs(Math.round(s/30.48));for(let i=Math.ceil((a-4440)/30.48);;i++){const s=4440+i*30.48;if(s>=z)break;if(s<a+.1)continue;mark({b,sg,at},s,ed(s,1)-(lone?.1:0),2.02,1,O(s));if(div)mark({b,sg,at},s+9,far(s+9)/2+DW,2.02,-1,O(s+9))}
     for(let s=a+2+r()*4;s<z;s+=6.1)for(const g of G){const l=ed(s,g)-g*(lone?.12:.20);em.box(.055,.065,.012,at(s,l,2.30,g*.5),[.50,.20,.03])}}yield;
   if(div)for(let s=a+4+r()*6;s<z-2;s+=8+r()*9){const l=far(s)/2+DW+.03;b('dark').box(.028,3.2,.028,at(s,l,1.5),[2.4,2.2,1.9]);if(r()<.5)b('dark').box(.10,.30,.22,at(s,l+.04,1.55),[3.4,3.3,3])}
   // under the roof: a pipe or two, and wires that hang down to nothing
