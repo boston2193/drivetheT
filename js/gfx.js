@@ -37,7 +37,8 @@ export function light({env,post}){const s=env.sun.shadow,n=gfx.shadow||1024;if(s
 // the world in potato graphics: fog instead of a sky, and nothing drawn beyond it. k: 1 = out in the open, 0 = deep in a tunnel
 const BG=new Color();
 export function haze(scene,cam,env,on,k=null){if(cam.userData.far==null)cam.userData.far=cam.far;const f=on?SPUD.far:cam.userData.far;if(cam.far!=f){cam.far=f;cam.updateProjectionMatrix()}
-  if(!on){if(scene.background===BG){scene.background=null;scene.fog.color.set(env.t.fog);scene.fog.density=env.t.dens}return}
+  if(!on){if(scene.background===BG){scene.background=null;scene.fog.color.set(env.t.fog);scene.fog.density=env.t.dens}
+  /* fog stays outside: it thins out and darkens as you go down into a tunnel */if(k!=null&&env.t.dens>.003){scene.fog.color.set(env.t.fog).multiplyScalar(.02+.98*k*k);scene.fog.density=env.t.dens*(.1+.9*k)}return}
   if(k!=null)scene.fog.color.set(env.t.fog).multiplyScalar(.012+.988*k*k);scene.fog.density=Math.max(scene.fog.density,SPUD.fog*(.6+.4*(k??1)));scene.background=BG.copy(scene.fog.color);env.sky.visible=false}
 // the river's mirror image, refreshed less often and without what it never shows (hide() lists those)
 export function calm(water,both,hide){const draw=water.onBeforeRender;let n=0;water.onBeforeRender=function(...a){if(!both()&&n++%gfx.mirror)return;const h=hide().filter(o=>o&&o.visible);for(const o of h)o.visible=false;draw.apply(this,a);for(const o of h)o.visible=true}}

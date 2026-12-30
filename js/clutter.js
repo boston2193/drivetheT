@@ -17,7 +17,7 @@ let hm;export function haloMesh(track,L){if(!L.length)return null;const n=L.leng
 const wob=(s,k)=>Math.sin(s*1.13+k*2.1)*.5+Math.sin(s*2.71+k*5.3)*.3+Math.sin(s*.37+k)*.6;
 // one stretch of tunnel. at(s,l,y,turn) places things; edge(s,g) = where the wall stands; sec(s) = cross-section;
 // bays = {1:[..],-1:[..]} dark recesses; keep = the ones with a white frame, left clear for people; lamps = [[metre, side, height]]
-export function*clutter({b,track,at,edge,sec,a,z,bays,keep,lamps,far,seed,low={},duct=true,sides=[1,-1],rails=null}){
+export function*clutter({b,track,at,edge,sec,a,z,bays,keep,lamps,far,seed,low={},duct=true,sides=[1,-1],rails=null,gap=()=>false/* where the power rail stops */}){
   const r=rng(seed),G=sides,free=(s,g,d)=>![...bays[g]].some(q=>Math.abs(q-s)<d);
   // bundles of thin cable clipped along both walls, none of them straight, crossing the bays as they please
   for(const g of G){const n=PHONE?2:g>0?4:6;for(let i=0;i<n;i++){const y=(g>0?2.30:2.12)+i*.055+(i>3?.16:0),q=.006+.007*r(),k=r()*9,c=.35+1.1*r(),col=r()<.22?[c*2.1,c*1.5,c*.7]:[c,c*.97,c*.92];wire(b('dark'),track,s=>[edge(s,g)-g*(.035+.02*i%3*.4+.012*wob(s*1.7,k)),y-.035*Math.abs(Math.sin((s-a)*.8727+k*.15))+.018*wob(s,k)],a,z,PHONE?.9:.45,q,col);yield}}
@@ -40,7 +40,7 @@ export function*clutter({b,track,at,edge,sec,a,z,bays,keep,lamps,far,seed,low={}
   // a rough curb along the foot of the walls, broken here and there
   for(const g of G){if(low[g])continue;let s=a;while(s<z-.6){const w=Math.min(z-s,1.6+r()*3.2),h=.10+.10*r(),c=.55+.35*r();if(r()<.9)b('wall').box(.30,h+.26,w-.03,at(s+w/2,edge(s+w/2,g)-g*.14,h/2-.13,(r()-.5)*.01),[c,c,c],.2);s+=w}yield}
   // the third rail stands on insulators, and the bed collects what falls off trains and people
-  for(const o of rails||(far?[[0,1],[1,-1]]:[[0,1]]))for(let s=a+1;s<z;s+=2.9){const l=(o[0]?far(s):0)+1.42*o[1];b('prop').box(.15,.13,.16,at(s,l,-.09),[.20,.15,.11]);b('dark').box(.05,.24,.06,at(s,l+o[1]*.13,.07),[1.1,.9,.7])}yield;
+  for(const o of rails||(far?[[0,1],[1,-1]]:[[0,1]]))for(let s=a+1;s<z;s+=2.9){if(gap(s))continue;const l=(o[0]?far(s):0)+1.42*o[1];b('prop').box(.15,.13,.16,at(s,l,-.09),[.20,.15,.11]);b('dark').box(.05,.24,.06,at(s,l+o[1]*.13,.07),[1.1,.9,.7])}yield;
   for(let s=a+r()*2;s<z;s+=(PHONE?2.2:.75)*(.3+1.4*r())){const o=far&&r()<.5?far(s):0,l=o+(r()-.5)*3.3,u=r(),t=Math.abs(Math.abs(l-o)-.7525)<.1;if(t)continue;const y=-.165+.02*r();
     if(u<.5)b('prop').box(.05+.13*r(),.006,.07+.15*r(),at(s,l,y,r()*6).multiply(M(0,0,0,0,(r()-.5)*.5,(r()-.5)*.4)),[[.50,.47,.40],[.42,.36,.24],[.55,.53,.50],[.30,.08,.05],[.10,.16,.24]][Math.floor(r()*5)].map(v=>v*(.4+.5*r())));
     else if(u<.62)b('prop').add(new T.CylinderGeometry(.032,.032,.12,8),at(s,l,y+.02,r()*6).multiply(M(0,0,0,0,1.57)),r()<.5?[.35,.36,.38]:[.40,.05,.04]);

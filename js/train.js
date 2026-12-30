@@ -2,7 +2,7 @@ import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
-import{crowdMesh,personShader}from './people.js';
+import{tall,sitting,lift,crowdMesh,personShader}from './people.js';
 import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
 // CRRC 1900-series Red Line cars, built from reference photos. Local space: -z forward, y=0 at rail top.
 export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
@@ -20,7 +20,7 @@ export function ledTexture(text,w=512,h=128,dots=22){const[c,g]=cv(w,h),[d,D]=cv
 const IN={benches:[[-4.375,2.85],[.275,2.85],[4.925,2.85],[9.13,1.42]],seat:[.50,.025,.032],shell:[.27,.28,.29],wall:[.43,.43,.42],trim:[.21,.215,.22],sill:[.07,.072,.076],pole:[.76,.47,.02],style:2,lamp:1.05,lw:.17,glow:[1.3,1.3,1.26],mid:[.27,.275,.28]};
 // What sets one fleet of this family apart: where doors, windows and benches go, how long and wide the car is, and its colour. The Orange Line's 1400s are the same car, a little smaller, with three doors
 export const STD={DOORS,WINS,IN,seams:[-9.0,-7.75,-5.35,-3.35,-.72,1.27,3.95,5.9,8.35],signs:[0,2],kx:1,kz:1,paint:0xa3101b,css:'#b3131c',logo:'#c4141f',seat:.45};
-export const ORANGE={DOORS:[-5.6,.2,6.0],WINS:[[-7.02,.80],[-3.65,1.3],[-1.75,1.3],[2.15,1.3],[4.05,1.3],[7.9,.9],[9.25,.62]],IN:{...IN,benches:[[-7.45,1.95],[-2.7,3.9],[3.1,3.9],[8.37,2.94]],seat:[.60,.155,.008],shell:[.62,.24,.03],trim:[.215,.215,.22]},seams:[-9.0,-6.44,-4.75,-2.70,-.65,1.05,3.10,5.15,6.85,8.65],signs:[1,4],kx:.904,kz:.934,paint:0xe0640a,css:'#de6208',logo:'#ee7410',seat:-2.7};
+export const ORANGE={DOORS:[-5.6,.2,6.0],WINS:[[-7.02,.80],[-3.65,1.3],[-1.75,1.3],[2.15,1.3],[4.05,1.3],[7.9,.9],[9.25,.62]],IN:{...IN,benches:[[-7.2,1.45],[-2.7,3.9],[3.1,3.9],[8.37,2.94]],seat:[.60,.155,.008],shell:[.62,.24,.03],trim:[.215,.215,.22]},seams:[-9.0,-6.44,-4.75,-2.70,-.65,1.05,3.10,5.15,6.85,8.65],signs:[1,4],kx:.904,kz:.934,paint:0xe0640a,css:'#de6208',logo:'#ee7410',seat:-2.7};
 // ---- shared geometry for every car
 export function shared(Z=STD){
   const{DOORS,WINS,IN}=Z;let G0=Z.geo;if(G0)return G0;
@@ -124,6 +124,7 @@ function maskMaps(dest,num,Z=STD){
 let TX;export const tx=()=>TX||(TX={brush:(()=>{const f=fbm(6,4,3),g=fbm(64,3,8);const s=surface((x,y)=>{const n=f(x,y),q=g(x*.06,y);return[q*.35+n*.1,.78+.1*q+.06*n,.79+.1*q+.06*n,.8+.1*q+.06*n,.20+.16*q+.22*n,1]},{bump:.18});for(const k of['map','normalMap','roughnessMap'])s[k].repeat.set(.5,1);return s})(),
   ribs:(()=>{const s=surface((x,y)=>{const w=y*30%1,r=w<.55?1:0,k=.74*(.8+.2*r);return[r*.6+Math.sin(w*6.28)*.12,k,k*1.01,k*1.03,.5,1]},{size:512,bump:1.1});return s})()});
 // Everything a train of any fleet needs once its cars exist: follow the track, pick up light, work the doors.
+export const WRECK={close:4.6,wait:.55,slam:.42};
 export function rig(track,list,U,DZ,open,post,kz=1/* how long a car is, next to a Red Line one */,uneven=false){const CAR_=CAR*kz,PITCH_=CAR_+GAP,TR=7*kz;
   const v=new T.Vector3();
   // the red light on every door post inside (js/interior.js puts the plate there): it flashes while the doors chime and shut, and nothing shows outside
@@ -140,7 +141,9 @@ export function rig(track,list,U,DZ,open,post,kz=1/* how long a car is, next to 
   const relight=lamps=>list.forEach((c,i)=>{for(const k of[0,1]){v.set(0,0,k?5.4:-5.4).applyMatrix4(c.matrixWorld);sample(U,i*2+k,v.x,v.y,v.z,lamps,2.3)}});
   // side: +1 right-hand platform in the direction of travel, -1 left, 0 both
   // left: opening of the left side when the two sides move separately (o is then the right side)
-  const doors=(o,side,left)=>{for(const c of list){const u=c.userData;for(const s of[-1,1]){const t=left!=null?((u.flip?-s:s)>0?o:left)*open:(side==0||s==(u.flip?-side:side))?o*open:0;const q=t/open;/* uneven: one tired leaf runs ahead of the other */u.leaves[s][0].position.z=-(uneven?open*Math.pow(q,1.55):t);u.leaves[s][1].position.z=uneven?open*Math.pow(q,.62):t}}};
+  // shut (only the wrecks have it): seconds since they began to close. In every car one leaf slams at once; the other thinks about it, then drags itself across in lurches
+  const limp=(t,late)=>{const u=Math.max(0,Math.min(1,(t-WRECK.wait-late)/(WRECK.close-WRECK.wait-.35)));return 1-u+Math.sin(u*Math.PI*8)/(Math.PI*8)*.94},bang=(t,late)=>{const u=Math.max(0,Math.min(1,(t-late)/WRECK.slam));return 1-u*u};
+  const doors=(o,side,left,shut)=>{for(const[n,c]of list.entries()){const u=c.userData;for(const s of[-1,1]){const t=left!=null?((u.flip?-s:s)>0?o:left)*open:(side==0||s==(u.flip?-side:side))?o*open:0;const q=t/open;if(uneven&&shut!=null&&t>0){const late=[0,.13,.05,.22,.09,.30][n%6],k=n%2^(s>0?0:1);u.leaves[s][k].position.z=(k?1:-1)*open*bang(shut,late);u.leaves[s][1-k].position.z=(k?-1:1)*open*limp(shut,late);continue}/* uneven: one tired leaf runs ahead of the other */u.leaves[s][0].position.z=-(uneven?open*Math.pow(q,1.55):t);u.leaves[s][1].position.z=uneven?open*Math.pow(q,.62):t}}};
   // where the doors that work are, on one side (side 0: every door there is)
   const doorS=(s,side=0)=>list.flatMap((c,i)=>DZ.flatMap((d,j)=>bad&&side&&bad.q.i==i&&bad.q.s==side&&bad.q.j==j?[]:[s-CAR_/2-i*PITCH_-(i%2?-d:d)*kz]));
   return{place,relight,doors,doorS,flash,fault};
@@ -149,11 +152,11 @@ export function rig(track,list,U,DZ,open,post,kz=1/* how long a car is, next to 
 export const poleZ=(b,style)=>b.flatMap(([c,w])=>[c-w/2-.035,c+w/2+.035,...(style<2&&w>3?[c-w/6,c+w/6]:[])]).filter(z=>Math.abs(z)<8.2);
 // Riders: one to a seat, and some standing. In the car with the passenger camera nobody sits or stands on top of the viewer.
 export function ride(inner,rm,r,zs,seed,near,eye,stand,x=1.13,px=.91,poles=[]){const free=[];for(const s of[-1,1])for(const z of zs)if(!(near&&s>0&&Math.abs(z-eye)<1.15))free.push([s,z]);for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
-  const n=Math.min(free.length,13),m=crowdMesh(n,rm,seed+1,true,near?1:.55);for(let k=0;k<n;k++)m.setMatrixAt(k,M(free[k][0]*x,1.165,free[k][1]+(r()-.5)*.05,free[k][0]*Math.PI/2+(r()-.5)*.2,0,0,.93+r()*.10));m.userData.riders='sit';const all=[m];
+  const n=Math.min(free.length,13),m=crowdMesh(n,rm,seed+1,true,near?1:.55);for(let k=0;k<n;k++){const h=sitting(r);m.setMatrixAt(k,M(free[k][0]*x,1.165+lift(h),free[k][1]+(r()-.5)*.05,free[k][0]*Math.PI/2+(r()-.5)*.2,0,0,h))}m.userData.riders='sit';const all=[m];
   // most of those standing have a hand round one of the real poles; the rest trust their balance in the aisle
   if(stand){const L=[],H=poles.flatMap(z=>[[-1,z],[1,z]]).filter(([s,z])=>!near||Math.abs(z-eye)>1.5);for(let i=H.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[H[i],H[j]]=[H[j],H[i]]}const ok=(x,z)=>L.every(q=>Math.hypot(q[0]-x,q[1]-z)>.62);let g=0;
-    for(const[s,z]of H){if(L.length>=Math.round(stand*.75))break;const a=-s*Math.PI/2+(r()-.5)*.9,c=Math.cos(a),n=Math.sin(a),k=.93+r()*.10,x=s*px-(.209*c+.378*-n)*k,w=z-(-.209*n-.378*c)*k;if(Math.abs(x)<.58&&ok(x,w))L.push([x,w,a,k])}const held=L.length;
-    while(L.length<stand&&g++<200){const z=-8+r()*16.5,x=(r()<.5?-1:1)*(.08+r()*.26);if(!(near&&Math.abs(z-eye)<2.4)&&ok(x,z)||g>190)L.push([x,z,(r()<.5?-1:1)*(1.2+r()*.7),.92+r()*.12])}
+    for(const[s,z]of H){if(L.length>=Math.round(stand*.75))break;const a=-s*Math.PI/2+(r()-.5)*.9,c=Math.cos(a),n=Math.sin(a),k=tall(r),x=s*px-(.209*c+.378*-n)*k,w=z-(-.209*n-.378*c)*k;if(Math.abs(x)<.58&&ok(x,w))L.push([x,w,a,k])}const held=L.length;
+    while(L.length<stand&&g++<200){const z=-8+r()*16.5,x=(r()<.5?-1:1)*(.08+r()*.26);if(!(near&&Math.abs(z-eye)<2.4)&&ok(x,z)||g>190)L.push([x,z,(r()<.5?-1:1)*(1.2+r()*.7),tall(r)])}
     const q=crowdMesh(stand,rm,seed+2,false,near?1:.55,i=>i<held);q.userData.riders='stand';L.forEach((p,k)=>q.setMatrixAt(k,M(p[0],1.15,p[1],p[2],0,0,p[3])));all.push(q)}
   for(const q of all){q.castShadow=false;q.computeBoundingSphere();q.frustumCulled=true;inner.add(q)}}
 export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,seed=1,spec=STD}={}){

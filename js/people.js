@@ -16,6 +16,9 @@ let fine=false;const shape=(g,seated,l)=>{const q=SET[+seated][l==1&&fine?0:l];g
 // q: 1 = close enough to see their eyes, .5 = across a platform, less = across a street
 const level=q=>q>=.9?PHONE?4:1:q>=.25?2:3;
 export function personGeometry(seated=false,q=1){const g=new T.BufferGeometry();shape(g,seated,level(q));return g}
+// how big somebody is. The sculpt is 1.84 m with its hair on: this makes people of 1.53 to 1.82 m, small next to a train door of two metres.
+// Sitting: the legs barely differ, so whoever sits is lifted by lift(k) and stays on the bench
+export const tall=r=>.83+r()*.155,sitting=r=>.87+r()*.08,lift=k=>(.98-k)*.45;
 const hex=(...l)=>l.map(c=>new T.Color().setHex(c).toArray());
 // what Boston wears in December: mostly black, then grey, navy and olive, and now and then somebody who dared
 const COAT=hex(0x121316,0x17181b,0x101114,0x1b1d22,0x23262b,0x1a2233,0x222c42,0x33373d,0x4a4e54,0x7b7d7c,0x3d4433,0x2c3a30,0x5a4a38,0x8a7455,0xb6a583,0x5c2428,0x7a2f26,0x2f5570,0x3f6f86,0x6b5a7a,0xa9702c,0xb7b4ac,0x9a4b5c,0x20504a),PANT=hex(0x15171b,0x101114,0x1d2636,0x26344f,0x334666,0x4a5f80,0x2c2a29,0x3b3d42,0x5d5344,0x857659,0x6f7073,0x23281f),SKIN=hex(0xe2b498,0xd6a183,0xc98f6d,0xba7d58,0xa36a48,0x8a5637,0x6d4229,0x543220,0x40261a,0xd9a98a),HAIR=hex(0x100d0c,0x15100d,0x1d1511,0x2c1d14,0x3d291b,0x573c26,0x7a5a36,0xa58456,0x6b6a68,0xa3a19c,0x6a2f18,0x0c0b0c);
@@ -95,9 +98,9 @@ export class Nearby{
 // Everyone on the platforms: waiting, boarding, leaving.
 export class Crowd{
   constructor(track,lamps,mat,stations){this.t=track;this.lamps=lamps;const r=rng(23),P=this.p=[];
-    stations.forEach((st,k)=>{for(let i=0;i<34;i++)P.push({k,wait:true,s:st.s-60+r()*120,l:st.lat+(st.lat<0?-1:1)*(.75+r()*(st.depth-1.5)),yaw:r()<.75?(st.lat<0?-1.57:1.57)+(r()-.5)*1.1:r()*6.3,h:.92+r()*.16,ph:r()*6,on:true});
-      for(let i=0;i<16;i++)P.push({k,wait:false,s:st.s,l:st.lat,yaw:0,h:.92+r()*.16,ph:r()*6,on:false});
-      for(let i=0;i<18;i++)P.push({k,far:true,s:st.s-60+r()*120,l:(st.far??0)-r()*2.6,yaw:-1.57+(r()-.5)*1.6,h:.92+r()*.16,ph:r()*6,on:st.far!=null})});
+    stations.forEach((st,k)=>{for(let i=0;i<34;i++)P.push({k,wait:true,s:st.s-60+r()*120,l:st.lat+(st.lat<0?-1:1)*(.75+r()*(st.depth-1.5)),yaw:r()<.75?(st.lat<0?-1.57:1.57)+(r()-.5)*1.1:r()*6.3,h:tall(r),ph:r()*6,on:true});
+      for(let i=0;i<16;i++)P.push({k,wait:false,s:st.s,l:st.lat,yaw:0,h:tall(r),ph:r()*6,on:false});
+      for(let i=0;i<18;i++)P.push({k,far:true,s:st.s-60+r()*120,l:(st.far??0)-r()*2.6,yaw:-1.57+(r()-.5)*1.6,h:tall(r),ph:r()*6,on:st.far!=null})});
     this.st=stations;this.m=crowdMesh(P.length,mat);P.forEach((p,i)=>this.put(p,i));this.flush()}
   // the plans of the floors have arrived: everybody who stood in a wall or past the end of the platform finds a better place
   plan(get){this.fl=this.st.map((q,k)=>get(k+':'+q.name));this.p.forEach((p,i)=>{if(this.fl[p.k]&&p.on&&!p.go)this.put(p,i)});this.flush();for(const p of this.p)if(p.o&&this.fl[p.k]&&!p.far){const s0=this.st[p.k].s,f=this.fl[p.k];if(!f.free(p.o.s-s0,p.o.l)){const n=f.near(p.o.s-s0,p.o.l,40);if(n>=0){const q=f.at(n);p.o.s=q[0]+s0;p.o.l=q[1]}}}}
