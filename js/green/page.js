@@ -7,8 +7,8 @@ h.innerHTML=`<div id="trip" class="panel"><div id="nextLab">Next stop</div><div 
 <div id="btns"><button id="doorBtn" data-act="both">Doors</button><button data-act="cam">Camera</button><button data-act="wide">Door view</button><button data-act="gong">Gong</button><button data-act="horn">Horn</button><button id="autoBtn" data-act="auto" aria-pressed="false">Drive for me</button><button data-act="eb">Emergency brake</button><button data-act="pause">Pause</button></div>
 <div id="lever" class="panel"><button data-act="down" aria-label="More brake">Brake</button><div id="ticks" aria-hidden="true">${[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(n=>`<i data-n="${n}"></i>`).join('')}</div><button data-act="up" aria-label="More power">Power</button><span id="notch"></span></div>
 <div id="tip" hidden></div><p id="cap" role="status"></p><p id="msg" role="status"></p>`;
-h.insertAdjacentHTML('afterend',`<section id="pause" class="card" hidden><h2>Paused</h2><div class="row"><button class="big" id="resume">Keep driving</button><button id="restart">Start over</button><a class="link" href="${other[1]}">${other[0]}</a><a class="link" href="./#green">Main menu</a></div>
-<div data-options="help"></div><div><h3>Holiday trolley</h3><div data-options="holi"></div></div>
+h.insertAdjacentHTML('afterend',`<section id="pause" class="card" hidden><h2>Paused</h2><div class="row"><button class="big" id="resume">Keep driving</button><button id="restart">Start over</button><a class="link" href="${other[1]}?go=1">${other[0]}</a><button id="toMenu">Main menu</button></div>
+<div data-options="help"></div><div data-options="marks"></div><div><h3>Holiday trolley</h3><div data-options="holi"></div></div>
 <div><h3>Direction</h3><div class="seg" role="group" aria-label="Direction"><button data-way="out" aria-pressed="${!IN}">Outbound</button><button data-way="in" aria-pressed="${IN}">Inbound</button></div><small>Changing it starts a new ride.</small></div>
 <div><h3>Your trolley</h3><div class="row" id="kinds" role="group" aria-label="Your trolley"></div></div>
 <div class="around"><h3>Get off and look around</h3><div class="row"><button data-view="ride" aria-pressed="true">Stay on the trolley</button>${walk?'<button data-view="walk" aria-pressed="false">Walk the street</button>':''}<button data-view="fly" aria-pressed="false">Fly over the line</button></div></div>
@@ -19,3 +19,5 @@ if(!document.querySelector('link[href="options.css"]')){const l=document.createE
 fill();
 
 document.getElementById('pause').addEventListener('click',e=>{const w=e.target.closest('[data-way]')?.dataset.way;if(w)setDir(w)});
+// the ride's own place in the browser's history is taken over by the menu, so Back cannot start it again
+document.getElementById('toMenu').onclick=()=>location.replace('./#green');
