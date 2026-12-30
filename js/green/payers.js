@@ -44,10 +44,10 @@ export function payers({scene,rig,run,snd,talk,lamps,world,G,cab}){
       for(let i=0;i<n;i++){const k=R(),q=all[i%all.length];let s=0;while(P.some(z=>z.n==s))s++;/* the same body from the first step to the last */P.push({n:s,w:way(q,i,y0),q,done:gated,free:gated,at:0,f:0,ph:R()*6,h:.94+R()*.12,yaw:0,wait:0,pays:k<.72,slow:k>.67&&k<.72||k>.96,t:Math.floor(i/all.length)*.8+R()*.6})}return n},
     clear(){P.length=0},
     step(dt){live=P.length;if(!live){m.visible=card.visible=false;return}
-      for(let i=P.length-1;i>=0;i--){const p=P[i];if((p.t-=dt)>0)continue;p.move=0;if(p.off&&Math.abs(G.s-p.s0)>30){P.splice(i,1);continue}
+      for(let i=P.length-1;i>=0;i--){const p=P[i];/* the doors are being shut: whoever has not started turns up too late, and whoever is still on the platform walks off (user: the doors shut on someone) */if(!p.off&&p.at<1&&!run.on(p.q.g).w[p.q.w]){if(p.t>0){P.splice(i,1);continue}const[a,b]=p.w,g=p.q.g,l=lerp(a[0],b[0],p.f),d=lerp(a[1],b[1],p.f),t=a[1]<b[1]?-1:1;Object.assign(p,{off:1,s0:G.s,done:true,free:true,at:3,f:0,w:[0,0,0,[l,d,a[2]],[g*2.45,d+t*1.4,a[2]],[g*2.6,d+t*9,a[2]]]})}if((p.t-=dt)>0)continue;p.move=0;if(p.off&&Math.abs(G.s-p.s0)>30){P.splice(i,1);continue}
         if((p.off?p.at<2:p.at<3)&&shutG(p.q)){P.splice(i,1);continue}// too late
         // one at a time at each reader
-        const ahead=P.some((z,j)=>j!=i&&z.q.a==p.q.a&&z.w[1]&&(z.at>p.at||z.at==p.at&&j<i)&&!p.off&&z.at<5&&p.at>=1&&p.at<3&&p.at>=z.at-3);
+        const ahead=P.some((z,j)=>j!=i&&!(z.off&&!p.off&&z.at>2)&&z.q.a==p.q.a&&z.w[1]&&(z.at>p.at||z.at==p.at&&j<i)&&!p.off&&z.at<5&&p.at>=1&&p.at<3&&p.at>=z.at-3);
         if(p.at==4&&p.f==0&&!p.done){p.wait+=dt;const T0=p.slow?1.1:.35;if(p.slow&&!p.asked&&p.wait>.2){p.asked=1;if(!said){said=1;talk.say(pick(SLOW))}}if(p.wait>T0){p.done=1;if(p.pays){run.fares++;cab()?.fares?.(run.fares);p.q.w=='f'&&G.kind!=10?snd.fare(true):snd.tap(p.w[4][1])}else snd.fare(false);if(R()<.42&&said<2){said=2;talk.say(pick(p.pays?PAID:NOT))}}continue}
         if(ahead&&p.at>=1)continue;const a=p.w[p.at],b=p.w[p.at+1];if(!b){P.splice(i,1);continue}const L=Math.hypot(b[0]-a[0],b[1]-a[1]);p.f+=2.1*dt/Math.max(.05,L);p.move=1;p.ph+=dt*10.5;p.yaw=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]));if(p.f>=1){p.f=0;p.at++;if(p.at>=p.w.length-1)P.splice(i,1)}}
       const k=G.kind,k0=k,ride=G.mode=='ride'&&!G.off;m.visible=card.visible=ride&&P.length>0;if(!m.visible)return;
