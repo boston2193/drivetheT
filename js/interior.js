@@ -81,7 +81,7 @@ export function cabin(inn,lit,card,o){
     for(const[c,w]of o.benches){const n=Math.max(1,Math.round(w/.47)),sw=w/n,gap=st==2?.012:.022;
       for(let i=0;i<n;i++){const z=c-w/2+(i+.5)*sw,d=sw-gap-.016;fab.add(ex(pf,d,.008),M(s*(X-.004),0,z+s*d/2,s>0?Math.PI:0),o.seat);
         if(st<2)for(const e of[-1,1])stl.add(ex(hoop,.013),M(s*(X-.004),0,z+e*(sw/2-.010)+s*.0065,s>0?Math.PI:0),[.46,.46,.45]);if(st==2)inn.box(.010,.032,sw-.07,M(s*(X-.466),1.584,z),[.62,.60,.50]);else inn.box(.012,.022,sw,M(s*(X-.462),1.566,z),[.40,.40,.39]);
-        if(st==0&&i){const zz=c-w/2+i*sw;tube(s*(X-.27),1.86,zz,.33,0,Math.PI/2,o.pole,.012);tube(s*(X-.435),1.74,zz,.24,0,0,o.pole,.012);stl.add(new T.SphereGeometry(.0125,8,6),M(s*(X-.435),1.86,zz),o.pole)}}
+        if(st==0&&i&&!o.bare/* no armrests: nobody was meant to be comfortable */){const zz=c-w/2+i*sw;tube(s*(X-.27),1.86,zz,.33,0,Math.PI/2,o.pole,.012);tube(s*(X-.435),1.74,zz,.24,0,0,o.pole,.012);stl.add(new T.SphereGeometry(.0125,8,6),M(s*(X-.435),1.86,zz),o.pole)}}
       // under the seats: a grille on the new cars, a boxed heater on the old
       inn.box(.34,.36,w-.04,M(s*(X-(st==2?.14:.16)),1.36,c),st==2?[.16,.165,.17]:o.shell.map(v=>v*.62));if(st==2)for(let j=0;j<5;j++)inn.box(.006,.012,w-.12,M(s*(X-.312),1.24+j*.055,c),[.05,.05,.055]);else for(let j=0;j<4;j++)inn.box(.006,.014,w-.30,M(s*(X-.332),1.26+j*.055,c),[.03,.03,.032]);inn.box(.35,.02,w-.04,M(s*(X-.18),1.54,c),dk);
       for(const e of[-1,1]){const z=c+e*(w/2+.015);if(Math.abs(z-o.z0)<.2||Math.abs(z-o.z1)<.2)continue;const z2=z+e*.02;

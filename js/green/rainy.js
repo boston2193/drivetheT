@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from 'three';import{SKY,RAINY}from'../weather.js';
 import{W,GLASS,gs,AGES,quads,mk,pick,SPLASH,fall,curtains}from'../rain.js';import{AMT}from'../snow.js';import{storm}from'../storm.js';import{PHONE}from'../phone.js';
 // Rain on the Green Line. The drops, the storm sky and the noise are the Red Line's (js/rain.js, js/storm.js); what is new is the trolley's own windshield and wipers.
 export const RAIN={on:false};
@@ -21,7 +21,7 @@ export class GreenRain{
   beam(head,o){const a=o.s==null||o.dark>.5?0:this.k*(1-o.dark),K=o.dim?.10:1;if(o.s!=null&&o.dark<=.5){const p=this.kit.AT(o.s+1.3,0,1.05),q=this.kit.AT(o.s+30,0,.15);head.position.set(...p);head.target.position.set(...q);head.target.updateMatrixWorld();head.intensity=a*K*(o.day?150:120);head.angle=.52}else head.angle=.95;this.head=head;
     W.hp.value.copy(head.position);W.hd.value.copy(head.target.position).sub(head.position).normalize();W.hk.value=this.k*K*(o.day?1.5:1.1)}
   // open 0..1: sky over the camera; o={s,v,inside,dark}
-  update(dt,cam,open,o){const u=W,cab=this.kit.cab;if(cab!=this.cab)this.fit(cab);this.t+=dt;u.t.value=this.t;this.k+=((RAIN.on?1:0)-this.k)*(1-Math.exp(-dt*.9));if(!RAIN.on&&this.k<.01)this.k=0;const k=this.k,n=x=>Math.sin(x)*.5+Math.sin(x*2.3+1.7)*.3+Math.sin(x*5.1+4)*.2,gu=u.gust.value=clamp(.45+.62*n(this.t*.42),0,1);
+  update(dt,cam,open,o){const u=W,cab=this.kit.cab;if(cab!=this.cab)this.fit(cab);this.t+=dt;u.t.value=this.t;this.k+=((RAIN.on?SKY.light?RAINY:1:0)-this.k)*(1-Math.exp(-dt*.9));if(!RAIN.on&&this.k<.01)this.k=0;const k=this.k,n=x=>Math.sin(x)*.5+Math.sin(x*2.3+1.7)*.3+Math.sin(x*5.1+4)*.2,gu=u.gust.value=clamp(.45+.62*n(this.t*.42),0,1);
     AMT.z+=((RAIN.on?1:0)-AMT.z)*(1-Math.exp(-dt*(RAIN.on?.6:.25)));if(!RAIN.on&&AMT.z<.012)AMT.z=0;u.amt.value=k*open*(.72+.28*gu);this.g.visible=u.amt.value>.01;const w=(2.5+7*gu)*(1+.12*n(this.t*1.9));u.vel.value.set(.8*w,-8.6,.5*w);if(k>0)u.off.value.addScaledVector(u.vel.value,dt);
     if(k>.5&&(this.next-=dt)<0){this.next=18+Math.random()*28;const d=.6+Math.random()*2.6;this.fl.push({t:0,p:matchMedia('(prefers-reduced-motion:reduce)').matches?0:.85/(.7+d*.5)});if(this.kit.snd.on)this.st?.thunder(d,Math.max(.06,open),o.inside)}let f=0;for(let i=this.fl.length-1;i>=0;i--){const q=this.fl[i];q.t+=dt;f+=q.p*(Math.exp(-((q.t-.07)**2)/.0016)*.55+Math.exp(-((q.t-.26)**2)/.012));if(q.t>1.2)this.fl.splice(i,1)}u.flash.value=f*k;
     if(this.g.visible&&dt>0&&o.s!=null){let c=Math.min(90,dt*this.N/.25*k);const y=cam.position.y;while(c-->0){this.i=(this.i+1)%this.N;const p=this.at(o.s+(Math.random()-.15)*34,(Math.random()+Math.random()-1)*this.wide);this.A.setXYZW(this.i,p[0],p[1],p[2],this.t+Math.random()*dt)}this.A.needsUpdate=true}

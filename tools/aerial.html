@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><title>aerial check</title><style>body{margin:0;background:#222;color:#fff;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:4px}
+.c{position:relative;overflow:hidden}.c img{position:absolute}.c b{position:absolute;left:3px;top:2px;background:#000a;padding:1px 4px}.c i{position:absolute;width:9px;height:9px;border:1.5px solid #f0f;border-radius:9px;margin:-6px}</style><body><script>
+// ?p=label,lat,lon[,lat2,lon2];...&z=19&w=330 : state aerial photos (MassGIS 2025) around each point, only to look at while checking switches
+const q=new URLSearchParams(location.search),z=+(q.get('z')||19),W=+(q.get('w')||330),n=2**z,px=(la,lo)=>{const r=la*Math.PI/180;return[(lo+180)/360*n*256,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n*256]};
+for(const c of(q.get('p')||'').split(';').filter(Boolean)){const[t,a,b,a2,b2]=c.split(','),A=px(+a,+b),B=a2?px(+a2,+b2):A,cx=(A[0]+B[0])/2,cy=(A[1]+B[1])/2,d=document.createElement('div');d.className='c';d.style.cssText=`width:${W}px;height:${W}px`;
+for(let x=Math.floor((cx-W/2)/256);x*256<cx+W/2;x++)for(let y=Math.floor((cy-W/2)/256);y*256<cy+W/2;y++){const i=new Image;i.src=`https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/${z}/${y}/${x}`;i.style.cssText=`left:${x*256-cx+W/2}px;top:${y*256-cy+W/2}px`;d.append(i)}
+for(const m of a2?[A,B]:[A]){const i=document.createElement('i');i.style.cssText=`left:${m[0]-cx+W/2}px;top:${m[1]-cy+W/2}px`;d.append(i)}const l=document.createElement('b');l.textContent=t;d.append(l);document.body.append(d)}
+</script>

@@ -356,3 +356,10 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 ## Update 24
 - **First visit** (surfaces the graphics chip has never seen): `brew` in js/rest.js hands all of them over at once during loading, shadows included, and waits without holding up the page; `learn(part)` does the same during the ride for whatever is built on the way (js/line.js, js/green/tube.js, js/rlx/open.js, js/green/north/nopen.js, js/orange/odeep.js), which stays hidden until it is known. Measured with tools/cold.py (test pages that defeat the browser's cache, never to be uploaded) and tools/coldride.js: Red Line 63 s of loading -> 25 s, longest pause 26 s -> 0.9 s.
 - **Busker on the Orange Line**: `ORANGE_SPOTS` in js/busker.js, `?busk` always shows one. In front of the railing at the end of the platform, never behind it.
+
+## Update 25
+- **Switches from aerial photos** (js/switchwork.js): one table per line (`ORANGE_X`, `D_X`, `C_X`), start, end and slant of every crossover, drawn and heard from the same numbers. Tunnel ones cannot be seen from above and stay as they were.
+- **Weather** (js/weather.js, skies in js/env.js): clear, cloudy, fog, light rain, rainstorm, snow; Orange has the first three. `?sky=cloud|fog`, `?rain`, `?rain&light`, `?snow`. Fog thins out below ground (js/gfx.js). A new line only needs `choices({...})` and `read(Q)`.
+- **People** (user: too tall): `tall`, `sitting`, `lift` in js/people.js give 1.53 to 1.82 m everywhere. Do not type heights by hand.
+- **1200 doors** (user): one leaf slams, the other drags itself shut (`WRECK` in js/train.js, sound in js/orange/in1200.js, the two must agree). No armrests in the 1200s.
+- **Downtown Crossing** must be brighter than the tunnel next to it, grime or not.

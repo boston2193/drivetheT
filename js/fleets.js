@@ -19,7 +19,7 @@ const SPEC={
 const WINS=[[-9.15,.98],[-7.62,.98],[-3.42,.98],[-2.08,.98],[2.88,.98],[4.22,.98],[8.35,.80],[9.45,.80]];
 const BEN={benches:[[-2.75,4.75],[3.55,4.75],[8.82,2.55]]},IN={
   // brown wood panels, cream doors and window frames, a terracotta floor (from photos)
-  1200:{style:0,seat:[1,1,1],shell:[.150,.070,.032],wall:[.175,.084,.038],trim:[.40,.365,.255],sill:[.46,.42,.29],pole:[.56,.56,.55],end:[.165,.078,.035],lamp:.95,lw:.24,glow:[1.6,1.52,1.18],mid:[.47,.425,.29]},
+  1200:{style:0,bare:true,seat:[1,1,1],shell:[.150,.070,.032],wall:[.175,.084,.038],trim:[.40,.365,.255],sill:[.46,.42,.29],pole:[.56,.56,.55],end:[.165,.078,.035],lamp:.95,lw:.24,glow:[1.6,1.52,1.18],mid:[.47,.425,.29]},
   1500:{style:0,seat:[1,1,1],shell:[.30,.30,.28],wall:[.235,.24,.235],trim:[.19,.195,.19],pole:[.55,.55,.55],lamp:.95,lw:.24,glow:[1.55,1.5,1.25],mid:[.26,.265,.26]},
   1700:{style:0,led:1,seat:[1,1,1],shell:[.34,.34,.33],wall:[.275,.28,.275],trim:[.22,.225,.22],pole:[.58,.58,.58],lamp:.95,lw:.24,glow:[1.6,1.55,1.35],mid:[.29,.295,.29]},
   1800:{style:1,led:1,seat:[1,1,1],shell:[.42,.40,.33],wall:[.38,.36,.285],trim:[.26,.25,.21],sill:[.36,.34,.27],pole:[.58,.58,.58],lamp:.92,lw:.36,glow:[1.6,1.58,1.42],mid:[.17,.165,.145]}};
@@ -151,6 +151,6 @@ float ru=smoothstep(.50,.76,run*.72+seam*.30+.10*rn(q*2.3)),pit=smoothstep(.63,.
     for(const s of[-1,1]){const n=add(new T.PlaneGeometry(.5,.82),pm,inner,false);n.position.set(s*1.532,2.58,-7.62+(series==1800?1.0:0));n.position.y=series==1800?2.35:2.63;n.rotation.y=s*Math.PI/2;n.renderOrder=2;const t=add(new T.PlaneGeometry(.56,.56),lm,inner,false);t.position.set(s*(series==1200?1.528:1.562),series==1800?2.25:series==1200?2.42:1.42,series==1800?-8.4:series==1200?-8.385:-7.62);if(series==1200)t.scale.setScalar(.86);t.rotation.y=s*Math.PI/2;t.renderOrder=2;if(series==1200)for(const e of[n,t]){const y=e.position.y;e.position.x=s*(1.516*lean(y)+.012);e.rotateOnWorldAxis(new T.Vector3(0,0,1),s*Math.atan(-leanD(y)*1.516))}}
     ride(inner,rm,r,seats(BEN),seed*90+i*7,i==2,-2.15,6,1.115,.895,poleZ(BEN.benches,series==1800?1:0));
     root.add(c);list.push(c)}
-  return{group:root,cars:list,...rig(track,list,U,DZ,.60,{x:series==1200?1.28:1.385,top:2.985,style:0,dw:DW},kz,series==1200),holiday(on){if(on&&!root.userData.x)root.userData.x=string(list,true);root.userData.x?.set(on)},twinkle(t){root.userData.x?.tick(t)},// the lights inside: 1 on, near 0 out
+  return{group:root,cars:list,...rig(track,list,U,DZ,.60,{x:series==1200?1.28:1.385,top:2.985,style:0,dw:DW},kz,series==1200),wreck:series==1200,holiday(on){if(on&&!root.userData.x)root.userData.x=string(list,true);root.userData.x?.set(on)},twinkle(t){root.userData.x?.tick(t)},// the lights inside: 1 on, near 0 out
     power(k){if(POW.value==k)return;POW.value=k;mt.lit.color.setScalar(k)},len:cars*(CAR*kz+GAP)-GAP,series,mats:mt};
 }

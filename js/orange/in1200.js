@@ -2,14 +2,21 @@
 // Cut from the user's video of these trains by tools/cut1200.py, which leaves out every stretch in which somebody can be heard.
 import{dec}from'../phone.js';import{hush}from'../chimes.js';
 const CUT={shut:[0.05,3.63],open:[3.83,1.66],pa:[5.64,1.17],stop0:[6.96,4.51],stop1:[11.62,2.6],howl0:[14.37,4.3],howl1:[18.82,4.1],moan:[23.07,1.65],rat0:[24.87,1.4],rat1:[26.42,0.9],rat2:[27.47,1.0],run0:[28.62,5.2],run1:[33.97,5.2],in:[39.32,10.7],go:[50.17,3.8],fast:[54.12,6.7],stand:[60.97,4.4]};
-// in the video the doors ding twice, creep shut for two seconds with one leaf ahead of the other, and fly open in well under one, a clunk first
-export const DOOR12={warn:1.45,close:2.15,open:.8};
+import{WRECK}from'../train.js';
+// the doors ding twice, one leaf slams, the other drags itself shut on its last breath (js/train.js moves them); they fly open in well under a second, a clunk first
+export const DOOR12={warn:1.45,close:WRECK.close,open:.8};
 const R=Math.random;
 export function own1200(c,bus){let B=null,take=null,hum=null,run=[],bg=c.createGain(),held=true,sq=null,hw=null,ratT=0,moanT=-99;bg.connect(bus);
   fetch('sounds/in1200.m4a').then(r=>r.arrayBuffer()).then(b=>dec(c,b)).then(b=>{B=b;const lay=k=>{const s=c.createBufferSource(),g=c.createGain(),[a,l]=CUT[k];s.buffer=B;s.loop=true;s.loopStart=a;s.loopEnd=a+l;g.gain.value=0;s.connect(g).connect(bg);s.start(0,a+R()*l);return{s,g}};hum=lay('stand');run=[lay('run0'),lay('run1'),lay('fast')]}).catch(()=>{});
   const cut=(k,g,r=1,t=c.currentTime,quiet=false)=>{if(!B)return null;const s=c.createBufferSource(),q=c.createGain(),[a,l]=CUT[k];s.buffer=B;s.playbackRate.value=r;q.gain.value=g;(quiet?hush(c,s,'o',r):s).connect(q).connect(bus);s.start(t,a,l);return{s,q,end:t+l/r}},off=(x,t,k=.12)=>{if(x){x.q.gain.setTargetAtTime(0,t,k);x.s.stop(t+k*6)}return null};
   return{log:[],get ready(){return!!B},
-    door(k,vol=1,quiet=false){this.log.push(k);return!!cut(k,k=='open'?.95*vol:.85*vol,.98+R()*.04,c.currentTime,quiet)},pa(vol=1){this.log.push('pa');return!!cut('pa',.8*vol)},ding(vol=1){if(!B)return false;const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=B;g.gain.setValueAtTime(.85*vol,t);g.gain.setTargetAtTime(0,t+1.25,.06);s.connect(g).connect(bus);s.start(t,CUT.shut[0],1.5);return true},
+    door(k,vol=1,quiet=false){this.log.push(k);if(k=='shut'&&B){const t=c.currentTime,W=t+DOOR12.warn,piece=(at,a,l,g,r=1,dull=0,fade=.05,q0=null)=>{const s=c.createBufferSource(),q=c.createGain();s.buffer=B;s.playbackRate.value=r;const d=l/r;q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(g*vol,at+.012);q.gain.setValueAtTime(g*vol,at+d-fade);q.gain.linearRampToValueAtTime(0,at+d);let n=q0?hush(c,s,'o',r):s;if(dull){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=dull;n.connect(f);n=f}n.connect(q).connect(bus);s.start(at,a,l)};
+      piece(t,CUT.shut[0],1.5,.85,1,0,.08,quiet);
+      // the slam: the hardest knock of the same doors, once as it is and once slowed down for its weight
+      const S0=W+WRECK.slam-.06;piece(S0,CUT.open[0]+.24,.42,1.75,1.04,0,.2);piece(S0,CUT.open[0]+.24,.36,1.6,.62,900,.25);
+      // the other one: four lurches, each a little more tired than the last, and at the end it more or less arrives
+      const L=(WRECK.close-WRECK.wait-.35)/4;for(let i=0;i<4;i++)piece(W+WRECK.wait+i*L+.10,CUT.shut[0]+1.84+i*.33,.46-.02*i,.95-.07*i,(.60-.05*i)*(.98+R()*.04),0,.22);
+      piece(W+WRECK.close-.42,CUT.shut[0]+3.02,.5,.95,.80,1800,.3);return true}return!!cut(k,k=='open'?.95*vol:.85*vol,.98+R()*.04,c.currentTime,quiet)},pa(vol=1){this.log.push('pa');return!!cut('pa',.8*vol)},ding(vol=1){if(!B)return false;const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=B;g.gain.setValueAtTime(.85*vol,t);g.gain.setTargetAtTime(0,t+1.25,.06);s.connect(g).connect(bus);s.start(t,CUT.shut[0],1.5);return true},
     // vol: how much of the train you hear at all; everything quiet when it is not a 1200
     tick(t,v,notch,a,curve,inside,vol){if(!B)return;const S=(p,x,k=.25)=>p.setTargetAtTime(x,t,k),m=Math.min(1,v/11);S(hum.g.gain,.8*vol*(1-.75*m),.4);const w=Math.min(1,v/7),f=Math.min(1,Math.max(0,(v-6)/6)),busy=take&&t<take.end?1:0;run.forEach((q,i)=>{S(q.g.gain,vol*Math.pow(w,.8)*(inside?2.4:1.45)*(1-.6*busy)*[1-.55*f,.6,f*1.15][i]);S(q.s.playbackRate,[1,.93,1][i]*(.80+.30*Math.min(1.3,v/12)))});
       // the whole pull-in of the recording, lined up so its wheels stop with ours, and the pull-out

@@ -19,7 +19,7 @@ export class Gags{
   // hooks into the train you drive: everyone standing or sitting in it can now be thrown about
   board(train,kind){const sets=[];train.cars.forEach((c,i)=>c.traverse(o=>{if(!o.isInstancedMesh||!o.userData.riders)return;if(!o.userData.base){const b=o.userData.base=[],m=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),e=new T.Euler();for(let k=0;k<o.count;k++){o.getMatrixAt(k,m);m.decompose(p,q,s);e.setFromQuaternion(q,'YXZ');b.push({x:p.x,y:p.y,z:p.z,yaw:e.y,h:s.x||1,off:p.y<-100})}}sets.push({m:o,b:o.userData.base,stand:o.userData.riders=='stand',dir:c.userData.flip?1:-1,car:i})}));
     this.sets=sets;this.eye=kind==1900?.45:-2.15;const st=sets.find(q=>q.stand&&q.car==2);
-    if(!st.m.userData.cool){const p=new T.Group(),b=new T.Group(),m=crowdMesh(1,st.m.material,77,false,1),A=m.at.aA;m.setMatrixAt(0,new T.Matrix4());m.castShadow=false;b.add(m);
+    if(!st.m.userData.cool){const p=new T.Group(),b=new T.Group(),m=crowdMesh(1,st.m.material,77,false,1),A=m.at.aA;m.setMatrixAt(0,new T.Matrix4().makeScale(.94,.94,.94));m.castShadow=false;b.add(m);
       const ph=new T.Mesh(new T.BoxGeometry(.07,.145,.012),new T.MeshBasicMaterial({color:0x101216}));ph.visible=false;st.m.parent.add(ph);p.add(b);st.m.parent.add(p);st.m.userData.cool={p,b,m,A,ph}}
     this.cool=st.m.userData.cool;
     const g=st.m.userData.guests??={};if(!g.tree)for(const k of['tree','couch','squirrel']){const o=g[k]=guest(k,train.mats.inn);o.visible=false;st.m.parent.add(o)}this.guests=g;this.bring(this.kind);this.settle()}

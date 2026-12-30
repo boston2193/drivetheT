@@ -1,6 +1,6 @@
 import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
-import{crowdMesh,shooter,Nearby}from './people.js';
+import{tall,crowdMesh,shooter,Nearby}from './people.js';
 import{GROUND}from './city.js';
 // Things that move out in the open: walkers, runners and cyclists on the Longfellow, tour boats and rowing crews on the river.
 const tubeTo=(b,p,q,r,col,n=8)=>{const A=new T.Vector3(...p),B=new T.Vector3(...q),d=B.clone().sub(A);b.add(new T.CylinderGeometry(r,r,d.length(),n),new T.Matrix4().compose(A.add(B).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1)),col)};
@@ -12,10 +12,10 @@ function shell(){const b=new Builder(),h=new T.SphereGeometry(1,24,8);h.scale(.2
 export function buildLife(track,mat,{s0,s1,walk,lane,walkY,roadY,bays,bayL}){
   const G=new T.Group(),r=rng(58),c=s=>-track.sep(s)/2,W=[],n=64;
   const day=m=>{for(let i=0;i<m.count;i++){m.at.aL.setXYZ(i,0,0,0);m.at.aD.setXYZW(i,0,1,0,1)}m.at.aL.needsUpdate=m.at.aD.needsUpdate=true};
-  const pm=crowdMesh(n,mat,77);day(pm);for(let i=0;i<n;i++){const run=r()<.28;W.push({s:s0+r()*(s1-s0),g:r()<.5?-1:1,d:r()<.5?-1:1,l:walk[0]+.5+r()*(walk[1]-walk[0]-1),v:run?2.9+r()*.8:1.15+r()*.45,run,ph:r()*6,h:.93+r()*.14})}
+  const pm=crowdMesh(n,mat,77);day(pm);for(let i=0;i<n;i++){const run=r()<.28;W.push({s:s0+r()*(s1-s0),g:r()<.5?-1:1,d:r()<.5?-1:1,l:walk[0]+.5+r()*(walk[1]-walk[0]-1),v:run?2.9+r()*.8:1.15+r()*.45,run,ph:r()*6,h:tall(r)})}
   const nb=14,bm=new T.InstancedMesh(bike(),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3}),nb),rm=crowdMesh(nb,mat,78,true);day(rm);bm.castShadow=true;bm.frustumCulled=false;const C=new T.Color(),B=[];for(let i=0;i<nb;i++){B.push({s:s0+r()*(s1-s0),g:i%2?1:-1,v:5+r()*2.4});bm.setColorAt(i,C.setHSL(r(),.35,.65))}
   // railfans in the lookout bays, cameras up when your train comes by
-  const P=[];bays.forEach((s,i)=>{for(const g of[1,-1]){const k=g>0?[2,3,2,3,3,2][i]:[2,1,3,2,1,2][i];for(let j=0;j<k;j++)P.push({s:s-2.3+(j+.5)*4.6/k+(r()-.5)*.6,g,l:bayL[0]+r()*(bayL[1]-bayL[0]),h:.93+r()*.14,phone:r()<.4,next:0,y:null})}});
+  const P=[];bays.forEach((s,i)=>{for(const g of[1,-1]){const k=g>0?[2,3,2,3,3,2][i]:[2,1,3,2,1,2][i];for(let j=0;j<k;j++)P.push({s:s-2.3+(j+.5)*4.6/k+(r()-.5)*.6,g,l:bayL[0]+r()*(bayL[1]-bayL[0]),h:tall(r),phone:r()<.4,next:0,y:null})}});
   const fm=crowdMesh(P.length,mat,83);day(fm);fm.pose=(i,k)=>shooter(k,P[i].phone);fm.dress();P.forEach((p,i)=>{p.q=track.point(p.s,c(p.s)+p.g*p.l,walkY)});
   const fl=new T.InstancedMesh(new T.SphereGeometry(.035,8,6),new T.MeshBasicMaterial({color:new T.Color(30,31,34)}),P.length);fl.frustumCulled=false;const none=M(0,-50,0,0,0,0,.001);
   const see=[new Nearby(pm),new Nearby(rm,true),new Nearby(fm)];G.add(pm,bm,rm,fm,fl);for(const q of see)G.add(...q.two);

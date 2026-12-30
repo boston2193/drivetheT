@@ -5,7 +5,7 @@ import{Herd}from './herd.js';import{trolleyPost}from '../green/signals.js';impor
 import{M,rng}from '../geo.js';
 import{cv,ctex}from '../train.js';
 import{SPECS,carGeometry}from '../roadcars.js';
-import{crowdMesh,personShader,Nearby,wear}from '../people.js';
+import{tall,crowdMesh,personShader,Nearby,wear}from '../people.js';
 import{patch}from '../light.js';
 import{buildPlatforms}from './platforms.js';import{CC0,platAt}from './stops.js';import{buildCircle}from './circle.js';import{buildLandmarks}from './landmarks.js';
 const POLE=[.022,.060,.040],BLK=[.02,.021,.022];
@@ -48,11 +48,11 @@ export async function buildThings(R,St,fronts,hedge,U){
     for(const s of[2941,2955,2969])for(const g of[1,-1]){const e=St.kerb(g,s);if(e<(g>0?3.2:6.2))continue;const p=R.at(s,g*(e-.7),R.yT(s)+.12);m.bar(p,[p[0],p[1]+3.5,p[2]],.05,BLK,8,.036);B.at(s,'bulb').add(new T.CylinderGeometry(.165,.105,.38,8),M(p[0],p[1]+3.72,p[2]));m.add(new T.ConeGeometry(.21,.22,8),M(p[0],p[1]+4.02,p[2]),BLK)}
     // tables and umbrellas outside the cafés, bicycle hoops at the kerb, tubs of flowers
     const cloth=[[.45,.06,.05],[.07,.16,.10],[.62,.56,.42],[.05,.10,.24]];for(const[g,s0,n]of[[1,2909,2],[1,2963,5],[-1,2934,6],[-1,2872,3]])for(let k=0;k<n;k++){const s=s0+k*3.3;if(R.mouth(s,g,1.5)||R.gap(s,-3))continue;const o=Math.max(1.9,St.bk(g,s)-O(g,s)-1.5),p=walk(g,s,o,.17),y=R.yaw(s);m.bar(p,[p[0],p[1]+.72,p[2]],.03,BLK,6);m.add(new T.CylinderGeometry(.40,.40,.035,18),M(p[0],p[1]+.74,p[2]),[.20,.19,.18]);if(k%2==0){m.bar([p[0],p[1]+.7,p[2]],[p[0],p[1]+2.5,p[2]],.02,[.5,.45,.38],6);m.add(new T.ConeGeometry(1.25,.46,8),M(p[0],p[1]+2.45,p[2]),cloth[(k>>1)%4+(g<0?1:0)&3])}
-      for(const e of[-1,1]){const q=walk(g,s+e*.72,o,.17);m.box(...[q[0],q[1]+.42,q[2]],.40,.035,.40,y,BLK);for(const u of[-.17,.17])for(const v of[-.17,.17])m.box(q[0]+u,q[1],q[2]+v,.022,.43,.022,y,BLK);const t=walk(g,s+e*.91,o,.17);m.box(t[0],t[1]+.45,t[2],.38,.42,.03,y,BLK);if(r()<.6)men.push({s:s+e*1.2,w:g*(o+O(g,s)-.5+r()*.6),yaw:r()*6.28,y:q=>Y(g,q)+.17,h:.93+r()*.12})}}
+      for(const e of[-1,1]){const q=walk(g,s+e*.72,o,.17);m.box(...[q[0],q[1]+.42,q[2]],.40,.035,.40,y,BLK);for(const u of[-.17,.17])for(const v of[-.17,.17])m.box(q[0]+u,q[1],q[2]+v,.022,.43,.022,y,BLK);const t=walk(g,s+e*.91,o,.17);m.box(t[0],t[1]+.45,t[2],.38,.42,.03,y,BLK);if(r()<.6)men.push({s:s+e*1.2,w:g*(o+O(g,s)-.5+r()*.6),yaw:r()*6.28,y:q=>Y(g,q)+.17,h:tall(r)})}}
     for(const[g,s0]of[[1,2898],[-1,2952],[1,2978]])for(let k=0;k<4;k++){const s=s0+k*1.05;if(R.mouth(s,g,1.2))continue;let a=null;for(let j=0;j<=8;j++){const t=j/8*Math.PI,q=walk(g,s,.75+.36*(1-Math.cos(t)),.16+Math.min(1,Math.sin(t)*1.6)*.80);if(a)m.bar(a,q,.024,[.10,.11,.11],5);a=q}}
     for(const g of[1,-1])for(let s=2888;s<2985;s+=7.7){if(R.mouth(s,g,1.6)||R.gap(s,1.5))continue;const p=walk(g,s,.85);B.at(s,'stone').add(new T.CylinderGeometry(.42,.32,.55,14),M(p[0],p[1]+.27,p[2]),[.33,.31,.28]);B.at(s,'hedge').add(HB(),M(p[0],p[1]+.66,p[2],r()*3).multiply(new T.Matrix4().makeScale(.8,.55,.8)),[1,1.1,.8],.6);for(let j=0;j<16;j++)B.at(s,'fruit').box(p[0]+(r()-.5)*.7,p[1]+.68+r()*.26,p[2]+(r()-.5)*.7,.07,.06,.07,r()*3,[[.62,.10,.22],[.75,.55,.10],[.72,.68,.74],[.42,.16,.50]][j%4])}
     // people waiting to cross and standing about
-    for(let k=0;k<30;k++){const g=r()<.55?1:-1,s=2868+r()*116;if(R.gap(s,-.5)||R.mouth(s,g,.5))continue;const o=1.3+r()*Math.max(.4,St.bk(g,s)-O(g,s)-2.2);men.push({s,w:g*(O(g,s)+o),yaw:r()*6.28,y:q=>Y(g,q)+.17,h:.92+r()*.15})}}
+    for(let k=0;k<30;k++){const g=r()<.55?1:-1,s=2868+r()*116;if(R.gap(s,-.5)||R.mouth(s,g,.5))continue;const o=1.3+r()*Math.max(.4,St.bk(g,s)-O(g,s)-2.2);men.push({s,w:g*(O(g,s)+o),yaw:r()*6.28,y:q=>Y(g,q)+.17,h:tall(r)})}}
   // ---------- traffic signals on mast arms; two groups that take turns
   await rest();const L3={};for(const a of['A','B','C','D'])for(const c of['r','y','g'])L3[a+c]=new Buf();const LC={r:[5,.12,.05],y:[4.2,2.0,.1],g:[.15,4.2,1.6]};
   await rest();R.gaps.forEach((q,i)=>{/* no light for the road, none for the trolleys (user) */if(q[3])return;const grp='AB'[i%2];for(const g of[1,-1]){const s=q[0]+g*(q[1]/2+1.4),w=O(g,s)+.7,p=R.at(s,g*w,Y(g,s)+.14),m=B.at(s,'metal'),yaw=R.yaw(s)+(g>0?0:Math.PI),h=p[1]+5.9,arm=Math.min(7.5,w-I(g,s)-.6);m.bar(p,[p[0],h+.4,p[2]],.13,BLK,10,.10);m.bar([p[0],h,p[2]],R.at(s,g*(w-arm),h+.35),.09,BLK,8,.05);
@@ -108,7 +108,7 @@ const E=new T.Euler();
 // ---------- people on the pavements and waiting at the stops
 export class Walkers{
   constructor(R,St,men,n=230){this.R=R;this.St=St;this.men=men;const mat=patch(new T.MeshStandardMaterial({roughness:.82}),null,personShader),r=rng(9);this.m=crowdMesh(n+men.length,mat,19);for(let i=0;i<this.m.count;i++){this.m.at.aL.setXYZ(i,0,0,0);this.m.at.aD.setXYZW(i,0,1,0,1)}
-    this.p=Array.from({length:n},()=>{let s,g,k=0;do{s=400+r()*3790;g=r()<.5?1:-1}while(!St.shop(g,s)&&r()<.55&&k++<4);return{s,g,d:r()<.5?1:-1,o:r(),v:1.1+r()*.5,ph:r()*6,h:.92+r()*.15}});this.near=new Nearby(this.m,false,PHONE?22:36,PHONE?210:320);this.group=new T.Group();this.group.add(this.m,...this.near.two);
+    this.p=Array.from({length:n},()=>{let s,g,k=0;do{s=400+r()*3790;g=r()<.5?1:-1}while(!St.shop(g,s)&&r()<.55&&k++<4);return{s,g,d:r()<.5?1:-1,o:r(),v:1.1+r()*.5,ph:r()*6,h:tall(r)}});this.near=new Nearby(this.m,false,PHONE?22:36,PHONE?210:320);this.group=new T.Group();this.group.add(this.m,...this.near.two);
     men.forEach((q,i)=>{const p=R.at(q.s,q.w,q.y(q.s));this.m.setMatrixAt(n+i,M(p[0],p[1],p[2],R.yaw(q.s)+q.yaw+(q.w>0?1.57:-1.57),0,0,q.h))});men.forEach((q,i)=>{if(q.vest)wear(this.m,n+i,{wear:[i%3?'crop':'long','jacket','phone','armL'],co:q.vest>1?[.95,.28,.02]:[.52,.85,.03],pa:[.015,.02,.045]})});this.n=n;this.update(0)}
   update(dt){const{R,St}=this;this.p.forEach((p,i)=>{p.s+=p.d*p.v*dt;p.ph+=dt*p.v*5.6;if(p.s>4194)p.d=-1;if(p.s<395)p.d=1;const a=St.O(p.g,p.s)+(St.shop(p.g,p.s)?1.7:1.6),b=Math.max(a+.3,St.bk(p.g,p.s)-(St.shop(p.g,p.s)?1.9:.35)),w=lerp(a,b,p.o),q=R.at(p.s,p.g*w,St.Y(p.g,p.s)+(R.mouth(p.s,p.g)?.05:.17));this.m.setMatrixAt(i,M(q[0],q[1],q[2],R.yaw(p.s)+(p.d>0?0:Math.PI),0,0,p.h));this.m.at.aA.setXY(i,Math.sin(p.ph)*.42,Math.abs(Math.cos(p.ph))*.025)})}
   see(c){this.near.update(c)}

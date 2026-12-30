@@ -98,7 +98,7 @@ export class Pieces{
 // The power rail stays on one side for as long as it can: beside the outer wall in the open (every platform there is an island), between the two tracks underground.
 // It only changes sides where the platforms force it to, with a gap and a sloping end each time. [from, to, side: 1 right, -1 left of its own track]
 // (rs and rn: the Red Line south of Andrew, where the platform lies between the tracks)
-export const POWER={rs:[[13568,15400,1]],rn:[[13568,15400,-1]],sb:[[-50,4474,1],[4481,6221,-1],[6229,6387,1],[6395,7787,-1],[7795,10100,1]],nb:[[-50,4474,-1],[4481,7787,1],[7795,10100,-1]]};
+export const POWER={rs:[[13568,15400,1]],rn:[[13568,15400,-1]],sb:[[-50,4474,1],[4481,5437,-1],[5471,6221,-1],[6229,6387,1],[6395,7787,-1],[7795,10100,1]],nb:[[-50,4474,-1],[4481,5437,1],[5471,7787,1],[7795,10100,-1]]};
 // one stretch of track. lats: where the tracks are; rail3: on which side of each the power rail is
 const TIE=new T.BoxGeometry(2.55,.17,.23);
 export function trackPiece(track,mats,s0,s1,lats,{bed=true,seed=1,dim=1}={}){const G=new T.Group(),bal=new Builder(),st=new Builder(),ru=new Builder(),pa=new Builder(),r=rng(Math.round(s0)+seed),n=Math.round((s1-s0)/.61),m4=[],col=[];
