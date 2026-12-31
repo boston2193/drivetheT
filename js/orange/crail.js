@@ -8,8 +8,9 @@ const SW_OUT=[[9270,-17.15],[9290,-17.79],[9327,-17.89],[9365,-18.19],[9403,-17.
   SW_IN=[[9263,-20.5],[9290,-21.62],[9327,-21.65],[9364,-21.89],[9402,-21.2],[9440,-19.19],[9477,-16.27],[9513,-14.19],[9550,-12.98],[9587,-13.02],[9623,-13.66],[9669,-15.03],[9707,-15.97],[9746,-17.03],[9773,-17.78],[9810,-19.46],[9846,-21.74],[9868,-22.94],[9908,-25.17],[9949,-27.39],[9963,-28.13]],
   PK_OUT=[[7803,9.72],[7816,9.73],[7829,9.9],[7847,9.52],[7890,9.61],[7926,9.64],[7963,9.73],[8002,9.86],[8040,10.04],[8079,10.35],[8118,10.54]],PK_IN=[[7803,5.24],[7816,5.25],[7829,5.42],[7847,5.04],[7891,5.74],[7905,6],[7941,5.98],[7977,6.03],[8001,6.07],[8040,6.15],[8078,6.34],[8117,6.4]];
 export const swOut=lerpT(SW_OUT,1),swIn=lerpT(SW_IN,1),pkOut=lerpT(PK_OUT,1),pkIn=lerpT(PK_IN,1);
-// the line beyond the end of the data: straight on
-export const beyond=track=>{const S=END+8,e=track.frame(S);return{frame:s=>s<=S?track.frame(s):{...e,x:e.x+e.tx*(s-S),z:e.z+e.tz*(s-S)}}};
+// the line goes on past the end of the old data by itself (js/orange/otrack.js)
+export const beyond=track=>({frame:s=>track.frame(s)});
+const J=9964,FH=14820/* the far end of the railway beside Forest Hills */;
 // ---- the dark: every surface in a tunnel, and every train, loses its light the further in it is
 const MOUTHS=[],uP={value:Array.from({length:6},()=>new T.Vector4())},uL={value:Array.from({length:6},()=>new T.Vector2())}/* how long and half how wide each is */;
 const dark=(m,floor=.02)=>{const old=m.onBeforeCompile;m.onBeforeCompile=function(s,r){old.call(this,s,r);s.uniforms.uMouth=uP;s.uniforms.uSize=uL;
@@ -107,13 +108,13 @@ export function commuter(track){const g=new T.Group();g.name='commuter rail';con
   // lamps: white where the train is going, two red ones at its tail
   const bulb=(L,c)=>{const b=new Builder();for(const[x,y,z,r]of L){const s=new T.SphereGeometry(r,14,8);b.add(s,M(x,y,z),c)}const m=new T.InstancedMesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:true}),TR);m.count=0;m.frustumCulled=false;g.add(m);return m};
   const W=[7,6.4,5],R=[5,.12,.06],lamps={eW:bulb([[-.98,2.36,-10.46,.10],[-.76,2.36,-10.55,.10],[.98,2.36,-10.46,.10],[.76,2.36,-10.55,.10],[-.95,1.18,-10.40,.08],[.95,1.18,-10.40,.08]],W),eR:bulb([[-.60,2.36,-10.60,.06],[.60,2.36,-10.60,.06]],R),cW:bulb([[-.2,3.62,-12.90,.11],[.2,3.62,-12.90,.11],[-1.12,1.16,-12.82,.08],[1.12,1.16,-12.82,.08]],W),cR:bulb([[-1.36,3.40,-12.80,.075],[1.36,3.40,-12.80,.075]],R)};
-  const all=[...co,...ca,...en],T_=[],A=new T.Vector3(),B=new T.Vector3(),m4=new T.Matrix4(),flip=M(0,0,0,Math.PI),LANE={sw:{a:OUT2-92,z:END+100,out:swOut,in:swIn,gap:[10,24]},pk:{a:OUT0-82,z:OUT1+70,out:pkOut,in:pkIn,gap:[9,20]}};
-  const P=(s,l,v)=>{const f=ext.frame(s),x=l(s);return v.set(f.x+f.rx*x,f.y,f.z+f.rz*x)};
+  const all=[...co,...ca,...en],T_=[],A=new T.Vector3(),B=new T.Vector3(),m4=new T.Matrix4(),flip=M(0,0,0,Math.PI),LANE={sw:{a:OUT2-92,z:END+500,out:s=>s<J?swOut(s):track.nec(s,0),in:s=>s<J?swIn(s):track.nec(s,1),gap:[10,24]},pk:{a:OUT0-82,z:OUT1+70,out:pkOut,in:pkIn,gap:[9,20]}};
+  const P=(s,l,v)=>{const f=ext.frame(s),x=l(s);return v.set(f.x+f.rx*x,s>J?f.y-track.drop(s):f.y,f.z+f.rz*x)};
   const car=(s,wb,t)=>{/* s = its middle; it looks the way the train goes */const d=t.dir;P(s+d*wb/2,t.l,A);P(s-d*wb/2,t.l,B);const dx=A.x-B.x,dz=A.z-B.z,L=Math.hypot(dx,dz);return M((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,Math.atan2(-dx,-dz),Math.atan2(A.y-B.y,L))};
   let zone=null,wait={1:0,[-1]:0};
   const send=(d,at)=>{const Z=LANE[zone];T_.push({dir:d,l:d>0?Z.out:Z.in,s:at??(d>0?Z.a:Z.z),v:V0*(.82+Math.random()*.32),key:{}})};
   return{group:g,trains:T_,send,zone:z=>{zone=z},
-    step(dt,s,moving){if(SPUD.on){g.visible=false;return}const z=s>9020&&s<END+60?'sw':s>7690&&s<8230?'pk':null;if(z!=zone){zone=z;T_.length=0;wait={1:z=='sw'?(9225-s)/10:Math.max(0,(7770-s)/14),[-1]:z=='pk'?2+Math.random()*3:0};if(z)uP.value=uP.value}g.visible=!!z;if(!z)return;const Z=LANE[z];
+    step(dt,s,moving){if(SPUD.on){g.visible=false;return}/* all the way to Forest Hills the railway runs beside us: a window of it that goes along with the train */if(s>END+380){const w=LANE.fh??={...LANE.sw};w.a=Math.max(OUT2-92,s-1100);w.z=Math.min(FH,s+1100)}const z=s>END+400?'fh':s>9020&&s<=END+400?'sw':s>7690&&s<8230?'pk':null;if(z!=zone){zone=z;T_.length=0;wait={1:z=='sw'?(9225-s)/10:Math.max(0,(7770-s)/14),[-1]:z=='pk'?2+Math.random()*3:0};if(z)uP.value=uP.value}g.visible=!!z;if(!z)return;const Z=LANE[z];
       for(const d of[1,-1]){if(T_.some(t=>t.dir==d))continue;if((wait[d]-=dt)<=0){send(d);wait[d]=Z.gap[0]+Math.random()*(Z.gap[1]-Z.gap[0])}}
       for(let i=T_.length-1;i>=0;i--){const t=T_[i];t.s+=t.dir*t.v*dt;/* gone once its last car is in the dark at the other end */if(t.dir>0?t.s-LEN>Z.z:t.s+LEN<Z.a)T_.splice(i,1)}
       let nc=0,ne=0,na=0;const n={eW:0,eR:0,cW:0,cR:0},set=(L,i,m)=>{for(const o of L)o.setMatrixAt(i,m)},seen=s=>s>Z.a-6&&s<Z.z+6;
