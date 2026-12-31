@@ -78,3 +78,5 @@ body.menu-in #soon{display:none}
 /* automatic doors, asked for every ride */
 #step [data-options=doors] .tick{margin:0 0 14px;color:#1c2226}#step .tick small{color:#5c666d;font-size:14px;line-height:1.35}#step .sw{background:#b9bdbf}#step .sw[aria-pressed=true]{background:#2f8a57}
 #menu #go:disabled{background:#d9d7cf;color:#4a5055!important;cursor:default;filter:none;font-size:18px}
+/* ---- More: things nobody has to choose */
+#moreOpts{margin:14px 0 0;border-top:1px solid #d5d3cc}#moreOpts summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 2px;font-weight:600;font-size:16px;color:#1c2226;width:auto}#moreOpts summary::-webkit-details-marker{display:none}#moreOpts summary::after{content:"";order:3;margin-left:auto;width:8px;height:8px;border:solid #535d64;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}#moreOpts[open] summary::after{transform:rotate(-135deg)}#moreOpts summary span{font-weight:400;font-size:14px;color:#646e75}#moreOpts summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}#moreOpts[open]{padding-bottom:4px}
