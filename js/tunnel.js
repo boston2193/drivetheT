@@ -3,13 +3,15 @@ import{redWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{
 import{Lamps,bakedMat}from './light.js';
 import{surface,fbm}from './textures.js';
 import{buildTrack}from './bridge.js';import{signTexture,plate,panel,posterRow,CARDINAL}from'./signs.js';
-import{PORTAL_W,PORTAL_E,PORTAL_S,BRIDGE1}from './track.js';
+import{PORTAL_W,PORTAL_E,PORTAL_S,PORTAL_F,ASH_E,BRIDGE1}from './track.js';import{BRT,PLATS,BOXES}from'./branch.js';
 import{ledTexture,tlogo,cv,ctex}from './train.js';
 import{cutWall,cable,frames,nookAt,baysAt,cases,tags,markMat}from './nooks.js';import{clutter,fixture,haloMesh}from'./clutter.js';import{pack}from'./tubes.js';
-import{stationMats,history}from './stationlooks.js';import{grimy,survey,tubeMat,stalactites,leaks,LEAKS}from './grime.js';
+import{stationMats,history}from './stationlooks.js';import{grimy,survey,tubeMat,stalactites,leaks,LEAKS,newTo}from './grime.js';
 // Kendall/MIT -> portal, and Beacon Hill portal -> Park Street. s = metres along the line.
 export const START=7290,END=9790,HALF=68;
-export const PLAT=[ // the platforms you stop at: lat = platform edge from the southbound track, far = opposite platform
+export const ALL=[ // the platforms you stop at: lat = platform edge from the southbound track, far = opposite platform
+  {name:'Alewife',s:87,lat:-1.64,depth:4.4,far:null,side:-1},
+  {name:'Davis',s:1648,lat:-1.64,depth:4.0,far:null,side:-1},
   {name:'Porter',s:2740,clear:[13,43,-2.9],lat:-1.64,depth:4.4,far:null,side:-1},
   {name:'Harvard',s:4320,at:61.5,clear:[-12,10,2.75],posts:[4256.3,8.16,5.42],clock:[4288.94,4337.9],lat:1.64,depth:5.6,far:null,side:1},
   {name:'Central',s:5976,lat:1.64,depth:4.2,far:-6.1,side:1},
@@ -20,10 +22,16 @@ export const PLAT=[ // the platforms you stop at: lat = platform edge from the s
   {name:'South Station',s:10412,lat:1.64,depth:4.8,far:-5.86,side:1},
   {name:'Broadway',s:11680,lat:-1.64,depth:3.5,far:null,side:-1},
   {name:'Andrew',s:13079,lat:1.64,depth:3.9,far:-6.14,side:1},
-  {name:'JFK/UMass',s:14287,lat:-1.64,depth:2.7,far:null,side:-1,open:1}];
+  {name:'JFK/UMass',s:14287,lat:-1.64,depth:2.7,far:null,side:-1,open:1},
+  {name:'Savin Hill',s:15405,lat:-1.64,depth:2.2,far:null,side:-1,open:1,noClock:true},
+  {name:'Fields Corner',s:17007,lat:1.64,depth:4.2,far:-5.8,side:1,open:1,noClock:true},
+  {name:'Shawmut',s:17957,lat:1.64,depth:3.3,far:-6.3,side:1},
+  {name:'Ashmont',s:18930,lat:1.64,depth:4.6,far:-6.0,side:1,open:1,noClock:true}],
+// the ones on your way: south of Andrew there are two (js/branch.js)
+PLAT=BRT?[...ALL.slice(0,12),...PLATS]:ALL;
 const K0=7508-HALF,K1=7508+HALF,P0=9660-HALF,P1=9660+HALF;
 // metres into the tunnel from its nearest mouth; below zero in the open
-export const inTube=s=>s<8400?PORTAL_W-s:Math.min(s-PORTAL_E,PORTAL_S-s);
+export const inTube=s=>BRT&&s>14000?Math.max(...BOXES.map(([a,b])=>Math.min(s-a,b-s))):s<8400?PORTAL_W-s:s>15500?Math.min(s-PORTAL_F,ASH_E-s):Math.min(s-PORTAL_E,PORTAL_S-s);
 export const under=s=>{const d=inTube(s);return d<=0?1:Math.pow(Math.max(0,1-d/42),2)};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const sub=(p,d=.8,ns=[])=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=ns[i]||(ns[i]=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/d)));for(let k=1;k<=n;k++)o.push([0,1,2].map(q=>(a[q]??1)+((b[q]??1)-(a[q]??1))*k/n))}return o};
@@ -70,7 +78,7 @@ export function bedMats(mats){const tm={};for(const k of['ballast','steel','rust
 export async function buildUnderground(track,mats,extend){
   const G=new T.Group(),f1=fbm(4,6,61),f2=fbm(16,5,62),g4=fbm(64,3,63);
   const m=tunnelMats();
-  const lampS=new Map();{for(let s=2560;s<15200;s+=4){const f=track.frame(s),k=Math.floor(f.x/30)+','+Math.floor(f.z/30);(lampS.get(k)||lampS.set(k,[]).get(k)).push([f.x,f.z,s])}}
+  const lampS=new Map();{for(let s=-100;s<19150;s+=4){const f=track.frame(s),k=Math.floor(f.x/30)+','+Math.floor(f.z/30);(lampS.get(k)||lampS.set(k,[]).get(k)).push([f.x,f.z,s])}}
   const sOf=whereabouts(lampS,8400);
   const lamps=new Lamps((x,z)=>under(sOf(x,z)));
   stationMats(m);const B={},S2={};for(const k in m)B[k]=new Builder();const outs=(k,s0,R)=>{const L=prep(RED[k],{}).map(e=>({...e,s:s0+e.o,fl:1.165,top:1.165+e.h,x:s=>e.g>0?R:-track.sep(s)-R}));exitLamps(track,L,(p,q)=>lamps.add(p,q));return L},dig=L=>{for(const e of L)for(const _ of wayOut({b:k=>B[k],sg:t=>S2[t]||(S2[t]=new Builder()),em,tk:track},e));};const em=new Builder(),blue=new Builder(),flk=[];
@@ -176,7 +184,7 @@ export async function buildUnderground(track,mats,extend){
   await rest();
   G.add(interlocking(track,tm));
   {const rail=IN?new Flip(track):track,at=(s,l,y)=>{const p=rail.point(s,l,y);return M(p[0],p[1],p[2],rail.yaw(s))},pl=new Builder();for(const[s,,tun]of SIGNS)if(tun){const m=at(s,tun>0?1.80:-track.sep(s)-1.80,2.62);pl.box(.36,.50,.02,m,[.25,.25,.25]);B.dark.box(.30,.05,.05,at(s-.05,tun>0?1.98:-track.sep(s)-1.98,2.62));const q=new T.Mesh(new T.PlaneGeometry(.34,.48),bakedMat(new T.MeshStandardMaterial({map:speedSign(SIGNS.find(k=>k[0]==s)[1]),roughness:.6,color:0x4a4a48,emissive:0xffffff,emissiveIntensity:.02})));q.applyMatrix4(m.clone().multiply(M(0,0,.012)));G.add(q)}G.add(pl.mesh(m.white,false))}
-  await rest();extend?.({mats:m,tm,lamps,sOf});await rest();pack(lamps.tubes,2560,13600,1.7);{const h=haloMesh(track,halo);if(h)G.add(h)}await rest();await calmly(survey(G,track,sOf));await calmly(lamps.bake(G));const fm=flk.map((b,i)=>{const q=new T.Mesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true}));q.userData.p=i*3.7;G.add(q);return q}),water=leaks(track,lamps,roofAt,floorAt);G.add(water.group);
+  await rest();extend?.({mats:m,tm,lamps,sOf});await rest();newTo(2700);pack(lamps.tubes,-100,18900,1.7);{const h=haloMesh(track,halo);if(h)G.add(h)}await rest();await calmly(survey(G,track,sOf));await calmly(lamps.bake(G));const fm=flk.map((b,i)=>{const q=new T.Mesh(b.geometry(),new T.MeshBasicMaterial({vertexColors:true}));q.userData.p=i*3.7;G.add(q);return q}),water=leaks(track,lamps,roofAt,floorAt);G.add(water.group);
   // a few tubes on their last legs
   const flicker=t=>{for(const q of fm){const p=t+q.userData.p,w=Math.sin(p*.9)+Math.sin(p*2.3+1);q.material.color.setScalar(w>.55?(Math.sin(p*47)+Math.sin(p*31)>.35?.85:.10):w<-1.3?.05:.42)}};
   const e1=new T.Mesh(em.geometry(),tubeMat()),e2=new T.Mesh(blue.geometry(),new T.MeshBasicMaterial({vertexColors:true}));G.add(e1,e2,...boards);

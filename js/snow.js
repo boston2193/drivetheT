@@ -1,4 +1,4 @@
-import{WIND}from'./wind.js';import * as T from 'three';
+import{WIND}from'./wind.js';import{SEASON}from'./season.js';import * as T from 'three';
 import{W,STREAK,FRAG,quads,mk,DRY,DRYU,pick}from './rain.js';
 // Snow mode, shared by all three rides. One live number (AMT) whitens whatever faces the sky, so switching it on never rebuilds a material.
 // AMT.z = how wet everything outdoors is (rain on the Green Line, js/green/rainy.js). AMT.x = the outdoors, AMT.y = things that also run underground (trolleys), kept at 0 while you are down there.
@@ -46,12 +46,13 @@ if(uSnow.z>.01){vec3 sN=normalize((vec4(nonPerturbedNormal,0.)*viewMatrix).xyz),
 // which things can go white. over: material -> {k: how much of it (1 all, .6 patchy), t: also runs underground, dim, y, q} or null to leave alone
 export function snowy(root,over=new Map(),base={k:1}){const seen=new Set();root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(!m||seen.has(m)||!m.isMeshStandardMaterial||m.transparent||m.defines?.SNOW!=null||m.alphaTest>0&&!over.has(m))continue;seen.add(m);const q=over.has(m)?over.get(m):base;if(!q)continue;m.defines={...m.defines,SNOW:(q.k??1).toFixed(2)};if(q.t)m.defines.SNOWT='';if(q.dim)m.defines.SNOWDIM='';if(q.y!=null)m.defines.SNOWY=q.y.toFixed(2);if(q.q)m.defines.SNOWQ='';if(q.r)m.defines.SNOWR='mat4('+q.r.elements.map(e=>e.toFixed(6)).join(',')+')';m.needsUpdate=true}})}
 // winter twigs: the same branches with no leaves, a line of snow along the top of each
-export function bareTexture(S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647,L=[];
+export function bareTexture(S=512,snow=true){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647,L=[];
   const twig=(x,y,a,l,w)=>{let X=x,Y=y;const n=5;for(let i=0;i<n;i++){const b=a+(r()-.5)*.34,u=X+Math.cos(b)*l/n,v=Y+Math.sin(b)*l/n;L.push([X,Y,u,v,w*(1-i/n*.5)]);X=u;Y=v;if(w>1.9&&i)for(const s of[-1,1])if(r()<.62)twig(X,Y,a+s*(.5+r()*.6),l*(.62-.08*i)*(.7+.5*r()),w*.60)}};twig(256,508,-1.5708,440,7);twig(256,480,-2.3,330,5);twig(256,480,-.84,330,5);twig(256,420,-1.95,300,4);twig(256,420,-1.2,300,4);
-  g.lineCap='round';for(const[p,e]of[[0,1],[1,.5]])for(const[a,b,u,v,w]of L){if(p&&Math.abs(u-a)<Math.abs(v-b)*.45&&w<4)continue;g.strokeStyle=p?'#e9edf3':'#51463d';g.lineWidth=Math.max(p?1.6:2.6,w*e);g.beginPath();g.moveTo(a,b-(p?w*.36+.6:0));g.lineTo(u,v-(p?w*.36+.6:0));g.stroke()}
+  g.lineCap='round';for(const[p,e]of snow?[[0,1],[1,.5]]:[[0,1]])for(const[a,b,u,v,w]of L){if(p&&Math.abs(u-a)<Math.abs(v-b)*.45&&w<4)continue;g.strokeStyle=p?'#e9edf3':'#51463d';g.lineWidth=Math.max(p?1.6:2.6,w*e);g.beginPath();g.moveTo(a,b-(p?w*.36+.6:0));g.lineTo(u,v-(p?w*.36+.6:0));g.stroke()}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.premultiplyAlpha=true;return t}
-let bare=null;
-export const BARE=()=>bare??=bareTexture();
+let bare=null,dry=null;
+// with a line of snow on the twigs, or without in a winter that has none yet. TWIG is what the trees show now, for every one of them
+export const TWIG={value:null},BARE=()=>TWIG.value=SEASON.bare&&!SNOW.on?dry??=bareTexture(512,false):bare??=bareTexture();
 // ---- what falls: a near cloud of soft flakes that wander as they come down, and a thicker one behind it
 const v=x=>({value:x}),V3=T.Vector3,S={amt:v(0),vel:v(new V3),off:v(new V3),t:v(0)},V=new V3;
 function flakes(n,box,size,alpha){return mk(quads(n,'aR',4,(a,i)=>{for(let k=0;k<4;k++)a[i+k]=Math.random()}),{uniforms:{...pick('cv','fwd','H','sky','flash','hp','hd','hk',...DRYU),off:S.off,vel:S.vel,amt:S.amt,t:S.t,box:v(new V3(...box))},fragmentShader:FRAG.replace('float a=vA*(1.-smoothstep(.15,.5,abs(vQ.x)))*(1.-smoothstep(.2,.5,abs(vQ.y)));','float a=vA*(1.-smoothstep(.16,.5,length(vQ)));'),
