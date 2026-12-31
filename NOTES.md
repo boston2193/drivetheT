@@ -474,3 +474,11 @@ js/general.js: priority seats, watch your step, no smoking, belongings: at rando
 - Waiting people stay behind the yellow strip, spread out, and none at the ends of a platform.
 - Looking at things: tools/onb.js (Orange, Blue), tools/redview.js (Red).
 - Not done: the passenger seat to start in, holds, gags and the holiday train on Orange and Blue.
+
+## Update 34 (31 Dec 2026)
+- js/green/ride.js: `words` was used without being imported, so every tooltip and the hand cursor on the Green Line cab died quietly. A test must move a mouse over the real picture (pointermove), not only call `hit`.
+- Ashmont and Braintree scenery: js/woods.js (forest and belts of trees from the land that is really empty, `bigOnes` turns houses that are too big into flat-roofed buildings), sheds (facade kind 7), treetops on the far land, softer noise walls.
+- Type 9/10 announcer: one voice the whole ride. js/annc.js NEW has whole lines and pieces (Enter, NextStop, Dest, Right, Left, Last and `n_<stop>`), put together by `piece9`. The older trolleys keep their old voice.
+- Red: recorded names for the outer stops where there are any (Shawmut, Fields Corner, Savin Hill, Wollaston, North Quincy, Davis, Alewife). Quincy Center, Quincy Adams and Braintree have captions only.
+- Blue: State and Aquarium from the newest recording.
+- Tests: tools/side.js (look out of both sides at many markers), tools/ann9test.js (every sentence of the Type 9 has all its pieces).
