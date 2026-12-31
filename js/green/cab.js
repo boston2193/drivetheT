@@ -13,7 +13,8 @@ const U1=[0,0,1,0,1,1,0,1],WH=[.80,.80,.76],BK=[.03,.03,.03],GR=[.03,.36,.11],YE
 const CX=i=>456+i*68,RY=[66,204];
 const ROWS=t=>[[['RADIO',PU],['P.A.',PU],['HEAD LT',PE],['CAB LT',PE],['LAMP TEST',WH],t==8?['CAB HEAT',BK,2]:['HEAT',WH],['DEFROST',WH],['STOP',RD,1],['ACK',OR],['WIPER',t==8?BK:WH,t==8?2:0],t==7?['FANS',WH]:t==8?['DERAIL?',WH]:['RAMP',WH],t==9?['MIRROR',WH]:['RESET',WH],['AUTO',BL],['DOORS',TE]],
   [['L CENTER',GR],['L FRONT',GR],['COUPLE',WH],['UNCOUPLE',WH],['STEP',WH],['',BK],['TURN SIG',WH],['SAND',WH],['',WH],['TRACK BK',BL],['HORN',YE],['GONG',YE],['R CENTER',GR],['R FRONT',GR]]];
-const SW={};const sw=t=>SW[t]??=ROWS(t).flatMap((R,r)=>R.map(([n,c,m],i)=>({n,c,m:m||0,x:CX(i),y:RY[r]})));
+// on a 7 the red mushroom sits by itself at the far right end of the desk (player's photo of 3683), its old place holds a blank
+const SW={};const sw=t=>SW[t]??=ROWS(t).flatMap((R,r)=>R.flatMap(([n,c,m],i)=>{const q={n,c,m:m||0,x:CX(i),y:RY[r]};return t==7&&m==1?[{n:'',c:BK,m:0,x:q.x,y:q.y},{...q,x:1469,y:132}]:[q]}));
 // which of them do something: every button on the desk with its place and what it is for
 const DOES={ACK:'ack',GONG:'gong',AUTO:'auto','HEAD LT':'head','CAB LT':'cab',WIPER:'wiper','P.A.':'pa',RADIO:'radio',DOORS:'autodoor',SAND:'sand',HORN:'horn',STOP:'eb','TRACK BK':'tb','L CENTER':'L','L FRONT':'L1','R CENTER':'R','R FRONT':'R1',HEAT:'heat','CAB HEAT':'heat',DEFROST:'defrost',FANS:'fans',STEP:'step',COUPLE:'couple',UNCOUPLE:'uncouple',TRACK:'tb','LAMP TEST':'lamps','DERAIL?':'derail','':'',RESET:'reset','TURN SIG':'turn',RAMP:'ramp',MIRROR:'mirror','TYPE 10?':'t10'};
 // the buttons that are not on the desk: [across, up, half width, half height, what for], each measured on its own panel from 0 to 1
