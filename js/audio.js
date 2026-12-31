@@ -5,7 +5,7 @@ import{dec,loud}from'./phone.js';
 // what a coil hears and not what a passenger hears, so they are not played as they are: tools/drive_translate.swift works out what the iron of the motor makes of the same currents, and gives it the gears, the floor and the tone balance of a real ride.
 // up and brk map seconds in the file to the drive's frequency (hz: its hertz per mph), so the game can play the moment that matches the speed. below: under this frequency the buzz keeps its own pitch, speeding up and braking.
 // Above what the video shows the same tones go on, higher.
-import{realBuzz}from './buzzsaw.js';import{chimes,hush}from './chimes.js';import{oldTrain}from './oldtrain.js';import{storm}from './storm.js';import{passing}from './passing.js';import{DOOR,DELAY,OLD}from './doorsound.js';import{clatter}from './clatter.js';import{voice,RED,RED9}from './annc.js';import{mumbled}from './mumble.js';import{inside18}from './in1800.js';
+import{realBuzz}from './buzzsaw.js';import{chimes,hush}from './chimes.js';import{oldTrain}from './oldtrain.js';import{storm}from './storm.js';import{passing}from './passing.js';import{DOOR,DELAY,OLD}from './doorsound.js';import{clatter}from './clatter.js';import{voice,RED,RED9}from './annc.js';import{mumbled}from './mumble.js';import{out as paOut}from'./pavol.js';import{inside18}from './in1800.js';
 export const MOT={
   1800:{file:'drive1800',hz:1/.425,below:[33,21],flat:[null],up:[[0.00,0.5],[1.00,1.0],[6.80,35.0],[7.20,36.1],[11.50,59.8],[13.50,67.6],[16.50,76.5],[16.60,78.3],[22.50,119.6]],
     brk:[[[22.86,120.0],[28.36,80.9],[30.06,73.1],[32.76,58.1],[36.76,50.1],[38.86,44.2],[41.16,39.1],[43.96,31.5],[44.46,28.4],[45.46,27.3],[46.26,24.6],[46.76,21.6],[47.76,21.0],[50.26,1.1]]]},
@@ -67,7 +67,7 @@ export class Sound{
   // button: the P.A. button in the cab, which chimes on every fleet
   // only the chime: a station without a recorded announcement gets this and nothing more
   // the 1900s' own, two notes struck at once, out of the user's ride of 29 Dec (tools/cutding19.py)
-  ring19(loud){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=this.d19;g.gain.value=loud?.62:.42;s.connect(g).connect(this.bus);s.start();return true}
+  ring19(loud){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=this.d19;g.gain.value=loud?.62:.42;s.connect(g).connect(paOut(c,this.bus));s.start();return true}
   paChime(loud){if(this.on&&this.fleet<1800&&this.own?.ready){this.own.pa(loud?1.3:1);return}if(this.on&&!(this.fleet==1800&&this.an?.ring(null,1.1))&&!(this.fleet==1900&&this.d19&&this.ring19(loud)))this.old.pa(this.c.currentTime,loud)}
   // the 1800s and the 1900s have their recorded voices, each after its own P.A. ding
   get an(){return this.fleet==1900?this.an9:this.an8}
@@ -79,8 +79,8 @@ export class Sound{
   // an operator, a cheap microphone and a speaker from 1969
   mumble(k,what,to,wait=0){if(!this.on)return;const c=this.c,M=mumbled(c.sampleRate,k,what,to);if(!M)return;this.hushed();const b=c.createBuffer(1,M.data.length,c.sampleRate);b.copyToChannel(M.data,0);
     const F=(type,f,Q=.7)=>{const e=c.createBiquadFilter();e.type=type;e.frequency.value=f;e.Q.value=Q;return e},s=c.createBufferSource(),sh=c.createWaveShaper(),g=c.createGain(),cur=new Float32Array(513),T0=c.currentTime+wait+.05;for(let i=0;i<513;i++)cur[i]=Math.tanh((i/256-1)*4)*.8;
-    s.buffer=b;sh.curve=cur;const L=[s,F('highpass',230),F('lowpass',1000,.5),sh,F('bandpass',620,.6),F('lowpass',1250),g];for(let i=0;i<L.length-1;i++)L[i].connect(L[i+1]);g.connect(this.vo);g.gain.value=1.1;
-    for(const[d,k2]of[[.047,.20],[.093,.11]]){const e=c.createDelay(.5),h=c.createGain();e.delayTime.value=d;h.gain.value=k2;g.connect(e);e.connect(h);h.connect(this.vo)}s.start(T0);this.mum={s,g,end:T0+M.len}}
+    s.buffer=b;sh.curve=cur;const L=[s,F('highpass',230),F('lowpass',1000,.5),sh,F('bandpass',620,.6),F('lowpass',1250),g];for(let i=0;i<L.length-1;i++)L[i].connect(L[i+1]);const vo=paOut(c,this.vo);g.connect(vo);g.gain.value=1.1;
+    for(const[d,k2]of[[.047,.20],[.093,.11]]){const e=c.createDelay(.5),h=c.createGain();e.delayTime.value=d;h.gain.value=k2;g.connect(e);e.connect(h);h.connect(vo)}s.start(T0);this.mum={s,g,end:T0+M.len}}
   // nobody finishes a sentence twice
   hushed(){const q=this.mum;if(q&&q.end>this.c.currentTime){q.g.gain.setTargetAtTime(0,this.c.currentTime,.03);q.s.stop(this.c.currentTime+.2)}this.mum=null}
   // the door chime button: each fleet's own recorded chime, without moving the doors

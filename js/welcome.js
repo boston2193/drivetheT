@@ -19,5 +19,5 @@ if(box&&menu&&(Q.has('hello')||!known()&&!Q.has('scene')&&!Q.has('dev'))){
   seg.addEventListener('click',e=>{const q=e.target.closest('button')?.dataset.q;if(!q)return;if(q=='max')setMax(true);else{if(max.on)setMax(false);slider.value=q;slider.dispatchEvent(new Event('input',{bubbles:true}));slider.dispatchEvent(new Event('change',{bubbles:true}))}show()});
   onMax(()=>show());
   const open=()=>{if(box.open||menu.hidden)return;show();box.showModal();box.scrollTop=0;box.querySelector('h2').focus();eye.disconnect()},eye=new MutationObserver(open);eye.observe(menu,{attributes:true,attributeFilter:['hidden']});open();
-  box.addEventListener('close',()=>{try{localStorage.setItem(KEY,1)}catch{}document.getElementById('play')?.focus()});
+  box.addEventListener('close',()=>{try{localStorage.setItem(KEY,1)}catch{}{const f=document.getElementById('front');if(f){f.tabIndex=-1;f.style.outline='none';f.focus({preventScroll:true})}}});
   document.getElementById('helloGo').onclick=()=>box.close()}

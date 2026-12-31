@@ -192,15 +192,16 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     root.add(c);list.push(c);
   }
   const{place,relight,doors,doorS,flash,fault}=rig(track,list,U,DOORS,.665,{x:1.40,top:3.06,style:2,dw:DW},Z.kz);
-  let xmas=null;const holiday=on=>{if(on&&!xmas)xmas=string(list);if(xmas)xmas.set(on)};
+  let xmas=null;const holiday=on=>{if(on&&!xmas)xmas=string(list,{kx:Z.kx,kz:Z.kz});if(xmas)xmas.set(on)};
   return{group:root,cars:list,place,relight,doors,doorS,flash,fault,holiday,twinkle:t=>xmas&&xmas.tick(t),len:cars*(CAR*Z.kz+GAP)-GAP,mats};
 }
-// Holiday light strings: along both eaves and around the leading cab
-export function string(cars,old=false){
-  const g=new T.SphereGeometry(.026,8,6),C=[[4,.3,.9],[.3,4,1.3],[2,.5,4],[.3,2.6,3.2],[4,2,.3]],m=new T.MeshBasicMaterial(),sets=[];
-  cars.forEach((c,i)=>{const p=[];for(const s of[-1,1])for(let z=-9.9;z<10.3;z+=.52)p.push([s*(old?1.51:1.5),(old?3.0:3.2)-.02*Math.abs(Math.sin(z*6)),z,C[Math.floor((z+10)/4.2+i)%5]]);
-    if(i==0&&old){const F=-10.68,line=(x,y,X,Y,k)=>{const n=Math.round(Math.hypot(X-x,Y-y)/.2);for(let j=0;j<n;j++)p.push([x+(X-x)*j/n,y+(Y-y)*j/n,F,C[(j+k)%2]])};for(const s of[-1,1]){line(s*1.40,1.2,s*1.40,3.0,0);line(s*.46,1.2,s*.46,3.0,1);line(s*.46,1.86,s*1.40,1.86,0)}line(-1.3,3.08,1.3,3.08,0);for(let k=0;k<18;k++){const a=k/18*6.283;p.push([Math.cos(a)*.23,1.45+Math.sin(a)*.23,F-.02,k%2?C[0]:C[1]])}}
-    else if(i==0){const o=outline(.95,.955);for(let k=1;k<o.length-1;k++){const[x,y]=o[k],[a,b]=o[k+1];for(const t of[0,.5]){const X=x+(a-x)*t,Y=y+(b-y)*t;p.push([X,Y,-10.63+.3*Math.pow(Math.abs(X)/1.56,2.4),C[1]])}}for(const x of[-.44,.44])for(let y=1.1;y<3.1;y+=.33)p.push([x,y,-10.62,C[1]]);for(let k=0;k<18;k++){const a=k/18*6.283;p.push([Math.cos(a)*.23,1.58+Math.sin(a)*.23,-10.6,k%2?C[0]:C[1]])}}
+// The holiday lights of 2026: nothing but strings of red and green bulbs, along the edge of the roof of every car and round the front of the first (after press photos). No wrap, no wreath, no pictures.
+// kx, kz: how much narrower and shorter the car is than a Red Line one; old: the flat fronts; w(y): half the width at height y; top: height of the string; half: half a car's length; F: where the front is
+export function string(cars,{kx=1,kz=1,old=false,top=old?3.0:3.2,half=10.1*kz,F=-10.68*kz,w=()=>(old?1.51:1.5)*kx,door=.46*kx}={}){
+  const g=new T.SphereGeometry(.026,8,6),C=[[4.2,.10,.07],[.12,3.2,.35]],m=new T.MeshBasicMaterial(),sets=[];
+  cars.forEach((c,i)=>{const p=[],n=Math.round(half*2/.34);for(const s of[-1,1])for(let j=0;j<=n;j++){const z=-half+half*2*j/n;p.push([s*(w(top)+.01),top-.035*Math.abs(Math.sin(z*3)),z,C[j%2]])}
+    if(i==0&&old){const line=(x,y,X,Y,k)=>{const n=Math.round(Math.hypot(X-x,Y-y)/.17);for(let j=0;j<=n;j++)p.push([x+(X-x)*j/n,y+(Y-y)*j/n,F,k<2?C[k]:C[j%2]])};for(const s of[-1,1]){line(s*(w(1.2)-.11),1.2,s*(w(1.9)-.09),1.9,0);line(s*(w(1.9)-.09),1.9,s*(w(top)-.13),top,0);line(s*door,1.2,s*door,top,1)}line(-w(top)+.2,top+.08,w(top)-.2,top+.08,2)}
+    else if(i==0){const o=outline(.95,.955);for(let k=1;k<o.length-1;k++){const[x,y]=o[k],[a,b]=o[k+1];for(const t of[0,.5]){const X=x+(a-x)*t,Y=y+(b-y)*t;p.push([X*kx,Y,(-10.63+.3*Math.pow(Math.abs(X)/1.56,2.4))*kz,C[0]])}}for(const x of[-.44,.44])for(let y=1.1;y<3.1;y+=.2)p.push([x*kx,y,-10.62*kz,C[1]])}
     const q=new T.InstancedMesh(g,m,p.length),col=new T.Color();p.forEach(([x,y,z,k],j)=>{q.setMatrixAt(j,M(x,y,z));q.setColorAt(j,col.setRGB(...k))});q.userData={p};c.add(q);sets.push(q)});
   const col=new T.Color();return{set:v=>sets.forEach(q=>q.visible=v),tick:t=>sets.forEach((q,i)=>{if(!q.visible)return;q.userData.p.forEach((k,j)=>{const w=.45+.75*Math.pow(.5+.5*Math.sin(t*2.2+j*1.7+i),2);q.setColorAt(j,col.setRGB(k[3][0]*w,k[3][1]*w,k[3][2]*w))});q.instanceColor.needsUpdate=true})};
 }
