@@ -1,0 +1,2 @@
+// for tests: what a Type 9 says at every stop of the line that is loaded, as a list of pieces
+window.ann9=async(names)=>{const{piece9,NEW,slug}=await import('/js/annc.js');const bad=[],o=[];names.forEach((n,i)=>{for(const w of['Next','Near','Here']){const p=piece9(n,w,1,i==names.length-1,names[names.length-1]);if(!p||p.some(q=>!NEW[q]))bad.push(n+' '+w+' '+slug(n));else if(i<3||i>names.length-3)o.push(p.join('+'))}});return{bad,o}};

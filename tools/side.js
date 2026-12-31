@@ -1,0 +1,4 @@
+// for tests: look straight out of the side of a Red Line train; needs tools/peek.js and tools/redview.js
+(()=>{window.W=(m,side,h=2.7,fwd=6,d=30)=>()=>{X(m)();const s=K.wo(m);G.view='free';G.p=K.track.point(s,side*1.9,h);G.q=K.track.point(s+fwd,side*d,h-1.2);G.fov=62;K.draw(.03);K.draw(.03);return m+(side<0?' L':' R')};
+window.done=async(m,ms=20000)=>{X(m)();const t=performance.now(),s=K.wo(m);while(performance.now()-t<ms){K.draw(.02);const a=K.ash,l=a.around(s).filter(p=>Math.max(0,p.o.a-s,s-p.o.b)<600);if((s>16500||a.done)&&l.every(p=>p.done))break;await new Promise(r=>setTimeout(r,4))}return performance.now()-t|0};
+window.sv=async(name,ms,sd=[-1,1],n=8)=>{const v=[];for(const m of ms)for(const d of sd)v.push(async()=>{if(d==sd[0]){await done(m,6000);W(m,d)();for(let i=0;i<n;i++){K.draw(.05);await new Promise(r=>setTimeout(r,30))}}return W(m,d)()});return peek(name,v,4,()=>K.draw(.001))}})();
