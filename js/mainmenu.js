@@ -1,7 +1,7 @@
 import{put as wxPut,picked,LIVE,live}from'./weather.js';import{IN}from'./flip.js';import{NOPE,FINE,TEN}from'./satire.js';import{L,C,full,picture,route}from'./linemap.js';
 // The main menu: the front screen over the live scene, then the map, where a trip is put together step by step: station, direction, train, day and weather.
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},on=q=>$(q)?.getAttribute('aria-pressed')=='true';
-const Q=new URLSearchParams(location.search),STEPS=['Station','Direction','Train','Day and weather'],PIC={red:'menu/red.jpg',orange:'menu/orange.jpg',green:'menu/green.jpg',blue:'menu/blue.jpg'},TIMES={day:'midday',sunset:'sunset',night:'night'};
+const Q=new URLSearchParams(location.search),STEPS=['Station','Direction','Train','Day and weather'],PIC={red:'menu/red.jpg',orange:'menu/orange.jpg',green:'menu/green.jpg',blue:'menu/blue.jpg'},TIMES={morning:'morning',day:'midday',sunset:'sunset',night:'night'};
 // st: the name on the map. dir: 0 or 1, which end of the line. tr: the train, per colour
 const P={line:'red',st:'Porter',dir:1,ride:0,tr:{red:'1900',orange:'1400',green:'9',blue:'700'}},hue=(k=P.line)=>L[k].k||k,at=st=>Object.keys(L).filter(k=>L[k].p.some(q=>q[0]==st)),names=k=>L[k].p.map(q=>q[0]);
 const sane=o=>{try{if(!L[o.line]||!names(o.line).includes(o.st))return null;const tr={...P.tr};for(const k in tr)if(o.tr?.[k]&&$(`[data-fleets=${k}] [data-${ATTR[k]}="${o.tr[k]}"]`))tr[k]=''+o.tr[k];return{line:o.line,st:o.st,dir:o.dir?1:0,ride:o.ride?1:0,time:TIMES[o.time]?o.time:'day',wx:/^(clear|cloud|fog|light|rain|snow)$/.test(o.wx)?o.wx:'clear',live:o.live?1:0,tr}}catch{return null}},ATTR={red:'fleet',orange:'of',green:'kind',blue:'bf'},SOLO=k=>k=='orange'||k=='blue'/* a page of its own, no rain there yet, and only the operator's seat to start in */;
@@ -12,7 +12,7 @@ if(Q.has('go')&&Q.get('from')){const st=names('red').find(n=>full(n)==Q.get('fro
 // the Orange Line only runs south so far, and nobody rides it as a passenger yet
 const runs=(k,d)=>k!='orange'||d==1,ends=(k=P.line,st=P.st)=>[0,1].filter(d=>runs(k,d)&&L[k].ends[d]!=st);
 export const riding=()=>!SOLO(P.line)&&!!P.ride,from=()=>full(P.st),covered=()=>!$('#mapScr').hidden;
-const time=()=>['sunset','night'].find(t=>on(`#menu [data-time=${t}]`))||'day',sky=()=>{const w=picked();return SOLO(P.line)&&!/^(clear|cloud|fog)$/.test(w)?'clear':w};
+const time=()=>['morning','sunset','night'].find(t=>on(`#menu [data-time=${t}]`))||'day',sky=()=>{const w=picked();return SOLO(P.line)&&!/^(clear|cloud|fog)$/.test(w)?'clear':w};
 // ---- off to another page, if this one does not have the line or runs the other way. True when it left
 export function leave(){const h=hue(),way=P.dir?'out':'in';last={...P,tr:{...P.tr},time:time(),wx:sky(),live:LIVE.on?1:0};put('drivet.trip',JSON.stringify(last));put({red:'redline.dir',blue:'blueline.dir'}[h]||'greenline.dir',way);if(h=='green')put('greenline.type',P.tr.green);
   if(P.line=='red'&&(way=='in')==IN)return false;
@@ -31,12 +31,15 @@ const train=(t=P)=>{const k=hue(t.line);return $(`[data-fleets=${k}] [data-${ATT
 const again=()=>{const b=$('#last');b.hidden=!last;if(!last)return;b.style.setProperty('--c',C[hue(last.line)]);b.firstChild.textContent=last.ride&&!SOLO(last.line)?'Ride again':'Drive again';b.lastChild.textContent=`${L[last.line].n}, ${full(last.st).replace('/West End','')}, ${L[last.line].way[last.dir].toLowerCase()}, ${train(last)}`};
 // ---- the map and the steps
 // what has been picked on this visit. Nothing is filled in from the last trip (the user, 30 Dec: let them pick it each time); "Drive again" on the front is there for that
-const ch={line:false,dir:false,tr:false};
+const ch={line:false,dir:false,tr:false,ride:false,time:false,wx:false};
+// the hour and the weather too: the scene behind the menu has some, but no button is lit until it has been pressed. Live weather brings both
+const AT=[['time','[data-time]'],['wx','[data-wx]']],blank=()=>{if(!covered())return;for(const[k,q]of AT)if(!ch[k])for(const b of all('#step '+q))if(b.getAttribute('aria-pressed')=='true')b.setAttribute('aria-pressed',false);ready()};
+const ready=()=>{const g=$('#go'),miss=!SOLO(hue())&&!ch.ride?'Operator or passenger?':LIVE.on||ch.time&&ch.wx?'':ch.time?'Pick the weather':ch.wx?'Pick a time of day':'Pick a time and weather',t=miss||(riding()?'Go to the platform':'Take the controls');if(g.disabled!=!!miss)g.disabled=!!miss;if(g.textContent!=t)g.textContent=t};
 const svg=$('#mapBox svg'),wide=()=>matchMedia('(min-width:821px)').matches;
 const draw=()=>{svg.innerHTML=picture(step&&ch.dir?P.line:null,step?P.st:null,step&&ch.line&&!ch.dir?P.line:null);if(step&&ch.dir)route(svg,P.line,P.st,L[P.line].ends[P.dir])};
 const centre=(st,quick)=>{if(wide())return;const g=svg.querySelector(`[data-s="${CSS.escape(st)}"]`);if(!g)return;const b=$('#mapBox'),r=g.getBoundingClientRect(),o=b.getBoundingClientRect();b.scrollBy({left:r.x+r.width/2-o.x-o.width/2,top:r.y+r.height/2-o.y-o.height/2,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const mark=()=>{const h=hue();for(const k in ATTR)for(const b of all(`[data-fleets=${k}] button`))b.setAttribute('aria-pressed',(ch.tr||!covered())&&b.dataset[ATTR[k]]==P.tr[k]);for(const b of all('[data-ride]'))b.setAttribute('aria-pressed',+b.dataset.ride==(riding()?1:0));$('#go').textContent=riding()?'Go to the platform':'Take the controls';
-  $('#rideAsk').hidden=SOLO(h);for(const b of all('#menu [data-wet]'))b.hidden=SOLO(h)};
+const mark=()=>{const h=hue();for(const k in ATTR)for(const b of all(`[data-fleets=${k}] button`))b.setAttribute('aria-pressed',(ch.tr||!covered())&&b.dataset[ATTR[k]]==P.tr[k]);for(const b of all('[data-ride]'))b.setAttribute('aria-pressed',(ch.ride||!covered())&&+b.dataset.ride==(riding()?1:0));
+  $('#rideAsk').hidden=SOLO(h);for(const b of all('#menu [data-wet]'))b.hidden=SOLO(h);blank();ready()};
 function show(n,focus=true){step=n;if(n>1)ch.dir=true;if(n>2)ch.tr=true;const h=hue(),S=$('#mapScr'),lines=at(P.st);S.style.setProperty('--c',C[h]);S.classList.toggle('or',h=='orange');S.classList.toggle('deep',n>0);
   if(n){if(!ends().includes(P.dir))P.dir=ends()[0]??1}
   for(const e of all('#step [data-step]'))e.hidden=e.dataset.step!=n;for(const e of all('[data-fleets]'))e.hidden=e.dataset.fleets!=h;$('#go').hidden=n!=3;if(n!=2&&n!=3)$('#nope').hidden=true;
@@ -45,14 +48,16 @@ function show(n,focus=true){step=n;if(n>1)ch.dir=true;if(n>2)ch.tr=true;const h=
   if(n==1){$('#lineAsk').hidden=lines.length<2;$('#lineOpts').replaceChildren(...lines.map(k=>{const b=document.createElement('button');b.className='opt';b.style.setProperty('--c',C[hue(k)]);b.textContent=L[k].n;b.setAttribute('aria-pressed',ch.line&&k==P.line);b.onmouseenter=b.onfocus=()=>{svg.innerHTML=picture(null,P.st,k)};b.onmouseleave=b.onblur=()=>draw();b.onclick=()=>{P.line=k;ch.line=true;ch.dir=ch.tr=false;show(1,false);all('#lineOpts button').find(q=>q.getAttribute('aria-pressed')=='true')?.focus()};return b}));
     const E=ends(),ask=lines.length>1&&!ch.line;$('#dirAsk').hidden=ask;$('#dirOpts').replaceChildren(...E.map(d=>{const b=document.createElement('button');b.className='opt';b.textContent=L[P.line].way[d];if(L[P.line].real[d]){const s=document.createElement('small');s.textContent='to '+full(L[P.line].ends[d]);b.append(s)}b.onmouseenter=b.onfocus=()=>{if(P.dir!=d||!ch.dir){P.dir=d;ch.dir=true;draw()}};b.onclick=()=>{P.dir=d;show(2)};return b}));
     if(P.line=='orange'){const p=document.createElement('p');p.textContent=E.length?'Northbound is coming, on MBTA time.':'The train ends here. Pick a station further north.';$('#dirOpts').append(p)}}
-  if(n==3){if(LIVE.on)live();else if(sky()!=picked())press('#menu [data-wx=clear]')}
+  if(n==3){if(LIVE.on)live();else if(ch.wx&&sky()!=picked())ch.wx=false/* no rain on this line yet: ask again */}
   mark();draw();$('#step').scrollTop=0;if(n)centre(P.st);if(focus)(n?$('#step h2'):svg).focus({preventScroll:true})}
 const pick=(st,l)=>{P.st=st;ch.line=ch.dir=ch.tr=false;P.ride=0;if(!at(st).includes(P.line))P.line=l;show(1)};
-const open=()=>{screen('mapScr');show(0);centre(P.st,true)};
+const open=()=>{ch.ride=ch.time=ch.wx=false;if(LIVE.on)live(false);screen('mapScr');show(0);centre(P.st,true)};
 const press=q=>{const b=$(q);if(b&&b.getAttribute('aria-pressed')!='true')b.click()};
 $('#play').onclick=e=>{back=e.currentTarget;open()};
 LIVE.dry=()=>SOLO(hue());
-$('#last').onclick=async()=>{const{time:t,wx,live:lv,...o}=last;Object.assign(P,o,{tr:{...last.tr}});if(P.line=='red')$(`#menu [data-fleet="${P.tr.red}"]`).click();if(lv){$('#last').disabled=true;const ok=await Promise.race([live(),new Promise(r=>setTimeout(r,2500))]);$('#last').disabled=false;if(!ok&&!LIVE.on)press(`#menu [data-time=${t}]`),press(`#menu [data-wx=${wx}]`)}else{press(`#menu [data-time=${t}]`);press(`#menu [data-wx=${wx}]`)}mark();$('#go').click()};
+for(const[k,q]of AT)for(const b of all('#step '+q))b.addEventListener('click',()=>{ch[k]=true;mark()});
+{const o=new MutationObserver(blank);for(const b of all('#step :is([data-time],[data-wx],[data-live])'))o.observe(b,{attributes:true,attributeFilter:['aria-pressed']})}
+$('#last').onclick=async()=>{const{time:t,wx,live:lv,...o}=last;ch.ride=ch.time=ch.wx=true;Object.assign(P,o,{tr:{...last.tr}});if(P.line=='red')$(`#menu [data-fleet="${P.tr.red}"]`).click();if(lv){$('#last').disabled=true;const ok=await Promise.race([live(),new Promise(r=>setTimeout(r,2500))]);$('#last').disabled=false;if(!ok&&!LIVE.on)press(`#menu [data-time=${t}]`),press(`#menu [data-wx=${wx}]`)}else{press(`#menu [data-time=${t}]`);press(`#menu [data-wx=${wx}]`)}mark();$('#go').click()};
 for(const b of all('[data-scr]'))b.onclick=()=>{back=b;screen(b.dataset.scr)};for(const b of all('.sheet .back'))b.onclick=home;$('#stepBack').onclick=()=>step?show(step-1):home();
 svg.addEventListener('click',e=>{const g=e.target.closest('.s');if(g)pick(g.dataset.s,g.dataset.l)});
 // arrows go to the next station that way
@@ -63,7 +68,7 @@ for(const b of all('[data-bf]'))b.addEventListener('click',()=>{P.tr.blue=b.data
 for(const b of all('[data-of]'))b.addEventListener('click',()=>{P.tr.orange=b.dataset.of;show(3)});
 // the Type 10 says no once, then gives in
 let no=0;for(const b of all('[data-kind]'))b.addEventListener('click',()=>{const k=b.dataset.kind,n=$('#nope');n.hidden=true;if(k=='10'&&!TEN.ok){n.hidden=false;if(!no++){n.textContent=NOPE[Math.random()*NOPE.length|0];return}TEN.ok=true;n.textContent=FINE}P.tr.green=k;show(3)});
-for(const b of all('[data-ride]'))b.addEventListener('click',()=>{P.ride=+b.dataset.ride;mark()});
+for(const b of all('[data-ride]'))b.addEventListener('click',()=>{P.ride=+b.dataset.ride;ch.ride=true;mark()});
 addEventListener('keydown',e=>{if(e.key!='Escape'||$('#menu').hidden||document.querySelector('dialog[open],#roll'))return;if(!$('#mapScr').hidden)$('#stepBack').click();else if($('#front').hidden)home()});
 // Back can bring this page out of the browser's memory just as it was left: start at the front again
 addEventListener('pageshow',e=>{if(e.persisted&&!$('#menu').hidden)front()});

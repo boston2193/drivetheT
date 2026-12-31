@@ -28,6 +28,8 @@ export function cabKit({G,H,hue,gauge,chrome,alu,black,gask,env,mat,hot}){
 
 // The buttons for the doors, on the ledge under each side window. Every fleet has its own plate. at: u away from you towards the window, v along the window (mirrored on the left side)
 const STYLE={
+  // 1200, after the player's photo: a small steel plate on the sill, a red lamp, two big ribbed knobs and a little button between them
+  1200:{w:.330,d:.115,y:.917,plate:0xa7aaa8,metal:.75,ink:'#1b1d1e',lip:0xdcdad0,knob:1,b:[[.004,-.062,'open',.0235,'OPEN'],[.004,.086,'close',.0235,'CLOSE'],[.004,.012,'bell',.0120,'CHIME']],led:[[.020,-.132],[-.022,-.132]]},
   // 0700, after the player's photo: a dull grey plate, five round buttons standing up out of deep collars
   700:{w:.335,d:.235,y:.913,plate:0x5b5d63,metal:.35,ink:'#dfe2e4',lip:0x24262a,b:[[.062,-.110,'close',.0195,'CLOSE|LEFT'],[.050,-.012,'',.0195,'NOT|USED'],[.062,.095,'close',.0195,'CLOSE|RIGHT'],[-.028,.040,'bell',.0205,'CHIME'],[-.062,-.070,'open',.0205,'OPEN']],led:[[-.074,.100],[-.074,.128]]},
   // 1800: blue-grey enamel, short wide buttons in bright aluminium cups
@@ -42,7 +44,8 @@ export function doorPlate(fleet,q,X,Z,{G,H,hue,hot,env,chrome,black}){
   for(const[u,v,id0,r]of S.b){const id=id0=='open'?q>0?'doorR':'doorL':id0,h=S.flat?.010:S.cup?.013:.017;
     if(S.ring&&id0=='open')put(new T.RingGeometry(r*1.55,r*1.90,40).rotateX(-Math.PI/2),std(0xe5b916,{roughness:.6}),u,v,T0+.0006);
     put(new T.CylinderGeometry(r*(S.cup?1.35:1.28),r*(S.cup?1.75:1.36),S.cup?.012:.009,36),lip,u,v,T0+.0045);put(disc(r*1.08,.004,32),black,u,v,T0+(S.cup?.0115:.009));
-    const c=new T.LatheGeometry([[0,0],[r*.96,0],[r,.002],[r,h-.003],[r*.90,h],[r*.5,h-.0014],[0,h-.0022]].map(p=>new T.Vector2(...p)),36),o=put(c,id?hue(id):std(0xb4b7b8,{roughness:.35}),u,v,T0+(S.cup?.010:.008));if(id){H(o,id,0,-.007,0);out[id0]??=hot[hot.length-1]}}
+    if(S.knob&&id0!='bell'){const n=16,s=new T.Shape();for(let i=0;i<=n*4;i++){const a=i/(n*4)*Math.PI*2,q=r*(1.02+.055*Math.cos(a*n));s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}put(new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false}).rotateX(-Math.PI/2),lip,u,v,T0+.008)}
+    const c=new T.LatheGeometry([[0,0],[r*.96,0],[r,.002],[r,h-.003],[r*.90,h],[r*.5,h-.0014],[0,h-.0022]].map(p=>new T.Vector2(...p)),36),o=put(c,id?hue(id):std(0xb4b7b8,{roughness:.35}),u,v,T0+(S.cup?.010:S.knob&&id0!='bell'?.018:.008));if(id){H(o,id,0,-.007,0);out[id0]??=hot[hot.length-1]}}
   S.led.forEach(([u,v],i)=>{const c=[0x35ff55,0xffa020][i],m=std(new T.Color(c).multiplyScalar(.15).getHex(),{emissive:c,emissiveIntensity:0,roughness:.3});put(disc(.0095,.004,20),chrome,u,v,T0+.001);const e=put(new T.SphereGeometry(.0068,16,10),m,u,v,T0+.003);e.scale.y=.6;dl.push(m)});
   for(const a of[-1,1])for(const b of[-1,1]){put(disc(.0055,.003,16),chrome,a*(S.d/2-.012),b*(S.w/2-.012),T0+.0008);put(rbox(.0085,.001,.0014,.0003,1),black,a*(S.d/2-.012),b*(S.w/2-.012),T0+.0026,a+b*.6)}
   const k=2200,t=pic(Math.round(S.w*k),Math.round(S.d*k),(g,W,L)=>{const x=v=>(v+S.w/2)*k,y=u=>(S.d/2-u)*k;g.textAlign='center';g.textBaseline='middle';g.fillStyle=S.ink;for(const[u,v,,r,s]of S.b)s.split('|').forEach((p,i)=>{g.font='700 17px Helvetica,Arial';g.fillText(p,x(v),y(u-r*(S.cup?1.75:1.5)-.007)+i*17)});g.font='700 13px Helvetica,Arial';S.led.forEach(([u,v],i)=>g.fillText(['SHUT','OPEN'][i],x(v),y(u-.015)));
