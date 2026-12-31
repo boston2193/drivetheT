@@ -1,7 +1,7 @@
 // The Blue Line underground: Bowdoin to the East Boston portal, and the short dip under Frankfort Street. The stations are in bunder.js.
 // Shapes after the builders' drawing of 1903 and photos; how wide the lamps stand apart is an estimate.
 import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{tunnelMats,bedMats,sub,soot}from'../tunnel.js';import{survey}from'../grime.js';import{calmly,rest}from'../rest.js';import{wire,haloMesh}from'../clutter.js';import{Lamps}from'../light.js';
-import{trackPiece,POWER}from'../outdoor.js';import{OUT0,DIP0,DIP1,PLAT,RAIL_END,under,inside}from'./btrack.js';import{station}from'./bunder.js';
+import{trackPiece,POWER}from'../outdoor.js';import{OUT0,DIP0,DIP1,PLAT,RAIL_END,under,inside}from'./btrack.js';import{station,hole}from'./bunder.js';
 // the third rail: on the wall side around Government Center, between the two tracks from State on. It ends at Airport
 POWER.bo=[[-100,306,1],[352,2652,-1],[2684,RAIL_END,-1]];POWER.bi=[[-100,306,-1],[352,2652,1],[2684,RAIL_END,1]];
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -46,6 +46,9 @@ export async function buildDeep({track,mats,pieces}){
       const q=PLAN.findIndex(v=>v[0]==A),lp=(s,l,y,c)=>lamps.add(track.point(s,l,y),c);lp.raw=(p,c)=>lamps.add(p,c);
       await station(PLAT.find(p=>Math.abs(p.s-(A+Z)/2)<2),{track,mats,G,a,z,em,lamp:lp,t,near:[PLAN[q-1][2],PLAN[q+1][2]],at});
     }
+    // where one kind of tunnel meets another stands a wall of concrete, more than half a metre thick, with the smaller openings in it. Without it the partition between two tubes was thin as paper there, and one looked past the walls into the open (the user, B 266 and B 304)
+    if(j==n-1){const q=PLAN.findIndex(v=>v[0]==A),X=PLAN[q+1],tube=k=>k=='one'||k=='box';if(X&&X[0]==Z&&kind!='hall'&&X[2]!='hall'){const s=Z,k=tube(kind)&&tube(X[2])?'one':tube(kind)?kind:tube(X[2])?X[2]:'arch',H=hole(k,s,sep(s)).map(h=>k=='arch'?/* the room is lower than the arch: above its ceiling there was nothing (the user, B 40 inbound) */h.map(v=>new T.Vector2(v.x,Math.min(v.y,4.40))).filter((v,i,A)=>!i||v.distanceTo(A[i-1])>.02):h),w=sep(s)+3.4,sh=new T.Shape([[3.4,-.9],[3.4,6.3],[-w,6.3],[-w,-.9]].map(p=>new T.Vector2(...p)));for(const h of H)sh.holes.push(new T.Path(h));const e=tube(kind)&&!tube(X[2])?1:tube(X[2])?-1:0;
+      t('wall').add(new T.ExtrudeGeometry(sh,{depth:.62,bevelEnabled:false,curveSegments:1}),at(s+(e>0?.02:e<0?.60:.31),0,0),[.62,.58,.50],.2);for(const h of H)for(let i=0;i<h.length-1;i++){const u=h[i],v=h[i+1],d=Math.hypot(v.x-u.x,v.y-u.y);if(d<.05)continue;t('wall').box(d+.06,.17,.10,at(s+(e>0?.05:e<0?-.05:.34),(u.x+v.x)/2,(u.y+v.y)/2,Math.atan2(v.y-u.y,v.x-u.x)),[.95,.90,.80],.4)}}}
     G.add(trackPiece(track,B,a,z,[{lat:()=>0,third:'bo'},{lat:s=>-sep(s),third:'bi'}],{seed:7,dim:.8}));
     for(const k in b)if(b[k].i.length)G.add(b[k].mesh(Q[k],false));const e=em.mesh(glow,false);G.add(e);const h=haloMesh(track,halo);if(h)G.add(h);deep.add(G);pieces?.add(G,a,z,420);IV.push({G,a,z,kind})}}
   // the lamps are all known: work out the dirt and the light
