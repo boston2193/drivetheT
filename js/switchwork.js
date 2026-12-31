@@ -2,7 +2,7 @@ import*as T from'three';import{Builder,M,rng,loft}from'./geo.js';
 // Crossovers: the slanted track that lets a train change to the other one. Where they lie comes from OpenStreetMap and was compared with the state's aerial photos of 2025
 // (tools/aerial.html shows the same places from above).
 // [from, to, direction]: 1 leaves our track and ends on the other one, -1 comes from the other one and ends on ours
-export const ORANGE_X=[[273,345,-1],[557,609,1],[904.4,959,-1],[1004.5,1041.5,1],[4115.4,4194.4,-1],[5443,5465,1],[5443,5465,-1],[7942.4,7979.8,1],[8004.5,8042.7,-1],[9659.6,9695.9,1],[9712.2,9749.4,-1]];
+export const ORANGE_X=[[-3194.5,-3118,1],[-3107.9,-3039.3,-1],[273,345,-1],[557,609,1],[904.4,959,-1],[1004.5,1041.5,1],[4115.4,4194.4,-1],[5443,5465,1],[5443,5465,-1],[7942.4,7979.8,1],[8004.5,8042.7,-1],[9659.6,9695.9,1],[9712.2,9749.4,-1],[12003.4,12041.1,1],[12063.1,12102,-1],[14289,14345,1],[14289,14345,-1]];
 // (4970..19382: in the metres of data/dline.json)
 export const D_X=[[4929,4956,1],[4965,4999,-1],[7660.1,7689.5,1],[7704.9,7734.3,-1],[8856,8884,-1],[9244.2,9268.4,-1],[9630.7,9666.6,-1],[9681.5,9710.6,1],[14810,14843,-1],[14860,14889,1],[17435,17463,-1],[19316,19350,-1],[19354,19388,1]];
 // the Red Line in the tunnel: just outside Alewife and just before Davis (from the map, nobody can see them from above)

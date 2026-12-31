@@ -20,7 +20,7 @@ export async function buildDeep({track,two,mats,m,lamps,pieces,sOf,deep,at,tex,s
   const pmc=new Map(),paper=t=>pmc.get(t)||pmc.set(t,bakedMat(new T.MeshStandardMaterial({map:t,roughness:.42}))).get(t),lmc=new Map(),screen=(t,k=1.25)=>lmc.get(t)||lmc.set(t,new T.MeshBasicMaterial({map:t,color:new T.Color(k,k,k)})).get(t);
   // ---- the platforms
   const byName=n=>PLAT.find(p=>p.name==n),BB=byName('Back Bay'),SIDE=[];
-  const far=s=>-sep(s),zero=()=>0;for(const p of PLAT)if(!p.open&&p!=BB){SIDE.push({p,g:p.side,o:zero,a:p.s-62.5,z:p.s+62.5,d:p.name=='North Station'?17:p.depth,sb:1});if(p.far!=null)SIDE.push({p,g:-1,o:far,a:p.s-62.5,z:p.s+62.5,d:p.name=='North Station'?4.6:p.depth})}for(const n of NORTH){const low=n.s<LOW[1];SIDE.push({p:n,g:-1,o:low?zero:far,low,a:n.s-62.5,z:n.s+62.5,d:n.d})}
+  const far=s=>-sep(s),zero=()=>0;for(const p of PLAT)if(!p.open&&!p.ext&&p!=BB){SIDE.push({p,g:p.side,o:zero,a:p.s-62.5,z:p.s+62.5,d:p.name=='North Station'?17:p.depth,sb:1});if(p.far!=null)SIDE.push({p,g:-1,o:far,a:p.s-62.5,z:p.s+62.5,d:p.name=='North Station'?4.6:p.depth})}for(const n of NORTH){const low=n.s<LOW[1];SIDE.push({p:n,g:-1,o:low?zero:far,low,a:n.s-62.5,z:n.s+62.5,d:n.d})}
   // the look of each: wall [material, colour, uv], floor, columns [kind, metres from the edge, every, half width], lamps [strength, colour], ways out
   const BR=[.44,.56,.54],up=(o,sign='EXIT',q={})=>({o,g:0,kind:'up',sign,...q}),LOOK={
     'North Station':{top:9.4,wall:['brick',BR,.42],floor:['beige',[1.35,1.35,1.34],.4],strip:3.1,k:1.15,out:{'-1':[up(-40,'EXIT  GREEN LINE  COMMUTER RAIL',{w:3.6}),up(22,'EXIT',{w:3.6})]}},

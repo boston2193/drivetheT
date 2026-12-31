@@ -107,7 +107,7 @@ export class Pieces{
 // The power rail stays on one side for as long as it can: beside the outer wall in the open (every platform there is an island), between the two tracks underground.
 // It only changes sides where the platforms force it to, with a gap and a sloping end each time. [from, to, side: 1 right, -1 left of its own track]
 // (rs and rn: the Red Line south of Andrew, where the platform lies between the tracks)
-export const POWER={rs:[[13568,16884,1],[16892,19300,-1]],rn:[[13568,16884,-1],[16892,19300,1]],sb:[[-50,4474,1],[4481,5437,-1],[5471,6221,-1],[6229,6387,1],[6395,7787,-1],[7795,10100,1]],nb:[[-50,4474,-1],[4481,5437,1],[5471,7787,1],[7795,10100,-1]],
+export const POWER={rs:[[13568,16884,1],[16892,19300,-1]],rn:[[13568,16884,-1],[16892,19300,1]],sb:[[-3436,4474,1],[4481,5437,-1],[5471,6221,-1],[6229,6387,1],[6395,7787,-1],[7795,14640,1]],nb:[[-3436,4474,-1],[4481,5437,1],[5471,7787,1],[7795,14640,-1]],
   // (bs and bn: the way to Braintree, islands all along)
   bs:[[13760,29000,1]],bn:[[13716,29000,-1]]};
 // one stretch of track. lats: where the tracks are; rail3: on which side of each the power rail is

@@ -1,6 +1,6 @@
 // Which way you drive the Orange Line. The world is built once, along the southbound track. Going north, u metres along your ride are at SUM - u on the map, on the other track,
 // with right and left changed over. Everything about the ride counts in u, everything about the map stays in s.
-import{pchip}from'../green/gtrack.js';import{PLAT,NORTH,CODES,EDGE,LOW}from'./otrack.js';import{ORANGE_X}from'../switchwork.js';
+import{pchip}from'../green/gtrack.js';import{PLAT,NORTH,CODES,EDGE,LOW,NORTH_END,SOUTH_END}from'./otrack.js';import{ORANGE_X}from'../switchwork.js';
 const Q=new URLSearchParams(location.search),KEY='orangeline.dir';let v=Q.get('dir');try{if(v)localStorage.setItem(KEY,v=='in'?'in':'out');else v=localStorage.getItem(KEY)}catch{}
 export const IN=v=='in',SUM=10000,wo=s=>IN?SUM-s:s;
 const aim=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]),tx=(q[0]-p[0])/l,tz=(q[1]-p[1])/l;return{tx,tz,rx:-tz,rz:tx}};
@@ -30,8 +30,10 @@ export const other=(t,n)=>IN?new Turned(t,u=>-t.sep(SUM-u)):n;
 // the platforms for the ride north, in the order you come to them. Outdoors and at Back Bay you share an island with the other direction; the rest have a platform of their own, not always across the tracks
 const OWN={State:NORTH[0],'Downtown Crossing':NORTH[1],Chinatown:NORTH[2]},FACE=['North Station','Haymarket','Tufts Medical Center'];
 export const stops=t=>IN?PLAT.map(p=>{const o=OWN[p.name],f=FACE.includes(p.name),side=o||f?1:-1;const{alone,...q}=p;return{...q,s:SUM-(o?.s??p.s),at0:o?.s??p.s,side,lat:side*EDGE,depth:o?.d??(p.name=='North Station'?4.6:p.depth),far:f?-t.sep(p.s)-EDGE:null}}).reverse():PLAT;
-export const codes=()=>{if(!IN)return CODES;const o=[],C=CODES;for(let i=C.length-2;i>=0;i--)o.push([i==C.length-2?0:SUM-C[i+1][0],C[i][1]]);o.push([SUM-600,0]);return o};
+export const codes=()=>{if(!IN)return CODES;const o=[],C=CODES;for(let i=C.length-2;i>=0;i--)o.push([i==C.length-2?SUM-15000:SUM-C[i+1][0],C[i][1]]);o.push([SUM+3428,0]);return o};
+// how far the track goes, in metres of the ride
+export const FIRST=IN?SUM-SOUTH_END:NORTH_END,FINAL=IN?SUM-NORTH_END:SOUTH_END;
 export const joints=()=>IN?ORANGE_X.map(([a,b,d])=>[SUM-b,SUM-a,d]).reverse():ORANGE_X;
 // where the trains the other way stop: s of the ride, l = doors on their left
-export const meets=()=>IN?PLAT.map(p=>({s:SUM-p.s,l:p.side<0})).sort((a,b)=>a.s-b.s):[...PLAT.slice(0,6).map(p=>({s:p.s,l:p.side<0})),...NORTH.map(p=>({s:p.s})),{s:7297},{s:8251,l:1},{s:9358,l:1}].sort((a,b)=>a.s-b.s);
+export const meets=()=>IN?PLAT.map(p=>({s:SUM-p.s,l:p.side<0})).sort((a,b)=>a.s-b.s):[...PLAT.filter(p=>!OWN[p.name]).map(p=>({s:p.s,l:p.side<0})),...NORTH.map(p=>({s:p.s}))].sort((a,b)=>a.s-b.s);
 export const TO=IN?'OAK GROVE':'FOREST HILLS',FROM=IN?'FOREST HILLS':'OAK GROVE',NICE=IN?'Oak Grove':'Forest Hills';

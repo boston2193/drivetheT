@@ -6,13 +6,17 @@ import{loft,M,flip}from'./geo.js';import{CARDINAL}from'./signs.js';import{IN}fro
 const CX=-5.9,CY=.8,A=8.9,B=7.6,F=1.165,F2=-2.40,RL=-6.6,LT=-11.9,LE=-10.26;
 export const PORTER={rows:[[-1.9,7.12,2.0],[-9.4,7.05,1.5]],clear:[13,43,-2.95]};
 const wx=y=>CX+A*Math.sqrt(Math.max(0,1-((y-CY)/B)**2)),wy=x=>CY+B*Math.sqrt(Math.max(0,1-((x-CX)/A)**2));
-const shell=(k=1)=>{const a0=Math.asin((.95-CY)/B),a1=Math.PI+Math.asin((CY+4.1)/B),o=[];for(let i=0;i<=34;i++){const a=a0+(a1-a0)*i/34;o.push([CX+A*k*Math.cos(a),CY+B*k*Math.sin(a)])}return o};
+// below its waist the far side stands steeper, so that it keeps clear of the northbound trains
+const BL=14,lx=y=>CX-A*Math.sqrt(Math.max(0,1-((y-CY)/(y<CY?BL:B))**2));
+const shell=(k=1)=>{const a0=Math.asin((.95-CY)/B),a1=Math.PI+Math.asin((CY+4.1)/B),o=[];for(let i=0;i<=34;i++){const a=a0+(a1-a0)*i/34;const y=CY+B*k*Math.sin(a);o.push([a>Math.PI?CX+(lx(CY+B*Math.sin(a))-CX)*k:CX+A*k*Math.cos(a),y])}return o};
 export function*porter({c,b,sg,em,r,track,sec,prev,next}){
   const{a,b:z}=c,p0=c.p.s,at=(s,l,y,ry=0)=>{const p=track.point(s,l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry,Math.atan(track.frame(s).grade))},V3=q=>new T.Vector3(...q);
   const line=(x0,y0,x1,y1,m=.9)=>{const n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/m)),o=[];for(let i=0;i<=n;i++)o.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n]);return o},sw=(B,P,o={},p=a,e=z)=>loft(b(B),track,()=>P,p,e,1.7,o);
   const bar=(P,Q,q=.026,col=[.84,.83,.79])=>{const p=V3(track.point(...P)),e=V3(track.point(...Q)),d=e.clone().sub(p),L=d.length();b('prop').add(new T.CylinderGeometry(q,q,L,8),new T.Matrix4().compose(p.add(e).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1)),col)};
   // ---- the shell, the black kerb along your track, and the conduits that cross it every few metres
   sw('rib',shell(),{uv:.25,smooth:true,col:[1,1,1]});yield;sw('wall',[[2.06,-.5],[2.06,.55],[2.06,.95],[wx(.95)+.02,.95]],{uv:.4,col:[.30,.28,.27]});
+  // the same kerb and pipe along the northbound track
+  sw('wall',[[lx(-3.0)-.02,-3.0],[LT-2.06,-3.0],[LT-2.06,-3.4],[LT-2.06,-4.1]],{uv:.4,col:[.30,.28,.27]});b('prop').sweep(track,[[-.03,-.03],[-.03,.03],[.03,.03],[.03,-.03],[-.03,-.03]],a,z,3,{lat:()=>lx(-2.8)+.08,y:()=>-2.86,col:[.62,.61,.57]});
   for(let s=a+3.4,i=0;s<z;s+=6.8,i++){loft(b('prop'),track,()=>shell(.994),s-.035,s+.035,.07,{smooth:true,col:i%3?[.24,.235,.22]:[.42,.41,.38]});yield}
   b('prop').sweep(track,[[-.03,-.03],[-.03,.03],[.03,.03],[.03,-.03],[-.03,-.03]],a,z,3,{lat:()=>wx(1.12)-.06,y:()=>1.06,col:[.62,.61,.57]});
   for(const[s,q]of[[a,prev],[z,next]])if(q){const n=sec.tube(),sh=new T.Shape([[4.2,-4.8],[4.2,9.6],[-16,9.6],[-16,-4.8]].map(q=>new T.Vector2(...q)));for(const[l,h]of[[0,0],[LT,F2-F]])sh.holes.push(new T.Path(n.map(q=>new T.Vector2(q[0]*.99+l,q[1]+h))));const g=new T.ShapeGeometry(sh,1),k=g.clone();b('wall').add(g,at(s,0,0),[1.1,1.06,1],.2);flip(k);b('wall').add(k,at(s,0,0),[1.1,1.06,1],.2);
@@ -32,6 +36,9 @@ export function*porter({c,b,sg,em,r,track,sec,prev,next}){
   const lean=(t,s,y0,y1,w,uv)=>{const l=y=>wx(y)-.05;sg(t).quad(track.point(s+w/2,l(y0),y0),track.point(s-w/2,l(y0),y0),track.point(s-w/2,l(y1),y1),track.point(s+w/2,l(y1),y1),uv||[0,0,1,0,1,1,0,1])},back=(s,y0,y1,w,k=.05)=>{const ym=(y0+y1)/2,q=at(s,wx(ym)-.022,ym),tl=Math.atan2(wx(y0)-wx(y1),y1-y0);b('dark').box(.03,y1-y0+k*2,w+k*2,q.multiply(M(0,0,0,0,0,tl)),[.55,.55,.55])};
   const post=(s,n,y0,y1,w)=>{const u=n%6/6,v=n%12<6?0:.5;back(s,y0,y1,w);lean('poster',s,y0,y1,w,[u,v,u+1/6,v,u+1/6,v+.5,u,v+.5])};
   for(let s=a+7,i=0;s<z-6;s+=17,i++){for(let k=0;k<5;k++)post(s+(k-2)*1.24,i*5+k*7,2.10,3.42,.98);if(s+8.5<z-2)lean('PORTER',s+8.5,2.52,2.86,1.9);yield}
+  // and on the far wall, for the people downstairs and the trains to Alewife
+  {const L=(t,s,y0,y1,w,uv)=>sg(t).quad(track.point(s-w/2,lx(y0)+.06,y0),track.point(s+w/2,lx(y0)+.06,y0),track.point(s+w/2,lx(y1)+.06,y1),track.point(s-w/2,lx(y1)+.06,y1),uv||[0,0,1,0,1,1,0,1]),B_=(s,y0,y1,w,k=.05)=>{const ym=(y0+y1)/2;b('dark').box(.03,y1-y0+k*2,w+k*2,at(s,lx(ym)+.03,ym).multiply(M(0,0,0,0,0,Math.atan2(lx(y0)-lx(y1),y1-y0))),[.55,.55,.55])};
+    for(let s=a+7,i=0;s<z-6;s+=17,i++){for(let k=0;k<4;k++){const n=i*5+k*7+3,u=n%6/6,v=n%12<6?0:.5;B_(s+(k-1.5)*1.24,-1.5,-.18,.98);L('poster',s+(k-1.5)*1.24,-1.5,-.18,.98,[u,v,u+1/6,v,u+1/6,v+.5,u,v+.5])}if(s+8.5<z-2){B_(s+8.5,-1.02,-.68,1.9,.03);L('PORTER',s+8.5,-1.02,-.68,1.9)}yield}}
   // ---- the way up: stairs, an escalator, and the brown tiled block they climb into
   const W0=RL+.35,W1=-3.35,S=s0,N=24,S1=S+N*.29,Y1=F+N*.17,block=[S1,S1+13.5],bm=[.62,.36,.22];
   {const mid=-4.85;for(let i=0;i<N;i++){const y=F+i*.17,s=S+i*.29;b('pt').box(1.18,.17,.30,at(s+.145,(mid+W1-.12)/2,y+.085),[1.5,1.4,1.3],.8);b('yellow').box(1.16,.012,.05,at(s+.03,(mid+W1-.12)/2,y+.176),[.8,.8,.8]);b('steel').box(.92,.17,.30,at(s+.145,(W0+.22+mid-.22)/2,y+.085),[.36,.37,.38])}yield;

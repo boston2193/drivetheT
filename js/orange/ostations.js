@@ -1,6 +1,6 @@
 import*as T from'three';import{Builder,M,rng,loft,whereabouts}from'../geo.js';import{surface,fbm}from'../textures.js';import{Lamps,bakedMat}from'../light.js';import{calmly,rest}from'../rest.js';
 import{cv,ctex,tlogo,ledTexture}from'../train.js';import{signTexture,plate,NAMES,posterRow}from'../signs.js';
-import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,PLAT,NORTH,EDGE,under,inside}from'./otrack.js';import{helpers}from'./oscene.js';import{buildDeep}from'./odeep.js';import{TO,NICE}from'./oway.js';import{dressOpen}from'./oopen.js';
+import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,PLAT,NORTH,EDGE,COVER,under,inside}from'./otrack.js';import{lampsFor}from'../orx/deck.js';import{helpers}from'./oscene.js';import{buildDeep}from'./odeep.js';import{TO,NICE}from'./oway.js';import{dressOpen}from'./oopen.js';
 // The eleven stations and the tunnels between them. Looks drawn after photos of the real ones; nothing is copied from a photo.
 export const ORG='#de6b0c';const OC=[.80,.17,.008];/* the same orange as a surface */
 for(const p of PLAT)NAMES.add(p.name.toUpperCase());for(const n of['EXIT','OUT OF SERVICE','BACK IN 5 MINUTES'])NAMES.add(n);NAMES.add('TUFTS MEDICAL CTR');
@@ -33,8 +33,9 @@ export async function buildStations({track,two,mats,pieces}){
   const led=(G,K,s,l,y,up=.7,t=tex('led',()=>board(NICE+'   ARR',NICE+'   9 min')))=>{for(const f of[0,Math.PI])card(G,lit,t,1.9,.55,at(s,l,y,f).multiply(M(0,0,.07)));K.b('dark').box(2.02,.66,.12,at(s,l,y));for(const x of[-.7,.7])K.b('dark').box(.03,up,.03,at(s,l+x,y+.3+up/2))};
   const bench=(K,s,l,face,c=[2.2,1.3,.7])=>{K.b('dark').box(.46,.06,2.4,at(s,l,1.62),c);for(const e of[-1,1])K.b('steel').box(.4,.44,.06,at(s+e,l,1.39));if(face)K.b('dark').box(.05,.4,2.4,at(s,l+face*.24,1.95),c)},bin=(K,s,l)=>K.b('steel').add(new T.CylinderGeometry(.28,.25,.95,16),at(s,l,1.64),[.5,.5,.52]);
   const sOfG=new Map();for(let s=PORTAL-500;s<=LAST;s+=4){const f=track.frame(s),k=Math.floor(f.x/30)+','+Math.floor(f.z/30);(sOfG.get(k)||sOfG.set(k,[]).get(k)).push([f.x,f.z,s])}
+  for(const[a,z]of COVER)for(let s=a-60;s<=z+60;s+=4){if(s>0&&s<=LAST)continue;const f=track.frame(s),k=Math.floor(f.x/30)+','+Math.floor(f.z/30);(sOfG.get(k)||sOfG.set(k,[]).get(k)).push([f.x,f.z,s])}
   const sOf=whereabouts(sOfG,0);
-  const lamps=new Lamps((x,z)=>under(sOf(x,z)));
+  const lamps=new Lamps((x,z)=>under(sOf(x,z)));lampsFor(track,lamps);
   // ---- stations under the sky: an island between the tracks, and what stands on it
   const nm=p=>p.name.toUpperCase(),dirs=p=>tex('P'+p.name,()=>plate(nm(p),'ORANGE LINE - '+TO,ORG)),band=p=>tex('B'+p.name,()=>signTexture(nm(p),ORG));
   for(const p of PLAT.filter(p=>p.open)){await rest();const G=new T.Group(),K=kit(m),em=new Builder(),a=p.s-62.5,z=p.s+62.5,mid=s=>-sep(s)/2,R=()=>-EDGE,L=s=>-sep(s)+EDGE,wellish=p.name=='Wellington'||p.name=='Sullivan Square',floor=wellish?'grey':p.name=='Assembly'?'con':p.name=='Massachusetts Avenue'?'brick':'pav',C=p.name=='Assembly'?[.84,.81,.74]:p.name=='Massachusetts Avenue'?[.86,.67,.58]:wellish?[.74,.70,.63]:[.80,.75,.67]/* years of feet: none of these floors is white any more */;

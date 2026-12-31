@@ -11,7 +11,7 @@ A 3D game about driving Boston's subway, right in the browser. Part relaxed sigh
 | Line | Route | Trains |
 | --- | --- | --- |
 | **Red Line** | Alewife to Ashmont or Braintree, over the Longfellow Bridge | 1500s, 1700s, 1800s, 1900s |
-| **Orange Line** | Wellington to Massachusetts Avenue | 1200s, 1400s |
+| **Orange Line** | Oak Grove to Forest Hills, the whole line | 1200s, 1400s |
 | **Blue Line** | Bowdoin to Wonderland, the whole line, under the harbor and out to the beach | 0700s |
 | **Green Line C** | Government Center to Cleveland Circle, down the middle of Beacon Street | Type 7, 8, 9 and 10 |
 | **Green Line D** | Union Square to Riverside, over the Charles on the Lechmere Viaduct | Type 7, 8, 9 and 10 |
