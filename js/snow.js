@@ -1,4 +1,4 @@
-import{WIND}from'./wind.js';import{SEASON}from'./season.js';import * as T from 'three';
+import{WIND}from'./wind.js';import{SEASON,NOW}from'./season.js';import * as T from 'three';
 import{W,STREAK,FRAG,quads,mk,DRY,DRYU,pick}from './rain.js';
 // Snow mode, shared by all three rides. One live number (AMT) whitens whatever faces the sky, so switching it on never rebuilds a material.
 // AMT.z = how wet everything outdoors is (rain on the Green Line, js/green/rainy.js). AMT.x = the outdoors, AMT.y = things that also run underground (trolleys), kept at 0 while you are down there.
@@ -52,6 +52,7 @@ export function bareTexture(S=512,snow=true){const c=document.createElement('can
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.premultiplyAlpha=true;return t}
 let bare=null,dry=null;
 // with a line of snow on the twigs, or without in a winter that has none yet. TWIG is what the trees show now, for every one of them
+/* a bare crown is mostly sky: in winter only some of the cards stay (four corners each), evergreens keep them all */export const thin=(s,keep,ever='false')=>{s.uniforms.uSeasV={value:NOW};s.uniforms.uSnowV={value:AMT};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uSeasV;uniform vec3 uSnowV;').replace('#include <project_vertex>','if((uSnowV.x>.5||uSeasV.w>.5)&&!('+ever+')&&fract(sin(float(gl_VertexID/4)*12.9898)*43758.5453)>'+keep.toFixed(2)+')transformed=vec3(0.);\n#include <project_vertex>')};
 export const TWIG={value:null},BARE=()=>TWIG.value=SEASON.bare&&!SNOW.on?dry??=bareTexture(512,false):bare??=bareTexture();
 // ---- what falls: a near cloud of soft flakes that wander as they come down, and a thicker one behind it
 const v=x=>({value:x}),V3=T.Vector3,S={amt:v(0),vel:v(new V3),off:v(new V3),t:v(0)},V=new V3;

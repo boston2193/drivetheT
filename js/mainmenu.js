@@ -27,8 +27,10 @@ export function leave(){const h=hue(),way=P.dir?'out':'in';last={...P,tr:{...P.t
 // ---- the screens
 let step=0,back=null;const SCR=['front','mapScr','setScr','ctlScr'];
 const screen=id=>{for(const s of SCR)$('#'+s).hidden=s!=id;document.body.classList.toggle('menu-in',id!='front');if(id!='front')$('#'+id+' h2').focus({preventScroll:true})};
-export function front(){screen('front');again();$('#play').focus({preventScroll:true})}
-const home=()=>{const b=back;back=null;screen('front');(b&&b.isConnected?b:$('#play')).focus({preventScroll:true})};
+// nothing is lit up until you point at it (the user, 31 Dec); Tab still starts at Play
+const calm=()=>{const f=$('#front');f.tabIndex=-1;f.style.outline='none';f.focus({preventScroll:true})};
+export function front(){screen('front');again();calm()}
+const home=()=>{const b=back;back=null;screen('front');b&&b.isConnected?b.focus({preventScroll:true}):calm()};
 const train=(t=P)=>{const k=hue(t.line);return $(`[data-fleets=${k}] [data-${ATTR[k]}="${t.tr[k]}"]`)?.firstChild.textContent||''};
 const again=()=>{const b=$('#last');b.hidden=!last;if(!last)return;b.style.setProperty('--c',C[hue(last.line)]);b.firstChild.textContent=last.ride&&!SOLO(last.line)?'Ride again':'Drive again';b.lastChild.textContent=`${L[last.line].opt||L[last.line].n}, ${full(last.st).replace('/West End','')}, ${L[last.line].way[last.dir].toLowerCase()}, ${train(last)}`};
 // ---- the map and the steps
@@ -74,4 +76,5 @@ for(const b of all('[data-ride]'))b.addEventListener('click',()=>{P.ride=+b.data
 addEventListener('keydown',e=>{if(e.key!='Escape'||$('#menu').hidden||document.querySelector('dialog[open],#roll'))return;if(!$('#mapScr').hidden)$('#stepBack').click();else if($('#front').hidden)home()});
 // Back can bring this page out of the browser's memory just as it was left: start at the front again
 addEventListener('pageshow',e=>{if(e.persisted&&!$('#menu').hidden)front()});
-again();mark();
+// here with a trip already picked on the page before: nothing left to ask, or the ride would never start (its button would still be grey)
+if(Q.has('go'))ch.ride=ch.time=ch.wx=true;again();mark();

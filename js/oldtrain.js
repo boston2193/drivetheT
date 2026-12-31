@@ -1,4 +1,4 @@
-import{CUT,STOP,RELEASE}from './real1700.js';
+import{out as paOut}from'./pavol.js';import{CUT,STOP,RELEASE}from './real1700.js';
 // The 1700s and 1500s. Everything here is cut from the user's own videos of 1700s, nothing is synthesised:
 // the whole pull-in is played so its squeal ends as the train stops, the whole pull-out as it leaves, a loop of it while rolling,
 // and single wheel thumps and squeaks from it in between. The 1500s roll with their own recording (the ride before the Red Comet); the rest they borrow from the 1700s, lower, louder and rougher.
@@ -35,7 +35,7 @@ export function oldTrain(c,bus){
     // the train across the platform pulling away
     leave(t){const x=cut('out',t,.0001);if(x){x.q.gain.setTargetAtTime(.5,t,.3);x.q.gain.setTargetAtTime(0,t+9,1.6)}},
     // the two-note chime before an announcement; the one at Park is famously loud
-    pa(t,loud){cut('pa',t,loud>1?loud:(loud?1.5:.75)*(lv==1500?.8:1))},
+    pa(t,loud){const x=cut('pa',t,loud>1?loud:(loud?1.5:.75)*(lv==1500?.8:1));if(x){x.q.disconnect();x.q.connect(paOut(c,out))}},
     // everything that is not bolted down any more: panels, ladder and window frames chatter after a bang and die away. The same recorded wheel knocks, small and quick
     shake(t,k,vol=1){const n=6+Math.floor(k*10+R()*4);let q=t+.03;for(let i=0;i<n;i++){const e=1-i/n;cut('thud'+Math.floor(R()*5),q,.20*k*e*(.5+R()*.8)*vol,1.75+R()*.9,0,.12);q+=.035+R()*.045+.03*(1-e)}this.log.push([+t.toFixed(2),'shake'])},
     // k: 'on' brakes applied, 'off' released, 'stop' dumped after stopping, 'go' released to pull away
