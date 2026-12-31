@@ -1,6 +1,6 @@
 // How a 1200 sounds. Its own recording leads (rolling, pulling in, pulling out); the 1500 underneath is turned down to a few wheel knocks (js/audio.js). Its own doors, chimes, brake squeal, howling in bends, rattles, and the moan it gives before it moves.
 // Cut from the user's video of these trains by tools/cut1200.py, which leaves out every stretch in which somebody can be heard.
-import{dec}from'../phone.js';import{hush}from'../chimes.js';
+import{out as paOut}from'../pavol.js';import{dec}from'../phone.js';import{hush}from'../chimes.js';
 const CUT={shut:[0.05,3.63],open:[3.83,1.66],pa:[5.64,1.17],stop0:[6.96,4.51],stop1:[11.62,2.6],howl0:[14.37,4.3],howl1:[18.82,4.1],moan:[23.07,1.65],rat0:[24.87,1.4],rat1:[26.42,0.9],rat2:[27.47,1.0],run0:[28.62,5.2],run1:[33.97,5.2],in:[39.32,10.7],go:[50.17,3.8],fast:[54.12,6.7],stand:[60.97,4.4]};
 import{WRECK}from'../train.js';
 // the doors ding twice, one leaf slams, the other drags itself shut on its last breath (js/train.js moves them); they fly open in well under a second, a clunk first
@@ -16,7 +16,7 @@ export function own1200(c,bus){let B=null,take=null,hum=null,run=[],bg=c.createG
       const S0=W+WRECK.slam-.06;piece(S0,CUT.open[0]+.24,.42,1.75,1.04,0,.2);piece(S0,CUT.open[0]+.24,.36,1.6,.62,900,.25);
       // the other one: four lurches, each a little more tired than the last, and at the end it more or less arrives
       const L=(WRECK.close-WRECK.wait-.35)/4;for(let i=0;i<4;i++)piece(W+WRECK.wait+i*L+.10,CUT.shut[0]+1.84+i*.33,.46-.02*i,.95-.07*i,(.60-.05*i)*(.98+R()*.04),0,.22);
-      piece(W+WRECK.close-.42,CUT.shut[0]+3.02,.5,.95,.80,1800,.3);return true}return!!cut(k,k=='open'?.95*vol:.85*vol,.98+R()*.04,c.currentTime,quiet)},pa(vol=1){this.log.push('pa');return!!cut('pa',.8*vol)},ding(vol=1){if(!B)return false;const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=B;g.gain.setValueAtTime(.85*vol,t);g.gain.setTargetAtTime(0,t+1.25,.06);s.connect(g).connect(bus);s.start(t,CUT.shut[0],1.5);return true},
+      piece(W+WRECK.close-.42,CUT.shut[0]+3.02,.5,.95,.80,1800,.3);return true}return!!cut(k,k=='open'?.95*vol:.85*vol,.98+R()*.04,c.currentTime,quiet)},pa(vol=1){this.log.push('pa');const x=cut('pa',.8*vol);if(x){x.q.disconnect();x.q.connect(paOut(c,bus))}return!!x},ding(vol=1){if(!B)return false;const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=B;g.gain.setValueAtTime(.85*vol,t);g.gain.setTargetAtTime(0,t+1.25,.06);s.connect(g).connect(bus);s.start(t,CUT.shut[0],1.5);return true},
     // vol: how much of the train you hear at all; everything quiet when it is not a 1200
     tick(t,v,notch,a,curve,inside,vol){if(!B)return;const S=(p,x,k=.25)=>p.setTargetAtTime(x,t,k),m=Math.min(1,v/11);S(hum.g.gain,1.7*vol*(1-.85*m),.4);const w=Math.min(1,v/7),f=Math.min(1,Math.max(0,(v-6)/6)),busy=take&&t<take.end?1:0;run.forEach((q,i)=>{S(q.g.gain,vol*Math.pow(w,.8)*(inside?2.4:1.45)*(1-.6*busy)*[1-.55*f,.6,f*1.15][i]);S(q.s.playbackRate,[1,.93,1][i]*(.80+.30*Math.min(1.3,v/12)))});
       // the whole pull-in of the recording, lined up so its wheels stop with ours, and the pull-out
