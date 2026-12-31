@@ -1,22 +1,25 @@
-import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{Track}from'../track.js';import{buildBuildings,buildTrees,GROUND,RLX}from'../city.js';import{closeUp}from'../closeup.js';import{weeds}from'../weeds.js';import{earthMat}from'../earth.js';import{PHONE}from'../phone.js';import{lampSee}from'../lamplight.js';
-import{pairs,flat,lay,groundMap,roadwork,railways,fencing,parkedCars,helpers,trackPiece,Traffic,highwayLanes}from'../outdoor.js';import{houseMats}from'../beacon/houses.js';import{preheat,ovenJobs}from'../textures.js';import{houses}from'./houses.js';import{jfk}from'./jfk.js';
+import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{buildBuildings,buildTrees,GROUND,RLX}from'../city.js';import{closeUp}from'../closeup.js';import{weeds}from'../weeds.js';import{earthMat}from'../earth.js';import{PHONE}from'../phone.js';import{lampSee}from'../lamplight.js';
+import{pairs,flat,lay,groundMap,roadwork,railways,fencing,parkedCars,helpers,trackPiece,Traffic,highwayLanes}from'../outdoor.js';import{houseMats}from'../beacon/houses.js';import{preheat,ovenJobs}from'../textures.js';import{houses}from'./houses.js';import{jfk}from'./jfk.js';import{flyover}from'../brt/flyover.js';import{boards}from'../brt/boards.js';import{pair}from'../brt/way.js';
 // South of Andrew: out of the tunnel beside Dorchester Avenue, over Columbia Junction, where the Braintree branch dives under its sister, and into JFK/UMass.
 // Written as a generator: every yield is a chance for the game to draw a picture; whatever is yielded as an object is added to the scene.
 export const MOUTH=13568,S0=13540,RAMP=13678,END=15200;
-export function*build({track,mats,U,d}){
+// the streets end where the land of the Ashmont branch begins
+export const upTo=(roads,z1)=>roads.flatMap(r=>{const o=[];let run=null;for(let i=2;i<r.length;i+=3){const q=r.slice(i,i+3),p=i>2?r.slice(i-3,i):null,mix=()=>{const t=(z1-p[1])/(q[1]-p[1]);return[p[0]+(q[0]-p[0])*t,z1,p[2]+(q[2]-p[2])*t]};if(q[1]<=z1){if(!run){run=[r[0],r[1]];o.push(run);if(p)run.push(...mix())}run.push(...q)}else if(run){run.push(...mix());run=null}}return o.filter(q=>q.length>7)});
+export function*build({track,mats,U,d,way}){d.roads=upTo(d.roads,RLX[2][1]);
   const{at,abs}=helpers(track),sep=s=>track.sep(s),r=rng(1378),V2=(x,z)=>new T.Vector2(x,z),lamps=[];
   // ---- where a point lies: metres along the line and to the side of it
   const cell=new Map();for(let s=13200;s<END;s+=4){const f=track.frame(s);f.s=s;const k=Math.floor(f.x/60)+','+Math.floor(f.z/60);(cell.get(k)||cell.set(k,[]).get(k)).push(f)}
   const loc=(x,z,R=5)=>{const i=Math.floor(x/60),j=Math.floor(z/60);let b=1e12,q=null;for(let a=i-R;a<=i+R;a++)for(let c=j-R;c<=j+R;c++)for(const f of cell.get(a+','+c)||[]){const e=(f.x-x)**2+(f.z-z)**2;if(e<b){b=e;q=f}}return q?[q.s+(x-q.x)*q.tx+(z-q.z)*q.tz,(x-q.x)*q.rx+(z-q.z)*q.rz]:[0,999]};yield;
   // ---- the southbound Braintree track as a line of its own: down, under the northbound Ashmont track, and up again
-  const B0=[];{const p=[];for(let i=0;i<d.br.length;i+=3)p.push([d.br[i],d.br[i+1]]);let u=0,next=0;for(let i=0;i<p.length-1;i++){const l=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);while(next<=u+l){const t=(next-u)/l;B0.push(p[i][0]+(p[i+1][0]-p[i][0])*t,p[i][1]+(p[i+1][1]-p[i][1])*t);next+=4}u+=l}}
-  const br=new Track(B0,4),dip=[[0,2.9],[64,2.9],[82,2.45],[182,-1.95],[200,-2.3],[262,-2.3],[282,-1.9],[374,2.4],[394,2.9],[2000,2.9]];br.sep=()=>0;br.height=u=>{let i=0;while(i<dip.length-2&&u>dip[i+1][0])i++;const[a,A]=dip[i],[b,B]=dip[i+1];return A+(B-A)*Math.max(0,Math.min(1,(u-a)/(b-a)))};
+  // (u = metres from the junction; the same track goes on to Braintree, js/branch.js)
+  const O=13670,br=Object.assign(Object.create(way),{len:858,sep:()=>0,xz:u=>way.xz(u+O),height:u=>way.height(u+O)}),TWO=15180;
   const DOWN=[76,384],bl=[];for(let u=0;u<br.len-6;u+=4){const p=br.point(Math.max(6,u));bl.push(loc(p[0],p[2]))}const brAt=s=>{let b=0;for(let i=1;i<bl.length;i++)if(Math.abs(bl[i][0]-s)<Math.abs(bl[b][0]-s))b=i;return bl[b][1]},uOf=s=>{let b=0;for(let i=1;i<bl.length;i++)if(Math.abs(bl[i][0]-s)<Math.abs(bl[b][0]-s))b=i;return b*4};yield;
   // where the northbound track crosses over it, the trench has a lid
   let L0=1e9,L1=0;for(let i=0;i<bl.length;i++){const[s,l]=bl[i];if(i*4<DOWN[0]+60||i*4>DOWN[1])continue;if(Math.abs(l+sep(s))<5.6){L0=Math.min(L0,i*4);L1=Math.max(L1,i*4)}}L0=Math.max(190,L0);L1=Math.min(276,L1);
   // the other lines that pass the station, as metres to the side
   const sideOf=(kind,lo,hi)=>{const o=[];for(const q of d.rails)if(q[0]==kind)for(let i=1;i+5<q.length;i+=3){const n=Math.ceil(Math.hypot(q[i+3]-q[i],q[i+4]-q[i+1])/6);for(let k=0;k<n;k++){const t=k/n,[s,l]=loc(q[i]+(q[i+3]-q[i])*t,q[i+1]+(q[i+4]-q[i+1])*t);if(s>14180&&s<14420&&l>lo&&l<hi)o.push([s,l])}}o.sort((a,b)=>a[0]-b[0]);return s=>{let i=0;while(i<o.length-2&&o[i+1][0]<s)i++;const[a,A]=o[i],[b,B]=o[i+1]||o[i],t=b>a?Math.max(0,Math.min(1,(s-a)/(b-a))):0;return A+(B-A)*t}};
-  const nb2=sideOf(1,-29,-20.5),cr=sideOf(0,-39,-28.5);yield;
+  const nl=[];for(let s=14100;s<14500;s+=4){const p=way.point(s,-way.sep(s));nl.push(loc(p[0],p[2]))}const nb2=s=>{let i=0;while(i<nl.length-2&&nl[i+1][0]<s)i++;const[a,A]=nl[i],[b,B]=nl[i+1];return A+(B-A)*Math.max(0,Math.min(1,(s-a)/(b-a)))},cr=sideOf(0,-39,-28.5);yield;
+  const cross=d.rails.slice()/* the tracks that pass under the flyover */;d.rails.push(...pair(way,14528,TWO),...pair(way,13700,TWO).slice(1));
   // ---- what lies on the ground, in squares of 2 m
   const map=groundMap(d,[RLX[0][0],RLX[0][1],650,1000]),{mark,clear}=map;yield;
   for(let s=13380;s<END;s+=2)for(const l of[0,-sep(s)]){const p=track.point(s,l);mark(p[0],p[2],3,2)}for(let u=6;u<br.len-6;u+=2){const p=br.point(u);mark(p[0],p[2],3.4,2)}
@@ -33,11 +36,14 @@ export function*build({track,mats,U,d}){
   // ---- streets, highways, the other railways
   yield*roadwork(d,{asp,pnt,pav,con},clear);
   for(const q of d.rails)for(let i=3;i<q.length;i+=3)q[i]=Math.max(q[i],GROUND+.66);
-  yield yield*railways(d,{con,iron,vrg,pnt},mats,(x,z)=>{const[s,l]=loc(x,z);return Math.min(Math.abs(l),Math.abs(l+sep(s)))<2.2||s>14150&&s<15190||s<13430});
+  yield yield*railways({rails:d.rails.filter(q=>!q.own)},{con,iron,vrg,pnt},mats,(x,z)=>{const[s,l]=loc(x,z);return Math.min(Math.abs(l),Math.abs(l+sep(s)))<2.2||s>14150&&s<15190||s<13430});
   // ---- our own tracks, a piece at a time
   const bed=(tk,a,b,l)=>loft(bal,tk,s=>[[2.7,-.76,.6],[2.0,-.20,.85],[.6,-.21,.8],[0,-.24,.7],[-.6,-.21,.8],[-2.0,-.20,.85],[-2.7,-.76,.6]].map(q=>[q[0]+l(s),q[1],q[2]]).reverse(),a,b,4,{uv:.45,smooth:true,real:true}),zero=()=>0,nb=s=>-sep(s);
   for(let s=MOUTH-1;s<END-20;s+=100){const e=Math.min(END-20,s+100);yield trackPiece(track,mats,s,e,[{lat:zero,third:'rs'},{lat:nb,third:'rn'}],{bed:false});bed(track,s,e,zero);bed(track,s,e,nb);yield}
-  for(let u=6;u<br.len-12;u+=100){const e=Math.min(br.len-12,u+100);yield trackPiece(br,mats,u,e,[{lat:zero}],{bed:false,seed:9});bed(br,u,e,zero);yield}
+  // the two to Braintree, with their own heights; over the commuter rail they lie on an open steel deck (js/brt/flyover.js)
+  {const nw=s=>-way.sep(s),upn=s=>way.up(s),open=[14679,14969],bd=(a,z,l,y)=>loft(bal,way,s=>[[2.7,-.76,.6],[2.0,-.20,.85],[.6,-.21,.8],[0,-.24,.7],[-.6,-.21,.8],[-2.0,-.20,.85],[-2.7,-.76,.6]].map(q=>[q[0]+l(s),q[1]+y(s),q[2]]).reverse(),a,z,4,{uv:.45,smooth:true,real:true}),cuts=[O+6];for(let s=13800;s<TWO;s+=100)cuts.push(s);cuts.push(...open,TWO);cuts.sort((a,b)=>a-b);
+    for(let i=0;i<cuts.length-1;i++){const[a,z]=[cuts[i],cuts[i+1]],q=Math.max(a,13702);yield trackPiece(way,mats,a,z,[{lat:zero,third:'bs'}],{bed:false,seed:9});if(z>q)yield trackPiece(way,mats,q,z,[{lat:nw,third:'bn',y:upn}],{bed:false,seed:4});if((a+z)/2>open[0]&&(a+z)/2<open[1])continue;bd(a,z,zero,zero);if(z>q)bd(q,z,nw,upn);yield}
+    for(const o of flyover({way,mats,open,cross,GROUND}))yield o;for(const o of boards({track:way,mats,a:13700,z:16200,wall:()=>2.55}))yield o}
   // ---- the ramp: concrete floor and walls, the face of the tunnel, and the lid over its last metres
   const C=[.86,.82,.73],wallAt=(tk,a,b,l,g,y1,ds=5)=>{const h=s=>tk.height(s),t=.38*g;loft(wal,tk,s=>{const q=[[l(s),-1.0,.55],[l(s),Math.max(-.9,(GROUND-h(s)-.8)/2),.85],[l(s),y1(s)-h(s)]];return g>0?q:q.reverse()},a,b,ds,{uv:.22,col:C});loft(con,tk,s=>{const q=[[l(s)-.05*g,y1(s)-h(s)-.16],[l(s)-.05*g,y1(s)-h(s)+.10],[l(s)+t+.07*g,y1(s)-h(s)+.10],[l(s)+t+.07*g,y1(s)-h(s)-.16]];return g>0?q:q.reverse()},a,b,ds,{uv:.25,col:C.map(v=>v*1.12)});loft(con,tk,s=>{const q=[[l(s)+t,y1(s)-h(s)-.1],[l(s)+t,GROUND-h(s)-.5]];return g>0?q:q.reverse()},a,b,ds,{uv:.25,col:C})};
   {const top=()=>GROUND+.85;wallAt(track,MOUTH-.2,RAMP+3,()=>2.45,1,top);wallAt(track,MOUTH-.2,RAMP+3,s=>-sep(s)-2.45,-1,top);loft(bal,track,s=>[[2.5,-.60],[-sep(s)-2.5,-.60]].reverse(),MOUTH-1,RAMP+6,5,{uv:.4,col:[.62,.60,.56]});
@@ -83,4 +89,4 @@ export function*build({track,mats,U,d}){
   for(const o of jfk({track,at,abs,sep,mats,U,H,brAt,nb2,cr,lamps,r})){if(o)yield o;else yield}
   for(const[b,m,c]of[[con,mats.concrete,true],[iron,mats.iron,true],[asp,mats.asphalt,false],[pnt,mats.paint,false],[grs,earthMat(mats.ground,{green:1.05,key:'rlx'}),false],[pav,mats.paving,false],[vrg,bank,false],[bal,mats.ballast,false],[wal,mats.concrete,true]]){if(b.i.length){const g=new T.Group();g.add(b.mesh(m,c));yield g}yield}
   const p=new T.Vector3();let wk=0;
-  return{lamps,update(s,dt){const f=track.point(s,0,0);p.set(...f);cars.step(dt);if(--wk<0){wk=12;WG.userData.show(p);for(const t of tiles){const[x,z]=t.userData.tile,e=Math.hypot(x-p.x,z-p.z)-85;for(const m of t.children)m.visible=e<m.userData.far}}lit.emissiveIntensity=U.lit.value>.2?.85:.03;lampSee(p.x,p.z)}}}
+  return{lamps,cars,update(s,dt){const f=track.point(s,0,0);p.set(...f);if(cars.g.visible)cars.step(dt);if(--wk<0){wk=12;WG.userData.show(p);for(const t of tiles){const[x,z]=t.userData.tile,e=Math.hypot(x-p.x,z-p.z)-85;for(const m of t.children)m.visible=e<m.userData.far}}lit.emissiveIntensity=U.lit.value>.2?.85:.03;lampSee(p.x,p.z)}}}
