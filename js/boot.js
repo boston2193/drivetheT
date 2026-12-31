@@ -24,3 +24,4 @@ addEventListener('pagehide',()=>{if($('loading')?.hidden)try{sessionStorage.remo
 // code files that never arrived, or that do not fit together. The analytics script is not ours and does not matter
 addEventListener('error',e=>{const s=e.target;if(s?.tagName=='SCRIPT'){if(s.src.startsWith(location.origin))startFail()}else if(/SyntaxError|import/i.test(e.message||''))startFail(e.error||Error(e.message))},true);
 })();
+/* ?quiet: a silent page, for tests that run while somebody is trying to think. Everything still plays, into nothing */if(/[?&]quiet\b/.test(location.search)){const go=AudioNode.prototype.connect;AudioNode.prototype.connect=function(to,...q){if(to instanceof AudioDestinationNode){const g=this.context.createGain();g.gain.value=0;go.call(g,to);return go.call(this,g)}return go.call(this,to,...q)};Object.defineProperty(HTMLMediaElement.prototype,'volume',{get:()=>0,set(){}});addEventListener('play',e=>e.target.muted=true,true)}

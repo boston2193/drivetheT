@@ -1,7 +1,7 @@
 // The announcement, as you actually hear it: somebody talking fast into a bad microphone. No words, only the right number of syllables.
 // The operators of the 1700s and 1500s have no recorded voice, so this is theirs. Next = "next stop" and the name, here = the name and "this is a Red Line train to Ashmont" (or Alewife), shut = "the doors are closing, please stand clear". A capital is a stressed syllable, the letter is the shape of the mouth, and a dot is a tiny breath.
 const NAME={Porter:'Oa.Ea',Harvard:'Aa',Central:'Eo',Kendall:'Ea.eAI',Charles:'A.eIE',Park:'AI',Downtown:'Au.OI',South:'UEa',Broadway:'Oe',Andrew:'A.U',JFK:'Ae.E.UA',/* the Orange Line's 1200s */Wellington:'E.iA',Assembly:'aE.i',Sullivan:'A.iA.Ea',Community:'oUii.A.e',North:'O.Eo',Haymarket:'E.a.e',State:'E',Chinatown:'Ai.au',Tufts:'A.E.ioE.e',Back:'A.E',Massachusetts:'aaUe.Aeu'},END={Ashmont:'Ao',Alewife:'Aa.I','Forest Hills':'O.e.I'};
-const line=(k,what,to)=>what=='shut'?'aOa.Oi.IaE':!NAME[k]?'':what=='here'?NAME[k]+'...iIa.EIa.u'+(END[to]||''):'eO.'+NAME[k];
+const line=(k,what,to)=>what=='shut'?'aOa.Oi.IaE':what=='remind'?['IE.aou.Ea.oIi.aE','eO.iOi.o.aAi','OAe.a.oUIa.iE.oA'][Math.random()*3|0]:!NAME[k]?'':what=='here'?NAME[k]+'...iIa.EIa.u'+(END[to]||''):'eO.'+NAME[k];
 const MOUTH={a:[690,1180],e:[540,1720],i:[330,2150],o:[560,900],u:[370,1020]};
 export function mumbled(rate,k,what='next',to='',rnd=Math.random){
   const w=line(k,what,to);if(!w)return null;const S=[],pace=.93+rnd()*.14,base=112+rnd()*14;let t=.03;

@@ -82,7 +82,7 @@ export function*buildGov(c,{b,sg,em,bulk,track,g,sec,name,plan:Q}){
   // at the wide end each track goes on in a tunnel of its own
   {const lone=Q.north&&IN,p=Q.loop.point(Q.L1+3,-2.3),q=Q.inb.point(Q.I1+(lone?.1:3),lone?-2.29:2.3),W=Math.hypot(p[0]-q[0],p[2]-q[2]),A=Math.atan2(-(q[2]-p[2]),q[0]-p[0]),sh=new T.Shape([[0,-.5],[W,-.5],[W,H+.1],[0,H+.1]].map(v=>new T.Vector2(...v))),on=P=>(s,l,v)=>{const c=P.point(s,l,v);return M(c[0],c[1],c[2],P.yaw(s))};
     const hole=x=>{const o=[new T.Vector2(x+1.95,-.49)];for(let i=0;i<=14;i++){const a=i/14*Math.PI;o.push(new T.Vector2(x+1.95*Math.cos(a),2.4+1.9*Math.sin(a)))}o.push(new T.Vector2(x-1.95,-.49));sh.holes.push(new T.Path(o))};hole(2.34);if(!lone)hole(W-2.34);
-    const f=new T.ShapeGeometry(sh),h=flip(f.clone()),m=M(p[0],Y,p[2],A);for(const e of[f,h])b('wall').add(e,m,[1.05,1.0,.92],.2);g.add(otherBore(on(Q.loop),Q.L1+3.05,1,{len:44,gap:9}));if(!lone)g.add(otherBore(on(Q.inb),Q.I1+3.05,1,{len:44,gap:9}))}
+    const f=new T.ShapeGeometry(sh),h=flip(f.clone()),m=M(p[0],Y,p[2],A);for(const e of[f,h])b('wall').add(e,m,[1.05,1.0,.92],.2);g.add(otherBore(on(Q.loop),Q.L1+3.05,1,{len:44,gap:9,/* it bends away: straight on, its black end came through the wall of the tunnel to Haymarket */lat:u=>-((u-Q.L1-3.05)**2)/210}));if(!lone)g.add(otherBore(on(Q.inb),Q.I1+3.05,1,{len:44,gap:9}))}
   // ---- columns, with their mirror image under the polished floor
   const cols=[];for(let x=5103;x<5184;x+=6.4)for(let v=-1992;v<-1906;v+=6.4)if(Q.free(x+3.2,v+2.5,1.15))cols.push([x+3.2,v+2.5]);
   for(const s of run(Q.e0+5,Q.e1-4,6.4)){const p=Q.loop.point(s,4.1);if(Q.free(p[0],p[2],1)&&!cols.some(q=>Math.hypot(q[0]-p[0],q[1]-p[2])<3.4))cols.push([p[0],p[2]])}

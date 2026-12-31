@@ -30,7 +30,7 @@ export async function show(name,list,crowd){const W=COLS*4,H=ROWS*6,c=document.c
   list.forEach((m,k)=>{const Y=k*(H+22)+18;g.fillStyle='#fff';g.font='13px sans-serif';g.fillText(m.name+'  '+m.n,4,Y-4);for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++){const i=r*COLS+x;g.fillStyle=m.seen[i]?'#eee':m.wall[i]?'#a33':m.flo[i]?'#666':'#222';g.fillRect(x*4,Y+r*6,4,6)}const e=m.k;for(const p of crowd.p)if(p.k==e&&p.on&&!p.far){g.fillStyle='#fb0';g.fillRect((p.s-crowd.st[e].s-S0)/CELL_S*4-2,Y+(p.l-L0)/CELL_L*6-2,5,5)}});
   await fetch('/shot/'+name,{method:'POST',body:c.toDataURL()});return[c.width,c.height]}
 // everything at once, on the page it belongs to: await all('redOut' | 'redIn' | 'orange'); the plans arrive in shots/<key>.png as text
-export async function all(key){const o={},red=key!='orange',C=red?K.crowd:O.crowd;for(let k=0;k<C.st.length;k++){const st=C.st[k];let skip;
+export async function all(key){const o={},red=/^red/.test(key),C=red?K.crowd:O.crowd;for(let k=0;k<C.st.length;k++){const st=C.st[k];let skip;
     if(red){G.mode='run';G.view='cab';D.at=null;D.v=0;D.s=st.s-10;K.line.flush(K.wo(D.s));if(K.wo(st.s)>12700)await K.rlx?.settle?.();for(let i=0;i<9;i++)K.draw(.02);skip=[K.me?.group,K.cab?.group]}
     else{O.look(st.s-10,0,2.6,st.s,0,2.6,60);await O.pieces.settle?.(st.s);O.draw(.01);skip=[O.me?.group,O.cab?.group,...(Array.isArray(O.north)?O.north.map(q=>q.group):[])]}
     const m=walkmap({scene:red?K.scene:O.scene,track:red?K.track:O.track,crowd:C,skip:skip.filter(Boolean)},k);o[k+':'+m.name]=m.code}

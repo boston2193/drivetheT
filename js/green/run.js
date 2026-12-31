@@ -24,13 +24,13 @@ export function makeRun({G,kit,stops,codes,height,max,min=0,block,surface=()=>tr
   const legs=()=>{const l=LEGS[G.kind]||LEGS[9];D.pw=l.pw;D.cv=l.cv??6.6;D.glide=l.glide??1;D.bw=l.bw;D.slamG=l.eb};
   const near=()=>D.at==null&&D.atMark()&&D.v<.05,name=k=>stops[Math.min(k,stops.length-1)].name;
   // side: 1 right, -1 left. which: 'c' the center doors, 'f' the front door (beside you on the right; on the left it is the one at the back, beside the other cab), 'b' both. Each has its own button, and shutting one leaves the other as it was
-  const doors=(side,which='b')=>{const mine=which=='b'?['c','f']:[which],W=S[side].w,V=S[-side].w;
+  const doors=(side,which='b')=>{const mine=which=='b'?['c','f']:[which],/* the closing sound, and each closing door as far along as it is; "stand clear" comes once a stop */shut=T=>{const p=kit.snd.shut(R.told==D.k)||0;R.told=D.k;R.lead=p;for(const[g,k]of T)S[g].late[k]=p},W=S[side].w,V=S[-side].w;
     if(D.want||D.door>0){if(!D.want)return;if(side!=R.side&&!stops[D.k]?.both)return say('Those doors are already shut. The platform is on the other side',2400);
       if(!mine.some(k=>W[k])){for(const k of mine)W[k]=1;kit.snd.open();for(const k of mine)kit.pay?.open(k,side);return}
       if(R.busy>0&&W.f&&mine.includes('f')||mine.some(k=>W[k]&&kit.pay?.waits(k,side)))return say(R.last?'Somebody is still getting off':'Somebody is still getting on',1900);
       const rest=['c','f'].filter(k=>W[k]&&!mine.includes(k));
-      if(rest.length||V.c||V.f){for(const k of mine)W[k]=0;kit.snd.shut();return say(rest[0]=='f'?'Center doors shut. The front door is still open':rest[0]?'Front door shut. The center doors are still open':side>0?'Right side shut. The left side is still open':'Left side shut. The right side is still open',2600)}
-      D.doors();if(!D.want){shutAll();kit.snd.shut();R.shut=1}return}
+      if(rest.length||V.c||V.f){for(const k of mine)W[k]=0;shut(mine.filter(k=>S[side].k[k]>0).map(k=>[side,k]));return say(rest[0]=='f'?'Center doors shut. The front door is still open':rest[0]?'Front door shut. The center doors are still open':side>0?'Right side shut. The left side is still open':'Left side shut. The right side is still open',2600)}
+      D.doors();if(!D.want){const T=[1,-1].flatMap(g=>['c','f'].filter(k=>S[g].w[k]).map(k=>[g,k]));shutAll();shut(T);R.shut=1}return}
     if(D.v>.05)return D.emit('msg','Stop first, then open the doors');if(near()&&side!=stops[D.k+1].side&&!stops[D.k+1].both)return say(side>0?'That is the wrong side. The platform is on your left':'That is the wrong side. The platform is on your right',2600);
     const f=D.at;D.doors();if(D.want){R.side=side;V.c=V.f=0;for(const k of['c','f'])W[k]=mine.includes(k)?1:0}if(D.at!=null&&D.at!==f)D.hold=.25};
   // the one button on a phone, and the automatic doors: at a stop with a platform on each side they work both sides
@@ -54,15 +54,17 @@ export function makeRun({G,kit,stops,codes,height,max,min=0,block,surface=()=>tr
   // off the rails: a Type 8 speciality. A long shudder, a lean, and a crew that has done this before
   // past the last stop: into the loop (or the yard), and the same trolley comes back out on the other track
   let turned=false;const turnAt=Math.min(stops[stops.length-1].s+D.sa+36,max-3),turnRound=()=>{turned=true;kit.snd.over(false);kit.snd.an?.stop();document.getElementById('fade')?.classList.add('on');try{D.auto?sessionStorage.setItem('greenline.on','1'):sessionStorage.removeItem('greenline.on')}catch{}setTimeout(()=>setDir(IN?'out':'in'),420)};try{if(sessionStorage.getItem('greenline.on')){sessionStorage.removeItem('greenline.on');setTimeout(()=>{if(!D.auto&&!real.on&&!G.pax)act.auto()},900)}}catch{}
+  // everything about this moment that is not in D, for going ten seconds back (js/marks.js)
+  R.moment=()=>{const m={...R},s=[1,-1].map(g=>[g,structuredClone(S[g])]),v=[turned,rang,sat,was,shout];return()=>{for(const k in m)if(m[k]===null||/number|boolean|string/.test(typeof m[k]))if(k!='autoDoor'&&!Object.getOwnPropertyDescriptor(R,k)?.get)R[k]=m[k];for(const[g,q]of s)Object.assign(S[g],structuredClone(q));[turned,rang,sat,was,shout]=v;G.s=D.s;G.v=D.v;kit.pay?.clear();if(D.want&&D.door==1)kit.pay?.open();marks()}};
   R.off=0;R.derail=()=>{if(R.off||D.v<1||strict())return;R.off=.001;R.offS=D.s;R.up=0;D.wild=false;D.emergency();D.lock=true;R.offT=0;kit.snd.crash();say(pick(OFFS),7000)};
   // while it drives itself it rings like a real operator: pulling into a stop, pulling out, and before every street
   let was=0,sat=false,quiet=0,rang=null;const bells=dt=>{quiet-=dt;const s=D.s,s0=was,go=n=>{if(quiet>0)return;quiet=.8+(kit.ring(n)||0)};was=s;if(D.v<.05){sat=true;return}if(!D.auto||R.off||Math.abs(s-s0)>5){if(D.v>.6)sat=false;return}
     if(sat&&D.v>.35){sat=false;if(D.at!=null||D.s-(stops[D.k]?.s??-1e9)<40||cross.some(c=>c>s&&c-s<14))return go(6)}
     if(D.at==null&&rang!==D.k&&stops[D.k+1]&&D.v>1&&D.dist()<52){rang=D.k;return go(12)}
     if(D.v>1&&cross.some(c=>s0<c-24&&s>=c-24))go(10)};
-  R.step=dt=>{D.doorDelay=SHUT();if(R.off){if((R.offT||0)>8.6)R.off=Math.max(.001,R.off-dt*(1.6+.8));R.off=Math.min(1,R.off+dt*1.6);if(D.v>.3){kit.shudder(1);if((R.offK=(R.offK||0)-dt)<0){R.offK=.16+Math.random()*.12;kit.snd.clack(9,1,true)}}else if((R.offT+=dt)>10.5){R.off=0;D.lock=false;D.eb=false;D.notch=-3;kit.snd.clunk();say('Back on the rails. Officially, that was a delay due to a signal issue. Hold W to go',6500)}else if(R.offT>3.2&&R.offT-dt<=3.2)say('The crew has arrived with a jack. They brought their own chairs',4200)}
+  R.step=dt=>{D.doorDelay=Math.max(.3,SHUT()-(R.lead||0));if(R.off){if((R.offT||0)>8.6)R.off=Math.max(.001,R.off-dt*(1.6+.8));R.off=Math.min(1,R.off+dt*1.6);if(D.v>.3){kit.shudder(1);if((R.offK=(R.offK||0)-dt)<0){R.offK=.16+Math.random()*.12;kit.snd.clack(9,1,true)}}else if((R.offT+=dt)>10.5){R.off=0;D.lock=false;D.eb=false;D.notch=-3;kit.snd.clunk();say('Back on the rails. Officially, that was a delay due to a signal issue. Hold W to go',6500)}else if(R.offT>3.2&&R.offT-dt<=3.2)say('The crew has arrived with a jack. They brought their own chairs',4200)}
     legs();if(D.eb)D.slam=0;D.onward=!G.pax;if(!turned&&!G.pax&&D.at==null&&D.k>=stops.length-1&&D.s>=turnAt&&D.v>.05&&!R.off)turnRound();D.raw=raw();D.real=real.on;D.past=real.on?8:18;if(G.pax){D.auto=true;R.autoDoor=true}else if(real.on)R.autoDoor=false;D.block=block?.(D.s,D.v)??null;D.solid=Math.min(G.solid??1e9,max);R.red=D.block;if(kit.hold)D.block=kit.hold.cap(D.block);if(R.busy>0)R.busy-=dt;
-    if(R.autoDoor){if(near()&&!R.end&&!D.eb&&(R.wait+=dt)>.8){R.wait=0;bothSides()}else if(D.at!=null&&D.want&&D.ready&&!kit.pay?.busy&&!G.pax?.hold&&(R.wait+=dt)>2.2){R.wait=0;D.doors();if(!D.want){shutAll();kit.snd.shut()}}}
+    if(R.autoDoor){if(near()&&!R.end&&!D.eb&&(R.wait+=dt)>.8){R.wait=0;bothSides()}else if(D.at!=null&&D.want&&D.ready&&!kit.pay?.busy&&!G.pax?.hold&&(R.wait+=dt)>2.2){R.wait=0;D.doors();if(!D.want){shutAll();R.lead=kit.snd.shut()||0;R.told=D.k}}}
     if(!strict()&&shout>0&&(shout-=dt)<=0&&D.want&&R.w.f&&!R.w.c)kit.talk.say(pick(BACK));
     // the automatic voice, at the stops it was recorded at
     if(G.at==null&&D.at==null&&D.v>2&&R.near!==D.k&&stops[D.k+1]&&D.dist()<Math.max(110,D.v*13)){R.near=D.k;kit.snd.call(name(D.k+1),'Near',stops[D.k+1].side)}

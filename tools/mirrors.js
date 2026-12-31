@@ -1,0 +1,5 @@
+// What the operator sees in the platform mirror at every stop (?dev, Green): mirrors(name,[stop indexes],cols)
+export async function mirrors(name,ks,cols=6,w=400,h=560){const{G,R3,cam,kit}=B,W=1440,H=900,c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(ks.length/cols)*h;const g=c.getContext('2d'),wait=ms=>new Promise(r=>setTimeout(r,ms)),v=cam.position.clone();R3.setPixelRatio(1);R3.setSize(W,H,false);B.post.size(W,H,1);cam.aspect=W/H;let i=0;const out=[];
+  for(const k of ks){kit.run.dock(k);kit.rig.show('cab');G.look=[0,0];B.deep.flush(B.ws?.()??B.wo(G.s));B.nc?.clear(B.wo(G.s));for(let j=0;j<24;j++){B.draw(.05);await wait(8)}
+    const p=B.posts.P.find(p=>Math.abs(p.s-G.s)<16);for(const m of p?.m||[]){m.glass.getWorldPosition(v).project(cam);const x=(v.x+1)/2*W,y=(1-v.y)/2*H,q=130,r=q*h/w;out.push([k,p.s-G.s|0,x|0,y|0]);g.drawImage(R3.domElement,x-q,y-r,2*q,2*r,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#f0f';g.font='700 22px Arial';g.fillText(k+' '+(kit.run.D.stops[k].name||''),i%cols*w+6,Math.floor(i/cols)*h+24);i++}}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return out}

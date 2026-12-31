@@ -12,7 +12,7 @@ export class Bodies{
   step(dt,v,bend,rail){if(!(dt>0))return;const S=SUSP[this.k]||SUSP[1800],j=this.v==null||Math.abs(v-this.v)>1.6?0:(v-this.v)/dt;this.v=v;dt=Math.min(dt,.1);this.a+=(lim(j,3.2)-this.a)*(1-Math.exp(-dt*16));
     const s=Math.abs(this.a)>.22?Math.sign(this.a):0;if(s&&s!=this.sgn){if(this.sgn)this.slack=1;this.sgn=s}
     const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n,w1=S[2]*6.283,w2=S[3]*6.283,z=S[4];
-    this.c.forEach((c,i)=>{const R=rail?.(i),ry=R?R[0]:0,rr=R?R[2]:0,B=bend?bend(i):0,tip=lim(-S[1]*v*v*B,.045)*calm;for(let k=0;k<n;k++){const lead=i?this.c[i-1].a:this.a;c.a+=(lead-c.a)*(1-Math.exp(-h*(i?9:40)));const dive=S[0]*c.a*calm;
+    this.c.forEach((c,i)=>{const R=rail?.(i),ry=R&&R[0]||0,rr=R&&R[2]||0,B=bend&&bend(i)||0/* past the end of the track there is no bend to read */,tip=lim(-S[1]*v*v*B,.045)*calm;for(let k=0;k<n;k++){const lead=i?this.c[i-1].a:this.a;c.a+=(lead-c.a)*(1-Math.exp(-h*(i?9:40)));const dive=S[0]*c.a*calm;
         c.pv+=(w1*w1*(dive-c.p)-2*z*w1*c.pv)*h;c.p+=c.pv*h;c.rv+=(w2*w2*(tip-c.r)-2*z*w2*c.rv)*h;c.r+=c.rv*h;
         c.yv+=(w1*w1*2.2*(ry-c.y)-2.6*z*w1*c.yv)*h;c.y+=c.yv*h;c.rlv+=(w2*w2*2.2*(rr-c.rl)-2.6*z*w2*c.rlv)*h;c.rl+=c.rlv*h;
         c.xv+=(90*(lim(-c.a*S[6]*.7,S[6])*calm-c.x)-5*c.xv)*h;c.x+=c.xv*h}

@@ -1,0 +1,5 @@
+import*as T from'three';
+// The headlights of every train on every line. A lamp that weakens steadily with distance burns the first ten metres white and leaves the rest of a tunnel black, which is not what an
+// operator sees: a real one is a mirror behind a bulb and throws its light a long way. So this one is narrow, hardly weakens on its way, and lets the slant of the walls do the fading.
+export const BEAM=.10,WIDE=.74;
+export const headlamp=scene=>{const h=new T.SpotLight(0xfff1d8,0,330,WIDE,1,.12);scene.add(h,h.target);return h};

@@ -8,8 +8,8 @@ let ST=null;const shopTex=()=>{if(ST)return ST;const c=document.createElement('c
 // list: buildings as in the data; near(x,z) = metres to the line; street(x,z) = is there a road just here. base = height of the ground
 export function closeUp({list,near,street=()=>false,mats,U,base=2.2,reach=95,cap=PHONE?2200:15000,seed=61}){
   const G=new T.Group(),r=rng(seed),paint=new Builder(),con=new Builder(),iron=new Builder(),glow=new Builder(),glass=new Builder(),sills=[],cols=[],ac=[],sg=new Builder(),far=reach*1.9;
-  for(const b of list){if(b.sd==null||b[2]>0||b.y!=null)continue;const p=[];for(let i=3;i<b.length;i+=2)p.push([b[i],b[i+1]]);const n=p.length;let D=1e9;for(const q of p)D=Math.min(D,near(q[0],q[1]));if(D>far)continue;
-    const st=b[0],sd=b.sd,H=b[1],y0=base,g=grid(st,sd),r2=f1(sd*17.3);let ar=0;for(let i=0;i<n;i++){const a=p[i],c=p[(i+1)%n];ar+=a[0]*c[1]-c[0]*a[1]}const side=ar>0?1:-1;ar=Math.abs(ar)/2;
+  for(const b of list){if(b.sd==null||b[2]>0||b.y!=null&&!b.land)continue;const p=[];for(let i=3;i<b.length;i+=2)p.push([b[i],b[i+1]]);const n=p.length;let D=1e9;for(const q of p)D=Math.min(D,near(q[0],q[1]));if(D>far)continue;
+    const st=b[0],sd=b.sd,H=b[1],y0=b.land?b.y:base,g=grid(st,sd),r2=f1(sd*17.3);let ar=0;for(let i=0;i<n;i++){const a=p[i],c=p[(i+1)%n];ar+=a[0]*c[1]-c[0]*a[1]}const side=ar>0?1:-1;ar=Math.abs(ar)/2;
     const stone=st<.5?(r2<.5?[.50,.46,.38]:[.36,.33,.28]):st<1.5?[.52,.49,.42]:[.46,.44,.40],old=st<1.5&&H<26,shed=st==1&&H<12&&ar>900||st==3&&H<9&&ar>1500;let u=0,esc=0;
     for(let i=0;i<n;i++){const a=p[i],c=p[(i+1)%n],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;const tx=dx/l,tz=dz/l,nx=tz*side,nz=-tx*side/* outward */,ry=Math.atan2(-tz,tx),m=[(a[0]+c[0])/2,(a[1]+c[1])/2],at=(d,y,o=0,e=0)=>M(a[0]+tx*d+nx*o,y,a[1]+tz*d+nz*o,ry+(side>0?0:Math.PI)+e),d0=near(m[0]+nx*2,m[1]+nz*2),u0=u;u+=l;
       // coping round the roof, a cornice on the old ones, a plinth at the ground

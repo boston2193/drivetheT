@@ -1,5 +1,5 @@
 import{earthMat}from'../earth.js';import{weeds}from'../weeds.js';import{closeUp}from'../closeup.js';import{buildSights,keep}from'./osights.js';import{scrub}from'./oopen.js';import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{buildBuildings,buildLandmarks,buildTrees,buildWater}from'../city.js';import{surface,fbm}from'../textures.js';import{rest,calmly}from'../rest.js';import{pairs,flat,lay,groundMap,roadwork,railways,fencing,parkedCars,helpers,Pieces,POWER,trackPiece}from'../outdoor.js';import{PHONE}from'../phone.js';import{crossover,ORANGE_X}from'../switchwork.js';
-import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,END,MYSTIC,FLY,PLAT,inside}from'./otrack.js';import{outline,buildSouth,Traffic,highwayLanes,pikeLanes,carGeometry,PAINT}from'./osouth.js';
+import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,END,MYSTIC,FLY,PLAT,inside}from'./otrack.js';import{outline,humps,buildSouth,Traffic,highwayLanes,pikeLanes,carGeometry,PAINT}from'./osouth.js';
 // Everything outdoors along the Orange Line: the Mystic and its bridge, I-93 overhead, the yards, the flyover at Sullivan, and the city around it all.
 export{helpers,Pieces,POWER,trackPiece};
 export async function buildOutside({track,d,w,b,mats,U,pieces}){
@@ -17,13 +17,13 @@ export async function buildOutside({track,d,w,b,mats,U,pieces}){
   for(const r of d.rails)for(let i=3;i<r.length;i+=3)if(r[i]>GROUND-1.6||!deepCut(r[i-2],r[i-1]))r[i]=Math.max(r[i],GROUND+.66);
   // those that end at the mouth of a tunnel run on into the dark
   {const ends={},K=(x,z)=>Math.round(x/1.5)+','+Math.round(z/1.5);for(const r of d.rails)for(let i=1;i<r.length;i+=3)ends[K(r[i],r[i+1])]=(ends[K(r[i],r[i+1])]||0)+1;
-   for(const r of d.rails){const n=r.length;if(n<7)continue;for(const[e,o]of[[1,4],[n-3,n-6]]){const x=r[e],z=r[e+1];if(ends[K(x,z)]>1||r[e+2]>GROUND-1.6||!deepCut(x,z))continue;const l=Math.hypot(x-r[o],z-r[o+1])||1;r[e]+=(x-r[o])/l*16;r[e+1]+=(z-r[o+1])/l*16}}}
+   for(const r of d.rails){const n=r.length;if(n<7)continue;for(const[e,o]of[[1,4],[n-3,n-6]]){const x=r[e],z=r[e+1];if(ends[K(x,z)]>1||r[e+2]>GROUND-1.6||!deepCut(x,z))continue;const l=Math.hypot(x-r[o],z-r[o+1])||1;r[e]+=(x-r[o])/l*.6;r[e+1]+=(z-r[o+1])/l*.6}}}
   // past Sullivan's outer columns the nearest one keeps its distance
   for(const r of d.rails)for(let i=1;i<r.length;i+=3)for(let s=2540;s<2790;s+=4){const f=track.frame(s),x=r[i]-f.x,z=r[i+1]-f.z,a=x*f.tx+z*f.tz,l=x*f.rx+z*f.rz;if(Math.abs(a)<=2&&l>2.5&&l<5.3){r[i]+=f.rx*(5.3-l);r[i+1]+=f.rz*(5.3-l);break}}
   G.add(flat(R,[pairs(w.river),hole(CUT[0],PORTAL,()=>4.6,()=>4.6),outline(track,0),outline(track,1)],GROUND,gm));
   // banks of broken stone
   for(const ring of[...d.water.map(pairs),pairs(w.river)]){const A=T.ShapeUtils.area(ring),big=Math.abs(A)>2e4;if(!big&&ring.length>300)continue;for(let i=0;i<ring.length;i++){const a=ring[i],c=ring[(i+1)%ring.length],l=a.distanceTo(c);if(l<.5||l>170)continue;const k=(A>0?1:-1)/l,nx=-(c.y-a.y)*k,nz=(c.x-a.x)*k/* into the water */,o=big?4.2:2,P=(q,t,y)=>[q.x+nx*t,y,q.y+nz*t],q=[P(a,-o,GROUND+.12),P(c,-o,GROUND+.12),P(c,o,-1.1),P(a,o,-1.1)],uv=[0,0,l*.3,0,l*.3,2.6,0,2.6],h=[.62,.58,.5];A>0?stone.quad(q[1],q[0],q[3],q[2],uv,h):stone.quad(...q,uv,h)}}
-  await rest();
+  humps(d,track);await rest();
   for(const f of d.flat)lay(f[0]?asp:grs,pairs(f.slice(1)),GROUND+(f[0]?.13:.10),f[0]?[1.5,1.5,1.5]:[1,1,1]);for(const p of w.parks)lay(grs,pairs(p),GROUND+.1);
   // ---- roads: on the ground, and the highways on their columns
   const{mark,clear}=groundMap(d);for(let s=0;s<4500;s+=2)for(const l of[0,-sep(s),...(s<4200?[-sep(s)-4.2]:[])]){const p=track.point(s,l);mark(p[0],p[2],2.9,2)}
@@ -32,7 +32,7 @@ export async function buildOutside({track,d,w,b,mats,U,pieces}){
   const shapes=[...d.own.filter(keep),...d.red.map(i=>b[i])];await rest();const town=buildBuildings(shapes,U);G.add(town);await rest();{/* everything near the line in depth */const gx=new Map();for(let s=0;s<4460;s+=8){const p=track.point(s,-sep(s)/2,0),k=Math.floor(p[0]/90)+','+Math.floor(p[2]/90);(gx.get(k)||gx.set(k,[]).get(k)).push(p)}for(let s=9270;s<9960;s+=8){const p=track.point(s,-sep(s)/2,0),k=Math.floor(p[0]/90)+','+Math.floor(p[2]/90);(gx.get(k)||gx.set(k,[]).get(k)).push(p)}const near=(x,z)=>{let b=1e9;const i=Math.floor(x/90),j=Math.floor(z/90);for(let u=i-2;u<=i+2;u++)for(let v=j-2;v<=j+2;v++)for(const p of gx.get(u+','+v)||[])b=Math.min(b,(p[0]-x)**2+(p[2]-z)**2);return Math.sqrt(b)};G.add(closeUp({list:shapes,near,street:(x,z)=>!clear(x,z,1)&&clear(x,z,2),mats,U}))}await rest();const wetP=d.water.map(q=>{const o=[];for(let i=0;i<q.length;i+=2)o.push([q[i],q[i+1]]);return o}),wet=(x,z)=>wetP.some(p=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!=(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c}),trees=buildTrees([...d.trees,...scrub(track,clear,wet,s=>[5.2+Math.max(0,track.height(s)-GROUND-.4)*1.55,-sep(s)-(s>1143&&s<4171?s<1600?8.2:4.3:0)-5-Math.max(0,track.height(s)-GROUND-.4)*1.55]),...w.trees.filter((_,i)=>i%2==0)]);G.add(trees);G.add(buildLandmarks(mats));await rest();
   {const q=buildSights({track,d,mats,U,clear,pieces});G.userData.lamps=q.userData.lamps||[];G.add(q)}await rest();
   // ---- the other railways: the yard, the test track, commuter rail
-  /* where one runs into our own track, or into a tunnel, it does not end */const into=(x,z)=>{for(let s=4;s<END-12;s+=6){const f=track.frame(s),dx=x-f.x,dz=z-f.z;if(Math.abs(dx*f.tx+dz*f.tz)<4){const l=dx*f.rx+dz*f.rz;if(Math.min(Math.abs(l),Math.abs(l+sep(s)))<2.9||s>7640&&Math.abs(l)<48)return true}}return false};
+  /* where one runs into our own track, or into a tunnel, it does not end */const into=(x,z)=>{for(let s=4;s<END+24;s+=6){const f=track.frame(s),dx=x-f.x,dz=z-f.z;if(Math.abs(dx*f.tx+dz*f.tz)<4){const l=dx*f.rx+dz*f.rz;if(Math.min(Math.abs(l),Math.abs(l+sep(s)))<2.9||s>7640&&Math.abs(l)<48)return true}}return false};
   G.add(await calmly(railways(d,{con,iron,vrg,pnt},mats,into)));await rest();
   // ---- our own track, a piece at a time
   const sb=()=>0,nb=s=>-sep(s);for(let s=0;s<PORTAL;s+=120)pieces.add(trackPiece(track,mats,s,Math.min(PORTAL,s+120),[{lat:sb,third:'sb'},{lat:nb,third:'nb'}]),s,s+120,900);

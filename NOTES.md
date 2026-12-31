@@ -363,3 +363,23 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **People** (user: too tall): `tall`, `sitting`, `lift` in js/people.js give 1.53 to 1.82 m everywhere. Do not type heights by hand.
 - **1200 doors** (user): one leaf slams, the other drags itself shut (`WRECK` in js/train.js, sound in js/orange/in1200.js, the two must agree). No armrests in the 1200s.
 - **Downtown Crossing** must be brighter than the tunnel next to it, grime or not.
+
+## Update 28
+- **Commuter rail** (js/orange/crail.js): real tracks beside Mass Ave and the Turnpike cut, one engine, five coaches and a cab coach, instanced. `bores()` builds the tunnels behind the mouths; `uSize` keeps each tunnel's darkness inside its own walls. A mouth with a fourth value 2 (js/orange/osouth.js) has a tunnel behind it. `O.rail.send(dir,s)` puts a train somewhere.
+- **Massachusetts Avenue** (`humps` in osouth.js) rises over the railway; it used to cut through the tunnel at O 920 to 926.
+- **Ten seconds back** (js/marks.js): keeps 70 s of the plain values of js/drive.js. A line passes `D`, `live` and `more` (what belongs to the moment but is not in D; Green: `moment()` in js/green/run.js).
+- **Wind** (js/wind.js), **flag** (js/flag.js), **first visit** (js/welcome.js), **displays** (ui.css, js/dash.js): solid panels, no blur anywhere, it costs frames.
+- In ?dev the Green pages do not run by themselves (`G.hold3`): call `B.step(.05)` and `B.draw(.02)`.
+
+## Blue Line (update 28)
+- **Pages and files:** blue.html, js/blue/. The track is one map from Bowdoin (0) to Wonderland (9593); `wo()` turns metres of the ride into metres of the map in both directions. Marker "B 384.2" = map metre 3842.
+- **Announcements**, newest first (the user): the recorded trip Wonderland to Bowdoin, then the newer set and the mix, then the older set for what nobody else has (next Revere Beach, next and in Wonderland, in and at Bowdoin). Every stop has next, in and at. Cut by tools/cutblue.swift.
+- **Train sounds** (js/blue/in700.js, tools/cut0700.py): several takes of each, drawn like cards from a bag so none comes twice in a row.
+- **The 0700** (js/blue/t700.js): widest at the crease above the blue stripe, leaning in above and below (`PN`, `lean()`), doorways too. Walls are dirty on purpose (`scuffed()`); the ceiling is not. Nobody sits or stands forward of `F+3.1`: that is the cab.
+- **Door buttons** (`plate07` in js/cab.js): a black plate with square caps on the grey counter, after the player's photo.
+- **People:** plans of all Blue platforms in data/walk.json (`blueOut`, `blueIn`), measured with tools/walkmap.js. Measure again when a platform changes.
+- **Cuts** (`CUTS` in js/blue/bland.js): the ground must stay at rail level up to the wall and jump up inside its thickness, or it lies across the rails.
+- **Headlights** (js/headlamp.js), one kind for every line: narrow loss with distance, so the slant of the walls does the fading. Wall lamps in all tunnels a quarter dimmer (`pack(...)`).
+- **Menu:** nothing is picked beforehand (`ch` in js/mainmenu.js); hovering a line outlines it, hovering a direction shows the ride.
+That third file also has, not used yet: Orange (Approaching Downtown Crossing, Wellington, Oak Grove), Red (Entering South Station, to Ashmont, Next stop Andrew), Green (Blandford Street, Entering Kenmore), and platform calls for Orange, Red and Blue ("The next Red Line train to Ashmont is now arriving").
+js/general.js: priority seats, watch your step, no smoking, belongings: at random on every line.

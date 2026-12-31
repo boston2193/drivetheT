@@ -1,4 +1,4 @@
-import*as T from'three';import{Builder,M,rng,loft}from'../../geo.js';import{GROUND}from'../../city.js';import{helpers}from'../../outdoor.js';import{PHONE}from'../../phone.js';import{IN}from'../../flip.js';import{otherBore}from'../otherbore.js';import{NP,NEND}from'./ntrack.js';
+import*as T from'three';import{Builder,M,rng,loft}from'../../geo.js';import{GROUND}from'../../city.js';import{helpers}from'../../outdoor.js';import{PHONE}from'../../phone.js';import{IN}from'../../flip.js';import{NP,NEND}from'./ntrack.js';
 // What carries the line from Union Square to the tunnel: a low bank beside the commuter rail, the concrete viaduct of 2022, the arches of 1912 with
 // their drawbridge over the Charles, and the ramp down past the Garden. After photos and the map; nothing is copied from a picture.
 export const DECK0=-2852,ARCH0=-1862,ARCH1=-1152,LIFT=[-1316,-1290],CUT=-1036,PL=[-2094,-1979],SP=[-1240,-1165];
@@ -7,7 +7,7 @@ const CON=[1.02,.98,.90],OLD=[.80,.74,.63],GREEN=[.030,.115,.080],zero=()=>0;
 // how wide the deck is on both sides of a track; the two decks grow together where the tracks run side by side
 export const HALF=2.95;
 export function*viaduct({A,I,sep,B,gap=[0,0,0,0].map(()=>()=>false),clear,lamps,mats,trackPiece}){
-  const{con,iron,bal,wal,pnt,stone,steel,wood}=B,a=helpers(A),i=helpers(I),r=rng(1912),h=s=>A.height(s),inner=s=>Math.min(HALF,sep(s)/2),apart=s=>ss(6.3,7.0,sep(s));
+  const{con,iron,bal,wal,pnt,stone,steel,wood}=B,a=helpers(A),i=helpers(I),r=rng(1912),h=s=>A.height(s),inner=s=>Math.min(HALF,sep(s)/2);
   // ---- the two tracks with their stones, a piece at a time
   const bed=(t,s,e,R,L)=>loft(bal,t,s=>[[R(s),-.44,.7],[Math.min(1.95,R(s)-.01),-.20,.85],[.6,-.21,.8],[0,-.24,.7],[-.6,-.21,.8],[Math.max(-1.95,L(s)+.01),-.20,.85],[L(s),-.44,.7]].reverse(),s,e,3,{uv:.45,smooth:true,real:true}),
     foot=s=>s<DECK0?2.95:s>CUT-20?2.62:HALF-.26;
@@ -27,10 +27,17 @@ export function*viaduct({A,I,sep,B,gap=[0,0,0,0].map(()=>()=>false),clear,lamps,
   {const s0=-3246,s1=-3233;for(const[q,g]of[[a,1],[i,-1]]){iron.box(.35,1.35,s1-s0+3,q.at((s0+s1)/2,(HALF+.22)*g,-.45),[.62,.78,.72]);pnt.box(.05,1.85,s1-s0-1,q.at((s0+s1)/2,(HALF+.17)*g,-1.95),[.02,.02,.022]);for(const s of[s0-.4,s1+.4])stone.box(1.1,3.1,1.6,q.at(s,(HALF+.2)*g,-1.3),[.8,.77,.7])}}yield;
   // ---- the viaduct of 2022: a box girder under each track, or one under both, on single columns
   const run=(t,R,L,eR,eL,s,e)=>loft(con,t,u=>{const x=R(u),y=L(u),d=Math.min(1.15,(x-y)*.24),pr=eR(u),pl=eL(u),k=ss(DECK0,DECK0+26,u),D=-1.5-1.25*k;return[[y+d+.5,D],[y+d,-1.36],[y,-1.02],[y,pl],[y+.26,pl],[y+.26,-.46],[x-.26,-.46],[x-.26,pr],[x,pr],[x,-1.02],[x-d,-1.36],[x-d-.5,D],[y+d+.5,D]]},s,e,3,{uv:.22,col:CON}),
-    rail=(t,l,s,e,on=()=>true)=>{const q=t==A?a:i;for(let u=s;u<e;u+=2.4)if(on(u))iron.box(.045,.42,.045,q.at(u,l(u),1.0),[2.1,2.2,2.2]);for(const Y of[1.0,1.2]){let k=s;while(k<e){while(k<e&&!on(k))k+=4;let n=k;while(n<e&&on(n))n+=4;if(n>k)iron.sweep(t,[[-.022,-.022],[-.022,.022],[.022,.022],[.022,-.022],[-.022,-.022]],k,Math.min(e,n),4,{lat:l,y:()=>Y,col:[2.1,2.2,2.2]});k=n}}};
-  const W_=(k,f)=>s=>gap[k](s)?-.44:f(s),P_=()=>.82,Q_=s=>-.44+1.26*apart(s)*(1-ss(PL[0]-14,PL[0]-9,s)*(1-ss(PL[1]+9,PL[1]+14,s))),V0=DECK0,V1=ARCH0+1;for(let s=V0;s<V1;s+=96){const e=Math.min(V1,s+96);run(A,()=>HALF,s=>-inner(s),W_(0,P_),W_(1,Q_),s,e);run(I,inner,()=>-HALF,W_(3,Q_),W_(2,P_),s,e);yield}
-  rail(A,()=>HALF-.13,V0,V1,s=>!gap[0](s));rail(I,()=>-HALF+.13,V0,V1,s=>!gap[2](s));rail(A,s=>-inner(s)+.13,V0,V1,s=>!gap[1](s)&&apart(s)>.6&&!(s>PL[0]-8&&s<PL[1]+8));rail(I,s=>inner(s)-.13,V0,V1,s=>!gap[3](s)&&apart(s)>.6&&!(s>PL[0]-8&&s<PL[1]+8));yield;
-  // joints between the pieces of deck, and the drains under them that stain the concrete
+    rail=(t,l,s,e)=>{const q=t==A?a:i,n=Math.max(1,Math.round((e-s)/2.4));for(let k=0;k<=n;k++){const u=s+(e-s)*k/n;iron.box(.045,.42,.045,q.at(u,l(u),1.0),[2.1,2.2,2.2])}for(const Y of[1.0,1.2])iron.sweep(t,[[-.022,-.022],[-.022,.022],[.022,.022],[.022,-.022],[-.022,-.022]],s,e,Math.min(4,(e-s)/n),{lat:l,y:()=>Y,col:[2.1,2.2,2.2]})};
+  // where the four walls stand: whole stretches, nothing shorter than 18 m, none where another track crosses over or where the two decks touch
+  const V0=DECK0,V1=ARCH0+1,runs=f=>{const o=[];let u=null;for(let s=V0;s<=V1;s++){const w=s<V1&&f(s);if(w&&u==null)u=s;if(!w&&u!=null){if(s-u>=18)o.push([u,s]);u=null}}return o},mid=s=>sep(s)>7.0&&!(s>PL[0]-12&&s<PL[1]+12),WALL=[runs(s=>!gap[0](s)),runs(s=>!gap[1](s)&&mid(s)),runs(s=>!gap[2](s)),runs(s=>!gap[3](s)&&mid(s))];
+  const has=(k,s)=>WALL[k].some(([u,v])=>s>u&&s<v),top_=(k,m)=>{const y=has(k,m)?.82:-.44;return()=>y},pieces=function*(...K){const C=[...new Set([V0,V1,...K.flatMap(k=>WALL[k].flat())])].sort((p,q)=>p-q);for(let k=0;k+1<C.length;k++)for(let s=C[k];s<C[k+1];s+=96)yield[s,Math.min(C[k+1],s+96)]};
+  for(const[s,e]of pieces(0,1)){const m=(s+e)/2;run(A,()=>HALF,s=>-inner(s),top_(0,m),top_(1,m),s,e);yield}for(const[s,e]of pieces(2,3)){const m=(s+e)/2;run(I,inner,()=>-HALF,top_(3,m),top_(2,m),s,e);yield}
+  // each stretch of wall: a post of concrete at its ends, the railing between them, and on the outer walls the duct with the cables
+  for(const[k,t,l,g]of[[0,A,()=>HALF-.13,1],[1,A,s=>-inner(s)+.13,-1],[2,I,()=>-HALF+.13,-1],[3,I,s=>inner(s)-.13,1]])for(const[u,v]of WALL[k]){const q=t==A?a:i;for(const[s,o]of[[u,.2],[v,-.2]])if(s>V0&&s<V1-.5){con.box(.34,1.36,.40,q.at(s+o,l(s),.24),CON);con.box(.40,.07,.46,q.at(s+o,l(s),.95),CON.map(c=>c*1.06))}rail(t,l,u+.55,v-.55);
+      if(k%2==0){iron.sweep(t,[[-.045,-.05],[-.045,.05],[.045,.05],[.045,-.05],[-.045,-.05]],u+.5,v-.5,5,{lat:s=>l(s)-.18*g,y:()=>.28,col:[6.2,6.1,5.8]});for(let s=u+2;s<v-1;s+=3.4)iron.box(.10,.15,.05,q.at(s,l(s)-.18*g,.28),[4.2,4.2,4.1])}}yield;
+  // where the decks stand less than a step apart, a plate closes the slit between them
+  {let u=null;for(let s=V0;s<=V1;s+=1){const w=s<V1&&sep(s)>2*HALF-.02&&sep(s)<=7.05&&!(s>PL[0]-12&&s<PL[1]+12);if(w&&u==null)u=s;if(!w&&u!=null){if(s-u>1)loft(con,A,q=>[[-inner(q)+.1,-.45],[-sep(q)+inner(q)-.1,-.45]].reverse(),u,s,3,{uv:.22,col:[.8,.77,.7]});u=null}}}yield;
+    // joints between the pieces of deck, and the drains under them that stain the concrete
   for(let s=V0+12;s<V1;s+=30.5)for(const[q,l]of[[a,HALF+.01],[i,-HALF-.01]]){con.box(.03,1.8,.05,q.at(s,l,-.1),[.35,.33,.30]);if(r()<.7)con.box(.02,.7+r(),.16+.2*r(),q.at(s+.3,l+.005*Math.sign(l),-.45),[.62,.58,.5])}
   // columns: nowhere on a street, never on a track
   const free=(q,l)=>{const p=q;return clear(p[0],p[2],1)};const col=(t,q,s,c,cap)=>{const p=t.point(s,c,0),y=h(s),top=y-2.72,H=top-GROUND;if(H<1.4)return;const m=q.abs(s,c,GROUND);
@@ -77,15 +84,14 @@ export function*viaduct({A,I,sep,B,gap=[0,0,0,0].map(()=>()=>false),clear,lamps,
   // ---- down the ramp: solid walls that sink into the ground, then the trench and the mouth of the tunnel
   {const top=s=>Math.max(GROUND+.85,h(s)+.85*(1-ss(CUT-30,CUT+6,s))+.0),Lr=s=>-sep(s)-2.75;for(const g of[1,-1]){const l=s=>g>0?2.75:Lr(s),e=ARCH1-.2;
       // outside, seen from the street
-      loft(wal,A,s=>{const x=l(s)+.34*g,q=[[x,GROUND-.4-h(s)],[x,top(s)-h(s)]];return g>0?q.reverse():q},e,NP+.5,4,{uv:.22,col:OLD});loft(wal,A,s=>{const x=l(s),q=[[x,-1.0,.6],[x,-.2,.8],[x,top(s)-h(s)]];return g>0?q:q.reverse()},e,NP+.5,4,{uv:.22,col:[.82,.77,.67]});loft(con,A,s=>{const x=l(s),Y=top(s)-h(s),q=[[x-.06*g,Y-.05],[x-.06*g,Y+.15],[x+.42*g,Y+.15],[x+.42*g,Y-.05]];return g>0?q.reverse():q},e,NP+.5,4,{uv:.25,col:OLD.map(v=>v*1.15)});
+      loft(wal,A,s=>{const x=l(s)+.34*g,q=[[x,GROUND-.4-h(s)],[x,top(s)-h(s)]];return g>0?q.reverse():q},e,NP+.5,4,{uv:.22,col:OLD});loft(wal,A,s=>{const x=l(s),q=[[x,-1.0,.6],[x,-.2,.8],[x,top(s)-h(s)]];return g>0?q:q.reverse()},e,NP+.5,4,{uv:.22,col:[.82,.77,.67]});loft(con,A,s=>{const x=l(s),Y=top(s)-h(s),q=[[x-.06*g,Y-.05],[x-.06*g,Y+.15],[x+.42*g,Y+.15],[x+.42*g,Y-.05]];return g>0?q:q.reverse()},e,NP+.5,4,{uv:.25,col:OLD.map(v=>v*1.15)});
       for(let s=ARCH1+4;s<NP;s+=5.2){const H=top(s)-h(s)+.6;wal.box(.03,H,.05,a.at(s,l(s)-.012*g,H/2-.6),[.34,.31,.27]);if(r()<.6){const w=.2+.5*r(),k=H*(.3+.5*r());wal.box(.012,k,w,a.at(s+1+r()*2,l(s)-.008*g,top(s)-h(s)-.05-k/2),[.42,.38,.31])}}
       for(let s=CUT-14;s<NP;s+=2.4)iron.box(.05,1.1,.05,a.abs(s,l(s)+.2*g,GROUND+1.5),[1.3,1.4,1.4]);for(const Y of[1.5,2.05])iron.sweep(A,[[-.025,-.025],[-.025,.025],[.025,.025],[.025,-.025],[-.025,-.025]],CUT-14,NP,5,{lat:s=>l(s)+.2*g,y:s=>GROUND+Y-h(s),col:[1.3,1.4,1.4]})}
     loft(bal,A,s=>[[2.8,-.47],[Lr(s)-.05,-.47]].reverse(),ARCH1-1,NP+2,4,{uv:.45,col:[.62,.60,.56]});yield;
     // the face: a hole for each track. From inside it is the wall the train comes out of
     const w=sep(NP),sh=new T.Shape([[3.6,-1],[3.6,GROUND+1.9-h(NP)],[-w-3.6,GROUND+1.9-h(NP)],[-w-3.6,-1]].map(q=>new T.Vector2(...q)));for(const l of[0,-w])sh.holes.push(new T.Path([[2.29,-.49],[2.29,4.1],[1.9,4.49],[-1.9,4.49],[-2.29,4.1],[-2.29,-.49]].map(q=>new T.Vector2(q[0]+l,q[1]))));const g=new T.ShapeGeometry(sh),m=new T.Mesh(g,Object.assign(mats.concrete.clone(),{vertexColors:false,color:new T.Color(.62,.57,.48),side:T.DoubleSide}));m.applyMatrix4(a.at(NP+.1));{const P=g.attributes.position,U=g.attributes.uv;for(let k=0;k<P.count;k++)U.setXY(k,P.getX(k)*.22,P.getY(k)*.22)}m.receiveShadow=true;yield m;
     con.box(w+8,.3,1.0,a.at(NP-.1,-w/2,GROUND+1.95-h(NP)),OLD.map(v=>v*1.15));for(let k=0;k<9;k++)con.box(.12,1.2+r()*1.6,.02,a.at(NP-.02,3-k*(w+6)/8+r(),GROUND+1-h(NP)),[.35,.32,.27]);
-    // behind the other mouth: only the tunnel you drive through is built, the other one is a likeness of it that goes on for a while
-    {const o=IN?a:i;yield otherBore(o.at,NP+.12,1,{len:PHONE?60:110,day:1,w:1.1})}
+    // behind both mouths: the tunnels themselves (js/green/tube.js)
     pnt.box(1.5,.5,.05,a.at(NP-.06,-w/2,5.1),[.86,.85,.80])}yield;
   // ---- the wires, and what holds them
   {const posts=[],PC=[.44,.46,.47],y0=s=>5.35-1.23*ss(CUT+30,NP-4,s);for(let s=NEND+12;s<NP-20;s+=34){let q=s;if(q>LIFT[0]-9&&q<LIFT[1]+9)q=q<(LIFT[0]+LIFT[1])/2?LIFT[0]-9:LIFT[1]+9;posts.push(q)}
@@ -94,4 +100,4 @@ export function*viaduct({A,I,sep,B,gap=[0,0,0,0].map(()=>()=>false),clear,lamps,
       if(S>9.4&&s>PL[0]-6&&s<PL[1]+6){pole(a,out);arm(a,s,out,0,H);pole(i,-out);arm(i,s,-out,0,H)}else if(near){pole(a,out);pole(a,-S-out);for(const Y of[6.05,6.6])steel.box(2*out+S,.075,.075,a.at(s,-S/2,Y),c);for(const l of[0,-S])steel.box(.04,.7,.04,a.at(s,l,5.7),c)}else{pole(a,out);arm(a,s,out,0,H);pole(i,-out);arm(i,s,-out,0,H)}}
     const line=(t,Y,w,col)=>iron.sweep(t,[[-w,0],[0,w],[w,0],[0,-w],[-w,0]],NEND+4,NP+2,3,{y:Y,col}),sag=s=>{let k=0;while(k<posts.length-2&&posts[k+1]<s)k++;const f=clamp((s-posts[k])/(posts[k+1]-posts[k]),0,1);return y0(s)+(.98-.66*4*f*(1-f))*(1-ss(CUT,CUT+40,s))+.05};
     for(const t of[A,I]){line(t,y0,.014,[.5,.38,.25]);line(t,sag,.013,[.12,.12,.12]);const q=t==A?a:i;for(let s=NEND+8;s<CUT;s+=PHONE?14:7)iron.box(.012,Math.max(.05,sag(s)-y0(s)),.012,q.at(s,0,(sag(s)+y0(s))/2),[.12,.12,.12])}
-    for(const g of[1,-1]){const l=s=>g>0?HALF-.42:-sep(s)-HALF+.42;iron.sweep(A,[[-.05,.02],[-.05,.14],[.05,.14],[.05,.02]],V0,ARCH0,5,{lat:l,y:()=>.2,col:[.9,.9,.9]})}}yield}
+  }yield}

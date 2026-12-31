@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{WIND}from'./wind.js';import * as T from 'three';
 import{W,STREAK,FRAG,quads,mk,DRY,DRYU,pick}from './rain.js';
 // Snow mode, shared by all three rides. One live number (AMT) whitens whatever faces the sky, so switching it on never rebuilds a material.
 // AMT.z = how wet everything outdoors is (rain on the Green Line, js/green/rainy.js). AMT.x = the outdoors, AMT.y = things that also run underground (trolleys), kept at 0 while you are down there.
@@ -61,5 +61,5 @@ function flakes(n,box,size,alpha){return mk(quads(n,'aR',4,(a,i)=>{for(let k=0;k
 export class Snowfall{
   constructor(scene,own){if(!own){W.plW.value.set(0,0,0,-1);W.roofB.value.x=-1}this.g=new T.Group();this.g.add(flakes(5200,[20,12,20],.026,.95),flakes(11000,[64,28,64],.040,.85));this.g.visible=false;scene.add(this.g);this.k=0;this.t=0;this.cp=new V3}
   // open: how much sky is over the camera. o.own = keep the rain code's camera numbers (Red Line); otherwise they are worked out here
-  update(dt,cam,open,o={}){this.k=SNOW.on?open:0;this.t+=dt;S.t.value=this.t;S.amt.value=this.k;this.g.visible=this.k>.02;const w=o.wind||[.8,.5],g=1+.5*Math.sin(this.t*.31)+.3*Math.sin(this.t*.83+1);S.vel.value.set(w[0]*g*1.3,-1.35,w[1]*g*1.3);S.off.value.addScaledVector(S.vel.value,dt);
+  update(dt,cam,open,o={}){this.k=SNOW.on?open:0;this.t+=dt;S.t.value=this.t;S.amt.value=this.k;this.g.visible=this.k>.02;const sw=Math.min(3.2,.25+WIND.mph/8),w=WIND.live?[WIND.dir.x*sw,WIND.dir.z*sw]:o.wind||[.8,.5],g=1+.5*Math.sin(this.t*.31)+.3*Math.sin(this.t*.83+1);S.vel.value.set(w[0]*g*1.3,-1.35,w[1]*g*1.3);S.off.value.addScaledVector(S.vel.value,dt);
     if(!o.own){W.H.value=o.H||900;W.sky.value.copy(o.sky);W.flash.value=0;cam.getWorldDirection(W.fwd.value);if(dt>0){V.copy(cam.position).sub(this.cp).divideScalar(dt);if(V.length()>40)V.set(0,0,0);W.cv.value.lerp(V,1-Math.exp(-dt*12));this.cp.copy(cam.position)}W.hk.value=0;if(o.car){W.car.value.copy(o.car).invert();W.carH.value.set(1.45,2.1,12.4)}else W.carH.value.set(-1,-1,-1)}}}

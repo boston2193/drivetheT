@@ -24,7 +24,7 @@ const BEN={benches:[[-2.75,4.75],[3.55,4.75],[8.82,2.55]]},IN={
   1700:{style:0,led:1,seat:[1,1,1],shell:[.34,.34,.33],wall:[.275,.28,.275],trim:[.22,.225,.22],pole:[.58,.58,.58],lamp:.95,lw:.24,glow:[1.6,1.55,1.35],mid:[.29,.295,.29]},
   1800:{style:1,led:1,seat:[1,1,1],shell:[.42,.40,.33],wall:[.38,.36,.285],trim:[.26,.25,.21],sill:[.36,.34,.27],pole:[.58,.58,.58],lamp:.92,lw:.36,glow:[1.6,1.58,1.42],mid:[.17,.165,.145]}};
 // years of shoes, hands and leaks: scuffed floors, dirt low on the walls, streaks down the panels
-const WORN=`varying vec3 vOP;
+export const WORN=`varying vec3 vOP;
 float wh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float wn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(wh(i),wh(i+vec3(1,0,0)),f.x),mix(wh(i+vec3(0,1,0)),wh(i+vec3(1,1,0)),f.x),f.y),mix(mix(wh(i+vec3(0,0,1)),wh(i+vec3(1,0,1)),f.x),mix(wh(i+vec3(0,1,1)),wh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float worn(vec3 p,float w){p+=20.;float y=p.y-20.;

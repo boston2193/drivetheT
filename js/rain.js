@@ -1,4 +1,4 @@
-import * as T from 'three';import{SKY,RAINY}from'./weather.js';
+import{WIND}from'./wind.js';import * as T from 'three';import{SKY,RAINY}from'./weather.js';
 import{Pass,FullScreenQuad}from 'three/addons/postprocessing/Pass.js';
 import{PORTAL_W,PORTAL_E,PORTAL_S,BRIDGE1}from './track.js';
 // Storm: falling rain, rain on the windows, splashes, wet ground, lightning. Everything reads the shared uniforms in W.
@@ -93,7 +93,7 @@ export class Rain{
   mouth(south){if(this.south===south)return;this.south=south;for(const[k,q]of Object.entries(this.pl))W[k].value.copy(q[south?1:0])}
   update(dt,cam,open,o){const u=W;this.mouth(o.s>12000);this.t+=dt;u.t.value=this.t;this.k+=((this.on?SKY.light?RAINY:1:0)-this.k)*(1-Math.exp(-dt*.9));if(!this.on&&this.k<.01)this.k=0;const k=this.k;this.g.visible=k>0;
     const n=x=>Math.sin(x)*.5+Math.sin(x*2.3+1.7)*.3+Math.sin(x*5.1+4)*.2,gu=u.gust.value=clamp(.45+.62*n(this.t*.42),0,1);u.amt.value=k*(.72+.28*gu);u.wet.value+=((this.on?1:0)-u.wet.value)*(1-Math.exp(-dt*(this.on?.6:.12)));if(!this.on&&u.wet.value<.012)u.wet.value=0;
-    const w=3.5+9.5*gu,sw=1+.12*n(this.t*1.9);u.vel.value.set(this.wind.x*w*sw,-8.6,this.wind.z*w*sw);u.off.value.addScaledVector(u.vel.value,dt);// kept small: every speed class wraps cleanly in the shader's mod()
+    if(WIND.live)this.wind.copy(WIND.dir);const w=(3.5+9.5*gu)*(WIND.live?clamp(WIND.mph/16,.2,2):1),sw=1+.12*n(this.t*1.9);u.vel.value.set(this.wind.x*w*sw,-8.6,this.wind.z*w*sw);u.off.value.addScaledVector(u.vel.value,dt);// kept small: every speed class wraps cleanly in the shader's mod()
     cam.getWorldDirection(u.fwd.value);if(dt>0){V.copy(cam.position).sub(this.cp).divideScalar(dt);if(V.length()>40)V.set(0,0,0);u.cv.value.lerp(V,1-Math.exp(-dt*12));this.cp.copy(cam.position)}
     // lightning: a soft double pulse, then thunder by distance
     if(k>.5&&(this.next-=dt)<0){this.next=16+Math.random()*26;const d=.6+Math.random()*2.6;this.strike(d)}let f=0;for(let i=this.fl.length-1;i>=0;i--){const q=this.fl[i];q.t+=dt;f+=q.p*(Math.exp(-((q.t-.07)**2)/.0016)*.55+Math.exp(-((q.t-.26)**2)/.012));if(q.t>1.2)this.fl.splice(i,1)}u.flash.value=f*k;
