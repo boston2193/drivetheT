@@ -26,7 +26,7 @@ void main(){vU=position.xy;
  float tb=min(max(born,0.),${TOP.toFixed(4)}),x=uCar.x+${V0.toFixed(2)}*tb-.5*${A0.toFixed(2)}*tb*tb,grow=smoothstep(0.,1.4,born)*uN,e=(r1+r2-1.)*mix(3.,11.,grow);
  bool roof=r3>.62;vec3 p=vec3(roof?(r2-.5)*2.2:-1.72-.25*r2,roof?3.5:.7+1.6*r3*r1,-(x+e));
 #ifdef SMOKE
- float t=a*life;p.y=max(p.y,2.6);p+=vec3(1.1*t+.10*t*t,7.4*(1.-exp(-t*.42))/.42*.62,-(.55*t+.05*t*t));p.xz+=(vec2(r1,r2)-.5)*t*.75;float s=2.1+t*1.55;vK=vec4(a,r1,exp(-t*1.9),born<0.?0.:grow*smoothstep(0.,.05,a)*(1.-a)*(1.-a));
+ float t=a*life;p.y=max(p.y,2.6);p+=vec3(1.1*t+.10*t*t,7.4*(1.-exp(-t*.42))/.42*.62,-(.55*t+.05*t*t));p.xz+=(vec2(r1,r2)-.5)*t*.75;float s=(1.5+t*1.5)*(.65+.7*r3);vK=vec4(a,r1,exp(-t*1.9),born<0.?0.:grow*smoothstep(0.,.05,a)*(1.-a)*(1.-a));
 #else
  float t=a*life;p+=vec3((roof?.6:-.25)*t,(3.6+2.6*r1)*t,-.5*t);float s=(1.25+1.9*r2*r2)*(.6+.7*a)*(1.-.30*a)*(.35+.85*grow);vK=vec4(a,r1+aS.x*7.,uT,born<0.?0.:min(1.,.35+grow));
 #endif
@@ -43,8 +43,8 @@ void main(){float y=vU.y*.5+.5,n=f2(vec2(vU.x*1.9+vK.y*9.,vU.y*1.3-vK.z*2.9+vK.y
  float d=(1.-smoothstep(.0,1.,x))*smoothstep(0.,.34,y)*(1.-smoothstep(.30,.95,y+(n-.5)*1.1))*smoothstep(.22,.60,m*.7+n*.55);d*=smoothstep(.0,.12,vK.x)*(1.-smoothstep(.5,1.,vK.x));float heat=d*(1.25-.7*y);
  vec3 c=mix(vec3(1.5,.13,.008),vec3(2.9,.62,.04),smoothstep(.05,.5,heat));c=mix(c,vec3(3.6,1.7,.30),smoothstep(.5,1.05,heat));gl_FragColor=vec4(c*d*vK.w,1.);}`;
 const SMOKE=`varying vec2 vU;varying vec4 vK;uniform vec3 uL;${NO}
-void main(){float r=length(vU),n=f2(vU*1.7+vK.y*19.),d=smoothstep(1.,.25,r+(n-.5)*.85);if(d<.01)discard;float lit=.55+.45*vU.y+.5*(n-.5);
- vec3 c=mix(vec3(.018,.017,.018),vec3(.10,.095,.09)*uL,smoothstep(.0,.8,vK.x))*(.55+lit);c+=vec3(2.6,.62,.07)*vK.z*n*n*1.5;gl_FragColor=vec4(c,min(.95,d*vK.w*1.5));}`;
+void main(){float r=length(vU),n=f2(vU*1.7+vK.y*19.),d=smoothstep(1.,.30,r+(n-.5)*1.25)*smoothstep(.16,.62,f2(vU*2.6-vK.y*31.+vK.x*1.2)+.18*(1.-r));if(d<.01)discard;float lit=.55+.45*vU.y+.5*(n-.5);
+ vec3 c=mix(vec3(.020,.019,.020),vec3(.17,.162,.155)*uL,smoothstep(.0,.6,vK.x))*(.35+1.35*lit);c+=vec3(2.6,.62,.07)*vK.z*n*n*1.5;gl_FragColor=vec4(c,min(.74,d*vK.w*1.25));}`;
 const puffs=(n,smoke,U)=>{const q=new T.InstancedBufferGeometry(),r=rng(smoke?5:9),a=new Float32Array(n*4);q.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));q.setIndex([0,1,2,0,2,3]);for(let i=0;i<n*4;i++)a[i]=i%4==2?((i>>2)+r()*.6)/n:r();q.setAttribute('aS',new T.InstancedBufferAttribute(a,4));q.instanceCount=n;
   const m=new T.Mesh(q,new T.ShaderMaterial({defines:smoke?{SMOKE:1}:{},uniforms:U,vertexShader:VS,fragmentShader:smoke?SMOKE:FIRE,transparent:true,depthWrite:false,blending:smoke?T.NormalBlending:T.AdditiveBlending}));m.frustumCulled=false;m.renderOrder=smoke?7:8;return m};
 const glow=()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#fff');q.addColorStop(.25,'#8c8c8c');q.addColorStop(.6,'#262626');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};

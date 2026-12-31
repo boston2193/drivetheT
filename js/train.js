@@ -151,12 +151,12 @@ export function rig(track,list,U,DZ,open,post,kz=1/* how long a car is, next to 
 // where the poles stand along a car (js/interior.js puts them there): at the ends of the benches, and on the old cars two more along each long bench
 export const poleZ=(b,style)=>b.flatMap(([c,w])=>[c-w/2-.035,c+w/2+.035,...(style<2&&w>3?[c-w/6,c+w/6]:[])]).filter(z=>Math.abs(z)<8.2);
 // Riders: one to a seat, and some standing. In the car with the passenger camera nobody sits or stands on top of the viewer.
-export function ride(inner,rm,r,zs,seed,near,eye,stand,x=1.13,px=.91,poles=[]){const free=[];for(const s of[-1,1])for(const z of zs)if(!(near&&s>0&&Math.abs(z-eye)<1.15))free.push([s,z]);for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
+export function ride(inner,rm,r,zs,seed,near,eye,stand,x=1.13,px=.91,poles=[],room=[-8,8.5]){const free=[];for(const s of[-1,1])for(const z of zs)if(!(near&&s>0&&Math.abs(z-eye)<1.15))free.push([s,z]);for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
   const n=Math.min(free.length,13),m=crowdMesh(n,rm,seed+1,true,near?1:.55);for(let k=0;k<n;k++){const h=sitting(r);m.setMatrixAt(k,M(free[k][0]*x,1.165+lift(h),free[k][1]+(r()-.5)*.05,free[k][0]*Math.PI/2+(r()-.5)*.2,0,0,h))}m.userData.riders='sit';const all=[m];
   // most of those standing have a hand round one of the real poles; the rest trust their balance in the aisle
   if(stand){const L=[],H=poles.flatMap(z=>[[-1,z],[1,z]]).filter(([s,z])=>!near||Math.abs(z-eye)>1.5);for(let i=H.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[H[i],H[j]]=[H[j],H[i]]}const ok=(x,z)=>L.every(q=>Math.hypot(q[0]-x,q[1]-z)>.62);let g=0;
     for(const[s,z]of H){if(L.length>=Math.round(stand*.75))break;const a=-s*Math.PI/2+(r()-.5)*.9,c=Math.cos(a),n=Math.sin(a),k=tall(r),x=s*px-(.209*c+.378*-n)*k,w=z-(-.209*n-.378*c)*k;if(Math.abs(x)<.58&&ok(x,w))L.push([x,w,a,k])}const held=L.length;
-    while(L.length<stand&&g++<200){const z=-8+r()*16.5,x=(r()<.5?-1:1)*(.08+r()*.26);if(!(near&&Math.abs(z-eye)<2.4)&&ok(x,z)||g>190)L.push([x,z,(r()<.5?-1:1)*(1.2+r()*.7),tall(r)])}
+    while(L.length<stand&&g++<200){const z=room[0]+r()*(room[1]-room[0]),x=(r()<.5?-1:1)*(.08+r()*.26);if(!(near&&Math.abs(z-eye)<2.4)&&ok(x,z)||g>190)L.push([x,z,(r()<.5?-1:1)*(1.2+r()*.7),tall(r)])}
     const q=crowdMesh(stand,rm,seed+2,false,near?1:.55,i=>i<held);q.userData.riders='stand';L.forEach((p,k)=>q.setMatrixAt(k,M(p[0],1.15,p[1],p[2],0,0,p[3])));all.push(q)}
   for(const q of all){q.castShadow=false;q.computeBoundingSphere();q.frustumCulled=true;inner.add(q)}}
 export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,seed=1,spec=STD}={}){
