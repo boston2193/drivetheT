@@ -1,5 +1,5 @@
 import * as T from 'three';
-import{Buf,lerp}from'../beacon/core.js';import{M,rng}from'../geo.js';import{cv,ctex}from'../train.js';import{card as adCard,cardOrder}from'../ads.js';import{rider}from'../beacon/trolley3d.js';import{TEN,GAP,FL,BACK,CHAIN,PS,front10,leaf,pl}from'./tenspec.js';export*from'./tenspec.js';
+import{Buf,lerp}from'../beacon/core.js';import{M,rng}from'../geo.js';import{taken}from'../crowds.js';import{cv,ctex}from'../train.js';import{card as adCard,cardOrder}from'../ads.js';import{rider}from'../beacon/trolley3d.js';import{TEN,GAP,FL,BACK,CHAIN,PS,front10,leaf,pl}from'./tenspec.js';export*from'./tenspec.js';
 // The Type 10: one long car in seven sections, low floor from end to end and open all the way through. Worked out from photos and a video of the full-size
 // mock-up. That one was cut short with a painted wall at the back; this is the whole car: cab, doors, wheels, doors, wheels, doors, cab.
 // d = metres back from the front of a section, y = metres above the rail, g = +1 right side, -1 left side. a = cab end, s = door section (hangs between its neighbours), m = section on wheels
@@ -72,25 +72,25 @@ export function inside10(kind,rear,r,{off,yo=0,people=true,front=true,into=null}
     sit=(g,d,y)=>people&&!mine(g*.93,d,.6)&&rider(b,r,g*.93,y-.46+yo,d-off,true,-g*Math.PI/2),stand=(x,d,a)=>people&&!mine(x,d,1.7)&&rider(b,r,x,FL+yo,d-off,false,a);
   if(kind!='s'){// over the wheels: benches face each other across a narrow aisle
     const a=cab?3.62:.36,n=cab?5:5,w=.476,e=a+n*w,Y=.80;for(const g of[1,-1]){const x=X(a+1)-.015;box(g*(x-.265),FL,(a+e)/2,.53,Y-.05-FL,e-a,[.33,.34,.35]);box(g*(x-.27),FL,(a+e)/2,.54,.07,e-a,DK);{const o=g*(x-.533),y0=FL+.13,y1=Y-.12;for(let i=0;i<3;i++){const p=a+.18+i*.76,q=p+.62;g>0?tq('vent',P(o,y0,p),P(o,y0,q),P(o,y1,q),P(o,y1,p)):tq('vent',P(o,y0,q),P(o,y0,p),P(o,y1,p),P(o,y1,q))}}
-      for(let i=0;i<n;i++){const d=a+(i+.5)*w;seat(g,d,w,Y);if(i)chrome(g,a+i*w,Y);const free=cab&&!rear&&g<0&&i==1;if(!free&&r()<.40)sit(g,d,Y+.02)}
+      for(let i=0;i<n;i++){const d=a+(i+.5)*w;seat(g,d,w,Y);if(i)chrome(g,a+i*w,Y);const free=cab&&!rear&&g<0&&i==1;if(!free&&r()<taken(.40))sit(g,d,Y+.02)}
       // white shields at both ends, cut on a slant, with a black edge
       for(const z of[a-.03,e+.03]){const T_=[[x,FL],[x-.50,FL],[x-.50,.98],[x-.34,1.66],[x,1.66]],c=[.80,.81,.80];for(const s of[-.012,.012]){const p=T_.map(q=>P(g*q[0],q[1],z+s));Q(p[0],p[1],p[2],p[3],c);Q(p[0],p[3],p[4],p[0],c)}for(let i=1;i<4;i++)bar([g*T_[i][0],T_[i][1],z],[g*T_[i+1][0],T_[i+1][1],z],.016,BLK,6)}
       // poles from the ends of the bench up to the ceiling
       const m=(a+e)/2;pipe([[g*(x-.53),FL,a-.03],[g*(x-.53),1.55,a-.03],[g*.42,2.22,a-.03],[g*.42,CY,a-.03]]);pipe([[g*(x-.53),FL,e+.03],[g*(x-.53),1.55,e+.03],[g*.42,2.22,e+.03],[g*.42,CY,e+.03]]);pipe([[g*(x-.52),Y,m],[g*(x-.52),1.50,m],[g*.42,2.12,m],[g*.42,CY,m]]);button(g*(x-.53),1.28,m,-g);
       pipe([[g*.42,2.22,a-.03],[g*.42,2.22,e+.03]]);for(let i=0;i<4;i++)strap(g*.42,2.21,a+.30+i*.60)}
-    if(r()<.7)stand(.12,a+.7,r()*6);if(r()<.5)stand(-.10,a+1.9,r()*6)}
+    if(r()<taken(.7))stand(.12,a+.7,r()*6);if(r()<taken(.5))stand(-.10,a+1.9,r()*6)}
   if(kind=='s'){const D=S.D[0],c=(D.a+D.b)/2;for(const g of[1,-1]){
       // plate that slides out for wheels: two silver frames in the floor; a yellow edge to step over
       for(const[u,v]of[[.56,.60],[1.12,1.16]])box(g*(u+v)/2,FL,c,v-u,.006,D.b-D.a-.1,CHR,0,false);for(const z of[D.a+.07,c,D.b-.07])box(g*.86,FL,z,.58,.006,.035,CHR,0,false);g>0?tq('sill',P(1.14,FL+.008,D.b),P(1.245,FL+.008,D.b),P(1.245,FL+.008,D.a),P(1.14,FL+.008,D.a)):tq('sill',P(-1.245,FL+.008,D.b),P(-1.14,FL+.008,D.b),P(-1.14,FL+.008,D.a),P(-1.245,FL+.008,D.a));
       // one end has the space for a wheelchair, the other a folding seat; the far side is the other way round
       const near=g>0,zc=near?.86:L-.86,zs=near?L-.62:.62,sg=near?1:-1;flat('chair',g*.70-.27,g*.70+.27,zc-.27,zc+.27,FL+.006,W1);const x=X(0)-.10;pipe([[g*(x+.09),1.02,zc-.62],[g*x,1.02,zc-.62],[g*x,1.02,zc+.60],[g*(x+.09),1.02,zc+.60]]);box(g*(X(0)-.03),.66,zc-sg*.25,.06,.22,.17,[.82,.83,.82]);{const o=X(0)-.062,z=zc-sg*.25;g>0?tq('call',P(o,.67,z-.08),P(o,.67,z+.08),P(o,.87,z+.08),P(o,.87,z-.08)):tq('call',P(-o,.67,z+.08),P(-o,.67,z-.08),P(-o,.87,z-.08),P(-o,.87,z+.08))}
-      seat(g,zs,.50,.84,true);if(r()<.5)sit(g,zs,.86);
+      seat(g,zs,.50,.84,true);if(r()<taken(.5))sit(g,zs,.86);
       // the bent poles on both sides of the doors: up from the floor, in over your head, along the ceiling
       for(const[z,s]of[[D.a-.10,-1],[D.b+.10,1]]){pipe([[g*1.02,FL,z],[g*1.02,1.50,z],[g*.46,2.20,z],[g*.46,CY,z]],.018);pipe([[g*1.02,.72,z],[g*1.02,.72,z+s*.20],[g*1.02,1.42,z+s*.20],[g*1.02,1.42,z]],.014);button(g*1.02,1.16,z,g);if(s<0)box(g*1.02,1.30,z-.03,.13,.20,.07,BLK),ft('tap',g,z-.09,z+.03,1.31,1.49,.28)}
       pipe([[g*.46,2.20,.30],[g*.46,2.20,L-.30]]);for(let i=0;i<7;i++)strap(g*.46,2.19,.55+i*.58);for(const z of[.30,L-.30])bar([g*.46,2.20,z],[g*.46,CY,z],.015);
       // over the doors: white cover, a small sign (the flashing light under it is in js/green/doors.js)
       box(g*1.17,2.28,c,.14,.14,D.b-D.a+.1,[.72,.73,.725]);ft('exit',g,c-.24,c+.24,2.305,2.405,.142,[1.5,1.5,1.5])}
-    if(r()<.8)stand(-.62,c+.3,1.2);if(r()<.6)stand(.55,.8,2.6);if(r()<.45)stand(.05,L-.9,.4)}
+    if(r()<taken(.8))stand(-.62,c+.3,1.2);if(r()<taken(.6))stand(.55,.8,2.6);if(r()<taken(.45))stand(.05,L-.9,.4)}
   if(cab){const D=S.D[0],c=(D.a+D.b)/2;for(const g of[1,-1]){g>0?tq('sill',P(1.13,FL+.008,D.b),P(1.235,FL+.008,D.b),P(1.235,FL+.008,D.a),P(1.13,FL+.008,D.a)):tq('sill',P(-1.235,FL+.008,D.b),P(-1.13,FL+.008,D.b),P(-1.13,FL+.008,D.a),P(-1.235,FL+.008,D.a));box(g*1.165,2.28,c,.14,.14,D.b-D.a+.08,[.72,.73,.725]);ft('exit',g,c-.22,c+.22,2.305,2.405,.142,[1.5,1.5,1.5]);pipe([[g*1.03,FL,D.b+.12],[g*1.03,1.50,D.b+.12],[g*.46,2.20,D.b+.12],[g*.46,CY,D.b+.12]],.018);box(g*1.03,1.30,D.b+.09,.13,.20,.07,BLK);ft('tap',g,D.b+.05,D.b+.17,1.31,1.49,.27)}
     // the green wall of the cab: solid, with a sign, a screen, and a door on the right with a dark window
     const z=BACK,x=X(z),w0=.10,w1=.66,y0=1.22,y1=2.02,E=(a,e,u,v,o=0,col=EMR)=>{Q(P(a,u,z+o),P(e,u,z+o),P(e,v,z+o),P(a,v,z+o),col)};E(-x,w0,FL,CY);E(w1,x,FL,CY);E(w0,w1,FL,y0);E(w0,w1,y1,CY);E(-x,x,FL,FL+.10,.006,DK);for(const[u,v]of[[.0,.02],[.76,.78]])E(u,v,FL+.1,2.20,.004,mul(EMR,.35));E(.0,.78,2.19,2.21,.004,mul(EMR,.35));for(const[a,e,u,v]of[[w0-.03,w1+.03,y0-.03,y0],[w0-.03,w1+.03,y1,y1+.03],[w0-.03,w0,y0,y1],[w1,w1+.03,y0,y1]])E(a,e,u,v,.006,BLK);bar([.10,1.02,z+.04],[.10,1.16,z+.04],.012,CHR);box(.10,1.05,z+.02,.04,.07,.03,STL);
