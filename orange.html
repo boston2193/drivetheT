@@ -46,7 +46,7 @@ h1,h2,p{margin:0}h1{font-size:clamp(38px,6vw,68px);line-height:1;letter-spacing:
 @media(max-width:640px){#lever{left:16px;justify-content:center}.keys{display:none}}@media(max-width:640px) and (hover:none){#sky{top:122px}#ann{top:166px}#msg{top:212px}}
 @media(prefers-reduced-motion:reduce){#msg,#ann{transition:none}}
 .stops li{font-size:10.5px}.lines #here{color:#141414}</style>
-<link rel="stylesheet" href="options.css"><link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="options.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="ui.css">
 <script>/* only the main menu starts a ride: Back, reload or an old bookmark shows the menu */(q=>{if(!['go','scene','dev'].some(k=>q.has(k)))location.replace('index.html')})(new URLSearchParams(location.search))</script>
 <script src="js/boot.js"></script><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T45R2WFZ"></script>
 <script>
@@ -62,7 +62,7 @@ h1,h2,p{margin:0}h1{font-size:clamp(38px,6vw,68px);line-height:1;letter-spacing:
 <ol class="stops"><li>Wellington</li><li>Assembly</li><li>Sullivan</li><li>Comm. College</li><li>North Sta</li><li>Haymarket</li><li>State</li><li>DTX</li><li>Chinatown</li><li>Tufts</li><li>Back Bay</li><li>Mass Ave</li></ol>
 <div class="pick"><h2 id="fr">Start at</h2><div class="grid" role="group" aria-labelledby="fr" id="from"></div></div>
 <div class="pick"><h2 id="fl">Train</h2><div class="grid" role="group" aria-labelledby="fl"><button data-fleet="1400" aria-pressed="true">1400s <small>new, touch screens</small></button><button data-fleet="1200" aria-pressed="false">1200s <small>1979, wood panels, some fire</small></button></div></div>
-<div class="pick"><h2 id="tl">Time of day</h2><div class="grid" role="group" aria-labelledby="tl"><button data-time="day" aria-pressed="false">Midday</button><button data-time="sunset" aria-pressed="true">Sunset</button><button data-time="night" aria-pressed="false">Night</button></div></div>
+<div class="pick"><h2 id="tl">Time of day</h2><div class="grid" role="group" aria-labelledby="tl"><button data-time="day" aria-pressed="true">Midday</button><button data-time="sunset" aria-pressed="false">Sunset</button><button data-time="night" aria-pressed="false">Night</button></div></div>
 <button class="go" id="go">Take the controls</button>
 <div class="opts"><details name="opt"><summary>Driving help <b data-sum="help"></b></summary><div class="in" data-options="help"></div></details>
 <details name="opt"><summary>Graphics <b data-sum="gfx"></b></summary><div class="in gfx"><label for="gfx">Quality: <span id="gfxName">Full detail</span></label><input id="gfx" type="range" min="-1" max="3" step="1" value="3" aria-describedby="gfxNote"><small id="gfxNote">Everything on.</small></div></details>
@@ -70,10 +70,10 @@ h1,h2,p{margin:0}h1{font-size:clamp(38px,6vw,68px);line-height:1;letter-spacing:
 <p class="fine">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Tunnel depths are an estimate. Unofficial fan project, not made or endorsed by the MBTA.</p></main>
 <div id="hud" hidden><div id="trip" class="panel"><div id="nextLab">Next stop</div><div id="next"></div><span id="dist"></span></div>
 <div id="speed" class="panel"><div><div id="mph">0</div><small>mph</small></div><div id="limBox"><div id="lim">25</div><small>limit</small></div></div><div id="ahead"></div>
-<div id="sky" role="group" aria-label="Time of day"><button data-time="sunset" aria-pressed="true">Sunset</button><button data-time="day" aria-pressed="false">Midday</button><button data-time="night" aria-pressed="false">Night</button><select data-wxs data-only="clear cloud fog" aria-label="Weather"></select></div>
+<div id="sky" role="group" aria-label="Time of day"><button data-time="sunset" aria-pressed="false">Sunset</button><button data-time="day" aria-pressed="true">Midday</button><button data-time="night" aria-pressed="false">Night</button><select data-wxs data-only="clear cloud fog" aria-label="Weather"></select></div>
 <div id="btns"><button id="doorBtn" data-act="door">Close doors</button><button data-act="cam">Camera</button><button data-act="wide">Door view</button><button data-act="horn">Horn</button><button id="autoBtn" data-act="auto" aria-pressed="false">Drive for me</button><button data-act="eb">Emergency brake</button><button data-act="pause">Pause</button></div>
 <div id="lever" class="panel"><button data-act="down" aria-label="More brake">Brake</button><div id="ticks" aria-hidden="true"><i data-n="-5"></i><i data-n="-4"></i><i data-n="-3"></i><i data-n="-2"></i><i data-n="-1"></i><i data-n="0"></i><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i><i data-n="5"></i></div><button data-act="up" aria-label="More power">Power</button><span id="notch"></span></div>
 <div id="tip" hidden></div><div id="ann" role="status"></div><div id="msg" role="status"></div></div>
-<section id="pause" class="card" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Keep driving</button><button id="restart">Start over</button><button id="quit">Main menu</button></div><div data-options="help"></div><div data-options="marks"></div></section>
+<section id="pause" class="card" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Keep driving</button><button id="restart">Start over</button><button id="quit">Main menu</button></div><div data-options="help"></div><div data-options="doors"></div><div data-options="marks"></div></section>
 <section id="result" class="card" hidden><div><h2>End of the line for now</h2><p id="verdict" style="margin-top:8px;color:var(--mute)"></p></div><table><tbody id="card"></tbody></table><div class="row"><button class="go" id="again">Drive again</button><button id="home">Main menu</button></div></section>
-<script type="module" src="js/options.js"></script><script type="module" src="js/orange/omain.js"></script></body></html>
+<script type="module" src="js/options.js"></script><script type="module" src="js/dash.js"></script><script type="module" src="js/flag.js"></script><script type="module" src="js/orange/omain.js"></script></body></html>
