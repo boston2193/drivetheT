@@ -1,6 +1,6 @@
 import{weave,STAND9,RIDE9}from'./weave.js';import{dec,loud}from'../phone.js';
 // Green Line sounds, all from the user's own video (cut by tools/greenvid.js), each kind of trolley with its own.
-import{CUT as RED}from'../real1700.js';import{Sound,MOT}from'../audio.js';import{clatter}from'../clatter.js';import{voice,GREEN,NEW,OWN,SAYS,keyOf}from'../annc.js';
+import{CUT as RED}from'../real1700.js';import{Sound,MOT}from'../audio.js';import{clatter}from'../clatter.js';import{voice,GREEN,NEW,SAYS,keyOf,piece9}from'../annc.js';
 // backgrounds from the user's own rides (tools/cutann.js): the air rushing past a fast Type 8 in the tunnel, a Type 7 rolling along Beacon Street, the Green Line platform at Park, and trolleys going by there with their gongs
 const HUM8=.9;const RIDE={air8:[0,7],air8b:[7.2,10],ride7:[17.4,18],park:[35.6,20],gongs:[55.8,9.3]};
 const CUT={roll7:[0,4.8],roll8:[4.85,8.4],roll9:[13.3,7.2],pass7:[20.55,17],pass8:[37.6,18],pass9:[55.65,17],squeal:[73.9,4]};
@@ -77,7 +77,9 @@ export class GreenSound{
   // the P.A. chime, the user's own (Recording 18)
   say(k){return!!(this.on&&this.an?.say(k))}
   // name = a station, when = 'Next' as you leave for it, 'Near' rolling in, 'Here' with the doors open; every kind of trolley says what it has of that, in its own voice
-  call(name,when,side=1){const L=this.type>=9?NEW:GREEN,k=keyOf(L,name);{/* what the user recorded on their own rides goes before anything out of the videos, on every kind of trolley (29 Dec) */const o=keyOf(GREEN,name),q=when=='Here'?o:o+when;if(L==NEW&&o&&OWN.has(q)&&!(o=='Kenmore'&&side<0)&&this.on&&this.a7?.has(q)){this.a9?.stop();return this.a7.say(q,1,0,when!='Here'&&this.a9?.ring(null)?NEW.lead:0)}}if(!k)return false;if(L==NEW&&k=='Kenmore'&&side<0&&when=='Near')return!!(this.on&&this.an?.ring(['KenmoreIn','KenmoreBus']));if(L==NEW&&k=='Park'&&side<0&&when=='Near')return!!(this.on&&this.an?.ring('ParkLeft'));if(L==GREEN&&when=='Near'&&SAYS[k]&&SAYS[k]!=(side<0?-1:1))return this.say(k+'In');const q=when=='Here'&&L==GREEN?k:k+when;return L[q]?L==NEW&&when!='Here'?/* the 9s and 10s ding first, on the way to a stop and rolling in (the user, 30 Dec) */!!(this.on&&this.an?.ring(q)):this.say(q):false}
+  call(name,when,side=1,end=false,to=''){if(!this.on)return false;if(this.type>=9){/* the 9s and 10s speak with one voice all the way (the user, 31 Dec): a real recording of the whole line where there is one, else put together (piece9). They ding first, on the way to a stop and rolling in */
+      const k=keyOf(NEW,name),l=side<0&&when=='Near',q=l&&k=='Kenmore'?['KenmoreIn','KenmoreBus']:l&&k=='Park'?'ParkLeft':!l&&when!='Here'&&k&&NEW[k+when]?k+when:null,P=q||piece9(name,when,side,end,to);return P?!!this.an?.ring(P,1,when!='Here'):false}
+    const L=GREEN,k=keyOf(L,name);if(!k)return false;if(when=='Near'&&SAYS[k]&&SAYS[k]!=(side<0?-1:1))return this.say(k+'In');const q=when=='Here'?k:k+when;return L[q]?this.say(q):false}
   async pa(){if(!this.on)return;await this.wake();if(this.type>=9&&this.a9?.ring(null,1.1))return;this.play('chime18',.8)}
   whine(v,n,dark){const w=this.type>=9&&this.mot[9]?null:WHINE[this.type]/* the real ones, once they have come */,T=this.c.currentTime;if(!this.wo)return;if(!w||v<.05&&n<=0)return this.wh.gain.setTargetAtTime(0,T,.12);
     const sm=(a,b)=>{const x=Math.min(1,Math.max(0,(v-a)/(b-a)));return x*x*(3-2*x)},e=v*7,lo=w.dc?0:1-sm(4.5,9),hi=w.dc?sm(.4,3.5):sm(1.5,7),G=60+v*w.gear,on=n?1:.22,set=(i,f,g)=>{this.wo[i].s.frequency.setTargetAtTime(f,T,.05);this.wo[i].g.gain.setTargetAtTime(g,T,.12)};
