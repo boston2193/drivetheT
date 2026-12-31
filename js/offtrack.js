@@ -1,0 +1,25 @@
+// Derailing for one line, all in one: the event itself (js/derail.js), the closed stretch afterwards (js/closed.js), the boards across the track in front of it, and the slow zone once it is open again.
+import*as T from'three';import{derailing}from'./derail.js';import{add,note,shut,ahead,opens,slow,used,onChange}from'./closed.js';import{real}from'./realism.js';import{M}from'./geo.js';import{MPH}from'./drive.js';
+// orange boards, a red lamp, cones: "track out of service"
+function boards(){const g=new T.Group(),c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');x.fillStyle='#e8641b';x.fillRect(0,0,1024,128);x.fillStyle='#f4f1e8';for(let i=-1;i<9;i++){x.beginPath();x.moveTo(i*128,128);x.lineTo(i*128+64,128);x.lineTo(i*128+128,0);x.lineTo(i*128+64,0);x.fill()}const w=c.cloneNode();const y=w.getContext('2d');y.fillStyle='#e8641b';y.fillRect(0,0,1024,128);y.fillStyle='#17130f';y.font='700 74px Helvetica,Arial';y.textAlign='center';y.textBaseline='middle';y.fillText('TRACK OUT OF SERVICE',512,68);
+  const mt=k=>{const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return new T.MeshBasicMaterial({map:t})},wood=new T.MeshBasicMaterial({color:0x6b5a45}),A=mt(c),B=mt(w),put=(m,a,p,q)=>{const e=new T.Mesh(new T.BoxGeometry(...a),m);e.position.set(...p);if(q)e.rotation.x=q;g.add(e)};put(B,[2.5,.31,.04],[0,1.02,0]);put(A,[2.5,.24,.04],[0,.52,0]);for(const l of[-1.05,1.05])for(const d of[-1,1])put(wood,[.07,1.32,.07],[l,.55,d*.24],d*-.32);
+  const lamp=new T.Mesh(new T.SphereGeometry(.085,14,10),new T.MeshBasicMaterial({color:0xff2414,toneMapped:false}));lamp.position.set(-.8,1.30,0);g.add(lamp);g.tick=(t,k)=>{lamp.material.color.setRGB(...(t%1.1<.55?[2.6,.12,.06]:[.16,.02,.02]));for(const m of[A,B,wood])m.color.setScalar(m==wood?.22*k:k)};return g}
+/* line: 'red' | 'orange' | 'blue' | 'green'; the rest as in js/derail.js, plus names (the stops, each with s and name), at0(k) = where its front stops, ann, toMenu() */
+export function offtrack(o){
+  const{D,line,names,say}=o,N=names.map(n=>n.name),front=i=>names[i].s+(names[i].at??D.sa??0);let sign=null,gate=null,base=null,toldAt=-1,t=0,z=null;
+  const W=derailing(Object.assign(Object.create(o)/* some of its values change along the way */,{over:i=>{const c=add({line,from:i.from,to:i.to,v:i.v,limit:i.limit,level:i.level,side:i.side,what:i.what,m:Math.round(o.map?o.map(i.s):i.s)});if(c)note(c,{go:()=>W.home(),stay:o.toMenu,other:o.toMenu});else W.home()},slow:()=>{const c=D.codes;const k=c.findIndex(q=>q[0]>D.s),l=D.limit(D.s),e=D.target()?front(Math.min(D.k+1,N.length-1)):D.s+400;base??=c;D.codes=[...c.filter(q=>q[0]<D.s-30),[D.s-30,Math.min(10,l||10)],[e+2,(c.filter(q=>q[0]<=e+2).at(-1)||[0,25])[1]],...c.filter(q=>q[0]>e+2)];W.oos=D.k+1}}));
+  // three rides at 10 mph where the wreck was
+  const zones=()=>{if(base)D.codes=base;base=null;z=slow(line,N);for(const{q}of z){const a=front(q[0])+20,b=front(q[1])-90;if(b-a<60)continue;base??=D.codes;const c=D.codes,m=(a+b)/2,p=Math.max(a,m-120),r=Math.min(b,m+120),end=(c.filter(e=>e[0]<=r).at(-1)||[0,25])[1];D.codes=[...c.filter(e=>e[0]<p),[p,10],[r,end,1],...c.filter(e=>e[0]>r)]}};
+  const plan=k=>{const g=ahead(line,N,k);gate=g!=null&&g<N.length-1?g:null;toldAt=-1};onChange(()=>plan(D.k));real.tell.push(()=>plan(D.k));
+  Object.assign(W,{
+    // before a ride from stop k: false = there is a note on the screen instead. again = start it once more
+    begin(k,again){W.clear();W.lost=0;W.risky=[];W.oos=null;const c=shut(line,N,k);if(c){note(c,{go:again,stay:o.toMenu,other:o.toMenu});return false}zones();if(z.length)used(line);plan(k);return true},
+    // where the signal in front of the closed stretch holds the train
+    gate(b){if(gate==null||D.k>gate)return b;const g=front(gate)+(o.after??3);return b==null?g:Math.min(b,g)},
+    tick(dt){t+=dt;W.step(dt);if(W.oos!=null&&D.at!=null&&D.k>=W.oos&&!W.on){W.oos=null;zones();say('This train is out of service. Everybody off, please',5200)}
+      if(gate!=null&&D.at!=null&&D.k==gate&&toldAt!=gate&&D.door>.9){toldAt=gate;D.held=true;o.ann?.('This is the last stop today. Shuttle buses are upstairs.');say('The track ahead is closed. Pause to reset the line, or to go back to the menu',9000);W.held=true}
+      if(W.held)D.held=true;if(W.held&&(gate==null||D.k!=gate||D.at==null)){W.held=false;D.held=false}},
+    show(dt){W.draw(dt);const s=gate!=null?front(gate)+(o.after??3)+5:0,on=gate!=null&&Math.abs(D.s-s)<350&&D.k<=gate;if(on&&!sign){sign=boards();o.scene.add(sign)}if(sign){sign.visible=on;if(on){const f=o.frame(s),y=o.height(s)-.12;sign.position.set(f.x,y,f.z);sign.rotation.y=Math.atan2(-f.tx,-f.tz);const u=o.light?.(f.x,y+1,f.z)||[1,1,1];sign.tick(t,Math.min(1,Math.max(.12,(u[0]+u[1]+u[2])/3)))}}},
+    // lines for the report card
+    rows(){const r=[];if(W.lost)r.push(['Times off the rails',W.lost]);if(real.on&&W.risky.length)r.push(['Switches taken more than 5 mph over',`${W.risky.length}, by up to ${Math.max(...W.risky)} mph`]);return r}});
+  return W}

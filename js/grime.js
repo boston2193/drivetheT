@@ -13,7 +13,7 @@ export const LEAKS=[
 // Cracks that can open into a waterfall in the rain. Their places are drawn at random each time the game loads, and each ride opens a few of them.
 {const no=[7788,9030,7776],add=(a,b,n)=>{for(let i=0;i<n;i++){const s=a+(b-a)*(i+.15+.7*Math.random())/n;if(no.every(q=>Math.abs(q-s)>9))LEAKS.push({s,at:'pour',k:.75+.5*Math.random()});else i--}};add(7655,7775,2);add(8985,9460,5)}
 const POURS=LEAKS.filter(q=>q.at=='pour');
-const S0=7280,S1=9940,NT=6550,TR={value:new T.Vector4(-1e4,0,0,0)},U={trn:TR,leak:{value:null},gt:W.t,rainy:W.wet};
+const S0=7280,S1=9940,NT=6550,TR={value:new T.Vector4(-1e4,0,0,0)},NEWER={value:-1e9}/* up to this metre the tunnel is from the 1980s: gray, whole, only a little damp */,U={trn:TR,newer:NEWER,leak:{value:null},gt:W.t,rainy:W.wet};
 let stain;{const d=new Float32Array(NT*4),r=rng(91),putIn=(d,s,c,k,w)=>{for(let i=Math.floor((s-w*3-S0)/(S1-S0)*NT);i<=(s+w*3-S0)/(S1-S0)*NT;i++)if(i>=0&&i<NT){const x=((i+.5)/NT*(S1-S0)+S0-s)/w;d[i*4+c]=Math.min(1,d[i*4+c]+k*Math.exp(-x*x))}},put=(...q)=>putIn(d,...q);
   for(const q of LEAKS){if(q.at=='pour')continue;const k=Math.min(1,q.k);if(q.at=='near'||q.at=='far'){const c=q.at=='near'?0:1;put(q.s,c,k,1.7);put(q.s+2.6,c,k*.6,.8);put(q.s,2,k*.6,1.4);put(q.s,3,k*.45,2.4)}else{put(q.s,2,k,1);put(q.s,3,k,2.2)}}
   for(let s=S0+6;s<S1;s+=7+r()*15){put(s,Math.floor(r()*3),.25+.35*r(),.5+1.1*r())}// smaller old stains in between
@@ -23,14 +23,14 @@ let stain;{const d=new Float32Array(NT*4),r=rng(91),putIn=(d,s,c,k,w)=>{for(let 
 function shuffle(){const a=[...POURS].sort(()=>Math.random()-.5);POURS.forEach(q=>q.on=false);for(const q of a.slice(0,strict()?0:3))q.on=true;stain()}
 shuffle();
 // g = metres along the line, metres right of the centre between the tracks, height over the rails
-const HEAD=`varying vec3 vG;uniform sampler2D leak;uniform float gt,rainy;uniform vec4 trn;${NOISE}
+const HEAD=`varying vec3 vG;uniform float newer;uniform sampler2D leak;uniform float gt,rainy;uniform vec4 trn;${NOISE}
 vec3 GN;`;
 const PRE=`GN=inverseTransformDirection(normalize(vNormal)*faceDirection,viewMatrix);vec4 K=texture2D(leak,vec2((vG.x-${S0}.)/${S1-S0}.,.5));float nt=smoothstep(9590.,9592.,vG.x)*smoothstep(9730.,9728.,vG.x);K=min(K*(1.+.25*rainy),vec4(1.))*mix(1.,.35,nt);float sd=vG.y>0.?K.r:K.g,far=length(vViewPosition),v=vG.z*.8-abs(vG.y)*.35,q0=rn(vec2(vG.x*.33,v*.7+vG.y*.2)),q1=rn(vec2(vG.x*1.9,v*1.6+7.)),up=smoothstep(.75,.97,GN.y),dn=smoothstep(.35,.85,-GN.y),sid=1.-max(up,dn);vec3 C=diffuseColor.rgb;`;
 const KIND={
   // concrete: soot, dark runs, rusty runs, white lime where water dried, and a shining wet film where it still runs
-  wall:`float ok=smoothstep(.66,.76,rn(vec2(vG.x/85.,3.5)));vec2 wp=vec2(vG.x,vMapUv.y*5.);float bg=rn(wp*.21+3.),md=rn(wp*.83+5.),fi=rn(wp*3.9),mi=rn(wp*15.),fade=1.-smoothstep(16.,55.,far);float r1=rn(vec2(vG.x*3.1,vG.z*.33)),r2=rn(vec2(vG.x*10.5,vG.z*.62+3.)),run=mix(md*.55+fi*.45,r1*.62+r2*.38,sid);
+  wall:`float yg=1.-smoothstep(newer-6.,newer,vG.x),ok=max(yg,smoothstep(.66,.76,rn(vec2(vG.x/85.,3.5))));vec2 wp=vec2(vG.x,vMapUv.y*5.);float bg=rn(wp*.21+3.),md=rn(wp*.83+5.),fi=rn(wp*3.9),mi=rn(wp*15.),fade=1.-smoothstep(16.,55.,far);float r1=rn(vec2(vG.x*3.1,vG.z*.33)),r2=rn(vec2(vG.x*10.5,vG.z*.62+3.)),run=mix(md*.55+fi*.45,r1*.62+r2*.38,sid);
     // golden where the lamps have baked it, violet-grey where they have not, and never the same from one bay to the next
-    float bay=rh(vec2(floor(vG.x/2.5),sign(vG.y)*3.));vec3 kept=C*vec3(1.14,1.02,.86)*(.90+.24*md)*(.93+.14*fi)*mix(.72,1.,smoothstep(.0,1.1,vG.z));C*=mix(vec3(.84,.80,.86),vec3(1.30,1.04,.68),smoothstep(.28,.72,bg*.55+md*.30+bay*.15));C*=(.70+.70*md*(.55+.9*fi))*(.86+.28*bay);
+    float bay=rh(vec2(floor(vG.x/2.5),sign(vG.y)*3.));vec3 kept=C*mix(vec3(1.14,1.02,.86),vec3(1.02,1.01,.98)*(1.-.35*smoothstep(.56,.80,rn(vec2(vG.x*3.1,vG.z*.33)))),yg)*(.90+.24*md)*(.93+.14*fi)*mix(.72,1.,smoothstep(.0,1.1,vG.z));C*=mix(vec3(.84,.80,.86),vec3(1.30,1.04,.68),smoothstep(.28,.72,bg*.55+md*.30+bay*.15));C*=(.70+.70*md*(.55+.9*fi))*(.86+.28*bay);
     C*=1.-.42*smoothstep(.52,.76,run)*mix(.75,1.,sid);C=mix(C,C*vec3(.40,.37,.37),dn*smoothstep(.25,.75,bg*.6+fi*.4)*.6);C=mix(C,vec3(.040,.028,.019)*(.5+fi),(1.-smoothstep(.0,1.3,vG.z))*.52*(.35+md)*sid);
     float near_=smoothstep(1.2,5.5,far);
     // skin that has let go: rough and pebbly underneath, a pale broken edge round it
@@ -39,8 +39,8 @@ const KIND={
     float jn=1.-smoothstep(.0,.55,abs(fract(vG.x/2.5)-.5)*2.5-.95+.5*md),sm=smoothstep(.56,.86,rn(vec2(wp.x*.9,wp.y*mix(1.1,.34,sid))+40.)*.55+rn(wp*vec2(3.7,mix(3.,1.1,sid))+9.)*.30+.22*jn*fi)*(1.-hole);C=mix(C,vec3(.36,.31,.21)*(.45+.6*mi+.4*fi),sm*.50);
     float L=max(sd*sid,K.b*max(dn,.45)),e=L*(1.15+.35*q0)-r1*.42-r2*.22,wetm=smoothstep(.10,.34,e),lime=smoothstep(-.06,.10,e)*(1.-smoothstep(.12,.42,e)*.75)*smoothstep(.36,.62,rn(vec2(vG.x*8.,v*.7+20.))*.6+q1*.5),ru=smoothstep(.0,.3,e+.05)*smoothstep(.50,.72,rn(vec2(vG.x*3.1+40.,v*.35)));
     ru=max(ru,sid*.8*smoothstep(.70,.80,rn(vec2(vG.x*1.7+70.,vG.z*.22)))*smoothstep(.35,.6,r2));
-    C=mix(C,vec3(.21,.075,.022)*(.6+.8*r2),ru*.50);C=mix(C,vec3(.50,.46,.36)*(.55+.6*r2),lime*.60);C*=mix(1.,.55,wetm*(1.-.45*lime));C=mix(C,vec3(.020,.030,.013),wetm*(1.-smoothstep(.2,1.4,vG.z))*.5);C=mix(C,kept,ok*.82*(1.-.8*wetm));
-    normal=relief(normal,(-hole*(.022-.007*peb*ph_.z-.008*fi)+lip*.004+fi*.010+mi*.0035*(1.+2.*hole)+sm*.003)*fade*mix(.22,1.,near_));
+    C=mix(C,vec3(.21,.075,.022)*(.6+.8*r2),ru*.50);C=mix(C,vec3(.50,.46,.36)*(.55+.6*r2),lime*.60);C*=mix(1.,.55,wetm*(1.-.45*lime));C=mix(C,vec3(.020,.030,.013),wetm*(1.-smoothstep(.2,1.4,vG.z))*.5);C=mix(C,kept,ok*mix(.82,.95,yg)*(1.-.8*wetm));
+    normal=relief(normal,(-hole*(.022-.007*peb*ph_.z-.008*fi)+lip*.004+fi*.010+mi*.0035*(1.+2.*hole)+sm*.003*(1.-yg))*fade*mix(.22,1.,near_));
     vec2 fq=vec2(vG.x*15.,v*1.9+gt*1.1);float fl=rn(fq)-rn(fq+vec2(.5,0.));normal=normalize(mix(normal,normalize(vNormal)*faceDirection,.8*wetm)+(viewMatrix*vec4(fl*GN.z,.0,-fl*GN.x,0.)).xyz*.30*wetm*(1.-smoothstep(14.,40.,far)));roughnessFactor=mix(mix(.86,.62,md),.42,wetm);`,
   // painted marks and running rails: no extra dirt, only the light
   mark:``,rail:`C=vec3(.52,.50,.47)*(.7+.35*q1);roughnessFactor=.26+.2*q1;metalnessFactor=.9;`,
@@ -79,6 +79,7 @@ KIND.rib=`float a=rn(vG.xy*vec2(.35,.5)),e=rn(vec2(vG.x*1.5,vG.y*.5+vG.z*.5)+5.)
 KIND.sqv=KIND.sq.replace('vec2(8.,8.)','vec2(8.,4.)').replace('.006+.16*','.0015+.05*').replace('ed.x*2.','ed.x').replace('(1.-wetm)*.4)','(1.-wetm)*.10)');
 const RIP=`vec3 ripple(){vec2 r=vec2(0.);float ds=length(vViewPosition);if(ds<30.)for(int k=0;k<2;k++){vec2 q=vG.xy*(2.4+float(k)*1.3)+float(k)*7.3,i=floor(q);float w=gt*1.3+rh(i+3.7);vec3 h=rh3(i+floor(w));vec2 d=fract(q)-(.3+.4*h.xy);float a=fract(w),l=length(d),e=l-a*.42;r+=d/(l+1e-3)*sin(e*62.)*exp(-e*e*190.)*(1.-a);}return vec3(r.x*.30,1.,r.y*.30);}`;
 const REL=`vec3 relief(vec3 n,float h){vec3 p=-vViewPosition,sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(dt)*n-g);}`;
+export const newTo=s=>{NEWER.value=s};
 export function grimy(m,kind){const more=s=>{Object.assign(s.uniforms,U,TU);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aG;varying vec3 vG;varying vec3 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;vWp=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('reflectedLight.indirectDiffuse+=vQL*.2*dc;','reflectedLight.indirectDiffuse+=vQL*.2*dc;'+TUBELIGHT);
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+HEAD+TUBEHEAD+RIP+REL).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 #ifdef PLAIN
