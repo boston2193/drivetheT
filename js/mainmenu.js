@@ -6,14 +6,14 @@ const Q=new URLSearchParams(location.search),STEPS=['Station','Direction','Train
 const P={line:'red',st:'Alewife',dir:1,ride:0,tr:{red:'1900',orange:'1400',green:'9',blue:'700'}},hue=(k=P.line)=>L[k].k||k,at=st=>Object.keys(L).filter(k=>L[k].p.some(q=>q[0]==st)),names=k=>L[k].p.map(q=>q[0]);
 // under More, and never asked for: the season and how busy it is. Blank is the game as usual
 const X={season:'',crowd:''},some=o=>({season:SEASONS.some(q=>q[0]==o?.season)?o.season:'',crowd:LEVELS.some(q=>q[0]==o?.crowd)?o.crowd:''});
-const sane=o=>{try{if(!L[o.line]||!names(o.line).includes(o.st))return null;const tr={...P.tr};for(const k in tr)if(o.tr?.[k]&&$(`[data-fleets=${k}] [data-${ATTR[k]}="${o.tr[k]}"]`))tr[k]=''+o.tr[k];return{line:o.line,st:o.st,dir:o.dir?1:0,ride:o.ride?1:0,time:TIMES[o.time]?o.time:'day',wx:/^(clear|cloud|fog|light|rain|snow)$/.test(o.wx)?o.wx:'clear',live:o.live?1:0,...some(o),tr}}catch{return null}},ATTR={red:'fleet',orange:'of',green:'kind',blue:'bf'},SOLO=k=>k=='orange'||k=='blue'/* a page of its own, no rain there yet, and only the operator's seat to start in */;
+const sane=o=>{try{if(!L[o.line]||!names(o.line).includes(o.st))return null;const tr={...P.tr};for(const k in tr)if(o.tr?.[k]&&$(`[data-fleets=${k}] [data-${ATTR[k]}="${o.tr[k]}"]`))tr[k]=''+o.tr[k];return{line:o.line,st:o.st,dir:o.dir?1:0,ride:o.ride?1:0,time:TIMES[o.time]?o.time:'day',wx:/^(clear|cloud|fog|light|rain|snow)$/.test(o.wx)?o.wx:'clear',live:o.live?1:0,...some(o),tr}}catch{return null}},ATTR={red:'fleet',orange:'of',green:'kind',blue:'bf'},SOLO=k=>k=='orange'||k=='blue'/* a page of its own, and only the operator's seat to start in */;
 let last=null;try{last=sane(JSON.parse(get('drivet.trip')))}catch{}
 if(last){const{time,wx,live,season,crowd,...t}=last;Object.assign(P,t)}else if(IN)P.dir=0,P.st=END,P.line=BRT?'redB':'red';if(P.tr.green=='10'&&!TEN.ok)P.tr.green='9';
 // a page that starts by itself brings the trip in its address
 if(Q.has('go')&&Q.get('from')){const k=BRT?'redB':'red',st=names(k).find(n=>full(n)==Q.get('from'));if(st)Object.assign(P,{line:k,st,dir:IN?0:1,ride:Q.has('ride')?1:0})}
 const ends=(k=P.line,st=P.st)=>[0,1].filter(d=>L[k].ends[d]!=st);
 export const riding=()=>!SOLO(P.line)&&!!P.ride,from=()=>full(P.st),covered=()=>!$('#mapScr').hidden;
-const time=()=>['morning','sunset','night'].find(t=>on(`#menu [data-time=${t}]`))||'day',sky=()=>{const w=picked();return SOLO(P.line)&&!/^(clear|cloud|fog)$/.test(w)?'clear':w};
+const time=()=>['morning','sunset','night'].find(t=>on(`#menu [data-time=${t}]`))||'day',sky=()=>picked();
 // ---- off to another page, if this one does not have the line or runs the other way. True when it left
 export function leave(){const h=hue(),way=P.dir?'out':'in';last={...P,tr:{...P.tr},time:time(),wx:sky(),live:LIVE.on?1:0,...X};put('drivet.trip',JSON.stringify(last));put({red:'redline.dir',blue:'blueline.dir',orange:'orangeline.dir'}[h]||'greenline.dir',way);if(h=='green')put('greenline.type',P.tr.green);
   // north of the junction and northbound, it does not matter which of the two ends this page was built for
@@ -41,7 +41,7 @@ const svg=$('#mapBox svg'),wide=()=>matchMedia('(min-width:821px)').matches;
 const draw=()=>{svg.innerHTML=picture(step&&ch.dir?P.line:null,step?P.st:null,step&&ch.line&&!ch.dir?P.line:null);if(step&&ch.dir)route(svg,P.line,P.st,L[P.line].ends[P.dir]);shutOn(svg)};onChange(()=>draw());real.tell.push(()=>draw());
 const centre=(st,quick)=>{if(wide())return;const g=svg.querySelector(`[data-s="${CSS.escape(st)}"]`);if(!g)return;const b=$('#mapBox'),r=g.getBoundingClientRect(),o=b.getBoundingClientRect();b.scrollBy({left:r.x+r.width/2-o.x-o.width/2,top:r.y+r.height/2-o.y-o.height/2,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const mark=()=>{const h=hue();for(const k in ATTR)for(const b of all(`[data-fleets=${k}] button`))b.setAttribute('aria-pressed',(ch.tr||!covered())&&b.dataset[ATTR[k]]==P.tr[k]);for(const b of all('[data-ride]'))b.setAttribute('aria-pressed',(ch.ride||!covered())&&+b.dataset.ride==(riding()?1:0));
-  $('#rideAsk').hidden=SOLO(h);for(const b of all('#menu [data-wet]'))b.hidden=SOLO(h);blank();ready()};
+  $('#rideAsk').hidden=SOLO(h);blank();ready()};
 function show(n,focus=true){step=n;if(n>1)ch.dir=true;if(n>2)ch.tr=true;const h=hue(),S=$('#mapScr'),lines=at(P.st);S.style.setProperty('--c',C[h]);S.classList.toggle('or',h=='orange');S.classList.toggle('deep',n>0);
   if(n){if(!ends().includes(P.dir))P.dir=ends()[0]??1}
   for(const e of all('#step [data-step]'))e.hidden=e.dataset.step!=n;for(const e of all('[data-fleets]'))e.hidden=e.dataset.fleets!=h;$('#go').hidden=n!=3;if(n!=2&&n!=3)$('#nope').hidden=true;
@@ -57,7 +57,6 @@ for(const k in X)for(const b of all(`#moreOpts [data-${k}]`))b.onclick=()=>{X[k]
 const open=()=>{X.season=X.crowd='';extras();$('#moreOpts').open=false;ch.time=ch.wx=false;ch.ride=true;P.ride=0;if(LIVE.on)live(false);screen('mapScr');show(0);centre(P.st,true)};
 const press=q=>{const b=$(q);if(b&&b.getAttribute('aria-pressed')!='true')b.click()};
 $('#play').onclick=e=>{back=e.currentTarget;open()};
-LIVE.dry=()=>SOLO(hue());
 for(const[k,q]of AT)for(const b of all('#step '+q))b.addEventListener('click',()=>{ch[k]=true;mark()});
 {const o=new MutationObserver(blank);for(const b of all('#step :is([data-time],[data-wx],[data-live])'))o.observe(b,{attributes:true,attributeFilter:['aria-pressed']})}
 $('#last').onclick=async()=>{const{time:t,wx,live:lv,season,crowd,...o}=last;Object.assign(X,{season,crowd});extras();ch.ride=ch.time=ch.wx=true;Object.assign(P,o,{tr:{...last.tr}});if(hue()=='red')$(`#menu [data-fleet="${P.tr.red}"]`).click();if(lv){$('#last').disabled=true;const ok=await Promise.race([live(),new Promise(r=>setTimeout(r,2500))]);$('#last').disabled=false;if(!ok&&!LIVE.on)press(`#menu [data-time=${t}]`),press(`#menu [data-wx=${wx}]`)}else{press(`#menu [data-time=${t}]`);press(`#menu [data-wx=${wx}]`)}mark();$('#go').click()};

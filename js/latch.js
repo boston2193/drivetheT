@@ -1,0 +1,6 @@
+// The little mechanical click when self-driving is switched on, the same on every train (the user, 31 Dec): the lever leaves one notch, a breath later it drops into the next, and the spring under it rings for a moment.
+let nb=null;
+export function latch(snd,vol=1){const c=snd?.c,out=snd?.bus||snd?.out;if(!c||!out||!snd.on)return;if(!nb||nb.sampleRate!=c.sampleRate){nb=c.createBuffer(1,c.sampleRate*.05|0,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=c.currentTime+.012,g=(v,at,len)=>{const q=c.createGain();q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(v*vol,at+.0006);q.gain.exponentialRampToValueAtTime(.0004,at+len);q.connect(out);return q},
+    tick=(at,f,Q,v,len)=>{const s=c.createBufferSource(),b=c.createBiquadFilter();s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=Q;s.connect(b).connect(g(v,at,len));s.start(at,Math.random()*.01,.04)},ring=(at,f,v,len)=>{const o=c.createOscillator();o.frequency.setValueAtTime(f*1.03,at);o.frequency.exponentialRampToValueAtTime(f,at+len);o.connect(g(v,at,len));o.start(at);o.stop(at+len+.01)};
+  tick(t,3900,1.6,.34,.010);ring(t,2650,.030,.016);const u=t+.058+Math.random()*.010;tick(u,2100,1.1,.62,.016);tick(u,620,1.2,.55,.030);ring(u,1740,.075,.034);ring(u,235,.16,.045);ring(u+.004,4300,.014,.07)}

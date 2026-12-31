@@ -1,0 +1,30 @@
+// Rain, snow, sand and the defogger for the lines that have a page of their own (Orange, Blue). Every line has the same weather and the same buttons (the user, 31 Dec): the drops, the wiper's trace and the storm are the
+// Green Line's (js/green/rainy.js), the snow is everybody's (js/snow.js), what happens under the wheels is the Red Line's (js/drive.js).
+import*as T from'three';import{GreenRain,RAIN}from'./green/rainy.js';import{Snowfall,SNOW,AMT,snowy,BARE}from'./snow.js';import{W,GlassPass,stormWater}from'./rain.js';import{SKY,skyName,mark,choices}from'./weather.js';import{weather}from'./phone.js';
+export const glassPass=()=>new GlassPass();
+export const skyOf=(n,own=n)=>skyName(n,RAIN.on,SNOW.on,own),wetMark=()=>{mark(RAIN.on,SNOW.on);for(const[q,on]of[['rain',RAIN.on],['snow',SNOW.on]])for(const e of document.querySelectorAll(`[data-${q}]`))e.setAttribute('aria-pressed',on)},bright=()=>RAIN.on&&!SKY.light?1.25:1;
+const $=id=>document.getElementById(id),day=n=>/^(d|m)/.test(n);
+// outdoors: things that get wet and white; keep: things under the ground or indoors, whose materials must stay as they are. car: half its width and length, and the band of its side windows
+export function skies({scene,R,pass,env,water,G,D,snd,track,under,plat,cab,me,say,redo,outdoors,keep,car,Q}){
+  const no=new Set(),over=new Map();for(const r of keep)r.traverse(o=>{for(const m of o.material?[].concat(o.material):[])no.add(m)});for(const m of no)over.set(m,null);for(const r of outdoors)snowy(r,over);stormWater(water);
+  // the glass in front of you: the windshield, or the side windows at your seat. Both are sheets a hair outside the car, seen only through the openings
+  const wipe=()=>G.wipe=!G.wipe,front=new WeakMap(),desk=c=>{if(!front.has(c))front.set(c,{group:c.group,type:'std',pane:{P:[[-1.5,.9,-.125],[1.5,.9,-.125],[1.5,2.5,-.125],[-1.5,2.5,-.125]],piv:[1.215,1.0],lean:0},get wiping(){return!!G.wipe},get wk(){return Math.min(1,(G.wa||0)/1.24)},wipe});return front.get(c)};
+  const[cw,cl,y0,y1]=car,side=q=>[[q*cw,y0,cl],[q*cw,y0,-cl],[q*cw,y1,-cl],[q*cw,y1,cl]],seats=new WeakMap(),seat=c=>{if(!seats.has(c))seats.set(c,{group:c,type:'std',pane:{Q:[side(1),side(-1)],uv:q=>[q[2],q[1]],flow:[.904,-.427],wip:0,piv:[0,0],lean:0},wiping:false,wk:0,wipe:()=>false});return seats.get(c)};
+  const kit={cab:desk(cab()),desk:{on:{}},snd:{get c(){return snd.c},get out(){return snd.bus},get on(){return snd.on&&G.mode=='run'}},AT:(s,l,y)=>track.point(s,l,y)};
+  const rain=new GreenRain({scene,pass,env,kit,at:(s,l)=>track.point(s,l,-.15),wide:4.2}),flakes=new Snowfall(scene),box=new T.Matrix4(),FL=new T.Color(),open=plat.filter(p=>under(p.s)>.9);let roof=0;
+  const canopy=s=>{const p=open.find(p=>Math.abs(p.s-s)<170);if(roof===p)return;roof=p;if(!p){W.roofB.value.x=-1;return}const w=track.sep?.(p.s)??3.7;W.roof.value.makeRotationY(track.yaw(p.s)).setPosition(...track.point(p.s,-w/2,0)).invert();W.roofB.value.set(p.half||46,w/2+1.9,w/2+1.9+(p.depth||4),4.4)};
+  const blink=go=>{const f=$('fade');if(!f||G.mode=='menu')return go();f.classList.add('on');setTimeout(()=>{go();setTimeout(()=>f.classList.remove('on'),140)},330)},after=()=>{redo();if(G.mode!='run'||under(D.s)>.5)G.exp=G.texp};
+  const setRain=(on,quick)=>{if(on==RAIN.on)return;const go=()=>{if(on){SNOW.on=false;SKY.v=''}rain.set(on);G.wipe=on;after()};quick?go():blink(go)},setSnow=(on,quick)=>{if(on==SNOW.on)return;const go=()=>{if(on){if(RAIN.on)rain.set(false);G.wipe=false;SKY.v=''}SNOW.on=on;BARE();for(const r of outdoors)r.traverse(o=>o.winter?.(on));after()};quick?go():blink(go)};
+  if(Q.has('snow'))setSnow(true,true);else if(Q.has('rain'))setRain(true,true);else redo();choices({rain:()=>RAIN.on,snow:()=>SNOW.on,setRain,setSnow,redo});
+  return{rain,setRain,setSnow,get k(){return rain.k},
+    act:{rain(){SKY.light=false;setRain(!RAIN.on);say(RAIN.on?'The rain is letting up':'Rain. Service will be described as normal',2600)},snow(){setSnow(!SNOW.on);say(SNOW.on?'The snow is letting up':'Snow. Service will be described as normal',2600)},fog(){G.fan=!G.fan;snd.fan(G.fan);say(G.fan?'Defogger on':'Defogger off',1200)}},
+    sanding:()=>!!G.sandKey||G.drag?.h?.id=='sand',slipped(d){G.jolt=Math.max(G.jolt||0,.8);if(D.clock-(G.slipSaid??-99)>22){G.slipSaid=D.clock;say(d?'The wheels are sliding. Hold the sander: X, or the SAND button':'The wheels are spinning. Hold the sander: X, or the SAND button',3400)}},
+    // the wheels and the windshield, once per step of the ride
+    step(dt,c){const wet=SNOW.on||RAIN.on;D.slick=wet&&G.mode=='run'&&under(D.s)>.5;const h=this.sanding();if(h&&!D.sand&&D.slick)say('Sanding. The wheels have something to hold on to',1800);if(h&&!D.slick&&!G.dryTold){G.dryTold=1;snd.air(.4);say('Sand on the rails. It is dry here, but thorough',1800)}if(!h)G.dryTold=0;D.sand=h&&D.slick;weather(wet,SNOW.on||G.fan,h,G.fan,D.slick&&D.slip);if(D.sand&&(G.sandT=(G.sandT||0)-dt)<=0){G.sandT=.85;snd.air(.3)}
+      if(c.fog?.step(dt,SNOW.on&&under(D.s)>.5&&G.mode=='run',G.fan,FL.set(env.t.fog),day(G.time)?.75:.85))say('The windshield is fogging up. Turn on the defogger: F, or the DEFOG button',5200)},
+    // extra light the headlights throw back from wet rails and falling drops in the open
+    beam:()=>rain.k*30,
+    // once per picture, when the camera and the headlights stand where they belong. sky: how much of it is over the camera
+    draw(dt,{v,cam,sky,dark,head,place}){const c=cab(),m=me(),i=v=='cab'&&G.inn,s=v=='seat',w=SNOW.on?1:0;AMT.set(w,w*(1-dark));W.wet.value=AMT.z;canopy(place);const own=i||s?box.copy(m.cars[s?2:0].matrixWorld):null;kit.cab=s?seat(m.cars[2]):desk(c);
+      flakes.update(dt,cam,sky,{sky:FL.set(env.t.fog).multiplyScalar(day(G.time)?.62:.40),H:R.domElement.height,car:own,half:cl,hw:cw-.02});rain.update(dt,cam,sky,{s:G.mode=='menu'?null:D.s,v:D.v,inside:i||s,seat:s});W.hp.value.copy(head.position);W.hd.value.copy(head.target.position).sub(head.position).normalize();W.hk.value=rain.k*(G.bright?1:.4)*(day(G.time)?1.5:1.1);
+      if(env.storm&&scene.fog)scene.fog.density=env.t.dens*(1+.55*(W.gust.value-.4))}}}

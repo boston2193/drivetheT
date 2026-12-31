@@ -57,6 +57,7 @@ export class Drive{
     // free = a line with nothing that enforces the limit: push once more at full power and it goes as fast as it can, until you ease off. Red signals still count
     if(this.wild&&(n<5||this.eb||this.auto||this.red))this.wild=false;
     if(this.eb)f=-(this.slam||1.6);else if(this.wild)f=Math.min(this.block!=null?cmd:9,.5*(52/MPH-this.v),this.pw*POWER[5]*Math.min(1,this.cv/Math.max(this.v,.1)));else if(raw&&n>=0)f=!n||this.near()?0:Math.min(.5*(52/MPH-this.v),this.pw*POWER[n]*Math.min(1,this.cv/Math.max(this.v,.1))+Math.max(0,5.9*g));else if(this.auto)f=Math.min(cmd,this.pw*POWER[4]*Math.min(1,this.cv/Math.max(this.v,.1)));else if(n>0)f=Math.min(cmd,this.pw*POWER[n]*Math.min(1,this.cv/Math.max(this.v,.1))+Math.max(0,5.9*g)/* every step counts on a hill too */);else if(n<0)f=-BRAKE[-n]*this.bw;else f=Math.min(0,cmd<-.12?cmd:0);
+    if(this.dead&&f>0)f=0;/* no current: the Blue Line past Airport without its pantographs switched over */
     if(this.eb||this.auto||n>=0){const want=this.eb?-5:f>0?f/.24:f/.26,e=this.eff||0;if(Math.abs(want-e)>.8||want*e<0&&Math.abs(want)>.45||Math.abs(want)<.2&&e)n=Math.max(-5,Math.min(5,Math.round(want)));else n=e;if(this.v<.02&&f>.05)n=Math.max(1,n)}
     this.eff=n;if(this.auto)this.notch=n;const nip=this.grab>0&&!this.eb;if(nip){this.grab-=dt;f=Math.min(f,-1.1)}// a moment of brake nobody asked for
     // brake air: once when the brakes go on, once when they come off, never in bursts

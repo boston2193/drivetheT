@@ -5,7 +5,7 @@ import{desk12,CREAM,SALMON}from'./orange/cab12.js';import{desk07,side07}from'./b
 // Operator's cabs: the 1900s with their touch screens, and the three older fleets with dials, push buttons and the ladder.
 // Everything in `hot` can be clicked: {o: object, id: action, tip: label}. Local space: x right, y up from the cab floor, -z is forward; front wall at z=0.
 const rrect=(x0,x1,y0,y1,r,P=T.Shape)=>{const s=new P();s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);s.quadraticCurveTo(x1,y0,x1,y0+r);s.lineTo(x1,y1-r);s.quadraticCurveTo(x1,y1,x1-r,y1);s.lineTo(x0+r,y1);s.quadraticCurveTo(x0,y1,x0,y1-r);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);return s};
-export const TIP={horn:'Horn',bell:'Door chime',wiper:'Wiper',lights:'Headlights',cab:'Cab light',pa:'Make an announcement',radio:'Call control',sand:'Sand the rails',doorL:'Open left doors',doorR:'Open right doors',close:'Close doors',ack:'Silence the alarm',reset:'Reset brakes',test:'Lamp test',defog:'Defogger fan',auto:'Let the train drive',doors:'Automatic doors on or off',eb:'Emergency brake',dim:'Dim the displays',heat:'Heater',buzz:'Buzz the back of the train',gripe:'Complaints',brk:'Breaker'};
+export const TIP={horn:'Horn',bell:'Door chime',wiper:'Wiper',lights:'Headlights',cab:'Cab light',pa:'Make an announcement',radio:'Call control',sand:'Sand the rails',doorL:'Open left doors',doorR:'Open right doors',close:'Close doors',ack:'Silence the alarm',reset:'Reset brakes',test:'Lamp test',defog:'Defogger fan',auto:'Let the train drive',doors:'Automatic doors on or off',eb:'Emergency brake',dim:'Dim the displays',heat:'Heater',buzz:'Buzz the back of the train',gripe:'Complaints',panto:'Pantographs: lift the cover and press',brk:'Breaker'};
 // one colour per job, the same in every cab: blue is the self-driving button and nothing else, turquoise the automatic doors
 const WHITE=0xeceadf,TALK=0x7d3fc0,FIX=0xe8720c,PLAIN=0x4b5054;
 export const COL={auto:0x1668ff,doors:0x08a89c,doorL:0x12a03c,doorR:0x12a03c,close:0xd01414,eb:0xd01414,horn:0xf2c60f,pa:TALK,radio:TALK,bell:TALK,ack:FIX,reset:FIX,lights:WHITE,cab:WHITE,wiper:WHITE,defog:WHITE,dim:WHITE,sand:PLAIN,test:PLAIN,heat:WHITE,buzz:TALK,gripe:FIX,brk:0x101112};
@@ -91,7 +91,7 @@ export function buildCab(kind=1900,OL=false){
   const state={speed:0,limit:25,next:'CHARLES/MGH',dist:0,notch:0,time:'18:44',psi:0,doors:'CLOSED',tab:0,test:0,train:BL?717:kind==1900?1904:kind==1800?1812:kind==1700?1718:1520};
   const lever=new T.Group();G.add(lever);const screens=[];let draw,extra=null;
   {const l=new T.PointLight(0xffe2bd,.55,2.6,1.6);l.position.set(.35,2.2,1.5);G.add(l)}
-  if(BL){const d=desk07({G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gask,env,wall});screens.push(...d.screens);draw=()=>d.draw(state)
+  if(BL){const d=desk07({hot,G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gask,env,wall});screens.push(...d.screens);draw=()=>d.draw(state)
   }else if(!old){
   const d=deskCR({G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gask,env,hot},OL);screens.push(...d.screens);extra=d;pil.visible=!OL;draw=()=>d.draw(state)
   }else if(HS)draw=(f=>()=>f(state))(desk12({G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gask,env}));
