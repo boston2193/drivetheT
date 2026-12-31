@@ -37,8 +37,13 @@ export const TIMES={
   lightday:{az:205,el:60,sun:0xcfd8df,power:1.5,hemi:.35,fog:0x9da7ae,dens:.00062,exp:.94,lit:.18,lamp:4,env:1.2,storm:1,zen:0x646e78,warm:0,amb:0x9da7ae,ambk:1},
   lightsunset:{az:262,el:52,sun:0xb8b4b8,power:.9,hemi:.35,fog:0x6a6a70,dens:.00072,exp:1.55,lit:.32,lamp:9,env:1.8,storm:1,zen:0x30353e,warm:.6,amb:0x6a6a70,ambk:1},
   lightnight:{az:262,el:56,sun:0x8c9cc0,power:.24,hemi:.3,fog:0x38353c,dens:.00065,exp:1.5,lit:.42,lamp:10,env:1.45,storm:1,night:1,zen:0x101219,warm:0,amb:0x22242d,ambk:1},
+  // morning, two hours after sunrise: a low clear sun from the harbour side, long shadows, pale haze and a cooler sky than in the evening
+  morning:{az:112,el:19,sun:0xffe3bd,power:10,hemi:.32,fog:0xbac5d0,dens:.00020,exp:.43,lit:.05,cap:2.2,ray:1.35,mie:.0028,cov:.33,cs:.00026,cd:.5,lamp:0,env:1.15,amb:0xa9aeb6,ambk:1.5},
+  beaconmorning:{az:118,el:21,sun:0xffe1b8,power:9.5,hemi:.32,fog:0xbac6d2,dens:.00022,exp:.46,lit:.05,cap:2.1,ray:1.4,mie:.0020,cov:.34,cs:.00026,cd:.5,lamp:0,env:1.9,amb:0xb0aca4,ambk:2.2},
   dusk:{az:285,el:.6,sun:0xff8a5a,power:.8,hemi:.7,fog:0x4a4560,dens:.0002,exp:1.0,lit:.42,ray:2.8,mie:.004,cov:.4,lamp:9,env:1},
 };
+// a grey morning is a grey day with the lamps still on
+for(const w of['storm','snow','cloud','fog','light']){const d=TIMES[w+'day'];TIMES[w+'morning']={...d,az:112,el:42,sun:0xdcd8d2,power:d.power*.8,exp:d.exp*1.12,lit:Math.min(.4,d.lit*1.3),lamp:d.lamp+2.5}}
 // the storm sky: ragged low cloud racing over a dark overcast, fading into the rain at the horizon
 const DOME=()=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:{value:0},hor:{value:new T.Color()},zen:{value:new T.Color()},sun:{value:new T.Vector3()},warm:{value:0},star:{value:0},thick:{value:0},flash:WX.flash,wind:SKYW},
   vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,0.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vD+cameraPosition,1.);gl_Position.z=gl_Position.w;}',

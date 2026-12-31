@@ -383,3 +383,14 @@ Later: C shelters, the user's own recordings from 4 Jan 2027.
 - **Menu:** nothing is picked beforehand (`ch` in js/mainmenu.js); hovering a line outlines it, hovering a direction shows the ride.
 That third file also has, not used yet: Orange (Approaching Downtown Crossing, Wellington, Oak Grove), Red (Entering South Station, to Ashmont, Next stop Andrew), Green (Blandford Street, Entering Kenmore), and platform calls for Orange, Red and Blue ("The next Red Line train to Ashmont is now arriving").
 js/general.js: priority seats, watch your step, no smoking, belongings: at random on every line.
+
+## Update 29: a cab of its own for every fleet
+- `js/desk18.js`: the 1800, almost no desk; all switches in three aluminium strips at the left, two glass panels in the middle, a black cheek with dials at the right.
+- `js/deskcr.js`: the 1400 (Orange) and the 1900 (Red), same maker, different console, switches, lamps and screen pages.
+- `js/cabkit.js`: shared parts (rockers, knobs, lamps, dials, screens) and the door plate of each fleet (`doorPlate`). Only the 1500s and 1700s still share a cab. The 1200 has its door knobs on a small steel plate, a blue chair in a steel frame and its number stencilled on the walls.
+- The rooms are smaller: `DEPTH` in `js/cabroom.js` is the distance from the windshield to the wall behind the seat.
+- Type 7: the red stop button sits by itself at the right end of the desk.
+- `tools/cabview.html?f=1800,1400` shows cabs without loading a line, `tools/cabcheck.js` points at every button like a mouse and checks what gets picked.
+- The ladder (1500, 1700, 1800) and the 1200's fire extinguishers hang on the wall behind the operator, left of the window to the passengers, not over the side window. These cars have no tall locker in that corner.
+- Morning is a fourth hour on every line (`morning`, `beaconmorning` in `js/env.js`; the grey ones are made from the day's).
+- The menu fills in nothing: hour, weather and operator or passenger stay blank until pressed, the start button says what is still missing (`ch`, `ready` in `js/mainmenu.js`). Live weather only runs when chosen.

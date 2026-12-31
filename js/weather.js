@@ -19,12 +19,12 @@ const WHERE='https://api.open-meteo.com/v1/forecast?latitude=42.36&longitude=-71
 // the weather service's number for the sky, in our words. dry: a line without rain or snow yet gets the clouds
 export const kindOf=(c,cover=0,see=2e4)=>c>=71&&c<=77||c==85||c==86?'snow':c>=51?[51,53,55,56,57,61,66,80].includes(c)?'light':'rain':c==45||c==48||see<1200?'fog':c==3||c==2&&cover>45?'cloud':'clear';
 // the sun low over the houses: from half an hour before it is up to an hour after, and the same in the evening
-export const hourOf=(t,up,down)=>t<up-1800||t>down+1500?'night':t<up+3600||t>down-4200?'sunset':'day';
+export const hourOf=(t,up,down)=>t<up-1800||t>down+1500?'night':t<up+9e3?'morning':t>down-4200?'sunset':'day';
 let asked=null;
 export function boston(){const S='drivet.sky2';if(asked&&Date.now()-asked.at<6e5)return asked.p;let d=null;try{d=JSON.parse(sessionStorage.getItem(S))}catch{}
   const p=d&&Date.now()-d.at<6e5?Promise.resolve(d):fetch(WHERE,{signal:AbortSignal.timeout?.(6000),referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{const c=j.current,o={at:Date.now(),wx:kindOf(c.weather_code,c.cloud_cover,c.visibility),f:Math.round(c.temperature_2m),w:[c.wind_speed_10m,c.wind_gusts_10m,c.wind_direction_10m],up:j.daily.sunrise[0],down:j.daily.sunset[0]};if(!isFinite(o.f+o.up+o.down))return null;try{sessionStorage.setItem(S,JSON.stringify(o))}catch{}return o}).catch(()=>null);
   asked={at:Date.now(),p};p.then(o=>{if(!o)asked=null});return p}
-const HOURS={day:'daylight',sunset:'low sun',night:'night'},tell=t=>{LIVE.say=t;for(const e of all('[data-livesay]'))e.textContent=t};
+const HOURS={morning:'morning light',day:'daylight',sunset:'low sun',night:'night'},tell=t=>{LIVE.say=t;for(const e of all('[data-livesay]'))e.textContent=t};
 export async function live(on=true){LIVE.on=on;clearInterval(clock);if(!on){LIVE.k='';tell('');calmDown();go?.(null);return false}
   if(!LIVE.say)tell('Looking out of the window...');go?.(null);const d=await boston();if(!LIVE.on)return false;
   if(!d){if(LIVE.k){/* it was there a moment ago: keep that sky and ask again later */clock=setInterval(()=>{if(!document.hidden&&LIVE.on)live()},3e5);return true}LIVE.on=false;calmDown();tell('No answer from the weather. Pick your own.');go?.(null);return false}
@@ -44,5 +44,5 @@ export function choices({rain,snow,setRain,setSnow,redo,then}){
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-wx],[data-time],[data-live]');if(!b||own)return;if(b.dataset.live!=null){live(!LIVE.on);return}if(LIVE.on)live(false);if(b.dataset.wx)pick(b.dataset.wx)},true);
   for(const s of all('[data-wxs]')){if(!s.options.length){s.add(new Option('Live Boston','live'));for(const[k,n]of WX)if(!s.dataset.only||s.dataset.only.split(' ').includes(k))s.add(new Option(n,k))}s.addEventListener('change',()=>{const k=s.value;s.blur();if(k=='live'){live();return}if(LIVE.on)live(false);pick(k);show(k)});s.addEventListener('keydown',e=>e.stopPropagation())}
   mark(rain(),snow());
-  // live is where everyone starts. An address that names an hour, a weather or a scene keeps what it names
-  const q=new URLSearchParams(location.search);if(q.has('live')||!['time','rain','snow','sky','scene'].some(k=>q.has(k)))live();return pick}
+  // only for a trip that was started with it: nothing is chosen for the player (user, 30 Dec)
+  if(new URLSearchParams(location.search).has('live'))live();return pick}
