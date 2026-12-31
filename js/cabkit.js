@@ -16,6 +16,8 @@ export function cabKit({G,H,hue,gauge,chrome,alu,black,gask,env,mat,hot}){
       mush:(u,v,id,r=.024,h=.026)=>{on(disc(r*1.30,.008),chrome,u,v,.0045);on(disc(r*.72,.020),chrome,u,v,.010);return H(on(mushroom(r*1.06,h*.7),hue(id),u,v,.024),id,0,-.009,0)},
       round:(u,v,id,r=.015,lip=chrome)=>{on(disc(r*1.45,.009),lip,u,v,.0045);on(disc(r*1.12,.012),black,u,v,.0045);const o=on(disc(r,.014),id?hue(id):std(0x9a9ea0,{roughness:.35}),u,v,.011);return id?H(o,id,0,-.007,0):o},
       rock:(u,v,id,w=.026,l=.034,frame=black)=>{on(rbox(w+.010,.008,l+.010,.002,2),frame,u,v,.002);const o=on(rocker(w,.022,l),id?hue(id):black,u,v,.005);if(id){H(o,id);const h=hot[hot.length-1];h.how='rock';h.rx=0}return o},
+      // the same lying down: long sideways, and it tips left and right
+      rockS:(u,v,id,w=.040,l=.022,frame=black)=>{on(rbox(w+.009,.008,l+.009,.002,2),frame,u,v,.002);const h0=new T.Group();h0.position.set(u,.005,v);h0.rotation.y=-Math.PI/2;F.add(h0);const o=new T.Mesh(rocker(l,.020,w),id?hue(id):black);o.castShadow=o.receiveShadow=true;h0.add(o);if(id){H(o,id);const h=hot[hot.length-1];h.how='rock';h.rx=0}else o.rotation.x=.16;return o},
       key:(u,v,id,w=.026,l=.020)=>{on(rbox(w+.007,.006,l+.007,.002,2),black,u,v,.002);const o=on(dish(w,.013,l),id?hue(id):std(0x1b1d1f,{roughness:.35}),u,v,.007);return id?H(o,id,0,-.006,0):o},
       knob:(u,v,id,r=.015,ring=0)=>{on(disc(r*1.55,.0045),ring?std(0xdfe1df):black,u,v,.0032);const o=on(new T.CylinderGeometry(r*.86,r,.018,28),id?hue(id):black,u,v,.010),p=on(rbox(.006,.010,r*2.3,.002,2),black,u,v,.022,.5);if(id){H(o,id,0,-.002,0);const h=hot[hot.length-1];h.how='turn';h.arm=p}return o},
       // a square lamp with its word on it; returns the material, brightness is set by whoever draws the desk

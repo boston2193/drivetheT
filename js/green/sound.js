@@ -1,4 +1,4 @@
-import{weave,STAND9,RIDE9}from'./weave.js';import{dec,loud}from'../phone.js';
+import{out as paOut}from'../pavol.js';import{weave,STAND9,RIDE9}from'./weave.js';import{dec,loud}from'../phone.js';
 // Green Line sounds, all from the user's own video (cut by tools/greenvid.js), each kind of trolley with its own.
 import{CUT as RED}from'../real1700.js';import{Sound,MOT}from'../audio.js';import{clatter}from'../clatter.js';import{voice,GREEN,NEW,SAYS,keyOf,piece9}from'../annc.js';
 // backgrounds from the user's own rides (tools/cutann.js): the air rushing past a fast Type 8 in the tunnel, a Type 7 rolling along Beacon Street, the Green Line platform at Park, and trolleys going by there with their gongs
@@ -33,7 +33,7 @@ export class GreenSound{
     // wheels over switches: the recorded crossover hits
     fetch('sounds/horn.wav').then(r=>r.arrayBuffer()).then(b=>dec(c,b)).then(b=>this.hb=b).catch(()=>{});this.ck=clatter(c,this.out);fetch('sounds/real1700.wav').then(r=>r.arrayBuffer()).then(b=>dec(c,b)).then(b=>this.ck.use(b)).catch(()=>{})}
   set(on){this.on=on;if(on)this.wake();else this.c?.suspend()}
-  play(k,vol=1,pan=0,late=0){if(!this.b||!this.on)return;/* far: how much of your own trolley you hear from the platform (js/passenger.js); a gong carries further */{const f=this.far??1;if(f<1&&!/^(pass|pull9|dings18|gongs$)/.test(k))vol*=/^(gong|chime)/.test(k)?Math.sqrt(f):f;if(vol<.004)return}const c=this.c,s=c.createBufferSource(),g=c.createGain(),p=c.createStereoPanner();s.buffer=this.b[k];g.gain.value=vol;p.pan.value=pan;s.connect(g).connect(p).connect(this.out);s.start(late?c.currentTime+late:0);return s}
+  play(k,vol=1,pan=0,late=0){if(!this.b||!this.on)return;/* far: how much of your own trolley you hear from the platform (js/passenger.js); a gong carries further */{const f=this.far??1;if(f<1&&!/^(pass|pull9|dings18|gongs$)/.test(k))vol*=/^(gong|chime)/.test(k)?Math.sqrt(f):f;if(vol<.004)return}const c=this.c,s=c.createBufferSource(),g=c.createGain(),p=c.createStereoPanner();s.buffer=this.b[k];g.gain.value=vol;p.pan.value=pan;s.connect(g).connect(p).connect(k=='chime18'?paOut(c,this.out):this.out);s.start(late?c.currentTime+late:0);return s}
   // one pair of wheels over a gap in a switch; a Type 8 takes it far worse than the others
   clack(v,near,big){near*=this.far??1;if(!this.ck||!this.on||!this.c||near<.02)return;const g=Math.min(1.1,Math.max(.25,Math.pow(Math.abs(v)/11,.8)))*near;this.ck(this.c.currentTime+.03,g*(this.type==8?.62:.26),big||this.type==8,near)}
   // one press, one ding, and never the same strike twice in a row

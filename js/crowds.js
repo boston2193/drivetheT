@@ -2,10 +2,11 @@ import{PHONE}from'./phone.js';import{SPUD}from'./fade.js';
 // How full the T is today, on every line: on the platforms, in your own train, and at your doors. '' is the game as it always was.
 // Phones and Potato graphics never get more people than usual, only fewer.
 export const LEVELS=[['empty','Empty'],['normal','Normal'],['rush','Rush hour'],['game','Red Sox game']];
-export const CROWD={v:'',tell:[]};
+export const CROWD={v:'',tell:[]};let own='',am=false;/* what the player picked; it is morning, when everybody is on their way to work */
+const now=()=>own||(am?'rush':'');export const early=on=>{am=on;if(now()==CROWD.v)return;CROWD.v=now();recount()};
 export const recount=()=>{for(const f of CROWD.tell)f()};
-export function setCrowd(v){v=LEVELS.some(q=>q[0]==v)?v:'';if(v==CROWD.v)return;CROWD.v=v;recount()}
-if(typeof location!='undefined')CROWD.v=(q=>LEVELS.some(l=>l[0]==q)?q:'')(new URLSearchParams(location.search).get('crowd')||'');
+export function setCrowd(v){own=LEVELS.some(q=>q[0]==v)?v:'';v=now();if(v==CROWD.v)return;CROWD.v=v;recount()}
+if(typeof location!='undefined')CROWD.v=own=(q=>LEVELS.some(l=>l[0]==q)?q:'')(new URLSearchParams(location.search).get('crowd')||'');
 const more=()=>!PHONE&&!SPUD.on,HOME=/Kenmore|Fenway/,hash=i=>(Math.sin(i*127.1+3.7)*43758.5453%1+1)%1;
 // spare people per platform, there from the start and out of sight until they are needed (js/people.js)
 export const SPARE=PHONE?0:26;

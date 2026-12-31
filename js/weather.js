@@ -1,5 +1,5 @@
 // The weather you can pick, for every line. The rain and the snow themselves live in js/rain.js and js/snow.js; clouds and fog are only another sky (TIMES in js/env.js).
-import{blow,calmDown,windWords,WIND}from'./wind.js';export const SKY={v:'',light:false};// v: '', 'cloud' or 'fog'; light: the rain is a drizzle, without lightning
+import{blow,calmDown,windWords,WIND}from'./wind.js';import{liveSeason,SEASON}from'./season.js';export const SKY={v:'',light:false};// v: '', 'cloud' or 'fog'; light: the rain is a drizzle, without lightning
 export const WX=[['clear','Clear'],['cloud','Cloudy'],['fog','Fog'],['light','Light rain'],['rain','Rainstorm'],['snow','Snow']];
 export const RAINY=.34;// how much of the storm's water falls in a drizzle
 // which sky belongs to this hour; own: the line's name for a clear one
@@ -9,7 +9,7 @@ export const mild=rain=>!!SKY.v||rain&&SKY.light;
 const all=s=>document.querySelectorAll(s);
 const now=(rain,snow)=>rain?SKY.light?'light':'rain':snow?'snow':SKY.v||'clear';
 const show=k=>{for(const b of all('[data-wx]'))b.setAttribute('aria-pressed',b.dataset.wx==k);for(const b of all('[data-live]'))b.setAttribute('aria-pressed',LIVE.on);for(const s of all('[data-wxs]')){const o=s.querySelector('[value=live]');if(o)o.textContent=LIVE.on?'Live: '+WX.find(q=>q[0]==k)[1].toLowerCase():'Live Boston';s.value=LIVE.on?'live':k}};
-export function mark(rain,snow){const k=now(rain,snow);if(LIVE.on&&LIVE.k&&k!=LIVE.k&&performance.now()>quiet){LIVE.on=false;calmDown()}/* someone chose another one */show(k)}
+export function mark(rain,snow){const k=now(rain,snow);if(LIVE.on&&LIVE.k&&k!=LIVE.k&&performance.now()>quiet){LIVE.on=false;liveSeason(false);calmDown()}/* someone chose another one */show(k)}
 // ---- live: the weather and the hour in Boston right now, from Open-Meteo. The question names the city and nothing about the player
 export const LIVE={on:false,k:'',dry:()=>false,say:''};let quiet=0,go=null,clock=0;
 // the clock in the cab: Boston's own while the weather is live, else nothing and the line uses its own hour. Seconds since midnight
@@ -25,10 +25,10 @@ export function boston(){const S='drivet.sky2';if(asked&&Date.now()-asked.at<6e5
   const p=d&&Date.now()-d.at<6e5?Promise.resolve(d):fetch(WHERE,{signal:AbortSignal.timeout?.(6000),referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{const c=j.current,o={at:Date.now(),wx:kindOf(c.weather_code,c.cloud_cover,c.visibility),f:Math.round(c.temperature_2m),w:[c.wind_speed_10m,c.wind_gusts_10m,c.wind_direction_10m],up:j.daily.sunrise[0],down:j.daily.sunset[0]};if(!isFinite(o.f+o.up+o.down))return null;try{sessionStorage.setItem(S,JSON.stringify(o))}catch{}return o}).catch(()=>null);
   asked={at:Date.now(),p};p.then(o=>{if(!o)asked=null});return p}
 const HOURS={morning:'morning light',day:'daylight',sunset:'low sun',night:'night'},tell=t=>{LIVE.say=t;for(const e of all('[data-livesay]'))e.textContent=t};
-export async function live(on=true){LIVE.on=on;clearInterval(clock);if(!on){LIVE.k='';tell('');calmDown();go?.(null);return false}
+export async function live(on=true){LIVE.on=on;clearInterval(clock);if(!on){LIVE.k='';liveSeason(false);tell('');calmDown();go?.(null);return false}
   if(!LIVE.say)tell('Looking out of the window...');go?.(null);const d=await boston();if(!LIVE.on)return false;
-  if(!d){if(LIVE.k){/* it was there a moment ago: keep that sky and ask again later */clock=setInterval(()=>{if(!document.hidden&&LIVE.on)live()},3e5);return true}LIVE.on=false;calmDown();tell('No answer from the weather. Pick your own.');go?.(null);return false}
-  const t=hourOf(Date.now()/1000,d.up,d.down),k=LIVE.dry()&&!/clear|cloud|fog/.test(d.wx)?'cloud':d.wx;quiet=performance.now()+1500;LIVE.k=k;if(d.w)blow(...d.w);tell(`${d.f}°F, ${WX.find(q=>q[0]==d.wx)[1].toLowerCase()}, ${HOURS[t]}${d.w?', '+windWords():''}${WIND.gust>=40?'. The ferry has given up':''}`);
+  if(!d){if(LIVE.k){/* it was there a moment ago: keep that sky and ask again later */clock=setInterval(()=>{if(!document.hidden&&LIVE.on)live()},3e5);return true}LIVE.on=false;liveSeason(false);calmDown();tell('No answer from the weather. Pick your own.');go?.(null);return false}
+  const t=hourOf(Date.now()/1000,d.up,d.down),k=LIVE.dry()&&!/clear|cloud|fog/.test(d.wx)?'cloud':d.wx;quiet=performance.now()+1500;LIVE.k=k;liveSeason(true);if(d.w)blow(...d.w);tell(`${d.f}°F, ${WX.find(q=>q[0]==d.wx)[1].toLowerCase()}, ${HOURS[t]}${{winter:', bare trees',spring:', everything is budding',fall:', leaves on the line'}[SEASON.v]||''}${d.w?', '+windWords():''}${WIND.gust>=40?'. The ferry has given up':''}`);
   const b=document.querySelector(`[data-time=${t}]`);if(b&&b.getAttribute('aria-pressed')!='true'){own=true;b.click();own=false}go?.(k);
   clock=setInterval(()=>{if(!document.hidden&&LIVE.on)live()},3e5);return true}
 let own=false;
