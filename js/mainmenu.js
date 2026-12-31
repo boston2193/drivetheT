@@ -31,7 +31,7 @@ const train=(t=P)=>{const k=hue(t.line);return $(`[data-fleets=${k}] [data-${ATT
 const again=()=>{const b=$('#last');b.hidden=!last;if(!last)return;b.style.setProperty('--c',C[hue(last.line)]);b.firstChild.textContent=last.ride&&!SOLO(last.line)?'Ride again':'Drive again';b.lastChild.textContent=`${L[last.line].n}, ${full(last.st).replace('/West End','')}, ${L[last.line].way[last.dir].toLowerCase()}, ${train(last)}`};
 // ---- the map and the steps
 // what has been picked on this visit. Nothing is filled in from the last trip (the user, 30 Dec: let them pick it each time); "Drive again" on the front is there for that
-const ch={line:false,dir:false,tr:false,ride:false,time:false,wx:false};
+const ch={line:false,dir:false,tr:false,ride:true/* the operator is the one thing picked beforehand (the user, 30 Dec) */,time:false,wx:false};
 // the hour and the weather too: the scene behind the menu has some, but no button is lit until it has been pressed. Live weather brings both
 const AT=[['time','[data-time]'],['wx','[data-wx]']],blank=()=>{if(!covered())return;for(const[k,q]of AT)if(!ch[k])for(const b of all('#step '+q))if(b.getAttribute('aria-pressed')=='true')b.setAttribute('aria-pressed',false);ready()};
 const ready=()=>{const g=$('#go'),miss=!SOLO(hue())&&!ch.ride?'Operator or passenger?':LIVE.on||ch.time&&ch.wx?'':ch.time?'Pick the weather':ch.wx?'Pick a time of day':'Pick a time and weather',t=miss||(riding()?'Go to the platform':'Take the controls');if(g.disabled!=!!miss)g.disabled=!!miss;if(g.textContent!=t)g.textContent=t};
@@ -51,7 +51,7 @@ function show(n,focus=true){step=n;if(n>1)ch.dir=true;if(n>2)ch.tr=true;const h=
   if(n==3){if(LIVE.on)live();else if(ch.wx&&sky()!=picked())ch.wx=false/* no rain on this line yet: ask again */}
   mark();draw();$('#step').scrollTop=0;if(n)centre(P.st);if(focus)(n?$('#step h2'):svg).focus({preventScroll:true})}
 const pick=(st,l)=>{P.st=st;ch.line=ch.dir=ch.tr=false;P.ride=0;if(!at(st).includes(P.line))P.line=l;show(1)};
-const open=()=>{ch.ride=ch.time=ch.wx=false;if(LIVE.on)live(false);screen('mapScr');show(0);centre(P.st,true)};
+const open=()=>{ch.time=ch.wx=false;ch.ride=true;P.ride=0;if(LIVE.on)live(false);screen('mapScr');show(0);centre(P.st,true)};
 const press=q=>{const b=$(q);if(b&&b.getAttribute('aria-pressed')!='true')b.click()};
 $('#play').onclick=e=>{back=e.currentTarget;open()};
 LIVE.dry=()=>SOLO(hue());
