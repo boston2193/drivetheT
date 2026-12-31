@@ -77,3 +77,4 @@ body.menu-in #soon{display:none}
 #hello h2{font-size:32px}#hello .seg{border-radius:3px}#hello .seg button{padding:12px 2px;font-size:15px}#hello .say{min-height:3em}#hello .go{border-radius:3px;margin:22px 0 0;box-shadow:0 0 0 20px var(--desk);bottom:calc(env(safe-area-inset-bottom) + 20px)}#hello::after{content:"";display:block;height:calc(env(safe-area-inset-bottom) + 20px)}}
 /* automatic doors, asked for every ride */
 #step [data-options=doors] .tick{margin:0 0 14px;color:#1c2226}#step .tick small{color:#5c666d;font-size:14px;line-height:1.35}#step .sw{background:#b9bdbf}#step .sw[aria-pressed=true]{background:#2f8a57}
+#menu #go:disabled{background:#d9d7cf;color:#4a5055!important;cursor:default;filter:none;font-size:18px}
