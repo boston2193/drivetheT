@@ -214,3 +214,4 @@ export const D2=[
 ['Walking the Speedway at State','speedway-1',hall(['OTHER PLATFORM','straight ahead'])+m(120,196,1.02,{e:'flat',m:'line',h:'cap',k:1,coat:'#6a4c93',legs:[[-13,-1],[13,0]],l:[-20,-28],r:[17,-31]})+R(133,166,15,20,'#8a5a3a',2,2)+m(163,113,.2,{h:'short',k:0,coat:'#33415c'})],
 ['Still walking the Speedway','speedway-2',hall(['OTHER PLATFORM','still straight ahead'])+m(116,196,1.02,{e:'flat',m:'sad',h:'grey',k:1,coat:'#6a4c93',legs:[[-13,-1],[13,0]],l:[-20,-26],r:[24,-34],x:beard})+P('M140 160V197','none',3.4,'#8a5a3a')+paper(222,112,70,38,['MILE 9','of 12'],13)+P('M257 150V190','none',3.4)+m(163,113,.2,{e:'x',h:'grey',k:0,coat:'#33415c'})],
 ];
+export{m,plate,room,out,tun,bg,eyes,puff,drop,bucket,paper,arrow,shine,signal,O,GR,up,ears,hips,tie};
