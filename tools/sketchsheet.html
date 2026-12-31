@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Sketch samples</title><body style="margin:0;background:#15161a;color:#eee;font:600 17px Helvetica,Arial"><div id="w" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px"></div>
+<script type="module">
+import{sheet}from'./sketches.js';import{D3}from'./sketches3.js?4';
+// all of them on one sheet; sk.shot(name, [which]) sends it to shots/, sk.save() writes each one on its own
+const url=a=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheet(a)),img=a=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url(a)});
+for(const[k,f,a,t]of D3){const d=document.createElement('div'),i=await img(a);i.style.width='100%';d.append(i,t);w.append(d)}
+window.sk={D3,async shot(name,L=D3.map((_,i)=>i),cols=2,W=640){const H=W*.625,c=document.createElement('canvas'),g=c.getContext('2d'),h=H+44;c.width=cols*(W+12)+12;c.height=Math.ceil(L.length/cols)*(h+10)+12;g.fillStyle='#0c0d0f';g.fillRect(0,0,c.width,c.height);for(const[i,n]of L.entries()){const x=12+i%cols*(W+12),y=12+Math.floor(i/cols)*(h+10);g.drawImage(await img(D3[n][2]),x,y,W,H);g.fillStyle='#f4f4f1';g.font='600 21px Helvetica,Arial';g.textAlign='center';g.fillText(D3[n][3],x+W/2,y+H+29)}await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return c.width+'x'+c.height}};
+</script>

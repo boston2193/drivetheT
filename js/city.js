@@ -1,10 +1,10 @@
-import{CHOP}from'./wind.js';import{BARE}from './snow.js';
-import * as T from 'three';
+import{CHOP}from'./wind.js';import{BARE,TWIG,SNOW}from './snow.js';
+import * as T from 'three';import{BRT}from'./branch.js';
 import{Builder,M,rng}from './geo.js';
-import{leafTexture,waterNormals}from './textures.js';
+import{leafTexture,waterNormals}from './textures.js';import{SEASON,leafy}from'./season.js';
 import{brickSurface}from './bricks.js';
 import{Water}from 'three/addons/objects/Water.js';
-export const GROUND=2.2,RLX=[[1050,3560],[2350,3560],[2350,5560],[1050,5560]];
+export const GROUND=2.2,RLX=[[1050,3560],[2350,3560],[2350,5400],[1050,5400]],ASHLAND=[[100,5400],[2350,5400],[2350,9000],[100,9000]]/* from there on js/ash */;
 const LAT0=42.3614,LON0=-71.0755,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110950;
 export const geo=(la,lo)=>[(lo-LON0)*KX,-(la-LAT0)*KY];
 const hc=geo(42.3583,-71.0663);
@@ -63,6 +63,8 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
    for(int i=0;i<2;i++){float l=exp2(floor(lv)+float(i));vec2 c=floor(q/l);float wt=i==0?1.-lf:lf,fl=h1(vec2(c.y*7.13,sd*131.)),zn=h1(vec2(floor(c.x/(3.+floor(r2*5.))),c.y)+sd*57.),pb=office>.5?(fl>.85?.90:zn>.74?.62:.13):.34+.16*zn;
     float on=step(1.-pb*clamp(uLit*2.3,0.,1.),h1(c+sd*91.+3.*l)),br=.30+.70*h1(c*3.1+sd);vec3 tone=office>.5?mix(mix(vec3(1.,.84,.62),vec3(.90,.95,1.),smoothstep(.3,.8,r3)),vec3(1.,.72,.42),step(.86,h1(c*1.7+sd))):mix(vec3(1.,.62,.28),vec3(1.,.83,.58),h1(c*1.7+sd));if(office<.5&&h1(c*4.7+sd)>.95)tone=vec3(.42,.60,1.);
     em+=wt*mix(on*br,pb*.62*step(.02,uLit),clamp(lv*.24,0.,.72))*tone;}
+   // some glass towers have a line of light running all the way up between the windows instead of lit rooms
+   if(GL&&st<4.&&H>62.&&r3<.34){float ln=1.-smoothstep(.10,.10+w.x*.5+.02,abs(fract(q.x*.5)-.25)*2.);em=em*.40+vec3(.86,.95,1.)*ln*min(1.,.45/max(w.x,.01))*2.1*smoothstep(.10,.30,uLit);}
    // the ceiling lights are at the top of the room, a blind keeps most of it in, and something always stands on the windowsill
    float room=mix(1.,(.50+.75*smoothstep(0.,1.,fy))*(1.-.62*rl)*mix(1.,.55,step(fy,.16+.12*h1(vec2(floor(q.x*7.),id.y)))*step(st,2.5)),nr);
    gEmit=k*em*room*(office>.5?.29:.30);
@@ -124,7 +126,7 @@ export function buildLand(w,mats,track){
 varying vec2 vG;float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}`)
       .replace('#include <color_fragment>',`#include <color_fragment>
 {float n=vn(vG*.021)*.62+vn(vG*.055)*.38,g=smoothstep(.40,.43,n);float d=.72+.35*vn(vG*.35)+.25*vn(vG*1.7);diffuseColor.rgb=mix(diffuseColor.rgb*.62,vec3(.085,.125,.04)*d,g);}`)};gm.customProgramCacheKey=()=>'ground';
-  G.add(flat(R,[river,[...cut,...c2],/* the ground round JFK/UMass is laid by js/rlx */RLX.map(q=>new T.Vector2(...q))],GROUND,gm));
+  G.add(flat(R,[river,[...cut,...c2],/* the ground round JFK/UMass is laid by js/rlx, and south of it by js/ash */[...RLX.slice(0,2),.../* and east of that by js/brt */BRT?[[2350,6800],[6990,6800],[6990,11990],[2350,11990]]:[],...ASHLAND.slice(2),ASHLAND[0],RLX[3]].map(q=>new T.Vector2(...q))],GROUND,gm));
   for(const i of w.islands)G.add(flat(pairs(i),[],GROUND-.6,mats.grass));
   for(const i of w.parks)G.add(flat(pairs(i),[],GROUND+.14,mats.grass));
   const pond=new T.MeshStandardMaterial({color:0x1a2a2c,roughness:.08,metalness:.2,vertexColors:true});for(const i of w.ponds)G.add(flat(pairs(i),[],GROUND+.22,pond));
@@ -148,19 +150,19 @@ export function buildTrees(list){
   for(let k=0;k<cards;k++){const l=LB[k%8],a=r()*6.283,u=r()*2-1,rr=Math.pow(r(),.4),h=Math.sqrt(1-Math.min(1,u*u)),c=new T.Vector3(l[0]+Math.cos(a)*h*l[3]*rr,l[1]+u*l[3]*.85*rr,l[2]+Math.sin(a)*h*l[3]*rr);q.setFromEuler(e.set(r()*6.3,r()*6.3,r()*6.3));
     const b=P.length/3,s=.74+r()*.55;for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(x*s,y*s,0).applyQuaternion(q).add(c);P.push(v.x,v.y,v.z);{const w=v.clone().sub(new T.Vector3(l[0],l[1]-.5,l[2])).normalize();v.sub(new T.Vector3(0,4.6,0)).normalize().lerp(w,.45).normalize()}N.push(v.x,v.y,v.z);V.push(x*.5+.5,y*.5+.5);const d=(.62+.86*rr*(.55+.45*(u+1)/2))*(.80+.28*Math.min(1,(c.y-3)/4.5));C.push(d,d,d)}I.push(b,b+1,b+2,b,b+2,b+3)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
-  const tex=leafTexture(),bt=BARE(),mat=new T.MeshStandardMaterial({map:tex,alphaTest:.42,side:T.DoubleSide,roughness:.8,vertexColors:true});
+  BARE();const tex=leafTexture(),mat=leafy(new T.MeshStandardMaterial({map:tex,alphaTest:.42,side:T.DoubleSide,roughness:.8,vertexColors:true}));
   // double-sided cards keep their outward "canopy" normal so the crown shades as one soft volume
-  mat.onBeforeCompile=s=>{s.uniforms.uBare={value:bt};s.fragmentShader=s.fragmentShader.replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\nuniform sampler2D uBare;').replace('#include <map_fragment>','bool wi=uSnow.x>.5;if(wi){vec4 tw=texture2D(uBare,vMapUv);vec2 dd=max(abs(dFdx(vMapUv)),abs(dFdy(vMapUv)))*512.;float ml=max(0.,log2(max(max(dd.x,dd.y),1.)));tw.rgb/=max(tw.a,.02);tw.a=clamp(tw.a*(1.+ml*.42),0.,1.);diffuseColor*=vec4(tw.rgb*.75,tw.a);}else{\n#include <map_fragment>\n}').replace('#include <color_fragment>','if(!wi){\n#include <color_fragment>\n}').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.15;')};
+  mat.onBeforeCompile=s=>{s.uniforms.uBare=TWIG;s.fragmentShader=s.fragmentShader.replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\nuniform sampler2D uBare;').replace('#include <map_fragment>','bool wi=uSnow.x>.5||uSeason.w>.5;if(wi){vec4 tw=texture2D(uBare,vMapUv);vec2 dd=max(abs(dFdx(vMapUv)),abs(dFdy(vMapUv)))*512.;float ml=max(0.,log2(max(max(dd.x,dd.y),1.)));tw.rgb/=max(tw.a,.02);tw.a=clamp(tw.a*(1.+ml*.42),0.,1.);diffuseColor*=vec4(tw.rgb*.75,tw.a);}else{\n#include <map_fragment>\n}').replace('#include <color_fragment>','if(!wi){\n#include <color_fragment>\n}').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.15;')};
   const leaves=new T.InstancedMesh(g,mat,list.length),tg=new T.CylinderGeometry(.13,.24,4.4,7);tg.translate(0,2.2,0);
   const trunk=new T.InstancedMesh(tg,new T.MeshStandardMaterial({color:0x33271d,roughness:1}),list.length),c=new T.Color();
   list.forEach(([x,z,s,y0=GROUND],i)=>{const kind=r(),low=s<.62/* a bush or a young tree: green down to the ground */,sx=s*1.15*(low?1.05+.5*r():.86+.34*r()),sy=s*1.15*(low?.8+.5*r():kind<.22?1.25+.2*r():.9+.28*r()),m=new T.Matrix4().makeRotationFromEuler(e.set((r()-.5)*.09,r()*6.3,(r()-.5)*.09)).scale(v.set(sx,sy,sx*(.88+.24*r()))).setPosition(x,y0-.1-(low?2.5*sy:0),z);leaves.setMatrixAt(i,m);trunk.setMatrixAt(i,m);const k=r(),t=r();leaves.setColorAt(i,t<.12?c.setRGB(.42+.1*k,.62+.1*k,.48):t<.2?c.setRGB(1.12,.92,.42+.2*k):c.setRGB(.60+.40*k,.72+.22*r(),.46+.36*r()))});
   leaves.castShadow=leaves.receiveShadow=trunk.castShadow=true;leaves.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex,alphaTest:.42,side:T.DoubleSide});
-  const G=new T.Group();G.add(leaves,trunk);G.winter=on=>{leaves.customDepthMaterial.map=on?bt:tex};return G;
+  const G=new T.Group();G.add(leaves,trunk);G.winter=(on=SNOW.on)=>{leaves.customDepthMaterial.map=on||SEASON.bare?BARE():tex};G.winter();SEASON.tell.push(()=>G.winter());return G;
 }
 export function buildLandmarks(mats){
   const G=new T.Group(),b=new Builder(),gold=new T.MeshStandardMaterial({color:0xd9a02c,roughness:.22,metalness:1});
-  let[x,z]=geo(42.35835,-71.06372);const y=GROUND+hill(x,z)+17; // State House
-  b.box(18,9,18,M(x,y+2,z,.4),[1,.9,.78]);b.add(new T.CylinderGeometry(8,8,5,32),M(x,y+8,z),[1,.95,.85]);
+  let[x,z]=geo(42.35835,-71.06372);const y=GROUND+hill(x,z)+36; // State House: the top of the lantern is about 50 m above the hill, clear of every roof around it
+  b.box(20,34,20,M(x,y-10.5,z,.4),[.62,.30,.22]);b.box(18.6,1.0,18.6,M(x,y+6.4,z,.4),[1,.95,.85]);for(let i=0;i<20;i++){const t=i*.31416;b.add(new T.CylinderGeometry(.34,.40,4.4,8),M(x+Math.cos(t)*8.3,y+8.3,z+Math.sin(t)*8.3),[1,.97,.90])}b.add(new T.CylinderGeometry(8,8,5,32),M(x,y+8,z),[1,.95,.85]);
   const dome=new T.Mesh(new T.SphereGeometry(7.8,40,20,0,6.3,0,1.571),gold);dome.position.set(x,y+10.5,z);dome.scale.y=1.05;const lan=new T.Mesh(new T.CylinderGeometry(1,1.2,4,12),gold);lan.position.set(x,y+20,z);G.add(dome,lan);
   [x,z]=geo(42.35905,-71.05335);b.box(17,150,17,M(x,75,z,.35),[1,.95,.84]);b.add(new T.ConeGeometry(11,24,4),M(x,163,z,.35+.785),[.55,.5,.42]);b.box(.8,14,.8,M(x,180,z),[.5,.5,.5]);
   // Prudential: overhanging top floors, red-lit plant room and the twin masts

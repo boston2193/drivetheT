@@ -1,3 +1,4 @@
+import{turf}from'./season.js';
 // The ground of a city that nobody looks after: worn asphalt, gravel, bare dirt and weeds that run into each other, with cracks and stains up close.
 // green: how much of it grows (0..1). wet: optional map {tex,x,z,w,h} of where water is; the ground is left out there.
 export const earthMat=(mat,{green=.35,wet=null,key=''}={})=>{const m=mat.clone();m.onBeforeCompile=s=>{if(wet)s.uniforms.uWet={value:wet.tex};
@@ -12,4 +13,4 @@ ${wet?'uniform sampler2D uWet;':''}varying vec3 vG;float hh(vec2 p){vec3 q=fract
  vec3 q=mix(asp,grv,k1);q=mix(q,dirt,k2*.8);
  float cr=abs(fb(p*.33+a*2.)-.5),cr2=abs(fb(p.yx*.21+9.)-.5);q*=1.-.45*nr*(1.-k1)*(1.-k2)*max(1.-smoothstep(.002,.007,cr),1.-smoothstep(.002,.005,cr2));
  float weed=smoothstep(.60,.68,e*.6+c*.4)*(1.-k3)*md;q=mix(q,grs*1.05,weed*.75);q=mix(q,grs,k3);
- q*=.86+.28*fb(p*.009+50.);diffuseColor.rgb=q;}`)};m.customProgramCacheKey=()=>'earth'+green+key+(wet?'w':'');return m};
+ q*=.86+.28*fb(p*.009+50.);diffuseColor.rgb=q;}`)};m.customProgramCacheKey=()=>'earth'+green+key+(wet?'w':'');return turf(m)};

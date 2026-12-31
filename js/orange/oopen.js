@@ -1,6 +1,6 @@
 // The things on the platforms of the open stations that make them look used: gates at the ends, maps, ads, screens, call boxes, cameras, pipes, stairs, a broken escalator, pigeons.
 // Shapes after photos of the real stations; where exactly each thing stands is an estimate. Nothing is copied from a picture.
-import*as T from'three';import{M,Builder,rng}from'../geo.js';import{endGate,noPass}from'../gate.js';import{signTexture,posterRow}from'../signs.js';import{cv,ctex}from'../train.js';
+import{TO}from'./oway.js';import*as T from'three';import{M,Builder,rng}from'../geo.js';import{endGate,noPass}from'../gate.js';import{signTexture,posterRow}from'../signs.js';import{cv,ctex}from'../train.js';
 const F=1.165,OC=[.80,.17,.008];
 const note=(L,bg='#f4efe0',fg='#161616')=>{const[c,g]=cv(512,512);g.fillStyle=bg;g.fillRect(0,0,512,512);g.fillStyle=ORG;g.fillRect(0,0,512,70);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 40px Helvetica,Arial';g.fillText('SERVICE ALERT',256,38);g.fillStyle=fg;L.forEach((t,i)=>{let z=58;do g.font=`700 ${z-=2}px Helvetica,Arial`;while(g.measureText(t).width>460);g.fillText(t,256,140+i*74)});return ctex(c)},ORG='#de6b0c';
 let NP=null,NOTE=null;
@@ -13,7 +13,7 @@ export function dressOpen({p,G,K,at,mid,sep,track,a,z,H,mapPanel,band,edge}){
   /* where stairs come down there, the fence stops beside them */const gap=e=>wel||sul?e<0?2.15:0:asm?1.25:com&&e<0?2.1:0;for(const[s,end,e]of[[a+2.2,a,-1],[z-2.2,z,1]])for(const g of[1,-1])endGate({box:bx,sign:nb,at,track,s,end,l0:q=>mid(q)+g*half(q),l1:q=>mid(q)+g*gap(e)});
   if(nb.i.length)G.add(nb.mesh(new T.MeshStandardMaterial({map:NP,vertexColors:true,roughness:.5}),true,true));
   // ---- boards on two posts: the line map on one side, an ad on the other
-  const map=mapPanel(p.name,'FOREST HILLS'),stand=(s,l,front,back,w=1.55,h=1.1,ry=0)=>{const q=(x,y,d,e=0)=>at(s,l,F,ry).multiply(M(x,y,d,e));for(const e of[-1,1])dk.box(.07,2.15,.07,q(e*(w/2+.05),1.07,0),[1.4,1.4,1.4]);dk.box(w+.12,h+.12,.09,q(0,1.48,0),[1.2,1.2,1.2]);put(front,w,h,q(0,1.48,.052));put(back,w,h,q(0,1.48,-.052,Math.PI))};
+  const map=mapPanel(p.name,TO),stand=(s,l,front,back,w=1.55,h=1.1,ry=0)=>{const q=(x,y,d,e=0)=>at(s,l,F,ry).multiply(M(x,y,d,e));for(const e of[-1,1])dk.box(.07,2.15,.07,q(e*(w/2+.05),1.07,0),[1.4,1.4,1.4]);dk.box(w+.12,h+.12,.09,q(0,1.48,0),[1.2,1.2,1.2]);put(front,w,h,q(0,1.48,.052));put(back,w,h,q(0,1.48,-.052,Math.PI))};
   /* free spots between the columns and the benches: boards, then the screen, then the call boxes */const SP=(asm?[30,48.4,76,94.4,66.8,39.2,85.2]:com?[19.6,53.8,83.6,106.4,65.2,31,95]:mas?[37.2,55.6,92,113,74,30.2,83]:[17.1,47.5,77.9,108.3,70.3,32.3,93.1]).map(q=>a+q),S=SP.slice(0,4);S.forEach((s,i)=>stand(s,mid(s)+(i%2?.35:-.35),i%2?posterRow(Math.round(p.s/7)+i):map,i%2?map:NOTE[(i+Math.round(p.s))%3],i%2?1.9:1.5,i%2?.95:1.05));
   // ---- a lit advertising screen as tall as a person, a call box with its blue light, a sand box, a phone nobody has answered since 1998
   {const s=SP[4],l=mid(s);dk.box(.86,2.1,.22,at(s,l,F+1.05),[.9,.9,.9]);const[c,g]=cv(512,1024);g.drawImage(posterRow(Math.round(p.s/5)).image,0,0,341,512,0,0,512,1024);const t=ctex(c);for(const f of[0,Math.PI])put(t,.72,1.44,at(s,l,F+1.2,f).multiply(M(0,0,.115)),1.35)}

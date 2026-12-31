@@ -399,3 +399,66 @@ js/general.js: priority seats, watch your step, no smoking, belongings: at rando
 - `js/blue/t700.js`: the walls, door surrounds and end walls are one smooth, shiny blue-gray plastic. Any interior part painted in such a blue (`PLAST`) gets no wear and no grain, and mirrors the rows of lights and the other side of the car (`GLOSS`). The ceiling is unchanged. Seats are dark, smooth navy vinyl.
 - `js/blue/in700.js`: the motor sound is borrowed from the 1900s, so it is muffled and geared lower (`snd.gear`, used in `js/audio.js`) until there is a real one.
 - The start menu begins with Operator picked. Everything else stays blank.
+
+## Update 31: rain at dusk, the old viaduct, the gold dome
+- `stormsunset` in js/env.js is blue-teal now, for every line. Haze .00165: at .0022 the skyline behind the Longfellow disappears.
+- js/green/north/nviaduct.js: guard rails inside both tracks and a walk of wet slabs on the arches of 1912 (not on the drawbridge or in Science Park).
+- js/city.js: tall glass towers without a coloured crown (r3 < .34) carry vertical lines of light after dark. The State House dome stands 19 m higher, clear of the roofs.
+- js/blue/bmain.js: `O.hud` for filming the cab. Film first and join the pictures afterwards: doing both at once at Full detail made the graphics card drop out.
+
+## Own keys, seasons and crowds, the Orange Line north
+- `js/keys.js`: every key can be changed in the settings, on every line. The rest of the code still asks for the usual key, the table turns yours into it. Arrows and Escape are fixed. No key for the doors on purpose: those are on the door panel.
+- `js/season.js`, `js/crowds.js`: the folded "More" in the last step of the menu (`?season=spring|summer|fall|winter`, `?crowd=empty|normal|rush|game`). Blank = the game as it was. The season colours leaves, grass and ground when they are built; the level shows or hides spare people who are always there, so changing it builds nothing. Phones get no spare people.
+- `js/orange/oway.js`: which way you drive the Orange Line (`?dir=in` = north), same idea as `js/blue/bway.js`: everything on the map in s, everything of the ride in u = 10000 - s. `North` is the northbound track with heights of its own.
+- State and Downtown Crossing: the northbound track runs in its own tube below the southbound one, from `LOW[0]` to `LOW[1]` (js/orange/otrack.js); at State the platform for the trains south lies on top of the track north. Before, both were at the same height and the northbound track ran through walls at 6245 and 6369. The depth is an estimate: about 4 m at State, back level before Chinatown, at most 4.5 %.
+- In `js/orange/odeep.js` every stretch of tunnel says which track it is built along (`use(low)`).
+- Between State and Tufts the tracks lie at least 3.98 m apart, a little more than on the map, so that a wall fits between two trains.
+- The outside view goes low over the track at the open stations on the way north: the usual spot is inside the station houses.
+- Floors for the crowd: `orangeIn` in data/walk.json.
+
+## Off the rails (Update 32 work, piece 4)
+- `js/derail.js` is the event, `js/closed.js` the closed stretch, `js/offtrack.js` puts both on a line. Each page makes one `wreck=offtrack({...})` and calls `begin` (before a ride), `gate` (the signal in front of a closed stretch), `tick`, `show`, `pose`, `shake`, `rows`.
+- **When:** in Full manual and Realism, never with the autopilot. A curve throws the train from .30 to .42 g under 60 m radius and from .38 to .45 g above, and never within 8 mph of the posted limit. A switch rolls once (`chance`); the numbers are estimates, all at the top of `js/derail.js`.
+- **How bad:** speed against what that very spot can take. Boylston: 27 mph minor, 35 serious, 52 catastrophic. The curve before Fenway at 52: minor. The C on Beacon Street at 50 stays on.
+- **Where the cars end up:** the real triangles beside the track are measured in small steps while it slides (`survey`), so nothing goes through a wall, a platform or a railing. Anything that moves must be in `skip`. The way it slides is worked out from `D.slam`: nobody else may reset that during a wreck (the jokes on the Red Line did).
+- **After it:** Full manual: a crew or a new train. Realism: minor = the long way with the P.A. and the brake (`#rerail`, about 3 minutes); serious = the stretch is closed for 20 minutes; catastrophic = until 5 in the morning, at least 6 hours. Kept in `drivet.closed` in the browser, by station names, one line key per colour. Reset is always one press: note, pause card, map, front screen, Settings. Other modes ignore it. If nothing can be saved, nothing is closed.
+- `trips.on` ("Trains can derail", Settings) switches it off outside Realism.
+- The Type 8's own joke still works and is always a minor one.
+- Test without a window: `O.wreck.go(1..3, side)` on Orange and Blue, `K.wreck` on Red, `B.kit.wreck` on Green.
+
+
+## The Red Line to Ashmont (Update 32 work, piece 5)
+- Four new stops after JFK/UMass: Savin Hill (island), Fields Corner, Shawmut (tunnel) and Ashmont, both ways. The ride north starts at Ashmont, so in the northbound count the first metres are below zero.
+- **The line:** `data/ashway.json` joins the old track in `js/track.js` (`join`). The tunnel under Dorchester runs from `PORTAL_F` to `ASH_E`. Heights come from the state's laser survey, sideways places from the aerial photos of 2025, both through `tools/build_branch.py`.
+- **The region:** `js/ash/` is loaded and built behind the ride, like `js/rlx/`: `Outdoors` in `js/rlx/open.js` takes a description of a region (`JFK`, `ASHMONT`) and steps it a few milliseconds per picture. `ground.js` = how high the land is, `build.js` = streets, houses, trees, fences, bridges, `kit.js` = parts, `stations.js` = the three stations in the open, `shawmut.js`, `sights.js` = the things you would know from the window (gas tank, wind turbine, substation, the community centre's red roofs).
+- `K.ash.settle()` on a test page builds it at once. In a browser without a graphics card the warm-up of all materials takes minutes; that is the browser, not the game.
+- The crossover south of Fields Corner (`ASH_X` in `js/switchwork.js`) is on the aerial photo. There is no other one before Ashmont on it.
+- Ways with `bus` in `js/ash/build.js` are bus lanes: paved, nobody parks there. All house outlines in `data/ashmont.json` run the same way round as in `data/rlx.json`; the window sills need that.
+- Floors for the crowd: `redIn` in data/walk.json starts at Ashmont now, so every number moved by four.
+
+## The Red Line to Alewife (Update 32 work, piece 5)
+- Alewife (87 m) and Davis (1648 m), both ways, in `js/north/ends.js`; hooked into `js/line.js` like Broadway: `ISLE` in `js/stationlooks.js` = stations with one platform between the tracks. Doors on the left at both.
+- Places, distance between the tracks and crossovers come from OpenStreetMap; nobody can see them from above. `RED_X` in `js/switchwork.js`: an X outside Alewife, two single ones before Davis. The heights between the stations are an estimate: only Porter's depth is known.
+- Behind Alewife the track goes on dead straight into the dark (`xz` in `js/track.js`); the real tail tracks are longer.
+- This tunnel is from the 1980s: `newTo(2700)` in `js/grime.js` keeps the walls up to Porter gray and whole. The posts are concrete, not riveted steel.
+- `js/tubes.js`: the table of tunnel lamps is folded into rows now, because the Red Line got too long for one row. The tunnel to Ashmont has the finer light now, too.
+- The speed boards in the square tunnels stood 10 cm inside the side of a passing train. They are on the wall now.
+- Floors for the crowd: `redOut` in data/walk.json starts at Alewife now, so every number moved by two.
+
+## The Red Line to Braintree (Update 32 work, piece 5)
+- Six new stops: the other platform of JFK/UMass, North Quincy, Wollaston, Quincy Center, Quincy Adams and Braintree, both ways. North of Columbia Junction it is the same line as before.
+- **One end at a time:** `js/branch.js`. `BRT` = this page was built for Braintree. It comes from `?branch=braintree|ashmont`, from the station in `?from=`, or from the last choice. The menu opens the page again when the other end is picked; northbound from a station both share it does not matter and the page stays. The distance `s` is the length of the track, so the same number is another place on each of the two branches.
+- **The line:** `data/brtway.json`, joined on in `js/track.js` and `js/brt/way.js`. The two tracks do not lie at the same height everywhere: `up(s)` = how much higher the northbound one is. Heights from the state's laser survey, sideways places from the aerial photos, both through `tools/build_braintree.py`, which also writes the eight map pieces `data/brt/0..7.json` and the far land.
+- **The region:** `js/brt/`. `open.js` = the eight pieces, loaded and built behind the ride one after the other and taken away again when they are far; `build.js` builds one piece; `ground.js` = the land, with `low` where the commuter tracks dive under ours; `stations.js` = the five stations; `river.js` = the Neponset; `sights.js` = the things you would know from the window; `scenes.js` = what is special about each piece; `flyover.js` = the steel over the commuter rail south of JFK; `boards.js` = the speed boards. Parts shared with Ashmont are in `js/ash/parts.js`.
+- Crossovers: `BRT_X` in `js/switchwork.js`, all placed on the aerial photos: near the river, north of North Quincy, north of Quincy Center, north of Quincy Adams and on the last mile.
+- `kit.js`: points of a `run` or `loft` listed from left to right face up, from bottom to top face left.
+- In data/walk.json `brtOut` and `brtIn` hold only the six stops of this side; the rest comes from `redOut` and `redIn` (js/game.js).
+- No recording says these names yet, so only the captions do; the old operators mumble them (`js/mumble.js`).
+- `ROOFS` in `js/rain.js` = the roofs it does not rain or snow through, on both branches. Weeds are under the snow now (`js/weeds.js`).
+- A street beside the line is moved aside by `aside` in the tool where the map draws it too near; a street bridge with `span` (`js/outdoor.js`) has no column where it would need a beam low over the track. Nothing hangs lower than 4.3 m over the rails.
+
+## Update 32, checked on a real graphics card (31 Dec 2026)
+- How bad a derailing is counts every curve the train would slide into (`far` in js/derail.js). Before, 60 mph at Boylston was only a minor one, because a small bend in front of the real curve threw the train off first.
+- js/closed.js: the note's middle line has its own class, it had caught the green button's look.
+- `tools/timed.js` rides the Red Line by itself, times every picture and takes some along the way. JFK to Braintree: 20 to 35 ms a picture, one stutter of 0.3 s at the first stop of a visit.
+- Testing by hand: give every step its own picture (`step`, then `draw`). Many steps for one picture throw the cars about and look like a fault. Jumping along the line shows holes, because the track is built ahead of the train.

@@ -61,7 +61,7 @@ export function makeMaterials(){
       const H=big*e*(.55+.45*id+(q(91)-.5)*1.3*dx+(q(57)-.5)*1.3*dy),h2=e2*(.10+.32*i2+(p(33)-.5)*.6*ex+(p(77)-.5)*.6*ey),up=H>h2,k=up?(.10+.24*q(13))*(.72+.5*g)*(.45+.55*e):(.05+.15*p(19))*(.7+.5*g)*(.3+.7*e2),w=up?q(29):p(41);
       return[Math.max(H,h2)+g*.10,k*(1.0+.28*w)*(.8+.4*n),k*(.97+.06*w)*(.8+.4*n),k*(.92-.22*w)*(.8+.4*n),.93]},{bump:2.2})}),
     wood:std(surface((x,y)=>{const g=f2(x*.12%1,y),h=f4(x*.25%1,y),c=ss(.62,.7,f2(x*.06,y*1)),k=(.1+.12*g+.05*h)*(1-.5*c);return[g*.4-c*.4+h*.1,k*1.15,k*.92,k*.7,.9]},{bump:1.6})),
-    grass:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.55+.6*g*c+.4*n;return[g*.4,.17*k,.24*k,.07*k,1]},{bump:2})),
+    grass:std({defines:{STANDARD:'',TURF:'1.'},...surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.55+.6*g*c+.4*n;return[g*.4,.17*k,.24*k,.07*k,1]},{bump:2})}),
     ground:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),k=.22+.12*n+.04*g;return[g*.1,k,k*.98,k*.92,.92]},{bump:.8})),
     iron:new T.MeshStandardMaterial({color:0x14161a,roughness:.42,metalness:.35,vertexColors:true}),
     ochre:new T.MeshStandardMaterial({color:0x7a5526,roughness:.5,metalness:.3,vertexColors:true}),

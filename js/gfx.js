@@ -1,4 +1,4 @@
-import{Color}from'three';import{PHONE}from './phone.js';import{FADE,SPUD,respud}from'./fade.js';import{max,onMax,setMax}from'./maxgfx.js';import{finest,plainer}from'./people.js';
+import{recount}from'./crowds.js';import{Color}from'three';import{PHONE}from './phone.js';import{FADE,SPUD,respud}from'./fade.js';import{max,onMax,setMax}from'./maxgfx.js';import{finest,plainer}from'./people.js';
 // The graphics slider. A computer starts on Medium, Full detail is one step up. Lower steps only soften textures and light to save battery: every object stays.
 //   pr = sharpness cap · fps = frames a second at most (0 = whatever the screen does) · shadow = shadow map size, 0 = none
 //   shine = [reflection steps, places light bounces from, sun shafts, at full sharpness] · far = how far small things reach
@@ -19,7 +19,7 @@ if(PHONE)LEVELS[-1].pr=1;
 export const FULL=PHONE?1:2,gfx={level:FULL,...LEVELS[FULL]};
 try{const v=localStorage.getItem('redline.graphics');if(v!=null&&LEVELS[+v])Object.assign(gfx,LEVELS[+v],{level:+v})}catch{}
 if(max.on)Object.assign(gfx,MAX);
-const spud=()=>{SPUD.on=!!gfx.potato;document.body?.classList.toggle('spud',SPUD.on);respud()};spud();
+const spud=()=>{SPUD.on=!!gfx.potato;document.body?.classList.toggle('spud',SPUD.on);respud();recount()};spud();
 onMax(on=>{Object.assign(gfx,on?MAX:LEVELS[gfx.level]);spud()});
 export const pick=n=>{if(n<0&&max.on)setMax(false);Object.assign(gfx,LEVELS[n],max.on?MAX:{},{level:n});spud();try{localStorage.setItem('redline.graphics',n)}catch{}};
 // is it too early for the next picture?

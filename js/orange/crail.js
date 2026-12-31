@@ -121,4 +121,5 @@ export function commuter(track){const g=new T.Group();g.name='commuter rail';con
           if(first){const m=car(s,13.5,t);if(!out)m.multiply(flip);set(en,ne++,m);const q=out?'eW':'eR';lamps[q].setMatrixAt(n[q]++,m)}else if(out?i==N:i==0){const m=car(s,18.4,t);if(out)m.multiply(flip);set(ca,na++,m);const q=out?'cR':'cW';lamps[q].setMatrixAt(n[q]++,m)}else set(co,nc++,car(s,18.4,t))}}
       for(const[L,c]of[[co,nc],[ca,na],[en,ne]])for(const o of L){o.count=c;o.instanceMatrix.needsUpdate=true}for(const q in lamps){lamps[q].count=n[q];lamps[q].instanceMatrix.needsUpdate=true}},
     // for the sound of being passed (js/passing.js): the ones coming at you always, the ones overtaking only while you stand
-    meets(s,v){const o=[];for(const t of T_)if(t.dir<0)o.push({key:t.key,x:t.s-s,v:t.v,len:LEN,pitch:PITCH,far:.62});else if(v<2.5)o.push({key:t.key,x:s-t.s,v:t.v,len:LEN,pitch:PITCH,far:.62});return o}}}
+    // up = you go north yourself
+    meets(s,v,up=false){const o=[],g=up?-1:1;for(const t of T_)if(t.dir*g<0)o.push({key:t.key,x:(t.s-s)*g,v:t.v,len:LEN,pitch:PITCH,far:.62});else if(v<2.5)o.push({key:t.key,x:(s-t.s)*g,v:t.v,len:LEN,pitch:PITCH,far:.62});return o}}}

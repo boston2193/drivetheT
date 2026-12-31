@@ -15,7 +15,7 @@ export const TIMES={
   beaconday:{az:158,el:52,sun:0xfff0da,power:9,hemi:.3,fog:0xa9bfd4,dens:.00016,exp:.40,lit:.03,cap:1.9,ray:1.25,mie:.0016,cov:.39,cs:.00028,cd:.55,lamp:0,env:1.9,amb:0xb8a282,ambk:2.6},
   beaconsunset:{az:285,el:10,sun:0xffb568,power:9,hemi:.35,fog:0xc9ae9a,dens:.00022,exp:.52,lit:.07,cap:2.6,ray:2.0,mie:.0022,cov:.38,lamp:2.5,env:1.9},
   // storms: no sun to speak of, one heavy grey sky, and air thick enough to hide the far skyline between gusts
-  stormsunset:{az:262,el:58,sun:0xa8b4c4,power:.42,hemi:.35,fog:0x59606a,dens:.00105,exp:1.5,lit:.30,lamp:9,env:1.25,storm:1,zen:0x262b33,warm:.55,amb:0x59606a,ambk:1},
+  stormsunset:{az:262,el:58,sun:0x93b9cc,power:.42,hemi:.35,fog:0x3d6172,dens:.00165,exp:1.5,lit:.34,lamp:9,env:1.25,storm:1,zen:0x1d3a48,warm:.12,amb:0x44606d,ambk:1},
   stormday:{az:205,el:62,sun:0xc6d0da,power:1.1,hemi:.35,fog:0x8b949b,dens:.00095,exp:.86,lit:.24,lamp:5,env:1.15,storm:1,zen:0x4a5159,warm:0,amb:0x8b949b,ambk:1},
   // snow: a low white sky with no shadows to speak of, bright ground, and the far end of everything gone soft
   snowday:{az:205,el:58,sun:0xe6ecf4,power:1.5,hemi:.35,fog:0xc3cad2,dens:.0021,exp:.98,lit:.18,lamp:3,env:1.35,storm:1,zen:0xa9b2bd,warm:0,amb:0xc3cad2,ambk:1},

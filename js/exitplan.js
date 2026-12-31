@@ -2,6 +2,7 @@
 const W=(k,c,u)=>[k,c,u];
 const BLUE={wall:W('white',[.95,.93,.88],.5),trim:W('white',[.27,.42,.86],.5),para:W('white',[.27,.42,.86],.5)};
 export const RED={
+  shawmut:[{o:-7,g:1,kind:'up',w:3,sign:'EXIT TO DAYTON ST'},{o:5,g:1,kind:'lift'},{o:52,g:1,kind:'up',w:2.6,sign:'EMERGENCY EXIT'},{o:-7,g:-1,kind:'up',w:3,sign:'EXIT TO DAYTON ST'},{o:5,g:-1,kind:'lift'}].map(e=>({...e,m:{wall:W('sq',[1.16,1.0,.58],.44),floor:W('quarry',[1,1,1],.85),ceil:W('ceil',[.6,.53,.44],.25),trim:W('red',[.8,.7,.7])}})),
   central:[{o:-59,g:1,kind:'up',sign:'EXIT'},{o:-27,g:1,kind:'along',dir:1,sign:'EXIT TO MASS AVE',joke:1},{o:27,g:1,kind:'along',dir:-1,sign:'EXIT TO MASS AVE'},{o:59,g:1,kind:'up',sign:'EXIT'},{o:5,g:1,kind:'lift',sign:'ELEVATOR'},
     {o:-59,g:-1,kind:'up',sign:'EXIT'},{o:-27,g:-1,kind:'along',dir:1,sign:'EXIT TO MASS AVE'},{o:27,g:-1,kind:'along',dir:-1,sign:'EXIT TO MASS AVE',joke:1},{o:59,g:-1,kind:'up',sign:'EXIT'}].map(e=>({...e,m:BLUE})),
   kendall:[{o:-8,g:1,kind:'gates',w:13,d:8,sign:'EXIT TO MAIN STREET',note:'PULL HANDLES FOR MUSIC. MAYBE.'},{o:-26,g:1,kind:'lift'},{o:52,g:1,kind:'up',sign:'EXIT'},{o:-8,g:-1,kind:'gates',w:13,d:8,sign:'EXIT TO MAIN STREET'},{o:52,g:-1,kind:'up',sign:'EXIT'}].map(e=>({...e,band:['prop',[.62,.04,.05],[2.5]],m:{wall:W('prop',[.60,.59,.56],.5),floor:W('kt',[1,1,1],.6),post:W('dark',[1.9,1.8,1.6])}})),

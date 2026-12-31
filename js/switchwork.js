@@ -5,6 +5,12 @@ import*as T from'three';import{Builder,M,rng,loft}from'./geo.js';
 export const ORANGE_X=[[273,345,-1],[557,609,1],[904.4,959,-1],[1004.5,1041.5,1],[4115.4,4194.4,-1],[5443,5465,1],[5443,5465,-1],[7942.4,7979.8,1],[8004.5,8042.7,-1],[9659.6,9695.9,1],[9712.2,9749.4,-1]];
 // (4970..19382: in the metres of data/dline.json)
 export const D_X=[[4929,4956,1],[4965,4999,-1],[7660.1,7689.5,1],[7704.9,7734.3,-1],[8856,8884,-1],[9244.2,9268.4,-1],[9630.7,9666.6,-1],[9681.5,9710.6,1],[14810,14843,-1],[14860,14889,1],[17435,17463,-1],[19316,19350,-1],[19354,19388,1]];
+// the Red Line in the tunnel: just outside Alewife and just before Davis (from the map, nobody can see them from above)
+export const RED_X=[[322,370,1],[322,370,-1],[1328,1348,-1],[1358,1380,1]];
+// the Red Line south of Fields Corner
+export const ASH_X=[[17092,17129,-1]];
+// the way to Braintree, in its own metres (js/branch.js)
+export const BRT_X=[[18120,18157,-1],[19615,19667,1],[19615,19667,-1],[22872,22945,-1],[22960,23029,1],[25326,25400,1],[25326,25400,-1],[27564,27623,1],[28220,28306,1],[28220,28306,-1]];
 // (metres of data/cbranch.json, Beacon Street)
 export const C_X=[[553.1,566.9,-1],[1782.4,1812.1,-1],[4031.9,4048.5,1]];
 // bends away gently, runs straight across, bends back

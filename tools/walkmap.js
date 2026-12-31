@@ -31,7 +31,7 @@ export async function show(name,list,crowd){const W=COLS*4,H=ROWS*6,c=document.c
   await fetch('/shot/'+name,{method:'POST',body:c.toDataURL()});return[c.width,c.height]}
 // everything at once, on the page it belongs to: await all('redOut' | 'redIn' | 'orange'); the plans arrive in shots/<key>.png as text
 export async function all(key){const o={},red=/^red/.test(key),C=red?K.crowd:O.crowd;for(let k=0;k<C.st.length;k++){const st=C.st[k];let skip;
-    if(red){G.mode='run';G.view='cab';D.at=null;D.v=0;D.s=st.s-10;K.line.flush(K.wo(D.s));if(K.wo(st.s)>12700)await K.rlx?.settle?.();for(let i=0;i<9;i++)K.draw(.02);skip=[K.me?.group,K.cab?.group]}
+    if(red){G.mode='run';G.view='cab';D.at=null;D.v=0;D.s=st.s-10;K.line.flush(K.wo(D.s));if(K.wo(st.s)>12700)await K.rlx?.settle?.();if(K.wo(st.s)>15100)await K.ash?.settle?.();for(let i=0;i<9;i++)K.draw(.02);skip=[K.me?.group,K.cab?.group]}
     else{O.look(st.s-10,0,2.6,st.s,0,2.6,60);await O.pieces.settle?.(st.s);O.draw(.01);skip=[O.me?.group,O.cab?.group,...(Array.isArray(O.north)?O.north.map(q=>q.group):[])]}
     const m=walkmap({scene:red?K.scene:O.scene,track:red?K.track:O.track,crowd:C,skip:skip.filter(Boolean)},k);o[k+':'+m.name]=m.code}
   await fetch('/shot/'+key,{method:'POST',body:'data:text/plain;base64,'+btoa(JSON.stringify(o))});return JSON.stringify(o).length}

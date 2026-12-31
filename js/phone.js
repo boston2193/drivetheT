@@ -1,4 +1,4 @@
-import{nap,brew,teach}from'./rest.js';import * as T from 'three';
+import{nap,brew,teach}from'./rest.js';import{letters}from'./keys.js';import * as T from 'three';
 // Phones and tablets. The game runs whole on them; it just has to fit. Safari on an iPhone closes a page that holds about a gigabyte,
 // and freezes while a surface is being prepared, so on a phone: shapes are stored in fewer bytes, pictures at half size, the main copy of
 // both is let go once the graphics chip has its own, and the surfaces are prepared in the background with the loading screen still moving.
@@ -43,7 +43,7 @@ if(PHONE){let t=0,b=null,n=0;const stop=()=>{clearInterval(t);b=null},of=e=>e.ta
   document.addEventListener('pointerdown',e=>{const q=of(e);if(!q)return;stop();b=q;n=0;let k=0;t=setInterval(()=>{if(++k>2&&b){n++;b.dispatchEvent(new CustomEvent('click',{bubbles:true}))}},150)});
   for(const v of['pointerup','pointercancel'])document.addEventListener(v,stop);addEventListener('blur',stop);
   document.addEventListener('click',e=>{if(e.isTrusted&&n&&of(e)){n=0;e.stopPropagation();e.preventDefault()}},true)}
-export const words=t=>PHONE&&typeof t=='string'?t.replace(/hold W\b/g,'hold Power').replace(/Hold W\b/g,'Hold Power').replace('C changes the view, P pauses','Camera changes the view, Pause pauses').replace('Press P and','Press Pause and').replace('Press H to','Press Horn to').replace('Hold the sander: X, or the SAND button','Hold for sand').replace(/Turn on the def(?:ogg|rost)er \(F\)/,'Press Defrost'):t;
+export const words=t=>PHONE&&typeof t=='string'?t.replace(/hold W\b/g,'hold Power').replace(/Hold W\b/g,'Hold Power').replace('C changes the view, P pauses','Camera changes the view, Pause pauses').replace('Press P and','Press Pause and').replace('Press H to','Press Horn to').replace('Hold the sander: X, or the SAND button','Hold for sand').replace(/Turn on the def(?:ogg|rost)er \(F\)/,'Press Defrost'):letters(t);
 // the thin row of buttons keeps the ones you need; More shows the others and the weather until you pick one
 if(PHONE){const row=document.getElementById('btns'),B=document.body.classList;if(row){const m=document.createElement('button');m.type='button';m.textContent='More';m.setAttribute('aria-expanded','false');row.append(m);
     const set=on=>{B.toggle('more',on);m.textContent=on?'Less':'More';m.setAttribute('aria-expanded',on)};m.addEventListener('click',()=>set(!B.contains('more')));

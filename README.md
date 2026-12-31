@@ -10,13 +10,13 @@ A 3D game about driving Boston's subway, right in the browser. Part relaxed sigh
 
 | Line | Route | Trains |
 | --- | --- | --- |
-| **Red Line** | Porter to JFK/UMass, over the Longfellow Bridge | 1500s, 1700s, 1800s, 1900s |
-| **Orange Line** | Wellington to Massachusetts Avenue, southbound | 1200s, 1400s |
+| **Red Line** | Alewife to Ashmont or Braintree, over the Longfellow Bridge | 1500s, 1700s, 1800s, 1900s |
+| **Orange Line** | Wellington to Massachusetts Avenue | 1200s, 1400s |
 | **Blue Line** | Bowdoin to Wonderland, the whole line, under the harbor and out to the beach | 0700s |
 | **Green Line C** | Government Center to Cleveland Circle, down the middle of Beacon Street | Type 7, 8, 9 and 10 |
 | **Green Line D** | Union Square to Riverside, over the Charles on the Lechmere Viaduct | Type 7, 8, 9 and 10 |
 
-Both directions work (the Orange Line only goes south for now). Go at midday, sunset or night, in clear weather, rain or snow. If you would rather not work, ride as a passenger: wait on a platform, get on, and get off wherever you like.
+Both directions work, on every line. Go at midday, sunset or night, in clear weather, rain or snow. If you would rather not work, ride as a passenger: wait on a platform, get on, and get off wherever you like.
 
 ![The cab of a Green Line trolley at Summit Avenue on Beacon Street](docs/green-line.jpg)
 
@@ -40,7 +40,7 @@ Almost everything works by pressing the buttons in the cab. On a phone, tap them
 | Arrows | walk around, as a passenger |
 | P | pause |
 
-Want it harder? Turn on realism mode or full manual under **Driving help**. Slow computer? Turn **Graphics** down. The lowest step, Potato, keeps the cab and drops most of the scenery and the outside view.
+Want it harder? Turn on realism mode or full manual under **Driving help**. Take a tight curve or a switch far too fast there and you come off the rails. In realism mode a bad one closes that stretch for a while; one press opens it again. Slow computer? Turn **Graphics** down. The lowest step, Potato, keeps the cab and drops most of the scenery and the outside view.
 
 ## The loading screen
 
