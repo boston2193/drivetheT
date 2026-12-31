@@ -1,4 +1,4 @@
-import * as T from 'three';import{SKY,RAINY}from'../weather.js';
+import{BEAM,WIDE}from'../headlamp.js';import * as T from 'three';import{SKY,RAINY}from'../weather.js';
 import{W,GLASS,gs,AGES,quads,mk,pick,SPLASH,fall,curtains}from'../rain.js';import{AMT}from'../snow.js';import{storm}from'../storm.js';import{PHONE}from'../phone.js';
 // Rain on the Green Line. The drops, the storm sky and the noise are the Red Line's (js/rain.js, js/storm.js); what is new is the trolley's own windshield and wipers.
 export const RAIN={on:false};
@@ -16,9 +16,9 @@ export class GreenRain{
     this.m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{...pick('t','flash'),sky:gs.sky,prev:v(this.pass.rt.texture),age:v(this.tex),ph:gs.ph,wet:gs.wetG,film:gs.film,spd:gs.spd,flow:v(new T.Vector2(.25,-1)),wip:v(1),piv:v(new T.Vector2(piv[0],up(piv[1]))),mir:v(new T.Vector2(1,1))},vertexShader:'varying vec2 vP;varying vec4 vS;void main(){vP=uv;vS=gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',fragmentShader:GLASS.replace(OLD,SWEEP[cab.type]+READ)}));
     this.m.matrixAutoUpdate=false;this.m.frustumCulled=false;this.pass.over.add(this.m);this.wipers(RAIN.on)}
   wipers(on){const c=this.kit.cab;if(c&&c.wiping!=on)this.kit.desk.on.wiper=c.wipe()}
-  set(on){RAIN.on=on;if(on){this.k=.6;AMT.z=1;this.next=5}else{this.k=0;if(this.head)this.head.angle=.95}this.wipers(on)}
+  set(on){RAIN.on=on;if(on){this.k=.6;AMT.z=1;this.next=5}else{this.k=0;if(this.head)this.head.angle=WIDE}this.wipers(on)}
   // the trolley's headlights, out in the open: a beam down the track that wet rails, the street and every falling drop send back at you
-  beam(head,o){const a=o.s==null||o.dark>.5?0:this.k*(1-o.dark),K=o.dim?.10:1;if(o.s!=null&&o.dark<=.5){const p=this.kit.AT(o.s+1.3,0,1.05),q=this.kit.AT(o.s+30,0,.15);head.position.set(...p);head.target.position.set(...q);head.target.updateMatrixWorld();head.intensity=a*K*(o.day?150:120);head.angle=.52}else head.angle=.95;this.head=head;
+  beam(head,o){const a=o.s==null||o.dark>.5?0:this.k*(1-o.dark),K=o.dim?.10:1;if(o.s!=null&&o.dark<=.5){const p=this.kit.AT(o.s+1.3,0,1.05),q=this.kit.AT(o.s+30,0,.15);head.position.set(...p);head.target.position.set(...q);head.target.updateMatrixWorld();head.intensity=a*K*(o.day?50:36)*BEAM;head.angle=.52}else head.angle=WIDE;this.head=head;
     W.hp.value.copy(head.position);W.hd.value.copy(head.target.position).sub(head.position).normalize();W.hk.value=this.k*K*(o.day?1.5:1.1)}
   // open 0..1: sky over the camera; o={s,v,inside,dark}
   update(dt,cam,open,o){const u=W,cab=this.kit.cab;if(cab!=this.cab)this.fit(cab);this.t+=dt;u.t.value=this.t;this.k+=((RAIN.on?SKY.light?RAINY:1:0)-this.k)*(1-Math.exp(-dt*.9));if(!RAIN.on&&this.k<.01)this.k=0;const k=this.k,n=x=>Math.sin(x)*.5+Math.sin(x*2.3+1.7)*.3+Math.sin(x*5.1+4)*.2,gu=u.gust.value=clamp(.45+.62*n(this.t*.42),0,1);
