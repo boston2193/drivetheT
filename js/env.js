@@ -1,4 +1,4 @@
-import{Contact}from'./contact.js';import{Shine}from'./shine.js';import * as T from 'three';
+import{SKYW}from'./wind.js';import{Contact}from'./contact.js';import{Shine}from'./shine.js';import * as T from 'three';
 import{Sky}from 'three/addons/objects/Sky.js';
 import{EffectComposer}from 'three/addons/postprocessing/EffectComposer.js';
 import{RenderPass}from 'three/addons/postprocessing/RenderPass.js';
@@ -40,7 +40,7 @@ export const TIMES={
   dusk:{az:285,el:.6,sun:0xff8a5a,power:.8,hemi:.7,fog:0x4a4560,dens:.0002,exp:1.0,lit:.42,ray:2.8,mie:.004,cov:.4,lamp:9,env:1},
 };
 // the storm sky: ragged low cloud racing over a dark overcast, fading into the rain at the horizon
-const DOME=()=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:{value:0},hor:{value:new T.Color()},zen:{value:new T.Color()},sun:{value:new T.Vector3()},warm:{value:0},star:{value:0},thick:{value:0},flash:WX.flash,wind:{value:new T.Vector2(1,.3)}},
+const DOME=()=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:{value:0},hor:{value:new T.Color()},zen:{value:new T.Color()},sun:{value:new T.Vector3()},warm:{value:0},star:{value:0},thick:{value:0},flash:WX.flash,wind:SKYW},
   vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,0.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vD+cameraPosition,1.);gl_Position.z=gl_Position.w;}',
   fragmentShader:`varying vec3 vD;uniform float time,warm,flash,star;uniform vec3 hor,zen,sun;uniform vec2 wind;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}uniform float thick;float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}

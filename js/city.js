@@ -1,4 +1,4 @@
-import{BARE}from './snow.js';
+import{CHOP}from'./wind.js';import{BARE}from './snow.js';
 import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
 import{leafTexture,waterNormals}from './textures.js';
@@ -153,7 +153,7 @@ export function buildTrees(list){
   mat.onBeforeCompile=s=>{s.uniforms.uBare={value:bt};s.fragmentShader=s.fragmentShader.replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\nuniform sampler2D uBare;').replace('#include <map_fragment>','bool wi=uSnow.x>.5;if(wi){vec4 tw=texture2D(uBare,vMapUv);vec2 dd=max(abs(dFdx(vMapUv)),abs(dFdy(vMapUv)))*512.;float ml=max(0.,log2(max(max(dd.x,dd.y),1.)));tw.rgb/=max(tw.a,.02);tw.a=clamp(tw.a*(1.+ml*.42),0.,1.);diffuseColor*=vec4(tw.rgb*.75,tw.a);}else{\n#include <map_fragment>\n}').replace('#include <color_fragment>','if(!wi){\n#include <color_fragment>\n}').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.15;')};
   const leaves=new T.InstancedMesh(g,mat,list.length),tg=new T.CylinderGeometry(.13,.24,4.4,7);tg.translate(0,2.2,0);
   const trunk=new T.InstancedMesh(tg,new T.MeshStandardMaterial({color:0x33271d,roughness:1}),list.length),c=new T.Color();
-  list.forEach(([x,z,s],i)=>{const kind=r(),low=s<.62/* a bush or a young tree: green down to the ground */,sx=s*1.15*(low?1.05+.5*r():.86+.34*r()),sy=s*1.15*(low?.8+.5*r():kind<.22?1.25+.2*r():.9+.28*r()),m=new T.Matrix4().makeRotationFromEuler(e.set((r()-.5)*.09,r()*6.3,(r()-.5)*.09)).scale(v.set(sx,sy,sx*(.88+.24*r()))).setPosition(x,GROUND-.1-(low?2.5*sy:0),z);leaves.setMatrixAt(i,m);trunk.setMatrixAt(i,m);const k=r(),t=r();leaves.setColorAt(i,t<.12?c.setRGB(.42+.1*k,.62+.1*k,.48):t<.2?c.setRGB(1.12,.92,.42+.2*k):c.setRGB(.60+.40*k,.72+.22*r(),.46+.36*r()))});
+  list.forEach(([x,z,s,y0=GROUND],i)=>{const kind=r(),low=s<.62/* a bush or a young tree: green down to the ground */,sx=s*1.15*(low?1.05+.5*r():.86+.34*r()),sy=s*1.15*(low?.8+.5*r():kind<.22?1.25+.2*r():.9+.28*r()),m=new T.Matrix4().makeRotationFromEuler(e.set((r()-.5)*.09,r()*6.3,(r()-.5)*.09)).scale(v.set(sx,sy,sx*(.88+.24*r()))).setPosition(x,y0-.1-(low?2.5*sy:0),z);leaves.setMatrixAt(i,m);trunk.setMatrixAt(i,m);const k=r(),t=r();leaves.setColorAt(i,t<.12?c.setRGB(.42+.1*k,.62+.1*k,.48):t<.2?c.setRGB(1.12,.92,.42+.2*k):c.setRGB(.60+.40*k,.72+.22*r(),.46+.36*r()))});
   leaves.castShadow=leaves.receiveShadow=trunk.castShadow=true;leaves.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex,alphaTest:.42,side:T.DoubleSide});
   const G=new T.Group();G.add(leaves,trunk);G.winter=on=>{leaves.customDepthMaterial.map=on?bt:tex};return G;
 }
@@ -194,7 +194,7 @@ export function buildWater(w,U,size=1024){
   const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i),-p.getZ(i),0);g.computeVertexNormals();
   const m=new Water(g,{textureWidth:size,textureHeight:size,waterNormals:wn,sunDirection:U.sun.clone(),sunColor:0xffc27a,waterColor:0x0b1f26,distortionScale:9,fog:true,clipBias:.002});
   m.rotation.x=-Math.PI/2;
-  const mt=m.material;mt.uniforms.size.value=6;
+  const mt=m.material;mt.uniforms.size.value=6;mt.uniforms.distortionScale=CHOP;
   mt.fragmentShader=mt.fragmentShader.replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );','float dst=length(eye-worldPosition.xyz);float chop=mix(1.0,.34,clamp(dst/900.,0.,1.));vec3 surfaceNormal = normalize( noise.xzy * vec3( chop, 1.0, chop ) );')
     .replace('sunLight( surfaceNormal, eyeDirection, 100.0, 2.0, 0.5, diffuseLight, specularLight );','sunLight( surfaceNormal, eyeDirection, 220.0, 5.0, 0.12, diffuseLight, specularLight );')
     .replace('float reflectance = 0.02 + 0.98 *','float reflectance = 0.03 + 0.80 *');
