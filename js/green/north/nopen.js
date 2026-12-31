@@ -1,4 +1,4 @@
-import*as T from'three';import{rest,learn}from'../../rest.js';import{snowy,SNOW}from'../../snow.js';import{lampMap,lampUse,lampSee}from'../../lamplight.js';import{Pools}from'../../night.js';import{NP}from'./ntrack.js';
+import*as T from'three';import{rest,learn}from'../../rest.js';import{snowy,SNOW}from'../../snow.js';import{lampMap,lampUse,lampSee}from'../../lamplight.js';import{Pools}from'../../night.js';import{NP}from'./ntrack.js';import{carver}from'./carve.js';
 // The open stretch between the tunnel and Union Square. Nothing of it is part of the loading unless you start there: it is put together a few milliseconds
 // at a time on the way (js/green/north/nbuild.js), like the Red Line's stretch south of Andrew (js/rlx/open.js).
 export class North{
@@ -6,7 +6,7 @@ export class North{
   begin(){return this.job??=(async()=>{const[{build},town]=await Promise.all([import('./nbuild.js'),fetch('data/buildings.json').then(r=>r.json())]);this.it=build({tk:this.tk,nin:this.nin,g:this.g,town,mats:this.mats,H:this.H,U:this.U});return this})().catch(e=>{this.job=null;console.warn('north:',e)})}
   // one more step; true once everything stands
   step(){if(this.done)return true;if(!this.it)return false;const q=this.it.next(),o=q.value;if(q.done){this.world=o;this.done=true;this.it=null;if(this.late)this.nights(...this.late);return true}
-    if(o?.isObject3D){const few=new Map();o.traverse(q=>{const k=q.material?.userData?.snow;if(k)few.set(q.material,{k})});snowy(o,few);if(SNOW.on)o.winter?.(true);o.visible=false;this.G.add(o);this.warm.push(o);const p=learn(o);if(p){o.userData.wait=true;p.then(()=>o.userData.wait=false)}}return false}
+    if(o?.isObject3D){const cut=(this.cut??=carver([this.tk,this.nin],this.g.o))(o);if(cut)(this.cuts??=[]).push(cut);const few=new Map();o.traverse(q=>{const k=q.material?.userData?.snow;if(k)few.set(q.material,{k})});snowy(o,few);if(SNOW.on)o.winter?.(true);o.visible=false;this.G.add(o);this.warm.push(o);const p=learn(o);if(p){o.userData.wait=true;p.then(()=>o.userData.wait=false)}}return false}
   // want: the train is on its way here
   update(s,dt,want){if(want)this.begin();if(!this.done){const t=performance.now(),max=s<500?6:3;while(this.it&&performance.now()-t<max&&!this.step());}
     if(this.just){for(const m of this.just)m.frustumCulled=true;if(!this.on)this.just.root.visible=false;this.just=null}
