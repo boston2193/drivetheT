@@ -1,4 +1,4 @@
-import*as T from'three';import{Outdoors,ASHMONT}from'../rlx/open.js';import{flat}from'../outdoor.js';import{earthMat}from'../earth.js';import{rest}from'../rest.js';import{snowy}from'../snow.js';
+import*as T from'three';import{Outdoors,ASHMONT}from'../rlx/open.js';import{flat}from'../outdoor.js';import{earthMat}from'../earth.js';import{rest}from'../rest.js';import{snowy}from'../snow.js';import{belts}from'../woods.js';import{locator}from'./way.js';import{PHONE}from'../phone.js';
 // The way to Braintree, in the open: first the stretch it shares with the Ashmont branch (js/ash), then eight pieces of its own, about a mile each.
 // One is built at a time, long before the train gets there, and thrown away again when it lies far behind: they are never all in memory.
 const CUT=[16400,18000,19640,21050,22500,24090,25790,27200,29000],get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
@@ -7,7 +7,7 @@ const piece=(i,way)=>{const a=CUT[i],b=CUT[i+1];return{name:'brt'+i,a,b,wake:s=>
 export class Quincy{
   // way: the track to Braintree; old: the one to Ashmont, for the shared stretch; at: where the train is
   constructor(way,old,mats,U,scene,at){Object.assign(this,{way,mats,U,scene,at});this.ash=new Outdoors(old,mats,U,scene,{...ASHMONT,wake:s=>s>13300&&s<17600||s<0,near:s=>s>15300&&s<=16400});this.P=CUT.slice(1).map((_,i)=>this.fresh(i));this.world=null;this.far=null;
-    get('data/brt/far.json').then(f=>{scene.add(this.far=land(f,mats));snowy(this.far)}).catch(e=>console.warn('far:',e))}
+    get('data/brt/far.json').then(f=>{this.far=land(f,mats);this.far.add(canopy(f,way));scene.add(this.far);snowy(this.far)}).catch(e=>console.warn('far:',e))}
   fresh(i){return new Outdoors(this.way,this.mats,this.U,this.scene,piece(i,this.way))}
   get done(){return this.ash.done}
   get on(){return this.ash.on}
@@ -27,6 +27,8 @@ export class Quincy{
   async settle(all=false){for(const p of this.near_()){await p.settle();await rest()}}
 }
 const gap=(p,s)=>Math.max(0,p.o.a-s,s-p.o.b);
+// treetops all over the land further out, so that it does not lie there like a golf course; the hills carry the highest ones
+function canopy(f,way){const L=locator(way),B=[],h=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};for(let j=1;j<f.nz-1;j++)for(let i=1;i<f.nx-1;i++){const y=f.v[j*f.nx+i]/10,x=f.x+i*f.g,z=f.z+j*f.g;if(y<1.6||x<2350&&z<11990)continue;for(let k=0;k<(PHONE?1:2);k++){const a=h(i,j+k*200),b=h(i+300,j+k*200),c=h(i,j+500+k*200);if(c<.16)continue;const px=x+(a-.5)*f.g,pz=z+(b-.5)*f.g,q=L(px,pz,16);if(q&&Math.abs(q[1])<620)continue;B.push([px,pz,y-1,110+50*a,11+7*c])}}const m=belts(B,9);m.receiveShadow=false;return m}
 // the shape of the land further out, one point every 120 m. It lies lower under the pieces, which bring their own ground
 function land(f,mats){const P=[],I=[],C=[];for(let j=0;j<f.nz;j++)for(let i=0;i<f.nx;i++){const y=f.v[j*f.nx+i]/10;P.push(f.x+i*f.g,y,f.z+j*f.g);C.push(1,1,1)}
   for(let j=0;j<f.nz-1;j++)for(let i=0;i<f.nx-1;i++){const x=f.x+i*f.g,z=f.z+j*f.g;if(x+f.g<2350&&z+f.g<12000)continue;const q=j*f.nx+i;I.push(q,q+f.nx,q+1,q+1,q+f.nx,q+f.nx+1)}
