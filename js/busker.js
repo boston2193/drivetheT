@@ -48,6 +48,7 @@ export const GREEN_SPOTS={out:{'Government Center':at(-6.55,11.5),'Park Street':
   /* going in, the platforms lie along the other track, some way off: which way to face (1 = back across the tracks), and how far the track is turned there */
   in:{'Government Center':[[1.4],-63.0,1,-1.01],'Park Street':[[-27.8],-22.9,1,-.04],Boylston:[[40.2],-8.1,-1],Arlington:[[-16],-8.75,-1],Copley:[[-16],-8.75,-1],'Hynes Convention Center':[[-16],-8.75,-1],Kenmore:[[-35.8],-17.8,1]}};
 /* a step back from the railing at the end of the platform */export const ORANGE_SPOTS={'North Station':at(5.0,60.3),Haymarket:at(4.1,59.6),State:at(-4.25,59.4),'Downtown Crossing':at(4.6,55.5),Chinatown:at(4.15,59.6),'Tufts Medical Center':at(4.5,59.6),'Back Bay':at(-4.4,59.8)};
+export const ORANGE_SPOTS_IN={'North Station':at(4.6,59.8),Haymarket:at(4.1,59.6),State:at(4.15,59.4),'Downtown Crossing':at(4.2,55.5),Chinatown:at(4.15,59.6),'Tufts Medical Center':at(4.5,59.6),'Back Bay':at(-4.4,59.8)};
 export const BLUE_SPOTS={Bowdoin:at(-3.9,42.5),'Government Center':at(-3.9,42.5),State:at(3.5,42.5),Aquarium:at(3.9,42.5),Maverick:at(-3.9,42.5)};
 export function busker({scene,track,lamps,crowd,y=1.165,spots,ok=()=>true,force=false}){
   let P=null,on=null,rolled=new Set(),buf=null,asked=false,echo=null,tapped=null,src=null,gain=null,lp=null,wetG=null,ctx=null,tune=0,until=0,t=0,last=1e9;const ST=crowd.st,o=[];

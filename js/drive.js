@@ -1,8 +1,8 @@
 // How the train moves and what the signals allow. The train looks after its own speed and station stops:
 // ask for power and it stays under the limit and pulls up at the marker by itself. With `raw` (js/manual.js) it does none of that. No graphics in here, so it can be tested alone.
 export const MPH=2.23694,LEN=130;
-import{turnCodes}from'./flip.js';
-export const CODES=turnCodes([[0,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[13600,25],[13830,40],[14130,25],[14358,0]]);export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
+import{turnCodes}from'./flip.js';import{BRT,CODE}from'./branch.js';
+const RED=[[0,25],[640,40],[1290,25],[2060,40],[2630,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[13600,25],[13830,40],[14130,25],[14487,40],[16330,25],[16700,40],[16870,25],[16960,40],[18770,25],[19001,0]];export const CODES=turnCodes(BRT?[...RED.filter(c=>c[0]<13600),...CODE]:RED);export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
 export const STOP_AT=65.2; // front of the train stops this far past the middle of the platform (a stop with its own `at` has a different spot)
 export const stopAt=p=>p.at??STOP_AT;
 const POWER=[0,.28,.5,.72,.92,1.1],BRAKE=[0,.3,.55,.8,1.05,1.3];
@@ -47,7 +47,7 @@ export class Drive{
   step(dt){
     this.clock+=dt;const raw=this.raw&&!this.auto;if(raw){this.pen=this.wild=false;const e=this.solid==null?1e9:this.solid-this.s;if(e>-20&&!this.eb&&this.v>.5&&e<this.v*this.v/3.1+.5*this.v){this.emergency();this.emit('msg','Emergency brake: that was about to be a collision')}}const g=this.t.frame(this.s).grade,mph=this.v*MPH,lim=this.limit();
     // Realism mode: too fast without braking for it, and the train stops itself; the air then needs a few seconds before it moves again
-    if(this.real&&raw){if(mph>lim+1.2&&this.v>.3&&!this.eb){const ok=this.notch<=-3||this.a<-.5;this.penT=ok?Math.max(0,(this.penT||0)-dt):(this.penT||0)+dt*(mph>lim+8?2:1);if(this.penT>2.6){this.penT=0;this.trips=(this.trips||0)+1;this.emergency();this.emit('msg','Emergency brake: too fast for the limit. You can move again once the train has stopped')}}else if(!this.eb)this.penT=0;if(this.eb&&this.v<.05)this.airUp=(this.airUp||0)+dt;else this.airUp=0}
+    if(this.real&&raw){if(mph>lim+1.2&&this.v>.3&&!this.eb&&this.guard!==false/* a line where nothing watches your speed */){const ok=this.notch<=-3||this.a<-.5;this.penT=ok?Math.max(0,(this.penT||0)-dt):(this.penT||0)+dt*(mph>lim+8?2:1);if(this.penT>2.6){this.penT=0;this.trips=(this.trips||0)+1;this.emergency();this.emit('msg','Emergency brake: too fast for the limit. You can move again once the train has stopped')}}else if(!this.eb)this.penT=0;if(this.eb&&this.v<.05)this.airUp=(this.airUp||0)+dt;else this.airUp=0}
     // cab signal: beep when over, then take the brakes away from the driver
     if(mph>lim+(raw&&this.alarm?.4:1.2)&&this.v>.3){if(!this.alarm||raw&&lim<this.alarmL){this.alarm=true;this.acked=false;this.alarmL=lim;this.emit('alarm',true)}this.over+=dt;this.overT+=dt;if(!raw&&this.over>3.2&&!this.pen&&this.notch>-3&&!this.free){this.pen=true;this.notch=-5;this.emit('msg','Too fast for the signal: automatic braking');this.emit('air',1.3)}}
     else{this.over=0;if(this.alarm){this.alarm=this.acked=false;this.emit('alarm',false)}if(this.pen&&mph<lim-1){this.pen=false;this.notch=0;this.emit('msg','You have control again')}}
