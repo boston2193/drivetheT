@@ -75,7 +75,7 @@ export class Sound{
   // the doors are open: the name of the stop and where the train goes, without the ding
   here(k,to){if(this.fleet==1900&&k&&this.on){/* they say what there is */const L=[k+'Here',to].filter(q=>this.an9?.has(q));return!!L.length&&this.an9.ring(L,1.1,false)}return!!(k&&this.on&&this.fleet==1800&&this.an?.ring([k+'Here',to],1.1,false))}
   // everybody else: the ding, and on the 1700s and 1500s the operator after it. what: next, here or shut (js/mumble.js)
-  tell(k,what='next',to='',loud){if(!this.on)return;this.paChime(loud);if(this.fleet<1800)this.mumble(k,what,to,1.75)}
+  tell(k,what='next',to='',loud){if(!this.on)return;this.paChime(loud);if(this.fleet<1800)this.mumble(k=='AlewifeS'?'Alewife':k,what,to,1.75)}
   // an operator, a cheap microphone and a speaker from 1969
   mumble(k,what,to,wait=0){if(!this.on)return;const c=this.c,M=mumbled(c.sampleRate,k,what,to);if(!M)return;this.hushed();const b=c.createBuffer(1,M.data.length,c.sampleRate);b.copyToChannel(M.data,0);
     const F=(type,f,Q=.7)=>{const e=c.createBiquadFilter();e.type=type;e.frequency.value=f;e.Q.value=Q;return e},s=c.createBufferSource(),sh=c.createWaveShaper(),g=c.createGain(),cur=new Float32Array(513),T0=c.currentTime+wait+.05;for(let i=0;i<513;i++)cur[i]=Math.tanh((i/256-1)*4)*.8;

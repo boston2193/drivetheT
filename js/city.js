@@ -35,6 +35,9 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
    else if(st<1.5){wall=r2<.4?vec3(.38,.17,.11):r2<.65?vec3(.52,.42,.32):r2<.85?vec3(.46,.44,.41):vec3(.30,.13,.09);cell=vec2(3.1+r3,3.5);win=r3<.28?vec4(.03,.97,.32,.76):vec4(.2,.8,.25,.78);}
    else if(st<2.5){wall=r2<.35?vec3(.50,.46,.40):r2<.7?vec3(.36,.34,.32):vec3(.34,.22,.16);cell=vec2(1.7+.9*r3,3.75);win=r3<.3?vec4(.04,.96,.3,.78):r3<.55?vec4(.12,.88,.06,.94):vec4(.2,.8,.2,.8);}
    else if(st<3.5){wall=vec3(.10,.13,.15);cell=vec2(1.55,3.95);win=vec4(.035,.965,.02,.98);}
+   else if(st>6.5){/* a shed: ribbed sheet or big concrete panels, a stripe of the firm's colour, a row of small windows high up on some */wall=r2<.34?vec3(.52,.50,.45):r2<.58?vec3(.60,.60,.58):r2<.76?vec3(.42,.38,.31):r2<.9?vec3(.36,.40,.42):vec3(.40,.20,.15);cell=vec2(4.6+2.*r3,max(H,4.));win=r3<.55?vec4(.22,.78,.62,.76):vec4(2.);
+    float fr=clamp(fwidth(vW.x)*9.-.4,0.,1.);if(r3<.62)wall*=1.-.16*(1.-fr)*pow(.5+.5*sin(vW.x*20.9),3.);else wall*=1.-.30*(1.-smoothstep(.02,.02+fwidth(vW.x),abs(fract(vW.x/6.1)-.5)*6.1))*(1.-fr*.5);
+    float sb=smoothstep(H-1.5,H-1.45,vW.y);if(r2>.2&&r2<.7)wall=mix(wall,r3<.3?vec3(.10,.16,.26):r3<.6?vec3(.30,.07,.05):vec3(.12,.21,.13),sb);wall*=1.-.22*smoothstep(1.1,0.,vW.y);wall*=.94+.12*h1(vec2(floor(vW.x*.7),sd*31.))*(1.-fr);}
    else if(st>4.5&&st<5.5){wall=vec3(.20,.25,.25);cell=vec2(1.75,3.9);win=vec4(.03,.97,.03,.97);} // Hancock tower
    else if(st>5.5){wall=vec3(.46,.41,.37);cell=vec2(3.0,3.75);win=vec4(.16,.84,.30,.78);} // Prudential
    else{wall=mix(vec3(.55,.49,.39),vec3(.46,.44,.41),r2);cell=vec2(2.9,4.);win=vec4(.32,.68,.2,.8);}
@@ -144,11 +147,11 @@ varying vec2 vG;float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*4375
   const rm=rd.mesh(mats.asphalt,false);G.add(rm,ln.mesh(mats.paint,false));
   return G;
 }
-export function buildTrees(list){
-  const r=rng(12),P=[],N=[],V=[],C=[],I=[],cards=96,v=new T.Vector3(),q=new T.Quaternion(),e=new T.Euler();
+/* lite: a sixth of the leaves, each much bigger, for woods that nobody walks up to */export function buildTrees(list,lite){
+  const r=rng(12),P=[],N=[],V=[],C=[],I=[],cards=lite?16:96,v=new T.Vector3(),q=new T.Quaternion(),e=new T.Euler();
   /* a crown is a handful of boughs with air between them, not a ball */const LB=[[0,7.6,.2,1.75],[1.9,6.3,.5,1.65],[-1.7,6.6,-.7,1.6],[.3,5.9,-2.0,1.6],[-.5,5.7,2.0,1.7],[2.1,4.5,-1.0,1.35],[-2.2,4.7,.9,1.4],[.2,4.6,.1,1.7]].map(l=>[l[0]*1.12,l[1],l[2]*1.12,l[3]]);
   for(let k=0;k<cards;k++){const l=LB[k%8],a=r()*6.283,u=r()*2-1,rr=Math.pow(r(),.4),h=Math.sqrt(1-Math.min(1,u*u)),c=new T.Vector3(l[0]+Math.cos(a)*h*l[3]*rr,l[1]+u*l[3]*.85*rr,l[2]+Math.sin(a)*h*l[3]*rr);q.setFromEuler(e.set(r()*6.3,r()*6.3,r()*6.3));
-    const b=P.length/3,s=.74+r()*.55;for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(x*s,y*s,0).applyQuaternion(q).add(c);P.push(v.x,v.y,v.z);{const w=v.clone().sub(new T.Vector3(l[0],l[1]-.5,l[2])).normalize();v.sub(new T.Vector3(0,4.6,0)).normalize().lerp(w,.45).normalize()}N.push(v.x,v.y,v.z);V.push(x*.5+.5,y*.5+.5);const d=(.62+.86*rr*(.55+.45*(u+1)/2))*(.80+.28*Math.min(1,(c.y-3)/4.5));C.push(d,d,d)}I.push(b,b+1,b+2,b,b+2,b+3)}
+    const b=P.length/3,s=(.74+r()*.55)*(lite?1.75:1);for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(x*s,y*s,0).applyQuaternion(q).add(c);P.push(v.x,v.y,v.z);{const w=v.clone().sub(new T.Vector3(l[0],l[1]-.5,l[2])).normalize();v.sub(new T.Vector3(0,4.6,0)).normalize().lerp(w,.45).normalize()}N.push(v.x,v.y,v.z);V.push(x*.5+.5,y*.5+.5);const d=(.62+.86*rr*(.55+.45*(u+1)/2))*(.80+.28*Math.min(1,(c.y-3)/4.5));C.push(d,d,d)}I.push(b,b+1,b+2,b,b+2,b+3)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
   BARE();const tex=leafTexture(),mat=leafy(new T.MeshStandardMaterial({map:tex,alphaTest:.42,side:T.DoubleSide,roughness:.8,vertexColors:true}));
   // double-sided cards keep their outward "canopy" normal so the crown shades as one soft volume
