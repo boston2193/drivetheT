@@ -1,6 +1,6 @@
 import*as T from'three';import{Builder,M,rng,loft,whereabouts}from'../geo.js';import{surface,fbm}from'../textures.js';import{Lamps,bakedMat}from'../light.js';import{calmly,rest}from'../rest.js';
 import{cv,ctex,tlogo,ledTexture}from'../train.js';import{signTexture,plate,NAMES,posterRow}from'../signs.js';
-import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,PLAT,NORTH,EDGE,under,inside}from'./otrack.js';import{helpers}from'./oscene.js';import{buildDeep}from'./odeep.js';import{dressOpen}from'./oopen.js';
+import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,PLAT,NORTH,EDGE,under,inside}from'./otrack.js';import{helpers}from'./oscene.js';import{buildDeep}from'./odeep.js';import{TO,NICE}from'./oway.js';import{dressOpen}from'./oopen.js';
 // The eleven stations and the tunnels between them. Looks drawn after photos of the real ones; nothing is copied from a photo.
 export const ORG='#de6b0c';const OC=[.80,.17,.008];/* the same orange as a surface */
 for(const p of PLAT)NAMES.add(p.name.toUpperCase());for(const n of['EXIT','OUT OF SERVICE','BACK IN 5 MINUTES'])NAMES.add(n);NAMES.add('TUFTS MEDICAL CTR');
@@ -24,19 +24,19 @@ const lightBox=(G,w,h,d,m)=>{const e=new T.Mesh(new T.BoxGeometry(w,h,d),hallGla
 // a builder for every material, made when first used
 const kit=m=>{const B={};return{b:k=>B[k]??=new Builder(),done(G,wrap=x=>x,cast=false){for(const k in B)if(B[k].i.length)G.add(B[k].mesh(wrap(m[k],k),cast,true))}}};
 const slab=(K,track,s0,s1,edge,back,floor,uv,col=[1,1,1])=>{const d=Math.sign(back(s0)-edge(s0)),L=(p,k,o={})=>loft(K.b(k),track,s=>{const q=p(s);return d>0?q:q.reverse()},s0,s1,3,o);L(s=>[[edge(s),-.52,.35],[edge(s),.4,.75],[edge(s),1.165]],'con',{uv:.25,col:[.8,.78,.74]});L(s=>[[edge(s),1.167],[edge(s)+d*.61,1.167]],'yellow',{uv:1.64});L(s=>[[edge(s)+d*.61,1.165],[(edge(s)+back(s))/2,1.165],[back(s),1.165]],floor,{uv,col})};
-export async function buildStations({track,mats,pieces,people}){
+export async function buildStations({track,two,mats,pieces}){
   const{at,abs}=helpers(track),sep=s=>track.sep(s),m=stationMats(mats);await rest();const OPEN=[],open=new T.Group(),deep=new T.Group(),signs=new Map(),night=[],glow=[],r=rng(91);
   const tex=(k,f)=>signs.get(k)||signs.set(k,f()).get(k);
   // a picture on a board: both sides or one
   const card=(G,mk,t,w,h,mat4)=>{const e=new T.Mesh(new T.PlaneGeometry(w,h),mk(t));e.geometry.applyMatrix4(mat4);e.receiveShadow=true;G.add(e);return e},mcache=new Map(),plain=(o={})=>t=>{const k=t.uuid+(o.glow||'');return mcache.get(k)||mcache.set(k,o.glow?new T.MeshBasicMaterial({map:t,color:new T.Color(o.glow,o.glow,o.glow)}):new T.MeshStandardMaterial({map:t,roughness:.45})).get(k)},baked=t=>{const k=t.uuid+'b';return mcache.get(k)||mcache.set(k,bakedMat(new T.MeshStandardMaterial({map:t,roughness:.4}))).get(k)},lit=plain({glow:1.5});
   const hang=(G,mk,K,t,s,l,y,w=2.6,h=.59,up=.8)=>{for(const f of[0,Math.PI])card(G,mk,t,w,h,at(s,l,y,f).multiply(M(0,0,.05)));K.b('dark').box(w+.08,h+.08,.09,at(s,l,y));for(const x of[-w*.38,w*.38])K.b('dark').box(.035,up,.035,at(s,l+x,y+h/2+up/2))};
-  const led=(G,K,s,l,y,up=.7,t=tex('led',()=>board('Forest Hills   ARR','Forest Hills   9 min')))=>{for(const f of[0,Math.PI])card(G,lit,t,1.9,.55,at(s,l,y,f).multiply(M(0,0,.07)));K.b('dark').box(2.02,.66,.12,at(s,l,y));for(const x of[-.7,.7])K.b('dark').box(.03,up,.03,at(s,l+x,y+.3+up/2))};
+  const led=(G,K,s,l,y,up=.7,t=tex('led',()=>board(NICE+'   ARR',NICE+'   9 min')))=>{for(const f of[0,Math.PI])card(G,lit,t,1.9,.55,at(s,l,y,f).multiply(M(0,0,.07)));K.b('dark').box(2.02,.66,.12,at(s,l,y));for(const x of[-.7,.7])K.b('dark').box(.03,up,.03,at(s,l+x,y+.3+up/2))};
   const bench=(K,s,l,face,c=[2.2,1.3,.7])=>{K.b('dark').box(.46,.06,2.4,at(s,l,1.62),c);for(const e of[-1,1])K.b('steel').box(.4,.44,.06,at(s+e,l,1.39));if(face)K.b('dark').box(.05,.4,2.4,at(s,l+face*.24,1.95),c)},bin=(K,s,l)=>K.b('steel').add(new T.CylinderGeometry(.28,.25,.95,16),at(s,l,1.64),[.5,.5,.52]);
   const sOfG=new Map();for(let s=PORTAL-500;s<=LAST;s+=4){const f=track.frame(s),k=Math.floor(f.x/30)+','+Math.floor(f.z/30);(sOfG.get(k)||sOfG.set(k,[]).get(k)).push([f.x,f.z,s])}
   const sOf=whereabouts(sOfG,0);
   const lamps=new Lamps((x,z)=>under(sOf(x,z)));
   // ---- stations under the sky: an island between the tracks, and what stands on it
-  const nm=p=>p.name.toUpperCase(),dirs=p=>tex('P'+p.name,()=>plate(nm(p),'ORANGE LINE - FOREST HILLS',ORG)),band=p=>tex('B'+p.name,()=>signTexture(nm(p),ORG));
+  const nm=p=>p.name.toUpperCase(),dirs=p=>tex('P'+p.name,()=>plate(nm(p),'ORANGE LINE - '+TO,ORG)),band=p=>tex('B'+p.name,()=>signTexture(nm(p),ORG));
   for(const p of PLAT.filter(p=>p.open)){await rest();const G=new T.Group(),K=kit(m),em=new Builder(),a=p.s-62.5,z=p.s+62.5,mid=s=>-sep(s)/2,R=()=>-EDGE,L=s=>-sep(s)+EDGE,wellish=p.name=='Wellington'||p.name=='Sullivan Square',floor=wellish?'grey':p.name=='Assembly'?'con':p.name=='Massachusetts Avenue'?'brick':'pav',C=p.name=='Assembly'?[.84,.81,.74]:p.name=='Massachusetts Avenue'?[.86,.67,.58]:wellish?[.74,.70,.63]:[.80,.75,.67]/* years of feet: none of these floors is white any more */;
     slab(K,track,a,z,R,mid,floor,wellish?.32:.3,C);slab(K,track,a,z,L,mid,floor,wellish?.32:.3,C);for(const s of[a,z])K.b('con').box(sep(s)-3,1.66,.2,at(s,mid(s),.33),[.85,.82,.78]);
     // what looks out over the platform: signs, benches, lamps
@@ -77,8 +77,8 @@ export async function buildStations({track,mats,pieces,people}){
       const P=[.62,.035,.22];for(const s of[a-10]){const c=mid(s)+6;K.b('con').box(74,.35,3.2,at(s,c,6.6),[.9,.86,.78]);for(const e of[-1.6,1.6]){for(const y of[6.9,9.3])K.b('org').box(74,.2,.2,at(s+e,c,y),P);for(let x=-37;x<37;x+=3){K.b('org').box(.13,2.4,.13,at(s+e,c+x,8.1),P);K.b('org').box(.11,3.75,.11,at(s+e,c+x+1.5,8.1,0).multiply(M(0,0,0,0,0,.9)),P)}}for(const x of[-34,-14,9,33])K.b('con').box(1.1,8,1.1,at(s,c+x,2.6),cc);K.b('con').box(4,5.4,9,at(s+7,mid(s),3.6),[1.1,1.05,.96])}}
     dressOpen({p,G,K,at,mid,sep,track,a,z,H:p.name=='Wellington'?5.3:p.name=='Sullivan Square'?4.6:p.name=='Assembly'?4.55:p.name=='Community College'?5.12:0,mapPanel,band,edge:EDGE});K.done(G,x=>x,true);const e=em.mesh(new T.MeshBasicMaterial({vertexColors:true}),false,false);G.add(e);glow.push(e);open.add(G);OPEN.push(G);pieces.add(G,a-60,z+60,1100)}
   // ================= underground: js/orange/odeep.js
-  const ledm=tex('led2',()=>board('Forest Hills   2 min','Mind the gap, please')),bm=new Map(),bk=x=>bm.get(x)||bm.set(x,bakedMat(x)).get(x);
-  const D=await buildDeep({track,mats,m,lamps,pieces,sOf,deep,at,tex,slab,plate:(a,b,c=ORG)=>plate(a,b,c),band,mapPanel,ledm});
+  const ledm=tex('led2',()=>board(NICE+'   2 min','Mind the gap, please')),bm=new Map(),bk=x=>bm.get(x)||bm.set(x,bakedMat(x)).get(x);
+  const D=await buildDeep({track,two,mats,m,lamps,pieces,sOf,deep,at,tex,slab,plate:(a,b,c=ORG)=>plate(a,b,c),band,mapPanel,ledm});
   // ---- all the lamps are known: the light on the stations outdoors
   for(const G of OPEN){G.traverse(e=>{if(e.isMesh&&!e.material.transparent&&!e.material.isMeshBasicMaterial)e.material=bk(e.material)});await calmly(lamps.bake(G))}
   return{open,deep,lamps,sOf,night,IV:D.IV,greens:D.greens,greenTick:D.greenTick}}
