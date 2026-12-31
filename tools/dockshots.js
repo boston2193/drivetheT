@@ -1,0 +1,5 @@
+// The train standing at a stop, from every side (?dev, Green): dockshots(name,[[stop,view,yaw,pitch,held],...],cols); view cab|seat|chase|trackside; held = how far V is held (0..1)
+export async function dockshots(name,list,cols=3,w=800,h=500){const{G,R3,cam,kit}=B,c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(list.length/cols)*h;const g=c.getContext('2d'),wait=ms=>new Promise(r=>setTimeout(r,ms));R3.setPixelRatio(1);R3.setSize(w,h,false);B.post.size(w,h,1);cam.aspect=w/h;let i=0,last=null;
+  for(const[k,view,yaw=0,pit=0,held=0]of list){if(k!==last){kit.run.dock(k);B.deep.flush(B.wo(G.s));B.nc?.clear(B.wo(G.s));last=k}kit.rig.show(view);G.jump=1;for(let j=0;j<16;j++){G.look=[yaw,pit];if(held){G.vw=held}B.draw(.05);await wait(12)}
+    g.drawImage(R3.domElement,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText([k,view,yaw,pit].join(' '),i%cols*w+6,Math.floor(i/cols)*h+22);i++;G.vw=0}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return i}

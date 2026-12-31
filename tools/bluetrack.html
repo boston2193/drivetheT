@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Blue Line track check</title><body style="margin:0;background:#fff"><canvas id="c" width="1300" height="1000"></canvas>
+<script type="module">
+// a plan of the track, its heights and its bends, to compare with the map before anything is built on it
+import{BTrack,PLAT,CODES,OUT0,DIP0,DIP1,under}from'/js/blue/btrack.js';
+const d=await(await fetch('/data/blue.json')).json(),t=window.t=new BTrack(d),g=c.getContext('2d');
+let a=1e9,b=-1e9,e=1e9,f=-1e9;for(let s=0;s<9640;s+=20){const p=t.point(s,0,0);a=Math.min(a,p[0]);b=Math.max(b,p[0]);e=Math.min(e,p[2]);f=Math.max(f,p[2])}
+const k=Math.min(620/(b-a),620/(f-e)),X=x=>30+(x-a)*k,Z=z=>20+(z-e)*k;g.font='12px Helvetica';
+for(const o of[0,1]){g.beginPath();for(let s=6;s<9640;s+=4){const p=t.point(s,o?-t.sep(s):0,0);g.lineTo(X(p[0]),Z(p[2]))}g.strokeStyle=o?'#9bd':'#05a';g.lineWidth=o?1:2;g.stroke()}
+for(const q of PLAT){const p=t.point(Math.max(6,q.s),0,0);g.fillStyle='#000';g.beginPath();g.arc(X(p[0]),Z(p[2]),4,0,7);g.fill();g.fillText(q.name+' '+q.s,X(p[0])+8,Z(p[2])+4)}
+// the downtown bends, larger
+{const m=.62,p0=t.point(250,0,0);for(const o of[0,1]){g.beginPath();for(let s=6;s<800;s+=2){const p=t.point(s,o?-t.sep(s):0,0);g.lineTo(960+(p[0]-p0[0])*m,190+(p[2]-p0[2])*m)}g.strokeStyle=o?'#9bd':'#05a';g.stroke()}}
+const px=s=>40+s/9640*1220,py=h=>850-h*4.5;g.lineWidth=2;for(let s=0;s<9640;s+=8){g.strokeStyle=under(s)>.5?'#e80':'#333';g.beginPath();g.moveTo(px(s),py(t.height(s)));g.lineTo(px(s+8),py(t.height(s+8)));g.stroke()}
+g.strokeStyle='#6af';g.lineWidth=1;g.beginPath();g.moveTo(40,py(0));g.lineTo(1260,py(0));g.stroke();for(const q of PLAT){g.save();g.translate(px(q.s)+4,py(t.height(q.s))-8);g.rotate(-.7);g.fillText(q.name,0,0);g.restore()}
+let G=0,R=1e9,rs=0,gs=0,bad=[];for(let s=10;s<9630;s+=2){const q=(t.height(s+2)-t.height(s-2))/4;if(Math.abs(q)>Math.abs(G)){G=q;gs=s}const y=t.yaw(s+4)-t.yaw(s-4),r=8/Math.abs(Math.atan2(Math.sin(y),Math.cos(y)));if(r<R){R=r;rs=s}if(r<130)bad.push([s,Math.round(r)])}
+window.r={steepest:[+(G*100).toFixed(1),gs],tightest:[Math.round(R),rs],below130:bad.filter((v,i)=>!i||v[0]-bad[i-1][0]>2).map((v,i,A)=>v),len:t.len};
+</script>
