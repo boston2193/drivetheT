@@ -3,7 +3,7 @@ import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
 import{tall,sitting,lift,crowdMesh,personShader}from './people.js';import{SPARE,aboard}from'./crowds.js';
-import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
+import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
 // CRRC 1900-series Red Line cars, built from reference photos. Local space: -z forward, y=0 at rail top.
 export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
 export const DOORS=[-6.7,-2.05,2.6,7.25];const WINS=[[-4.375,.98],[.275,.98],[4.925,.98],[9.25,.62]];
@@ -26,13 +26,13 @@ export function shared(Z=STD){
   const{DOORS,WINS,IN}=Z;let G0=Z.geo;if(G0)return G0;
   const sil=new Builder(),red=new Builder(),blk=new Builder(),gls=new Builder(),inn=new Builder(),lit=new Builder(),und=new Builder(),whl=new Builder(),roof=new Builder(),scr=new Builder(),card=new Builder(),stl=new Builder();
   // side skin: grid of panels with true openings
-  const zs=[-HL+NOSE,-9.95,-9.86,-8.82];for(const d of DOORS)zs.push(d-DW,d+DW);for(const[c,w]of WINS)zs.push(c-w/2,c+w/2);zs.push(HL-.12);zs.sort((a,b)=>a-b);
+  const zs=[-HL+NOSE,-9.95,-9.86,-8.82];for(const d of DOORS)zs.push(d-DW,d+DW);for(const[c,w]of WINS)zs.push(c-w/2,c+w/2);zs.push(HL-NOSE);zs.sort((a,b)=>a-b);
   const ys=[.80,.92,1.02,1.35,1.64,1.66,2.04,2.35,2.7,3.0,3.03,3.10,3.18],inD=z=>DOORS.some(d=>Math.abs(z-d)<DW),inW=z=>WINS.some(([c,w])=>Math.abs(z-c)<w/2)||z>-9.86&&z<-8.82;
   for(const s of[-1,1])for(let i=0;i<zs.length-1;i++)for(let j=0;j<ys.length-1;j++){const a=zs[i],b=zs[i+1],y0=ys[j],y1=ys[j+1],zc=(a+b)/2,yc=(y0+y1)/2;if(b-a<.001)continue;if(inD(zc)&&yc>D0&&yc<D1||inW(zc)&&yc>2.04&&yc<3.0)continue;
     const B=yc<1.65&&!inD(zc)&&yc>.92?red:sil,x0=fx(y0)*s,x1=fx(y1)*s,q=[[x0,y0,a],[x0,y0,b],[x1,y1,b],[x1,y1,a]],uv=[a*.5,y0*.5,b*.5,y0*.5,b*.5,y1*.5,a*.5,y1*.5];
     s<0?B.quad(...q,uv):B.quad(q[1],q[0],q[3],q[2],[uv[2],uv[3],uv[0],uv[1],uv[6],uv[7],uv[4],uv[5]])}
   // panel seams, sill rail and drip rail
-  /* the trim along the side stops at every doorway: it used to run straight across the open doors */const strip=(x,y,w,h)=>{let a=-(CAR-.9)/2+.2;const end=(CAR-.9)/2+.2;for(const d of[...DOORS].sort((p,q)=>p-q)){const b=d-DW;if(b>a)sil.box(w,h,b-a,M(x,y,(a+b)/2));a=Math.max(a,d+DW)}if(end>a)sil.box(w,h,end-a,M(x,y,(a+end)/2))};for(const s of[-1,1]){strip(s*1.555,1.65,.03,.035);sil.box(.045,.04,CAR-.9,M(s*1.475,3.17,.2));sil.box(.03,.05,CAR-.9,M(s*1.5,.86,.2));
+  /* the trim along the side stops at every doorway: it used to run straight across the open doors */const strip=(x,y,w,h)=>{let a=-(CAR-.9)/2+.2;const end=-a;for(const d of[...DOORS].sort((p,q)=>p-q)){const b=d-DW;if(b>a)sil.box(w,h,b-a,M(x,y,(a+b)/2));a=Math.max(a,d+DW)}if(end>a)sil.box(w,h,end-a,M(x,y,(a+end)/2))};for(const s of[-1,1]){strip(s*1.555,1.65,.03,.035);sil.box(.045,.04,CAR-1.3,M(s*1.475,3.17,0));sil.box(.03,.05,CAR-1.3,M(s*1.5,.86,0));
     for(const z of Z.seams)blk.box(.012,2.1,.012,M(s*(fx(2)-.002),2.05,z,0,0,0),[.7,.7,.7])}
   // window units: rounded black gasket, tinted glass
   const frame=(z,w,y0,y1,s,sliding,sign)=>{const sh=rr(-w/2-.045,w/2+.045,y0-.045,y1+.045,.11);sh.holes.push(rr(-w/2+.03,w/2-.03,y0+.03,y1-.03,.085,T.Path));const g=new T.ExtrudeGeometry(sh,{depth:.035,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:6}),yc=(y0+y1)/2,tilt=(fx(y1)-fx(y0))/(y1-y0);
@@ -47,15 +47,13 @@ export function shared(Z=STD){
       b.add(q,M(s*1.474,0,c,s*Math.PI/2));const f=rr(-.235,.235,1.88,2.86,.105);f.holes.push(rr(-.195,.195,1.92,2.82,.075,T.Path));k.add(new T.ExtrudeGeometry(f,{depth:.012,bevelEnabled:false,curveSegments:6}),M(s*1.504,0,c,s*Math.PI/2));k.box(.04,D1-D0-.05,.022,M(s*1.49,(D0+D1)/2,d+e*.012));k.box(.004,.62,.05,M(s*1.470,2.42,d+e*.052),[75,56,2]);g.add(new T.PlaneGeometry(.41,.92),M(s*1.496,2.37,c,s*Math.PI/2))}return[b,k,g].map(x=>x.geometry())};
   const leaves={};for(const s of[-1,1])leaves[s]=[leaf(-1)(s),leaf(1)(s)];
   // ribbed roof
-  {const z0=-HL+NOSE,z1=HL-.12,pts=[...ROOF.map(([x,y])=>[-x,y]),...ROOF.slice(0,-1).reverse()];let u=0;for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);roof.quad([a[0],a[1],z1],[b[0],b[1],z1],[b[0],b[1],z0],[a[0],a[1],z0],[0,u/3.2,0,(u+l)/3.2,8,(u+l)/3.2,8,u/3.2]);u+=l}
+  {const z0=-HL+NOSE,z1=HL-NOSE,pts=[...ROOF.map(([x,y])=>[-x,y]),...ROOF.slice(0,-1).reverse()];let u=0;for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);roof.quad([a[0],a[1],z1],[b[0],b[1],z1],[b[0],b[1],z0],[a[0],a[1],z0],[0,u/3.2,0,(u+l)/3.2,8,(u+l)/3.2,8,u/3.2]);u+=l}
     for(const z of[-4.9,5.3]){roof.box(1.5,.16,3.6,M(0,3.79,z),[.9,.9,.9]);for(let k=0;k<11;k++)roof.box(1.2,.02,.12,M(0,3.88,z-1.5+k*.3),[.25,.25,.25]);for(const x of[-.34,.34])roof.add(new T.CylinderGeometry(.27,.27,.04,20),M(x,3.885,z+.9),[.12,.12,.12])}
     for(const z of[-9.2,0,9.4])roof.box(.3,.06,.3,M(0,3.78,z),[.3,.3,.3])}
-  // plain (non-cab) end wall + diaphragm door
-  {const s=new T.Shape([...PROF.map(([y,x])=>new T.Vector2(x,y)),...ROOF.slice(1).map(([x,y])=>new T.Vector2(x,y)),...ROOF.slice(0,-1).reverse().slice(0).map(([x,y])=>new T.Vector2(-x,y)),...PROF.slice().reverse().map(([y,x])=>new T.Vector2(-x,y))]),g=new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false});und.add(g,M(0,0,HL-.17),[1.2,1.2,1.25]);G0={endShape:g};
-    und.box(.9,2.1,.05,M(0,2.1,HL-.1),[.7,.7,.7]);for(const x of[-.55,.55])und.box(.05,2.2,.28,M(x,2.1,HL),[.35,.35,.35]);und.box(1.15,.05,.28,M(0,3.2,HL),[.35,.35,.35])}
+  G0={};
   // interior: pale walls, red benches, yellow poles, twin light strips
-  inn.box(2.9,.05,CAR-1.3,M(0,1.12,.3),[.075,.095,.105]);inn.quad([-1.38,3.22,-9],[1.38,3.22,-9],[1.38,3.22,10.4],[-1.38,3.22,10.4],[0,0,0,0,0,0,0,0],[.62,.62,.60]);inn.box(2.9,2.3,.05,M(0,2.1,-8.62),[.05,.05,.055]);
-  cabin(inn,lit,card,{x:1.40,cx:1.20,top:3.06,ceil:3.21,skin:fx,wins:WINS,wy:[2.04,3.0],rad:.085,doors:DOORS,dw:DW,dy:D1,z0:-8.55,z1:HL-.25,stl,...IN});
+  inn.box(2.9,.05,CAR-1.3,M(0,1.12,.3),[.075,.095,.105]);inn.quad([-1.38,3.22,-9],[1.38,3.22,-9],[1.38,3.22,10.15],[-1.38,3.22,10.15],[0,0,0,0,0,0,0,0],[.62,.62,.60]);inn.box(2.9,2.3,.05,M(0,2.1,-8.62),[.05,.05,.055]);
+  cabin(inn,lit,card,{x:1.40,cx:1.20,top:3.06,ceil:3.21,skin:fx,wins:WINS,wy:[2.04,3.0],rad:.085,doors:DOORS,dw:DW,dy:D1,z0:-8.55,z1:HL-.45,stl,...IN});
   // trucks and underframe
   for(const z of[-7.0,7.0]){for(const x of[-1.0,1.0]){const f=new T.Shape([[-1.5,.42],[-1.5,.56],[-1.1,.62],[-.6,.5],[.6,.5],[1.1,.62],[1.5,.56],[1.5,.42],[1.1,.34],[-1.1,.34]].map(q=>new T.Vector2(...q)));const g=new T.ExtrudeGeometry(f,{depth:.13,bevelSize:.015,bevelThickness:.015,bevelSegments:1});und.add(g,M(x-Math.sign(x)*.06,.02,z,Math.PI/2),[1.7,1.65,1.6]);
       und.add(new T.CylinderGeometry(.23,.25,.24,20),M(x,.74,z),[.55,.55,.55]);und.add(new T.CylinderGeometry(.27,.27,.03,20),M(x,.86,z),[1.8,1.8,1.8]);for(const w of[-1.05,1.05]){und.add(new T.CylinderGeometry(.13,.13,.12,14),M(x*1.07,.36,z+w,0,0,Math.PI/2),[1.9,1.9,1.85]);und.add(new T.CylinderGeometry(.075,.075,.2,10),M(x,.56,z+w*.72),[1.6,1.2,.35])}
@@ -108,8 +106,11 @@ function cabEnd(){
   chr.box(.60,.045,.42,M(0,.79,F-.22),[.62,.62,.6]);for(let k=0;k<9;k++)chr.box(.03,.012,.40,M(-.24+k*.06,.817,F-.22),[.25,.25,.25]);blk.box(.40,.16,.10,M(0,.30,F-.36),[2.2,2.1,2.0]);for(let k=0;k<8;k++)blk.box(.022,.09,.02,M(-.14+k*.04,.30,F-.42),[7,5.4,2.4]);blk.add(new T.CylinderGeometry(.05,.05,.07,16),M(.21,.62,F-.47,0,Math.PI/2),[5,5,5]);blk.box(.10,.20,.10,M(-.23,.55,F-.47),[3.4,3.3,3.2]);
   for(const q of[-1,1]){blk.add(new T.TorusGeometry(.17,.026,8,18,3.3),M(q*.62,.60,F-.02,q*.4,0,Math.PI),[1.4,1.4,1.4]);chr.add(new T.CylinderGeometry(.035,.035,.07,10),M(q*.62+.17,.62,F-.02),[.7,.5,.25])}
   blk.box(.46,.3,.75,M(0,.53,F+.02),[1.8,1.8,1.8]);blk.box(.62,.42,.14,M(0,.53,F-.38),[2.6,2.6,2.55]);blk.box(.56,.03,.3,M(0,.76,F-.3),[5,5,5]);for(const x of[-.18,.18])blk.add(new T.CylinderGeometry(.07,.09,.1,16),M(x,.55,F-.46,0,Math.PI/2),[1.2,1.2,1.2]);for(const x of[-.42,.42])blk.add(new T.TorusGeometry(.2,.022,8,16,3.1),M(x,.72,F-.05,1.5,0,Math.PI),[.7,.7,.7]);
+  // the end that meets the other car of the pair looks just the same, with its lamps out
+  {const B=mark(blk);turn(blk,[0,0],blk,null,B);turn(lit,[0,0],blk,[5,5,5]);turn(tail,[0,0],blk,[8,.35,.3]);turn(red);turn(chr)}
   return{red:red.geometry(),mask,chr:chr.geometry(),blk:blk.geometry(),lit:lit.geometry(),tail:tail.geometry()};
 }
+const ORNG=[.98,.50,2.16,2.84];
 function maskMaps(dest,num,Z=STD){
   const W=1024,H=1000,[a,A]=cv(W,H),[e,E]=cv(W,H),[o,O]=cv(W,H),X=x=>(x/3.12+.5)*W,Y=y=>H-(y-.75)/3.05*H,p=W/3.12;A.fillStyle='#0b0c0e';A.fillRect(0,0,W,H);O.fillStyle='rgb(0,46,20)';O.fillRect(0,0,W,H);E.fillStyle='#000';E.fillRect(0,0,W,H);
   const box=(g,x0,x1,y0,y1,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(X(x0),Y(y1),(x1-x0)*p,(y1-y0)*H/3.05,r);g.fill()};
@@ -119,7 +120,7 @@ function maskMaps(dest,num,Z=STD){
   // stickers, latch plates and panel joints on the black mask
   A.strokeStyle='#26282b';A.lineWidth=3;for(const x of[-.47,.47]){A.beginPath();A.moveTo(X(x),Y(3.12));A.lineTo(X(x),Y(1.0));A.stroke()}A.beginPath();A.moveTo(0,Y(1.66));A.lineTo(X(-.47),Y(1.66));A.moveTo(X(.47),Y(1.66));A.lineTo(W,Y(1.66));A.stroke();box(A,.62,.72,1.86,1.93,3,'#c8c8c4');box(A,-.36,-.29,2.05,2.17,3,'#b9b9b4');box(A,.27,.36,1.55,1.84,4,'#6c6e70');box(O,.27,.36,1.55,1.84,4,'rgb(0,90,200)');
   tlogo(A,X(0),Y(1.58),50,Z.logo,'#131518');A.fillStyle='#d9d9d6';A.textAlign='center';A.font='600 46px Helvetica,Arial';A.fillText(num,X(0),Y(1.22));box(E,-.2,.2,2.97,3.05,3,'#0c5a2a');
-  box(A,-.66,.66,3.16,3.45,10,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.62),Y(3.44),1.24*p,.27*H/3.05);return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o)};
+  box(A,-.66,.66,3.16,3.45,10,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.62),Y(3.44),1.24*p,.27*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[[-1.31,-.53,1.77,2.91,40],[.53,1.31,1.77,2.91,40],[-.225,.225,1.975,2.905,28]],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.62),Y(3.44),1.24*p,.27*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
 }
 let TX;export const tx=()=>TX||(TX={brush:(()=>{const f=fbm(6,4,3),g=fbm(64,3,8);const s=surface((x,y)=>{const n=f(x,y),q=g(x*.06,y);return[q*.35+n*.1,.78+.1*q+.06*n,.79+.1*q+.06*n,.8+.1*q+.06*n,.20+.16*q+.22*n,1]},{bump:.18});for(const k of['map','normalMap','roughnessMap'])s[k].repeat.set(.5,1);return s})(),
   ribs:(()=>{const s=surface((x,y)=>{const w=y*30%1,r=w<.55?1:0,k=.74*(.8+.2*r);return[r*.6+Math.sin(w*6.28)*.12,k,k*1.01,k*1.03,.5,1]},{size:512,bump:1.1});return s})()});
@@ -167,9 +168,10 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     gls:st({depthWrite:false,color:0x1b2526,roughness:.03,metalness:0,transparent:true,opacity:.42,side:T.DoubleSide,envMapIntensity:1.6}),inn:P(new T.MeshStandardMaterial({roughness:.7,vertexColors:true,emissive:0xffffff,envMapIntensity:.1})),
     lit:new T.MeshBasicMaterial({vertexColors:true}),und:st({color:0x1c1b1a,roughness:.82,metalness:.25,vertexColors:true}),whl:st({color:0xa5a3a0,roughness:.35,metalness:.9,vertexColors:true}),
     roof:st({map:B.ribs.map,normalMap:B.ribs.normalMap,color:0x7d8084,roughness:.6,metalness:.5,vertexColors:true}),chr:st({color:0xd4d6d8,roughness:.3,metalness:.85,vertexColors:true}),
-    mask:st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:mm.em,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3}),scr:new T.MeshBasicMaterial({map:ledTexture(dest)}),
+    mask:st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:mm.em,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3}),maskC:0,maskP:0,scr:new T.MeshBasicMaterial({map:ledTexture(dest)}),
     head:new T.MeshBasicMaterial({color:new T.Color(9,8.7,8)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(5,.12,.06)}),tailOff:st({color:0x4a0a08,roughness:.25})};
   mats.stl=P(new T.MeshStandardMaterial({roughness:.35,metalness:.1,vertexColors:true,envMapIntensity:.3}),railShader);mats.stl.customProgramCacheKey=()=>'rail';
+  for(const[k,m]of[['maskC',mm.cab],['maskP',mm.pax]])mats[k]=st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:m,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3});
   mats.scr.color.setScalar(1.8);mats.lit.color.setScalar(1);
   wear(mats.sil,.55,.45);wear(mats.red,.55,.45);wear(mats.roof,.7,.45);
   mats.inn.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vColor.rgb*.34;/* a little dimmer in here (user) */')})(mats.inn.onBeforeCompile);mats.inn.customProgramCacheKey=()=>'inn';
@@ -181,7 +183,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     const add=(g,m,p=inner,sh=true)=>{const e=new T.Mesh(g,m);e.castShadow=sh;e.receiveShadow=true;p.add(e);return e};
     for(const k of['sil','red','blk','roof','und','whl','inn','stl']){const e=add(S[k],mats[k]);e.name=k;if(k=='whl')e.scale.x=1/Z.kx/* the rails are as far apart as ever */}for(const[g,m]of[[S.lit,mats.lit],[S.card,cardMaterial()],[S.scr,mats.scr]])add(g,m,inner,false).name='trimmings';const gl=add(S.gls,mats.gls,inner,false);gl.renderOrder=4;
     q.leaves={};for(const s of[-1,1]){q.leaves[s]=[-1,1].map((e,k)=>{const g=new T.Group();inner.add(g);S.leaves[s][k].forEach((x,j)=>{const m=add(x,[mats.sil,mats.blk,mats.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g})}q.flip=flip;
-    add(S.cab.red,mats.red);add(S.cab.mask,mats.mask);add(S.cab.chr,mats.chr);add(S.cab.blk,mats.blk);const lead=A&&!flip,rear=END&&flip;
+    add(S.cab.red,mats.red);add(S.cab.mask,A?mats.mask:mats.maskC);add(S.cab.mask,mats.maskP).rotation.y=Math.PI;{const w=ORNG;add(endPanes(Z==STD?1900:1400,i,{z0:-8.55,z1:HL-.45,a:w,b:w}),endMat(Z==STD?1900:1400),inner,false).name='trimmings'}add(S.cab.chr,mats.chr);add(S.cab.blk,mats.blk);const lead=A&&!flip,rear=END&&flip;
     const lamp=add(S.cab.lit,lead?mats.head:mats.blk,inner,false);lamp.visible=true;add(S.cab.tail,rear?mats.tailOn:mats.tailOff,inner,false);
     // fleet number and T roundel on each flank
     const[pc,pg]=cv(256,420);pg.clearRect(0,0,256,420);pg.fillStyle='#0c0d0e';pg.fillRect(40,8,176,72);pg.fillStyle='#f2f2ef';pg.font='700 62px Helvetica,Arial';pg.textAlign='center';pg.fillText(String(first+i),128,66);tlogo(pg,128,270,118,Z==STD?'#a3101b':'#17181a','#c9cbcd');const pm=st({map:ctex(pc),transparent:true,roughness:.4,metalness:.3});

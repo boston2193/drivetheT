@@ -7,7 +7,7 @@ const DYN=`{vec4 qw=vec4(transformed,1.);
 qw=instanceMatrix*qw;
 #endif
 qw=modelMatrix*qw;float W=0.;vQL=vec3(0.);vec3 qd=vec3(0.);vQS=0.;for(int i=0;i<${NS};i++){vec3 r=qw.xyz-uQP[i].xyz;float w=1./(2.+dot(r,r));w*=w;W+=w;vQL+=uQL[i]*w;qd+=uQD[i]*w;vQS+=uQP[i].w*w;}vQL/=W;vQS/=W;vQD=(viewMatrix*vec4(qd/W,0.)).xyz;}`;
-const BEGIN=()=>T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= qS*qS;');
+const BEGIN=()=>T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= qS*qS;').replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight ); /* where platform lamps shine already the headlights add next to nothing (the user: it is the headlights plus the lights on the platform) */ {float hl=dot(vQL,vec3(.34));directLight.color/=1.+hl*hl*9.;}');
 const END=`#include <lights_fragment_end>
 { float dl=min(length(vQD),1.);vec3 Ld=normalize(vQD+1e-5);float nl=clamp(dot(normal,Ld),0.,1.);vec3 dc=diffuseColor.rgb*(1.-metalnessFactor)*.3183;
   reflectedLight.directDiffuse+=vQL*(dl*nl+(1.-dl)*.45)*dc;reflectedLight.directSpecular+=vQL*nl*dl*BRDF_GGX(Ld,geometryViewDir,normal,material);

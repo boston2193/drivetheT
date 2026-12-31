@@ -462,3 +462,15 @@ js/general.js: priority seats, watch your step, no smoking, belongings: at rando
 - js/closed.js: the note's middle line has its own class, it had caught the green button's look.
 - `tools/timed.js` rides the Red Line by itself, times every picture and takes some along the way. JFK to Braintree: 20 to 35 ms a picture, one stutter of 0.3 s at the first stop of a visit.
 - Testing by hand: give every step its own picture (`step`, then `draw`). Many steps for one picture throw the cars about and look like a fault. Jumping along the line shows holes, because the track is built ahead of the train.
+
+## Update 33 (31 Dec 2026)
+- Same features on every line: js/skies.js gives Orange and Blue rain, snow, the wiper's trace, fogged glass, the defogger (F) and sand (X), with the Green Line's drops (js/green/rainy.js, sweep `std` for the cabs of js/cab.js; two side sheets for the passenger seat). R and N switch rain and snow, the menus offer them.
+- Blue: pantographs are switched over by hand at Airport (covered switch on the cab wall, U), no power until it is done. Junction walls where one kind of tunnel ends and the next begins, solid platform ends, calmer light in the underground stations, a sign about the Red Line at Bowdoin.
+- js/light.js: the headlights add little where the lamps already light a place.
+- Car ends (js/ends.js): every car shows a cab end; curtains on the cab's windows and door, on the older Red Line cars junk and half a curtain. Seen from the cab: js/cabroom.js.
+- js/latch.js: a click when self-driving is switched on. Motor sounds redone for every fleet.
+- js/grime.js SIMPLE: the lower graphics settings have real dirt now, about 5 ms a picture in a tunnel.
+- js/green/deep.js: `last` is the end of the tunnel, not of the last piece in the list (since Union Square was added that was Haymarket, passing trolleys piled up there and held the signal at 112 red for good).
+- Waiting people stay behind the yellow strip, spread out, and none at the ends of a platform.
+- Looking at things: tools/onb.js (Orange, Blue), tools/redview.js (Red).
+- Not done: the passenger seat to start in, holds, gags and the holiday train on Orange and Blue.

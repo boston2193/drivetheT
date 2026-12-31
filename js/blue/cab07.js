@@ -2,7 +2,7 @@
 // a block of square lit buttons and two dials at the right, bare stainless steel below it with a drawer, and the controller at the front of a long black armrest.
 // The colours of the buttons are the same as in every other cab. Space as in cab.js. o = what cab.js lends: helpers and materials.
 import*as T from'three';import{RoundedBoxGeometry}from'three/addons/geometries/RoundedBoxGeometry.js';import{dish,mushroom}from'../green/cablit.js';
-export function desk07({G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gask,env,wall}){
+export function desk07({hot,G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gask,env,wall}){
   const std=(c,q={})=>new T.MeshStandardMaterial({color:c,roughness:.5,envMapIntensity:env,...q}),steel=std(0xa3a5a4,{roughness:.36,metalness:.9,envMapIntensity:.8}),dull=std(0x8c8f8f,{roughness:.5,metalness:.85,envMapIntensity:.6}),paint=mat(0x15171a,{roughness:.52}),grey=mat(0x3d4145,{roughness:.5});
   const X0=.10,X1=1.245,W=X1-X0,mid=(X0+X1)/2,A=.86,L=.285,Y=1.058,Z=.105,s=Math.sin(A),c=Math.cos(A),at=(x,t,h=0)=>[x,Y-t*L*s+h*c,Z+t*L*c+h*s],on=(g,m,x,t,h=0,ry=0)=>add(g,m,...at(x,t,h),ry,A),C=(r,h,n=28)=>new T.CylinderGeometry(r,r,h,n);
   // the body: panel with a raised rim, three fields parted by grooves
@@ -32,7 +32,21 @@ export function desk07({G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black,gas
   on(new T.SphereGeometry(.0032,10,6),new T.MeshStandardMaterial({color:0xffb030,emissive:0xffa020,emissiveIntensity:1.6}),.500,.056,.013);
   // right: a block of square lit buttons, the red mushroom under it, two dials
   const blank=std(0xe6e4da,{emissive:0xfff4dc,emissiveIntensity:.22});const sq=(x,t,id,txt)=>{on(new RoundedBoxGeometry(.038,.008,.030,2,.003),black,x,t,.002);{const o=on(new RoundedBoxGeometry(.034,.012,.024,3,.003),id?hue(id):blank,x,t,.009);if(id)H(o,id,0,-.006*c,-.006*s)}tx(txt,x,t+.076,8.6)};
-  [['auto','AUTO'],['doors','AUTO DR'],['ack','ACK'],['reset','RESET'],['gripe','GRIPES'],['','SPARE'],['pa','P.A.'],['','SPARE']].forEach(([id,t],i)=>sq(.906+i%2*.054,.072+(i>>1)*.130,id,t));
+  // right column, third row: the white lamp that says the pantographs are down (the user's photo)
+  const downM=std(0x8d8c86,{emissive:0xfff6e2,emissiveIntensity:0}),lampDn=(x,t)=>{on(new RoundedBoxGeometry(.038,.008,.030,2,.003),black,x,t,.002);on(new RoundedBoxGeometry(.034,.012,.024,3,.003),downM,x,t,.009);tx('PANTO DN',x,t+.076,8.6)};
+  // the switch for the pantographs: flat on the cab wall above each door panel, under a cover that has to be flipped up first (the user's photos)
+  const flips=[];{const e=document.createElement('canvas');e.width=300;e.height=620;const h=e.getContext('2d');h.fillStyle='#c9d2cd';h.beginPath();h.moveTo(14,10);h.lineTo(270,10);h.quadraticCurveTo(290,10,290,30);h.lineTo(290,590);h.quadraticCurveTo(290,610,270,610);h.lineTo(14,610);h.lineTo(14,505);h.lineTo(120,505);h.lineTo(120,150);h.lineTo(14,150);h.closePath();h.fill();h.strokeStyle='#59605d';h.lineWidth=3;h.stroke();h.fillStyle='#33393a';h.textAlign='center';h.font='600 50px Helvetica,Arial';h.fillText('PANTO',150,66);h.fillText('UP',150,122);h.fillText('DOWN',150,576);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;
+    const dk=std(0x34383a,{roughness:.62,metalness:.35});
+    for(const q of[1,-1]){const g=new T.Group();/* on the right the wall behind the panel, on the left the front of the tall locker */g.position.set(q>0?1.335:-1.335,1.345,q>0?1.7515:1.4945);g.rotation.y=Math.PI;g.scale.setScalar(.9);G.add(g);const p=(o,m,x,y,z,k=g)=>{const c=new T.Mesh(o,m);c.position.set(x,y,z);c.castShadow=c.receiveShadow=true;k.add(c);return c},R=(w,h,d,r=.004)=>new RoundedBoxGeometry(w,h,d,3,r);
+      p(new T.PlaneGeometry(.118,.244),std(0xffffff,{map:t,transparent:true,roughness:.5}),0,0,-.0045);
+      p(R(.050,.150,.006,.003),dk,0,0,-.001);for(const y of[-.062,.062]){p(C(.0075,.004,18),chrome,0,y,.003).rotation.x=Math.PI/2;p(R(.010,.0016,.001,.0004),black,0,y,.0054).rotation.z=y*9}
+      const rk=p(R(.026,.056,.016,.004),black,0,0,.008);
+      const cv=new T.Group();cv.position.set(0,.047,.010);g.add(cv);p(R(.046,.092,.004,.002),dk,0,-.046,.018,cv);for(const s of[-1,1])p(R(.003,.092,.022,.001),dk,s*.0225,-.046,.008,cv);p(R(.020,.012,.004,.002),dk,0,-.096,.018,cv);p(R(.004,.020,.0012,.0005),gask,0,-.046,.0206,cv);
+      for(const s of[-1,1])p(R(.004,.106,.014,.001),dk,s*.0265,0,.006);
+      hot.push({o:g,id:'panto',tip:'Pantographs: lift the cover and press',p0:g.position.clone(),d:[0,0,0]});flips.push({rk,cv})}}
+  // t: seconds since somebody reached for it (undefined: nobody did), up: which way the rocker lies, dn: how far down the pantographs are
+  G.userData.panto=(t,up,dn)=>{const S=(a,b)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)},o=t==null?0:S(0,.28)-S(1.25,1.5);for(const f of flips){f.cv.rotation.x=-2.0*o;f.rk.rotation.x=up?-.16:.16}downM.emissiveIntensity=dn?1.9:0};
+  [['auto','AUTO'],['doors','AUTO DR'],['ack','ACK'],['reset','RESET'],['gripe','GRIPES'],['','SPARE'],['pa','P.A.'],['','SPARE']].forEach(([id,t],i)=>i==5?lampDn(.960,.332):sq(.906+i%2*.054,.072+(i>>1)*.130,id,t));
   on(C(.031,.004,32),dull,.933,.692,.002);on(C(.017,.020,24),black,.933,.692,.010);H(on(mushroom(.0265,.026),hue('eb'),.933,.692,.026),'eb',0,-.010*c,-.010*s);tx('EMERGENCY',.933,.858,11);
   const dial=(x,t,r,G2)=>{on(new RoundedBoxGeometry(r*2.32,.018,r*2.32,3,.012),black,x,t,.007);on(new T.TorusGeometry(r*1.03,.0035,10,44).rotateX(Math.PI/2),dull,x,t,.0165);for(const a of[-1,1])for(const b of[-1,1])on(C(.0036,.003,8),dull,x+a*r*.99,t+b*r*.99/L,.0165);const m=new T.Mesh(new T.CircleGeometry(r,48),std(0xffffff,{map:G2.t,emissiveMap:G2.t,emissive:0xffffff,emissiveIntensity:.34,roughness:.28}));m.position.set(...at(x,t,.0168));m.rotation.x=-Math.PI/2+A;G.add(m)};
   const gs=gauge('MAIN RES',200,132),gd=gauge('BRAKE',200,110);dial(1.110,.245,.0505,gs);dial(1.110,.680,.0505,gd);
@@ -87,6 +101,7 @@ function panel(q,st,F){const T_=(t,x,y,p,w=600,a='left',c=INK,m)=>{q.fillStyle=c
     // power to the right, brakes to the left of one middle line
     if(!big){const y=462,m=520,u=62;T_('BRAKE',30,y+32,24,700);T_('POWER',1010,y+32,24,700,'right');for(let k=1;k<=5;k++)for(const s of[-1,1]){const x=m+s*(k*u-u/2)-23,f=s>0?st.notch>=k:-st.notch>=k;q.lineWidth=3;q.strokeStyle=f?INK:PALE;if(f){q.fillStyle=s<0&&k==5?BAD:INK;q.fillRect(x,y,46,42)}q.strokeRect(x,y,46,42)}line([[m,y-10],[m,y+52]],5)}
     else T_(open?'OPEN: count them out, count them in':'ALL 24 LEAVES SHUT, FOR NOW',520,490,28,600,'center',open?AMBER:INK)}
+  if(st.dead){const f=st.blink;q.fillStyle=f?BAD:'#3d0905';q.fillRect(0,190,1040,330);T_('NO POWER',520,322,120,700,'center','#fff');T_(st.dead=='up'?'RAISE PANTOGRAPHS':'LOWER PANTOGRAPHS',520,430,76,700,'center','#ffd9a0')}
   if(st.speed>st.limit+1.5){q.fillStyle=BAD;q.fillRect(0,190,1040,44);T_('OVER THE LIMIT: '+(st.limit||'STOP'),520,223,30,700,'center','#fff')}
   // the names of the keys
   for(let i=0;i<10;i++){const x=i*104,a=i==st.tab;q.fillStyle=a?INK:PAPER;q.fillRect(x,535,104,58);if(i<5)T_(KEYS[i],x+52,574,22,700,'center',a?PAPER:INK)}line([[0,535],[1040,535]],3);for(let i=1;i<10;i++)line([[i*104,535],[i*104,593]],2,i<6?INK:PALE)}
