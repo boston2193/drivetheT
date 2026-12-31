@@ -394,3 +394,8 @@ js/general.js: priority seats, watch your step, no smoking, belongings: at rando
 - The ladder (1500, 1700, 1800) and the 1200's fire extinguishers hang on the wall behind the operator, left of the window to the passengers, not over the side window. These cars have no tall locker in that corner.
 - Morning is a fourth hour on every line (`morning`, `beaconmorning` in `js/env.js`; the grey ones are made from the day's).
 - The menu fills in nothing: hour, weather and operator or passenger stay blank until pressed, the start button says what is still missing (`ch`, `ready` in `js/mainmenu.js`). Live weather only runs when chosen.
+
+## Update 30: inside the Blue Line
+- `js/blue/t700.js`: the walls, door surrounds and end walls are one smooth, shiny blue-gray plastic. Any interior part painted in such a blue (`PLAST`) gets no wear and no grain, and mirrors the rows of lights and the other side of the car (`GLOSS`). The ceiling is unchanged. Seats are dark, smooth navy vinyl.
+- `js/blue/in700.js`: the motor sound is borrowed from the 1900s, so it is muffled and geared lower (`snd.gear`, used in `js/audio.js`) until there is a real one.
+- The start menu begins with Operator picked. Everything else stays blank.
