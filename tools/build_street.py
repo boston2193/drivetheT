@@ -130,11 +130,41 @@ def arr(k,inner):
     else:o.append(table(res,s) if s<K.ST[0] or not K.AFTER else table(K.AFTER[k],s))
   return o
 mix=lambda v:blur(v,1.3)
-nI,sI,nO,sO=arr('nI',1.62),arr('sI',4.72),mix(arr('nO',None)),mix(arr('sO',None));bI=mix(nI),mix(sI)
-nI=[1.62 if t else max(2.35,v) for t,v in zip(st,bI[0])];sI=[4.72 if t else max(5.45,v) for t,v in zip(st,bI[1])]
+if hasattr(K,'KERBS'):
+  st_=dict((q[0],[a for a,t in q[1:] if t=='K']) for q in RD['strips']);r4=K.PORTAL-31
+  def kerb_(k):
+    v=[]
+    for s in S:
+      e=table(K.KERBS[k],s);g=1 if k[0] in 'nr' else -1;near=[abs(a-shift(s)) for a in st_.get(round((s-4100)/4)*4+4100,[]) if a*g>0];a=min(near,key=lambda a:abs(a-e),default=None);v.append(a if a is not None and abs(a-e)<1.6 and s<K.AXIS else e)
+    return blur(median(v,3),1.6)
+  nI,nO,sI,sO=(kerb_(k) for k in('nI','nO','sI','sO'));nI=[max(2.2,v) for v in nI];sI=[max(5.45,v) for v in sI]
+else:
+  nI,sI,nO,sO=arr('nI',1.62),arr('sI',4.72),mix(arr('nO',None)),mix(arr('sO',None));bI=mix(nI),mix(sI)
+  nI=[1.62 if t else max(2.35,v) for t,v in zip(st,bI[0])];sI=[4.72 if t else max(5.45,v) for t,v in zip(st,bI[1])]
 for a,b,k,v in K.KERB:
   for i,s in enumerate(S):
     if a<=s<b:dict(nI=nI,nO=nO,sI=sI,sO=sO)[k][i]=v
+service={};nX,sX=nO,sO
+if getattr(K,'SERVICE',None):
+  cs=RD['crossSections'];xs=lambda s,a,b:[v for r in range(max(0,round((s-cs['from'])/cs['every'])-1),min(len(cs['heights']),round((s-cs['from'])/cs['every'])+2)) for o,v in enumerate(cs['heights'][r]) if v is not None and a<=cs['firstOffset']+o*cs['offsetStep']<=b]
+  mid=lambda v,e:sorted(v)[len(v)//2] if v else e
+  for g,A,B_,Y_,O_,y in((1,'rA','rB','rY',nO,yN),(-1,'mA','mB','mY',sO,yS)):
+    a=kerb_(A);b=kerb_(B_);h=[];on=[any(q==g and u<=s<v for q,u,v in K.SERVICE) for s in S]
+    for i,s in enumerate(S):
+      lo,hi=sorted((g*(a[i]+1),g*(b[i]-1)));h.append(mid(xs(s,lo,hi),None) if on[i] else None)
+    last=None
+    for i in range(N):
+      if h[i] is None and on[i]:h[i]=last if last is not None else y[i]
+      last=h[i] if on[i] else None
+    z=[v if v is not None else y[i] for i,v in enumerate(h)];z=blur(median(z,3),2.5)
+    service[A]=[max(O_[i]+1.2,a[i]) if on[i] else 0 for i in range(N)];service[B_]=[max(service[A][i]+5.6,b[i]) if on[i] else 0 for i in range(N)];service[Y_]=[z[i] if on[i] else 0 for i in range(N)]
+  # the avenue itself: height between its kerbs
+  for g,I_,O_,y in((1,nI,nO,yN),(-1,sI,sO,yS)):
+    v=[]
+    for i,s in enumerate(S):
+      lo,hi=sorted((g*(I_[i]+1),g*(O_[i]-1)));v.append(mid(xs(s,lo,hi),y[i]) if K.PORTAL+20<s<K.AXIS else y[i])
+    y[:]=blur(median(v,3),2.5)
+  nX=[max(a,b) for a,b in zip(nO,service['rB'])];sX=[max(a,b) for a,b in zip(sO,service['mB'])]
 lN=[K.LANES(s)[0] for s in S];lS=[K.LANES(s)[1] for s in S]
 # ---------- buildings
 area=lambda p:sum(p[i][0]*p[(i+1)%len(p)][1]-p[(i+1)%len(p)][0]*p[i][1] for i in range(len(p)))/2
@@ -161,7 +191,7 @@ for p,A,h,f,key in rawb:
   q=[loc(a) for a in p];k=min(range(len(q)),key=lambda i:abs(q[i][1]));s=sum(a[0] for a in q)/len(q);w=q[k][1];c0=loc((cx,cz));g=1 if c0[1]>0 else -1
   if s>LEN+80 or s<20:continue
   ab=[abs(a[1]) for a in q];i=min(N-1,max(0,round(s/STEP)))
-  if min(ab)<(nO[i] if g>0 else sO[i])+.4 and d<80 and not(s>K.AXIS-OFF):print('in the road, left out',round(s+OFF),round(w,1),round(A),f[3]);continue
+  if min(ab)<(nX[i] if g>0 else sX[i])+.4 and d<80 and not(s>K.AXIS-OFF):print('in the road, left out',round(s+OFF),round(w,1),round(A),f[3]);continue
   if s>K.AXIS-OFF and g<0 and abs(w)<62 and A<60:continue # the hut in the loop is built by hand
   t=min(tax,key=lambda r:(r[0]-cx)**2+(r[1]-cz)**2);ok=dist(t[:2],(cx,cz))<max(6,A**.5*.6);fl=t[2] if ok else 0
   b=dict(t=f[4] or '',n='',a='',l=0,h=round(h,1),A=round(A),s=round(s,1) if d<95 else None,w=round(w,1) if d<95 else None,p=[round(c,2) for a in p for c in a],m=[i for i in range(len(p)) if cnt[ek(p[i],p[(i+1)%len(p)])]>1])
@@ -175,7 +205,7 @@ for p,A,h,f,key in rawb:
     o=dict(hit[3]);used[(hit[0],hit[1])]+=1
     for k2 in('to','from','A'):o.pop(k2,None)
     if o.get('st')=='gone':continue
-    b['l']=o.pop('l',b['l']);b['o']=o
+    b['l']=o.pop('l',b['l']);b['h']=o.pop('h',b['h']);b['o']=o
   else:
     b['o']={'st':'wood' if wood or(h<12.5 and A<190 and key=='houses') else 'block'}
     if b['s'] is not None and abs(w)<34:miss.append((round(mid),round(w),h,round(A),fa))
@@ -187,12 +217,12 @@ for q,n in zip(J['roads'],J['roadNames']):
   if q[1]!=0 or q[0]<4.5:continue
   p=[(q[i],q[i+1]) for i in range(2,len(q),3)]
   if min(near(a) for a in p)>225:continue
-  L=[loc(a) for a in p];main=n in K.MAIN and all(abs(a[1])<26 or a[0]<5 for a in L)
+  L=[loc(a) for a in p];main=n in K.MAIN and all(abs(a[1])<getattr(K,'WIDE',26) or a[0]<5 for a in L)
   if main or all(a[0]>LEN+60 for a in L):continue
   wd={11:9,8:8.4,12.5:11,5:4.6,5.5:4.6,9.5:9,6.2:5}.get(q[0],q[0]);X.append(dict(n=n,w=wd,c=q[0]<6,p=[round(c,2) for a in p for c in a]))
   for a,b in zip(L,L[1:]):
-    if abs(a[0]-b[0])>90 or min(abs(a[1]),abs(b[1]))>60:continue
-    for sg,O in((1,nO),(-1,sO)):
+    if abs(a[0]-b[0])>90 or min(abs(a[1]),abs(b[1]))>70:continue
+    for sg,O in((1,nX),(-1,sX)):
       i=min(N-1,max(0,round((a[0]+b[0])/2/STEP)));k=sg*(O[i]+2)
       if (a[1]<=k)!=(b[1]<=k):u=(k-a[1])/(b[1]-a[1]);mouths.append([round(a[0]+u*(b[0]-a[0]),1),sg,wd,n])
 mouths.sort();mm=[[a-OFF,b,c,d] for a,b,c,d in K.MOUTHS]
@@ -209,12 +239,12 @@ def put(t,lim=60):
     s,w=loc((q[2],q[3]))
     if 330<s<LEN+40 and abs(w)<lim:o.append((s,w,q))
   return o
-lamps=[g1([s,w])+[{'Pendant':0,'Acorn':1,'Acorn (Black Top)':1,'Rectilinear':2,'Arietta (Black)':3,'Arietta':4,'Cobrahead':4}.get(q[4],4)] for s,w,q in put(RD['lamps'],30)]
+lamps=[g1([s,w])+[{'Pendant':0,'Acorn':1,'Acorn (Black Top)':1,'Rectilinear':2,'Arietta (Black)':3,'Arietta':4,'Cobrahead':4,**getattr(K,'LAMPS',{})}.get(q[4],4)] for s,w,q in put(RD['lamps'],getattr(K,'WIDE',30))]
 trees=[g1([s,w,q[4],q[5]]) for s,w,q in put(RD['trees'],60)]
 poles=[g1([s,w]) for s,w,q in put(RD['trolleyPoles'],12)]
 pick=lambda k,lim=24:[g1([s,w]) for s,w,q in put(RD[k],lim)]
 codes=collections.OrderedDict();signs=[]
-for s,w,q in put(RD['signs'],22):
+for s,w,q in put(RD['signs'],getattr(K,'WIDE',22)):
   t=K.SIGNS.get(q[5])
   if t is not None:signs.append(g1([s,w])+[t])
 paint=[g1([s,w])+[K.PAINT[q[4]]] for s,w,q in put(RD['paint'],20) if q[4] in K.PAINT]
@@ -227,7 +257,7 @@ D=dict(step=STEP,len=LEN,off=OFF,c=[round(c,2) for a in C for c in a],yT=r2(yT),
   x=dict(lamps=lamps,trees=trees,poles=poles,hyd=pick('hydrants'),cab=pick('signalCabinets'),bins=pick('bins'),racks=pick('bikeRacks'),call=pick('fireCallBoxes'),signs=signs,paint=paint,**K.extra(globals())))
 out=os.path.join(here,'..','data',K.OUTFILE);json.dump(D,open(out,'w'),separators=(',',':'),ensure_ascii=False);print(os.path.getsize(out)//1024,'KB',len(X),'streets',len(mm),'mouths',{k:len(v) for k,v in D['x'].items()})
 if getattr(K,'TUNNEL',None):
-  g=json.load(open(os.path.join(here,'..','data','green.json')));st0=g['step'];old=pairs(g['c']);n=int(3780/st0);tc=[];off=0
+  g=json.load(open(os.path.join(here,'..','data','green.json')));st0=g['step'];old=pairs(g['c']);n=int(getattr(K,'TUNNEL_END',3780)/st0);tc=[];off=0
   for i in range(n):
     s=i*st0;p=at(full,fs,s+K.CHAIN);q=old[i] if i<len(old) else p;k=min(1,max(0,(s-K.TUNNEL)/40))
     if s<K.TUNNEL:off=max(off,dist(p,q))

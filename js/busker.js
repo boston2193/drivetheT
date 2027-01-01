@@ -65,7 +65,7 @@ export function busker({scene,track,lamps,crowd,y=1.165,spots,ok=()=>true,force=
     if(!src||n>until){const[a,d]=TUNES[tune++%2];src=c.createBufferSource();src.buffer=buf;src.connect(lp);src.start(n+.05,a,d);until=n+d+3.5+R()*3}
     gain.gain.setTargetAtTime(g*(open?1.6:.55),n,.25);lp.frequency.setTargetAtTime(open?2200+9000*g:1200+900*g,n,.25);wetG.gain.setTargetAtTime(.35+.9*(1-g),n,.4)};
   const B=(dt,s,snd,out,open)=>{if(Math.abs(s-last)>260){end();rolled.clear()}last=s;
-    if(!on)for(let k=0;k<ST.length;k++)if(!rolled.has(k)&&Math.abs(ST[k].s-s)<(rolled.size||force?300:420)){if(Math.abs(ST[k].s-s)<90&&!force){rolled.add(k);continue}/* nobody appears out of thin air */rolled.add(k);if(ok(ST[k])&&(force||R()<.16)&&put(k)){for(let j=0;j<ST.length;j++)if(Math.abs(j-k)<2)rolled.add(j);break}}
+    if(!on)for(let k=0;k<ST.length;k++)if(!rolled.has(k)&&Math.abs(ST[k].s-s)<(rolled.size||force?300:420)){if(Math.abs(ST[k].s-s)<90&&!force){rolled.add(k);continue}/* nobody appears out of thin air */rolled.add(k);if(ok(ST[k])&&B.not!==k&&(force||R()<.16)&&put(k)){for(let j=0;j<ST.length;j++)if(Math.abs(j-k)<2)rolled.add(j);break}}
     if(!on)return;const d=Math.abs(on.s-s);if(d>430){end();return}t+=dt;const w=Math.sin(t*6.9);P.fo.rotation.set(w*.05,w*.02,w*.115+.02*Math.sin(t*13.8));P.up.rotation.set(0,.05*Math.sin(t*.9),.012*Math.sin(t*3.45));
     if(snd.on&&snd.c&&(d<170||src))sound(snd,out,d>185?0:1/(1+Math.pow(d/62,2.4))/* there is an amp: it carries the whole platform */,open)};
   B.env={scene,track,ST,y,crowd};B.end=()=>{end();rolled.clear();last=1e9};B.put=k=>{end();return put(k)};Object.defineProperty(B,'at',{get:()=>on});Object.defineProperty(B,'mesh',{get:()=>P?.g});return B}

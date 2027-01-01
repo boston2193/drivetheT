@@ -2,7 +2,7 @@
 // Rebuilt stops follow the MBTA's 2026 construction drawings; St. Mary's, Coolidge Corner, Washington Square and Cleveland Circle were measured on satellite pictures.
 // Most rebuilt stops had no shelter yet in December 2026 and the real ones may differ, so theirs wait under `later` (places from the drawings): rename to `sh` to put one up.
 // s = metres along the outbound track. wa..wb whole platform with its sloped ends, a..b the raised part, W width. o = outbound side (right), i = inbound side (left).
-import{W,C}from'./way.js';import{clamp}from './core.js';
+import{COMM}from'./bstops.js';import{W,C,B}from'./way.js';import{clamp}from './core.js';
 export const CC0=W.cc0; // from here on the tracks run in the pavement of Cleveland Circle
 const z=(wa,a,b,wb,W,o={})=>({wa,a,b,wb,W,sh:[],...o}),path=(wa,wb,W)=>({wa,a:wa,b:wa,wb,W,flat:true,sh:[]}),N=2.29;
 const BEACON=[
@@ -23,10 +23,10 @@ const HUNT=[
   {k:'Museum',old:1,floor:'concrete',lamp:'led',x:[1022,1113],o:[z(1033,1036,1108,1111,3.1,{sh:[['seam',1058,9],['seam',1080.5,9]],eink:1069,bench:[1044,1094]})],i:[z(1024,1027,1098,1101,3.2,{sh:[['seam',1051.5,9],['seam',1073.5,9]],eink:1062.5,bench:[1036,1088]})]},
   {k:'Longwood',old:1,floor:'concrete',lamp:'led',x:[1446.4,1537.6],o:[z(1448,1451,1533,1536,2.7,{sh:[['seam',1481,9],['seam',1502,5.4]],eink:1492,bench:[1462,1516]})],i:[z(1448,1451,1533,1536,3.2,{sh:[['seam',1485.5,9],['seam',1510,8.4]],eink:1497,bench:[1464,1523]})]},
   {k:'Brigham',old:1,floor:'concrete',lamp:'led',x:[1794.4,1875],o:[z(1878,1881,1958,1961,2.4,{sh:[['seam',1929.5,9]],eink:1917,bench:[1892,1904,1944]})],i:[z(1796,1799,1869,1872,2.0,{sh:[['seam',1825.5,9],['seam',1848,8.4]],eink:1837,bench:[1810,1861]})]}];
-export const STOPS=C?BEACON:HUNT;
+export const STOPS=C?BEACON:B?COMM:HUNT;
 export const E0=g=>g>0?1.56:4.66;
 // the platform or paved walkway at s on side g, if there is one
 export const platAt=(s,g,pad=0)=>{for(const q of STOPS)for(const p of g>0?q.o:q.i)if(s>p.wa-pad&&s<p.wb+pad)return p;return null};
 export const backOf=(p,g,kerb)=>clamp(kerb-.22,E0(g)+1.35,E0(g)+p.W);
 // height above the track bed: sloping ends, level middle
-export const rise=(p,s)=>p.flat?.13:.13+.21*clamp(Math.min((s-p.wa)/Math.max(.1,p.a-p.wa),(p.wb-s)/Math.max(.1,p.wb-p.b)),0,1);
+export const rise=(p,s)=>p.flat?.13:p.bare?.13+.07*clamp(Math.min(s-p.wa,p.wb-s),0,1):.13+.21*clamp(Math.min((s-p.wa)/Math.max(.1,p.a-p.wa),(p.wb-s)/Math.max(.1,p.wb-p.b)),0,1);

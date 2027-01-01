@@ -3,7 +3,7 @@ import*as T from'three';import{M,loft,flip}from'../../geo.js';import{otherBore}f
 // Haymarket: one island between two low concrete vaults that meet over a row of brick piers.
 // North Station: a hall two storeys high. Outbound at the bottom, across the platform from the Orange Line; inbound on the shelf above, where everybody goes first by mistake. Gray and white, and metal wherever metal fits.
 const FL=.30,GRN=[.01,.20,.085],ORG=[.80,.17,.008];
-export const HAY=[-101,14],NOR=[-517,-351];
+export const HAY=[-86,7],NOR=[-517,-351];
 const P0=-83,P1=4,Q0=-504,Q1=-375,U1=-360;// platforms
 export const UP=5.5,TOP=10.7,SL=-12.3,OT=-20.8,OY=-.865,FAR=-31;// upper rails, ceiling, edge of the upper floor, the Orange Line's track and its height, the far wall
 const hay=(s,far)=>{const m=far/2;const R=[[2.4,-.5,.5],[2.4,.4,.7],[2.4,1.5],[2.4,2.6]];for(let k=1;k<=9;k++){const q=k/9*Math.PI/2;R.push([.7+1.7*Math.cos(q),2.6+2.14*Math.sin(q)])}R.push([-1.5,4.74]);return[...R,[m,4.74],...R.map(([x,y,q])=>q==null?[far-x,y]:[far-x,y,q]).reverse()]};
@@ -40,7 +40,7 @@ export function*buildHay(c,{b,sg,em,board,track,at,r,black}){const{a,b:z}=c,far=
   for(const[u0,v0]of DU){const u=Math.max(a,u0),v=Math.min(z,v0);if(v-u<.3)continue;L('silver',s=>half(DR).map(([x,y])=>[mid(s)+x,y]).reverse(),u,v,1.05,{uv:.4,smooth:true,col:[.40,.41,.43],tint:(s,x,y)=>.82+.26*Math.sin(s*5.1+x*.7)*Math.sin(s*.77)});for(let s=Math.ceil((u+.05)/1.05)*1.05;s<v;s+=1.05)L('silver',q=>half(DR+.03).map(([x,y])=>[mid(q)+x,y]).reverse(),s-.03,s+.03,.06,{smooth:true,col:[.22,.225,.235]});
     for(const[e,d]of[[u0,-1],[v0,1]])if(inS(c,e)){const g=new T.CircleGeometry(DR,PHONE?10:18,Math.PI,Math.PI).scale(1,.70,1),m=at(e,mid(e),DY,d>0?Math.PI:0);b('silver').add(g,m,[.26,.265,.275]);for(let i=-3;i<=3;i++)b('sheen').box(2*Math.sqrt(Math.max(.1,DR*DR-(i*.16/.7)**2*0))*.9,.03,.03,at(e+d*.03,mid(e),DY-.22-(i+3)*.11),BK)}yield}
   // it rests on round pillars of polished red granite with a paler head; at the south end they are square and tiled
-  for(let s=-97,n=0;s<13;s+=6.4,n++){if(!inS(c,s)||stair(s))continue;const in_=s>P0&&s<P1,y0=in_?FL:-.5,m=mid(s);if(s<-22){b('gran').add(new T.CylinderGeometry(.40,.40,2.95-y0,PHONE?16:28),at(s,m,(2.95+y0)/2),[.62,.25,.19],1);b('gran').add(new T.CylinderGeometry(.66,.41,.42,PHONE?16:28),at(s,m,3.16),[1.15,.74,.64],1)}
+  for(let s=-97,n=0;s<13;s+=6.4,n++){if(!inS(c,s)||stair(s)||s<P0+.6||s>P1-.6)continue;const in_=true,y0=in_?FL:-.5,m=mid(s);if(s<-22){b('gran').add(new T.CylinderGeometry(.40,.40,2.95-y0,PHONE?16:28),at(s,m,(2.95+y0)/2),[.62,.25,.19],1);b('gran').add(new T.CylinderGeometry(.66,.41,.42,PHONE?16:28),at(s,m,3.16),[1.15,.74,.64],1)}
     else{b('sheen').box(.86,3.37-y0,.86,at(s,m,(3.37+y0)/2),[.42,.145,.045]);for(let y=y0+.35;y<3.3;y+=.55)b('sheen').box(.872,.035,.872,at(s,m,y),[.70,.62,.48])}
     if(in_){b('dark').add(new T.CylinderGeometry(.46,.46,.14,24),at(s,m,FL+.07),[.9,.9,.9]);if(n%3==1)for(const g of[1,-1])board((g>0?'W|':'E|')+'Haymarket',s,m+g*(s<-22?.47:.50),2.35,1.5,.30,-g)}}yield;
   // the block of dark brick in the middle, and a green and white band with the name along the top of it

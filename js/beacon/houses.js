@@ -1,4 +1,4 @@
-import{E,hex,wallC}from'./way.js';import{isModern,modernFront}from'./modern.js';import{rest}from'../rest.js';import{PHONE}from'../phone.js';import * as T from 'three';
+import{E,H,hex,wallC}from'./way.js';import{isModern,modernFront}from'./modern.js';import{rest}from'../rest.js';import{PHONE}from'../phone.js';import * as T from 'three';
 import{brickSurface}from '../bricks.js';
 import{Blocks,clamp,lerp}from './core.js';
 import{surface,fbm}from '../textures.js';
@@ -76,7 +76,7 @@ export async function buildHouses(R,St,U){
     let tone=TONE[near?color(b,r):['red','dark','tan','red','buff'][Math.floor(r()*5)]];if(tower)tone=TONE[/1501|1530|Barclay/.test(b.a+name)?'white':/1731/.test(b.a)?'brown':/1284|1443/.test(b.a)?'dark':b.s!=null&&b.s>1890&&b.s<1950?'grey':['tan','red','buff','brown'][Math.floor(r()*4)]];if(temple)tone=TONE.lime;if(pierce)tone=TONE.cream;if(isShop&&!pierce)tone=TONE[['cream','white','lime','tan','red','cream'][Math.floor(r()*6)]];if(b.tone)tone=TONE[b.tone];
     if(o.c)tone=wallC(o.c);const C=mul(tone,X*(.92+.16*r())),stone=o.base||o.cor?mul(hex(o.base||o.cor),X*.95):mul(tone==TONE.cream||tone==TONE.lime||tone==TONE.white?TONE.lime:r()<.45?TONE.stone:TONE.lime,X*(.92+.16*r())),fh=b.o&&!isShop?Math.max(2.3,(b.h-1.7)/Math.max(1,b.l)):tower?2.9:isShop?3.9:house?2.8:3.12,hb=isShop||garage||house?.15:tower?.4:.95+.35*r(),H=mod?Math.max(2.8,b.h):garage?3:isShop?4.95+(b.l-1)*3.7+(pierce?1:0):hb+b.l*fh+(house?.2:.75),y0=lo-.6,Yb=hi,top=Yb+H,wallK=house?'siding':tower&&tone!=TONE.dark&&tone!=TONE.red||isShop&&tone!=TONE.red||temple||o.c&&tone[0]<tone[2]*1.55||tone==TONE.lime||tone==TONE.white?'stone':'brick',hc=mul([[.72,.70,.62],[.45,.50,.52],[.62,.55,.36],[.30,.36,.33],[.55,.34,.28],[.75,.74,.71]][Math.floor(r()*6)],X),WC=house?hc:C,winQ=r()<.45?0:1;
     let porchAt=-1;if(house){let bl=-1;for(let i=0;i<n;i++){const a=LC[i],e=LC[(i+1)%n],l=Math.hypot(a[0]-e[0],a[1]-e[1]),m2=Math.abs((a[1]+e[1])/2),v=(l>4?20:0)-m2+(r()<.35?l*3:0);if(bl==-1||v>bl){bl=v;porchAt=i}}}
-    let main=null;const info={s0:b.s0,s1:b.s1,g:Math.sign(b.w||0),w:Math.abs(b.w||0),shop:isShop,tower,doors:[],b};
+    b.top=top;b.foot=Yb;let main=null;const info={s0:b.s0,s1:b.s1,g:Math.sign(b.w||0),w:Math.abs(b.w||0),shop:isShop,tower,doors:[],b};
     for(let i=0;i<n;i++){const a=P[(i+1)%n],e=P[i],L=Math.hypot(a[0]-e[0],a[1]-e[1]);if(L<.12)continue;const f=new Face(B,clamp(cs,0,St.END),a,(e[0]-a[0])/L,(e[1]-a[1])/L);f.off=(i*3.7+cs)%7;const ms=(LC[i][0]+LC[(i+1)%n][0])/2,mw=(LC[i][1]+LC[(i+1)%n][1])/2,F=R.frame(clamp(ms,8,St.END)),toward=-(f.N[0]*F.rx+f.N[1]*F.rz)*Math.sign(cw||1);
       if(P[i][2]&&toward<.6){f.q(wallK=='stone'?'stone':'brick',0,y0,L,top,0,mul(TONE.red,X*.8));continue}
       if(mod){const fr2=near&&toward>.6&&Math.abs(mw)<Math.abs(b.w)+9;modernFront({b,B,f,L,Yb,y0,top,det:near&&toward>-.35&&Math.abs(mw)<80||!near&&b.s!=null&&toward>.6&&b.h<40,front:fr2,r,X,mul,panel,mould,CELL});if(!main||L>main.L)main={L,f};continue}
@@ -147,6 +147,6 @@ export async function buildHouses(R,St,U){
         const cl=new T.CylinderGeometry(1.45,1.45,.1,40),C0=f.P(W2/2,Yb+15,.05),mt=new T.Matrix4().makeRotationFromEuler(new T.Euler(Math.PI/2,0,0)).premultiply(new T.Matrix4().makeRotationY(a)).setPosition(...C0);B.at(cs,'trim').add(cl,mt,[.035,.032,.03]);const Tm=B.at(cs,'trim'),cu=W2/2,cy=Yb+15;for(let k=0;k<12;k++){const t=k/12*6.2832;Tm.bar(f.P(cu+Math.sin(t)*1.12,cy+Math.cos(t)*1.12,.115),f.P(cu+Math.sin(t)*1.32,cy+Math.cos(t)*1.32,.115),k%3?.03:.055,[.80,.76,.62],4)}Tm.bar(f.P(cu,cy,.13),f.P(cu-.5,cy+.62,.13),.05,[.80,.76,.62],4);Tm.bar(f.P(cu,cy,.13),f.P(cu+.25,cy+1.1,.13),.036,[.80,.76,.62],4);
         const e=W2/2+.5,t=[ax,Yb+h0+9.2,az],A=[ax-ux*e+nx*e,Yb+h0+.3,az-uz*e+nz*e],D=[ax+ux*e+nx*e,Yb+h0+.3,az+uz*e+nz*e];B.at(cs,'slate').quad(A,D,t,t,[0,0,3,0,1.5,4,1.5,4],[.9,.9,.95])}B.at(cs,'iron').bar([ax,Yb+h0+9,az],[ax,Yb+h0+11,az],.05)}
     if(near)fronts.push(info)}
-  if(E)await buildOwn({R,B,Face,CELL});
+  if(H)await buildOwn({R,B,Face,CELL});
   await rest();const W=1300,far={brick:{far:W},stone:{far:W},siding:{far:W},slate:{far:W},tar:{far:W,cast:false},glass:{far:W,cast:false},copper:{far:W},trim:{far:820},curt:{far:W,cast:false},cloth:{far:620},iron:{far:PHONE?170:230},detail:{far:PHONE?300:400,cast:false},sign:{far:900,cast:false},lsign:{far:900,cast:false}};const G=await B.settle(mats,far);return{group:G,fronts,mats,tris:B.tris};
 }
