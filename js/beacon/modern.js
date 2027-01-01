@@ -1,7 +1,7 @@
 import{hex,wallC}from'./way.js';
 // The newer and larger buildings along the E: colleges, hospitals, towers and the museum. One front at a time, from a few words in the building's own entry (tools/street_e.py):
 // st the kind, c the wall, win the windows, gl the glass, frame the bars between the panes, base the ground floor, bandc stone bands, accent coloured panels.
-const KIND={strip:[3.3,1,.34,.84,.14],wide:[4.6,.74,.26,.86,.16],sq:[3.3,.50,.30,.80,.18],slot:[2.5,.36,.20,.88,.22],big:[5.2,.84,.12,.92,.16],deep:[3.7,.56,.18,.86,.45],fin:[1.9,.72,.14,.92,.20],arch:[3.5,.46,.20,.84,.28],lean:[4.2,.86,.10,.94,.12],slit:[5,.6,.66,.82,.14],none:null};
+const KIND={strip:[3.3,1,.34,.84,.14],wide:[4.6,.74,.26,.86,.16],sq:[3.3,.50,.30,.80,.18],slot:[2.5,.36,.20,.88,.22],big:[5.2,.84,.12,.92,.16],deep:[3.7,.56,.18,.86,.45],fin:[1.9,.72,.14,.92,.20],arch:[3.5,.46,.20,.84,.28],lean:[4.2,.86,.10,.94,.12],slit:[5,.6,.66,.82,.14],pier:[2.9,.44,.06,.97,.34],grid:[3.1,.33,.24,.84,.2],none:null};
 const pick=(a,r)=>a[Math.floor(r()*a.length)%a.length];
 // is this entry drawn here?
 export const isModern=b=>!!b.o&&/^(inst|glass|towerp|patch|tree|mfa|fire|block|wood)$/.test(b.o.st);
@@ -12,15 +12,15 @@ export function modernFront({b,B,f,L,Yb,y0,top,det,front,r,X,mul,panel,mould,CEL
   if(t=='glass'||t=='patch'||t=='tree'){
     // a skin of panes and panels hung in front of the floors
     const fr=mul(hex(o.frame||(t=='tree'?'#8a6a30':'#c9ccc9')),.9),m=Math.max(1,Math.round(L/(det?1.65:3.3))),w=L/m,cols=(o.cols||(t=='tree'?['#b98a3a','#8f6a2c','#d0a450','#a77a30']:['#9fb0b4'])).map(wallC),g1=Yb+Math.min(4.6,fh*1.2);
-    f.q(wall,0,y0,L,Yb+.35,0,mul(hex(o.base||'#8a8c8a'),X*.8));const rows=[];for(let j=0;j<nf;j++)rows.push([Yb+j*fh+(j?.0:.35),Yb+(j+1)*fh]);
+    f.q(wall,0,y0,L,Yb+.35,0,mul(hex(o.base||'#8a8c8a'),X*.8));const rows=[];for(let j=0;j<nf;j++)rows.push([Yb+j*fh+(j?.0:.35),j==nf-1?Math.max(top-.68,Yb+nf*fh):Yb+(j+1)*fh]);/* no slot left open under the cornice or over the ground floor: you could see straight through the house */
     rows.forEach(([a,z],j)=>{const solid=t!='glass'&&j==0&&o.base;for(let k=0;k<m;k++){const u0=k*w,u1=u0+w,sill=t=='glass'?a+.85:a+.9;
-        if(t=='glass'){if(!j&&front)pane(u0,u1,a,z-.5,0);else{f.q('curt',u0,a,u1,sill,0,mul(gl,.55),.2);pane(u0,u1,sill,z,0)}}
+        if(t=='glass'){if(!j&&front)pane(u0,u1,a,z-.2,0);else{f.q('curt',u0,a,u1,sill,0,mul(gl,.55),.2);pane(u0,u1,sill,z,0)}}
         else{const c=mul(pick(cols,r),X*.9*(.92+.16*r())),win=r()<(t=='tree'?.52:.5)||solid&&front;f.q('detail',u0,a,u1,z,0,solid?mul(hex(o.base),X*.8):c);if(win&&z-a>1.6)pane(u0+w*.12,u1-w*.12,a+(j?.75:.5),z-.35,.03)}}
       if(det){if(t!='patch')f.slab('trim',0,L,z-.22,z,0,.10,o.num||t=='tree'?fr:mul(fr,.9));else f.slab('trim',0,L,z-.05,z+.03,0,.05,[.10,.11,.12])}});
     if(det&&t=='glass')for(let k=0;k<=m;k++){const u=Math.min(L-.05,Math.max(.05,k*w));f.slab('trim',u-.035,u+.035,Yb+.35,top-.5,0,.14,fr)}
     f.slab('trim',0,L,top-.7,top,0,.16,mul(hex(o.top||(t=='tree'?'#8a6a30':'#b9bdbb')),.9));return}
   if(t=='mfa'){ // the museum: pale granite, a high base, tall windows between flat pillars, a deep cornice
-    const m=Math.max(1,Math.round(L/5.4)),w=L/m,G=mul(hex('#b5b3aa'),X),h1=Yb+1.7;f.q('stone',0,y0,L,h1,0,mul(G,.82));const cols=[];for(let k=0;k<m;k++)cols.push([(k+.5)*w-.95,(k+.5)*w+.95]);
+    const m=Math.max(1,Math.round(L/5.4)),w=L/m,G=mul(hex(o.c||'#b5b3aa'),X),h1=Yb+1.7;f.q('stone',0,y0,L,h1,0,mul(G,.82));const cols=[];for(let k=0;k<m;k++)cols.push([(k+.5)*w-.95,(k+.5)*w+.95]);
     if(!det||L<4){f.q('stone',0,h1,L,top,0,G);if(L>4)for(const[u0,u1]of cols)f.pane(u0,u1,h1+1.4,h1+4.6,.03,CELL(2,1),.6)}
     else{panel(f,'stone',0,L,h1,top,cols,[[h1+1.3,h1+4.9]],G);cols.forEach(([u0,u1],k)=>{f.hole('stone',u0,u1,h1+1.3,h1+4.9,.4,G,CELL(2+k%2,1),.6);f.slab('stone',u0-.35,u1+.35,h1+5.0,h1+5.35,0,.32,mul(G,1.05));f.slab('stone',k*w,k*w+.75,h1,top-1.5,0,.22,mul(G,1.03))})}
     f.slab('stone',0,L,h1-.2,h1,0,.25,mul(G,1.05));mould(f,[[0,0],[L,0]],[[0,-1.5],[.12,-1.5],[.12,-1.1],[.5,-.9],[.62,-.6],[.62,-.45],[.2,-.4],[.2,0],[-.3,.02]],top,'stone',mul(G,1.06));return}
