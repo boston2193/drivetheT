@@ -2,7 +2,7 @@
 // back into the usual one, so no line has to know about it. A new line gets this for free. Arrows, Escape and Enter always stay as they are.
 const KEY='drivet.keys';
 // name for it, what the settings call it, the usual key ('' = none), and which lines have it, if not all
-export const ACTS=[['up','More power','KeyW'],['down','Less power, then brake','KeyS'],['eb','Emergency brake','Space'],['auto','Drive for me','KeyA'],['ack','ACK: silence the alarm','KeyK'],['pa','P.A. announcement','KeyT'],['horn','Horn','KeyH'],['gong','Gong','KeyG','Green Line'],['sand','Sand, while held','KeyX'],['fog','Defogger','KeyF'],
+export const ACTS=[['up','More power','KeyW'],['down','Less power, then brake','KeyS'],['auto','Drive for me','KeyA'],['ack','ACK: silence the alarm','KeyK'],['pa','P.A. announcement','KeyT'],['horn','Horn','KeyH'],['gong','Gong','KeyG','Green Line'],['sand','Sand, while held','KeyX'],['fog','Defogger','KeyF'],
   ['panto','Pantographs up or down','KeyU','Blue Line, at Airport'],['door','Doors','','the door panel in the cab always works'],['cam','Camera','KeyC'],['lean','Lean out of the window','KeyL'],['wide','Door panel view','KeyV'],['rain','Rain','KeyR'],['snow','Snow','KeyN'],['mute','Sound','KeyM'],['pause','Pause','KeyP']];
 const usual=Object.fromEntries(ACTS.map(a=>[a[0],a[2]])),FIXED=/^(Arrow|Escape|Enter|NumpadEnter|Tab|F\d|Shift|Control|Alt|Meta|OS|Caps|ContextMenu|Unidentified|$)/;
 export const free=c=>!!c&&!FIXED.test(c);
@@ -24,7 +24,7 @@ export const letters=t=>typeof t!='string'||!changed()?t:t.replace(/\b([Hh]old|[
 // ---- the translation itself
 const FEET=/^(Key[WASDEQ]|Space|Enter)$/,afoot=()=>document.body.classList.contains('paxing')||document.querySelector('[data-view=ride]')?.getAttribute('aria-pressed')=='false'/* walking and flying have their own keys */;
 const down=new Map;let ask=null;
-const swap=e=>{if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey&&e.type=='keydown')return;/* the phone buttons press the usual keys */const c=e.code;let to;
+const swap=e=>{if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey&&e.type=='keydown')return;/* the phone buttons press the usual keys */const c=e.code;let to;/* the space bar does nothing while driving (the user: no key for the emergency brake), so it must not press the button clicked last either */if(c=='Space'&&actOf(c)==null&&!afoot()&&document.getElementById('hud')?.hidden===false&&document.getElementById('pause')?.hidden!==false&&/^(BUTTON|BODY|CANVAS)$/.test(e.target?.tagName)){e.preventDefault();return}
   if(e.type=='keyup'){if(!down.has(c))return;to=down.get(c);down.delete(c)}else if(e.repeat&&down.has(c))to=down.get(c);
   else{if(!free(c)||!changed()&&!codeOf('door')||afoot()&&FEET.test(c)||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName))return;const id=actOf(c);to=id=='door'?'door':id?usual[id]:'none';down.set(c,to)}
   if(to=='door'){e.preventDefault();e.stopImmediatePropagation();const b=document.getElementById('doorBtn');if(e.type=='keydown'&&!e.repeat&&b&&document.getElementById('hud')?.hidden===false&&document.getElementById('pause')?.hidden!==false&&!afoot())b.click();return}
@@ -36,7 +36,7 @@ if(typeof addEventListener=='function'){for(const t of['keydown','keyup']){addEv
 
 // ---- the list in the settings and in the pause cards (js/options.js puts it there)
 export const html=()=>`<div class="keyset"><p>Click a key, then press the one you want instead. Arrows, Escape and Enter stay as they are.</p><ul>${ACTS.map(([id,n,,w])=>`<li><span>${n}${w?`<small>${w}</small>`:''}</span><button type="button" data-key="${id}" aria-label="${n}"></button></li>`).join('')}</ul><p class="keysay" role="status"></p><button type="button" data-keyreset>Back to the usual keys</button></div>`;
-const LIST={'W / S':['up','down'],A:['auto'],Space:['eb'],K:['ack'],T:['pa'],X:['sand'],F:['fog'],C:['cam'],L:['lean'],V:['wide'],U:['panto'],H:['horn'],G:['gong'],R:['rain'],N:['snow'],M:['mute'],P:['pause']};
+const LIST={'W / S':['up','down'],A:['auto'],K:['ack'],T:['pa'],X:['sand'],F:['fog'],C:['cam'],L:['lean'],V:['wide'],U:['panto'],H:['horn'],G:['gong'],R:['rain'],N:['snow'],M:['mute'],P:['pause']};
 export function show(){if(typeof document=='undefined')return;for(const b of document.querySelectorAll('[data-key]')){const id=b.dataset.key,on=ask?.id==id&&ask.b==b,c=codeOf(id);b.textContent=on?'Press a key':c?nice(c):'Set';b.classList.toggle('ask',on);b.classList.toggle('own',id in own);b.classList.toggle('none',!c&&!on);b.setAttribute('aria-label',`${ACTS.find(a=>a[0]==id)[1]}: ${on?'press a key now':c?nice(c):'no key'}`)}
   for(const b of document.querySelectorAll('[data-keyreset]'))b.disabled=!changed();
   // the lists of controls say what is true now
