@@ -3,7 +3,7 @@ import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
 import{tall,sitting,lift,crowdMesh,personShader}from './people.js';import{SPARE,aboard}from'./crowds.js';
-import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
+import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';import{noseKit,exitSign,sticker}from'./noses.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
 // CRRC 1900-series Red Line cars, built from reference photos. Local space: -z forward, y=0 at rail top.
 export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
 export const DOORS=[-6.7,-2.05,2.6,7.25];const WINS=[[-4.375,.98],[.275,.98],[4.925,.98],[9.25,.62]];
@@ -76,6 +76,8 @@ export function cabGlow(E,X,Y,p,wins,k=1){const c=(r,g,b)=>`rgb(${r*k|0},${g*k|0
     E.fillStyle=c(20,19,18);E.fillRect(X(-.62),Y(2.9),.05*p,p*2);E.fillRect(X(.55),Y(2.9),.05*p,p*2);E.fillStyle=c(74,70,60);E.fillRect(X(-1.1),Y(2.82),.42*p,.05*p);
     const m=X(-.86);E.fillStyle=c(9,9,11);E.beginPath();E.roundRect(m-.2*p,Y(2.42),.4*p,p,30);E.fill();E.fillStyle=c(30,34,44);E.beginPath();E.roundRect(m-.24*p,Y(2.30),.48*p,p,46);E.fill();E.fillStyle=c(120,92,14);E.fillRect(m-.15*p,Y(2.27),.07*p,p);E.fillRect(m+.08*p,Y(2.27),.07*p,p);E.fillStyle=c(74,50,36);E.beginPath();E.ellipse(m,Y(2.46),.085*p,.115*p,0,0,7);E.fill();E.fillStyle=c(12,12,14);E.beginPath();E.ellipse(m,Y(2.525),.095*p,.06*p,0,3.1,6.3);E.fill();E.fillRect(m-.1*p,Y(2.53),.2*p,.018*p);
     E.fillStyle=c(16,17,18);E.fillRect(X(-1.4),Y(1.98),.95*p,p);E.fillStyle=c(20,60,84);E.fillRect(X(-1.12),Y(1.97),.2*p,.02*p);E.fillStyle=c(28,26,23);E.fillRect(X(.78),Y(2.7),.34*p,p*.5);E.restore()}}
+// The glass of the front: the two big windows [inner edge, outer edge, bottom, top], the door's [half its width, bottom, top], the sign's
+const CW=[.69,1.325,1.90,3.04],CD=[.315,1.87,3.0],CS=[.70,3.15,3.455];
 function cabEnd(){
   const red=new Builder(),chr=new Builder(),blk=new Builder(),lit=new Builder(),tail=new Builder(),F=-HL;
   // loft rings: [scale, z]
@@ -84,28 +86,22 @@ function cabEnd(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();red.add(g,M());
   // mask: polar grid, bowed back toward the corners
   const zf=(x)=>F+.055+.30*Math.pow(Math.abs(x)/1.56,2.4),mask=(()=>{const o=outline(.918,.934),p=[],u=[],ix=[],R=12,cy=2.05,c=o.concat([o[0]]),m=c.length;for(let r=0;r<=R;r++)for(const[x0,y0]of c){const t=r/R,x=x0*t,y=cy+(y0-cy)*t;p.push(x,y,zf(x));u.push(.5-x/3.12,(y-.75)/3.05)}for(let r=0;r<R;r++)for(let k=0;k<m-1;k++){const a=r*m+k,b=a+m;ix.push(a,a+1,b,a+1,b+1,b)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];q.setIndex(ix);q.computeVertexNormals();return q})();
-  const on=(x,y,d=.02)=>M(x,y,zf(x)-d,Math.sign(x)*Math.atan(.30*2.4/1.56*Math.pow(Math.abs(x)/1.56,1.4)));
-  for(const g of[-1,1])ring(blk,zf,g>0?.53:-1.31,g>0?1.31:-.53,1.77,2.91,.13,.045,.026,[.42,.42,.44]);ring(blk,zf,-.225,.225,1.975,2.905,.09,.04,.03,[1.0,1.0,1.02]);ring(blk,zf,-.63,.63,3.185,3.425,.03,.035,.022,[.6,.6,.62]);
-  // door surround and grab rails
-  for(const x of[-.42,.42]){blk.box(.035,2.12,.05,on(x,2.03),[2,2,2]);chr.add(new T.CylinderGeometry(.013,.013,.9,10),on(x*1.17,1.9,.06))}blk.box(.87,.04,.05,on(0,3.09),[2,2,2]);chr.box(.05,.13,.03,on(.3,1.72,.03));
-  // lamps
-  for(const s of[-1,1]){const h=(b,geo,m,c)=>b.add(geo,m,c);
-    h(chr,new T.TorusGeometry(.098,.017,10,30),on(s*.93,1.27,.035));h(blk,new T.CylinderGeometry(.1,.1,.03,28),on(s*.93,1.27,.02).multiply(M(0,0,0,0,Math.PI/2)),[.5,.5,.5]);h(lit,new T.SphereGeometry(.078,20,12),on(s*.93,1.27,.02).multiply(new T.Matrix4().makeScale(1,1,.35)),[1,.97,.9]);
-    for(const[x,y]of[[1.17,1.27],[.98,3.13]]){h(blk,new T.BoxGeometry(.24,.24,.03),on(s*x,y,.012),[.35,.35,.35]);for(let k=0;k<3;k++)h(tail,new T.BoxGeometry(.044,.185,.03),on(s*x,y,.03).multiply(M((k-1)*.068,0,0)),[1,1,1])}
-    // wiper
-    h(blk,new T.BoxGeometry(.018,.62,.014),on(s*.72,2.0,.045).multiply(M(0,.1,0,0,0,s*.45)),[.4,.4,.4]);
-    // passenger gate: flat satin bars, a tall outer post, paired arms reaching to the door and back round the corner
-    const z=F-.30,A=[.50,.49,.47],D=[.36,.355,.34];chr.box(.105,1.36,.06,M(s*1.20,1.60,z),A);chr.box(.085,.70,.05,M(s*.60,1.60,z+.02),A);for(const y of[1.36,1.60,1.84]){chr.box(.66,.100,.035,M(s*.90,y,z-.045),y==1.6?D:A);chr.box(.40,.095,.035,M(s*1.40,y,z+.10,-s*.55),A)}
-    chr.box(.075,.62,.05,M(s*1.56,1.60,z+.20,-s*.55),A);for(const y of[1.36,1.84]){chr.box(.05,.05,.30,M(s*1.16,y,z+.15),D);chr.box(.05,.05,.26,M(s*.66,y,z+.13),D)}for(const y of[1.06,2.14])chr.add(new T.CylinderGeometry(.03,.03,.10,12),M(s*1.20,y,z,0,Math.PI/2),D);
-    // step iron
-    for(const q of[-.17,.17])chr.box(.045,.50,.02,M(s*1.02+q,.62,F+.03,0,.30),[.8,.8,.8]);chr.box(.40,.035,.19,M(s*1.02,.37,F-.05),[.9,.9,.9]);for(let k=0;k<7;k++)chr.box(.02,.012,.17,M(s*1.02-.15+k*.05,.393,F-.05),[.4,.4,.4])}
-  lit.box(.17,.045,.03,on(0,3.52,.012),[.9,.42,.05]);
-  // anticlimber and coupler
-  for(let k=0;k<3;k++){const q=new T.Shape();q.moveTo(-1.42,.2);q.quadraticCurveTo(0,-.42,1.42,.2);q.lineTo(1.42,.5);q.lineTo(-1.42,.5);blk.add(new T.ExtrudeGeometry(q,{depth:.045,bevelEnabled:false,curveSegments:18}),M(0,.87-k*.075,F+.10,0,Math.PI/2),[.8,.8,.8])}
-  // draft gear: coupler face with its hook, electric head below, air hoses, pilot bar and drip pan
-  chr.box(.60,.045,.42,M(0,.79,F-.22),[.62,.62,.6]);for(let k=0;k<9;k++)chr.box(.03,.012,.40,M(-.24+k*.06,.817,F-.22),[.25,.25,.25]);blk.box(.40,.16,.10,M(0,.30,F-.36),[2.2,2.1,2.0]);for(let k=0;k<8;k++)blk.box(.022,.09,.02,M(-.14+k*.04,.30,F-.42),[7,5.4,2.4]);blk.add(new T.CylinderGeometry(.05,.05,.07,16),M(.21,.62,F-.47,0,Math.PI/2),[5,5,5]);blk.box(.10,.20,.10,M(-.23,.55,F-.47),[3.4,3.3,3.2]);
-  for(const q of[-1,1]){blk.add(new T.TorusGeometry(.17,.026,8,18,3.3),M(q*.62,.60,F-.02,q*.4,0,Math.PI),[1.4,1.4,1.4]);chr.add(new T.CylinderGeometry(.035,.035,.07,10),M(q*.62+.17,.62,F-.02),[.7,.5,.25])}
-  blk.box(.46,.3,.75,M(0,.53,F+.02),[1.8,1.8,1.8]);blk.box(.62,.42,.14,M(0,.53,F-.38),[2.6,2.6,2.55]);blk.box(.56,.03,.3,M(0,.76,F-.3),[5,5,5]);for(const x of[-.18,.18])blk.add(new T.CylinderGeometry(.07,.09,.1,16),M(x,.55,F-.46,0,Math.PI/2),[1.2,1.2,1.2]);for(const x of[-.42,.42])blk.add(new T.TorusGeometry(.2,.022,8,16,3.1),M(x,.72,F-.05,1.5,0,Math.PI),[.7,.7,.7]);
+  const K=noseKit({blk,chr,F,zf,kb:115,kc:1.5}),{on,mb,mc}=K,G=[.42,.42,.44];
+  // rounded rubber round the big windows, the door's and the sign, held by a row of screws
+  for(const g of[-1,1]){const x0=g>0?CW[0]:-CW[1],x1=g>0?CW[1]:-CW[0];ring(blk,zf,x0,x1,CW[2],CW[3],.12,.052,.026,G);ring(blk,zf,x0+.012,x1-.012,CW[2]+.012,CW[3]-.012,.11,.014,.034,[1.1,1.1,1.14]);for(let i=0;i<5;i++)for(const y of[CW[2]-.026,CW[3]+.026])K.bolt(x0+.10+i*(x1-x0-.20)/4,y,.030,.007,mc(.16));for(let i=0;i<7;i++)for(const x of[x0-.026,x1+.026])K.bolt(x,CW[2]+.12+i*(CW[3]-CW[2]-.24)/6,.030,.007,mc(.16));K.bolt((x0+x1)/2,CW[3]-.05,.012,.022,mc(.55))}
+  ring(blk,zf,-CD[0],CD[0],CD[1],CD[2],.10,.045,.032,[1.0,1.0,1.02]);ring(blk,zf,-CS[0],CS[0],CS[1],CS[2],.05,.045,.028,[.6,.6,.62]);ring(blk,zf,-CS[0]-.05,CS[0]+.05,CS[1]-.05,CS[2]+.05,.08,.012,.012,[1.5,1.5,1.5]);
+  // the door: its joints, two levers, hinges, handrails
+  for(const x of[-.455,.455])blk.box(.026,2.10,.04,on(x,2.03),[.35,.35,.36]);for(const x of[-.438,.438])blk.box(.008,2.08,.03,on(x,2.03,.026),[3,3,3.1]);blk.box(.90,.030,.04,on(0,3.085),[.5,.5,.5]);
+  for(const y of[1.70,2.66]){chr.box(.052,.115,.020,on(.392,y,.020),mc(.72));chr.add(new T.CylinderGeometry(.008,.019,.17,10),on(.300,y,.060).multiply(M(0,0,0,0,0,Math.PI/2)),mc(.78));chr.add(new T.CylinderGeometry(.018,.018,.05,10),on(.388,y,.038).multiply(M(0,0,0,0,Math.PI/2)),mc(.70))}
+  for(const y of[1.25,2.05,2.85]){blk.box(.050,.15,.030,on(-.455,y,.018),[2.2,2.2,2.3]);for(const e of[-.05,.05])K.bolt(-.455,y+e,.036,.007,mc(.30))}
+  for(const s of[-1,1]){K.rail(s*.528,1.08,2.56,.0165,mc(.74),mb(.045,.048,.055));
+    // lamps: a round cluster in a polished dish, red bars above it and beside the sign
+    chr.add(new T.CylinderGeometry(.138,.146,.030,36),on(s*1.02,1.17,.008).multiply(M(0,0,0,0,Math.PI/2)),mc(.62));K.lamp(lit,s*1.02,1.17,.088,{c:mc(.80),w:.016,screws:0,flat:.35,out:.020});for(let i=0;i<8;i++){const a=i*.785;chr.add(new T.SphereGeometry(.0085,7,5),on(s*1.02,1.17,.026).multiply(M(Math.cos(a)*.122,Math.sin(a)*.122,0)),mc(.30))}
+    K.bars(tail,s*.965,1.765);K.bars(tail,s*.985,3.235);K.gateNew(s);K.stepNew(s)}
+  K.wiper(.765,1.815,1.02,.02,-1);
+  lit.box(.155,.034,.03,on(0,3.575,.012),[.9,.42,.05]);chr.add(new T.TorusGeometry(.03,.006,6,20),on(0,3.575,.014).multiply(new T.Matrix4().makeScale(3.1,1,1)),mc(.45));
+  // the ribbed step across the front, grey as a tyre, with the painted corners showing on either side; the coupler
+  for(let k=0;k<4;k++){const q=new T.Shape(),w=1.17-k*.012;q.moveTo(-w,.16);q.quadraticCurveTo(0,-.56,w,.16);q.lineTo(w,.5);q.lineTo(-w,.5);blk.add(new T.ExtrudeGeometry(q,{depth:.040,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:1,curveSegments:26}),M(0,.958-k*.062,F+.10,0,Math.PI/2),mb(.070,.074,.082))}blk.box(1.7,.20,.10,M(0,.84,F+.12),mb(.02));K.tread(.968,.46,-.02,.14);K.coupler({crrc:true});for(const x of[-.86,.86])blk.box(.22,.24,.20,M(x,.60,F+.14),mb(.05));
   // the end that meets the other car of the pair looks just the same, with its lamps out
   {const B=mark(blk);turn(blk,[0,0],blk,null,B);turn(lit,[0,0],blk,[5,5,5]);turn(tail,[0,0],blk,[8,.35,.3]);turn(red);turn(chr)}
   return{red:red.geometry(),mask,chr:chr.geometry(),blk:blk.geometry(),lit:lit.geometry(),tail:tail.geometry()};
@@ -115,12 +111,14 @@ function maskMaps(dest,num,Z=STD){
   const W=1024,H=1000,[a,A]=cv(W,H),[e,E]=cv(W,H),[o,O]=cv(W,H),X=x=>(x/3.12+.5)*W,Y=y=>H-(y-.75)/3.05*H,p=W/3.12;A.fillStyle='#0b0c0e';A.fillRect(0,0,W,H);O.fillStyle='rgb(0,46,20)';O.fillRect(0,0,W,H);E.fillStyle='#000';E.fillRect(0,0,W,H);
   const box=(g,x0,x1,y0,y1,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(X(x0),Y(y1),(x1-x0)*p,(y1-y0)*H/3.05,r);g.fill()};
   /* the red comes round the lower corners */for(const q of[[-1.6,-1.16],[1.16,1.6]]){box(A,q[0],q[1],.70,1.10,10,Z.css);box(O,q[0],q[1],.70,1.10,10,'rgb(0,80,10)')}box(A,-.42,.42,.98,3.08,8,'#131518');box(O,-.42,.42,.98,3.08,8,'rgb(0,95,30)');
-  for(const q of[[-1.34,-.5,1.74,2.94],[.5,1.34,1.74,2.94],[-.25,.25,1.95,2.93]]){box(A,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'#040405');box(O,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'rgb(0,170,0)');box(A,...q,28,'#0f161a');box(O,...q,28,'rgb(0,8,110)')}
-  cabGlow(E,X,Y,p,[[-1.31,-.53,1.77,2.91,40],[.53,1.31,1.77,2.91,40]],.62);const gr=E.createLinearGradient(0,Y(2.93),0,Y(1.95));gr.addColorStop(0,'#4a463e');gr.addColorStop(1,'#14120f');box(E,-.225,.225,1.975,2.905,28,gr);
+  for(const q of[[-CW[1]-.03,-CW[0]+.03,CW[2]-.03,CW[3]+.03],[CW[0]-.03,CW[1]+.03,CW[2]-.03,CW[3]+.03],[-CD[0]-.025,CD[0]+.025,CD[1]-.025,CD[2]+.025]]){box(A,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'#040405');box(O,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'rgb(0,170,0)');box(A,...q,28,'#0f161a');box(O,...q,28,'rgb(0,8,110)')}
+  const FW=[[-CW[1],-CW[0],CW[2],CW[3],38],[CW[0],CW[1],CW[2],CW[3],38]],FD=[-CD[0],CD[0],CD[1],CD[2],32];cabGlow(E,X,Y,p,FW,.62);const gr=E.createLinearGradient(0,Y(CD[2]),0,Y(CD[1]));gr.addColorStop(0,'#4a463e');gr.addColorStop(1,'#14120f');box(E,...FD,gr);
   // stickers, latch plates and panel joints on the black mask
-  A.strokeStyle='#26282b';A.lineWidth=3;for(const x of[-.47,.47]){A.beginPath();A.moveTo(X(x),Y(3.12));A.lineTo(X(x),Y(1.0));A.stroke()}A.beginPath();A.moveTo(0,Y(1.66));A.lineTo(X(-.47),Y(1.66));A.moveTo(X(.47),Y(1.66));A.lineTo(W,Y(1.66));A.stroke();box(A,.62,.72,1.86,1.93,3,'#c8c8c4');box(A,-.36,-.29,2.05,2.17,3,'#b9b9b4');box(A,.27,.36,1.55,1.84,4,'#6c6e70');box(O,.27,.36,1.55,1.84,4,'rgb(0,90,200)');
-  tlogo(A,X(0),Y(1.58),50,Z.logo,'#131518');A.fillStyle='#d9d9d6';A.textAlign='center';A.font='600 46px Helvetica,Arial';A.fillText(num,X(0),Y(1.22));box(E,-.2,.2,2.97,3.05,3,'#0c5a2a');
-  box(A,-.66,.66,3.16,3.45,10,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.62),Y(3.44),1.24*p,.27*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[[-1.31,-.53,1.77,2.91,40],[.53,1.31,1.77,2.91,40],[-.225,.225,1.975,2.905,28]],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.62),Y(3.44),1.24*p,.27*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
+  A.strokeStyle='#26282b';A.lineWidth=3;for(const x of[-.47,.47]){A.beginPath();A.moveTo(X(x),Y(3.12));A.lineTo(X(x),Y(1.0));A.stroke()}A.beginPath();A.moveTo(0,Y(3.115));A.lineTo(W,Y(3.115));A.moveTo(0,Y(1.03));A.lineTo(W,Y(1.03));A.stroke();
+  exitSign(A,E,X,Y,p,0,2.915,.20);sticker(A,X,Y,p,0,1.792,.19,.030,'#2a6b52',['PUSH DOOR TO OPEN']);sticker(A,X,Y,p,.80,1.835,.07,.05,'#c8c8c4',['','']);sticker(A,X,Y,p,.33,2.35,.05,.10,'#b9b9b4',[]);
+  tlogo(A,X(0),Y(1.475),62,Z.logo,'#131518');A.fillStyle='#d9d9d6';A.textAlign='center';A.font='600 42px Helvetica,Arial';A.fillText(num,X(0),Y(1.125));
+  {const g=A.createLinearGradient(0,Y(1.55),0,H);g.addColorStop(0,'rgba(96,88,78,0)');g.addColorStop(1,'rgba(96,88,78,.26)');A.fillStyle=g;A.fillRect(0,Y(1.55),W,H)}
+  box(A,-CS[0]-.02,CS[0]+.02,CS[1]-.02,CS[2]+.02,12,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.66),Y(3.445),1.32*p,.285*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[...FW,FD],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.66),Y(3.445),1.32*p,.285*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
 }
 let TX;export const tx=()=>TX||(TX={brush:(()=>{const f=fbm(6,4,3),g=fbm(64,3,8);const s=surface((x,y)=>{const n=f(x,y),q=g(x*.06,y);return[q*.35+n*.1,.78+.1*q+.06*n,.79+.1*q+.06*n,.8+.1*q+.06*n,.20+.16*q+.22*n,1]},{bump:.18});for(const k of['map','normalMap','roughnessMap'])s[k].repeat.set(.5,1);return s})(),
   ribs:(()=>{const s=surface((x,y)=>{const w=y*30%1,r=w<.55?1:0,k=.74*(.8+.2*r);return[r*.6+Math.sin(w*6.28)*.12,k,k*1.01,k*1.03,.5,1]},{size:512,bump:1.1});return s})()});
@@ -169,7 +167,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     lit:new T.MeshBasicMaterial({vertexColors:true}),und:st({color:0x1c1b1a,roughness:.82,metalness:.25,vertexColors:true}),whl:st({color:0xa5a3a0,roughness:.35,metalness:.9,vertexColors:true}),
     roof:st({map:B.ribs.map,normalMap:B.ribs.normalMap,color:0x7d8084,roughness:.6,metalness:.5,vertexColors:true}),chr:st({color:0xd4d6d8,roughness:.3,metalness:.85,vertexColors:true}),
     mask:st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:mm.em,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3}),maskC:0,maskP:0,scr:new T.MeshBasicMaterial({map:ledTexture(dest)}),
-    head:new T.MeshBasicMaterial({color:new T.Color(9,8.7,8)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(5,.12,.06)}),tailOff:st({color:0x4a0a08,roughness:.25})};
+    head:new T.MeshBasicMaterial({color:new T.Color(9,8.7,8)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(2.5,.030,.022)}),tailOff:st({color:0x4a0a08,roughness:.25})};
   mats.stl=P(new T.MeshStandardMaterial({roughness:.35,metalness:.1,vertexColors:true,envMapIntensity:.3}),railShader);mats.stl.customProgramCacheKey=()=>'rail';
   for(const[k,m]of[['maskC',mm.cab],['maskP',mm.pax]])mats[k]=st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:m,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3});
   mats.scr.color.setScalar(1.8);mats.lit.color.setScalar(1);
