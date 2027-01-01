@@ -49,7 +49,7 @@ export function buildSouth({track,mats,G,at,abs,B,pieces,trackPiece}){
   const wires=(p,q,x0,x1,L)=>{for(let s=p;s<q;s+=43){const l0=x0(s),l1=x1(s);for(const l of[l0,l1])iron.box(.24,8.4,.24,at(s,l,3.7),[2.4,2.4,2.4]);for(const y of[6.6,7.5])iron.box(l1-l0,.12,.12,at(s,(l0+l1)/2,y),[2.4,2.4,2.4]);for(let x=l0+.6;x<l1;x+=1.2)iron.box(.06,1.1,.06,at(s,x,7.05).multiply(M(0,0,0,0,0,x%2.4<1.2?.7:-.7)),[2.4,2.4,2.4])}
     for(const l of L)for(const y of[5.6,6.4])iron.sweep(track,[[-.016,y-.016],[0,y+.016],[.016,y-.016],[-.016,y-.016]],p,q,10,{lat:l,col:[1.2,1,.8]})};
   const lerpL=P=>s=>{for(let i=1;i<P.length;i++)if(s<=P[i][0]){const[p,q]=[P[i-1],P[i]];return q[1]+(p[1]-q[1])*(q[0]-s)/(q[0]-p[0])}return P[P.length-1][1]};
-  wires(9392,9950,s=>-28.1-Math.max(0,s-9875)*.04,s=>nec(s)-.3,[[[9290,-17.8],[9450,-14.9],[9600,-9.4],[9868,-13.4]],[[9290,-21.6],[9450,-18.6],[9600,-13.1],[9868,-22.9]],[[9290,-24.9],[9450,-21.7],[9600,-16.4],[9868,-26.9]]].map(lerpL));
+  wires(9392,9950,s=>-28.1-Math.max(0,s-9875)*.04,s=>Math.min(nec(s)-.3,-track.sep(s)-2.75/* behind the wall beside the northbound track: at the platform's end the first post stood between its rails (player, 1 Jan) */),[[[9290,-17.8],[9450,-14.9],[9600,-9.4],[9868,-13.4]],[[9290,-21.6],[9450,-18.6],[9600,-13.1],[9868,-22.9]],[[9290,-24.9],[9450,-21.7],[9600,-16.4],[9868,-26.9]]].map(lerpL));
   wires(a+8,7955,()=>-22.9,()=>-7.6,[()=>-9.6,s=>-13.5-2.3*Math.max(0,(s-7800)/156),s=>-17.3-2.7*Math.max(0,(s-7800)/156)]);
   // the station: a long low house of brown brick over the tracks, with a grid of glass at the avenue
   {const p=9262,q=9382,c=-7.05,w=21.1,Y=6.15,br=[.50,.36,.29];con.box(w,.5,q-p,at((p+q)/2,c,Y),[.62,.58,.52]);
@@ -58,7 +58,7 @@ export function buildSouth({track,mats,G,at,abs,B,pieces,trackPiece}){
     for(let s=p+8;s<p+58;s+=8.2){for(const y of[Y+5.6,Y+8.2])iron.box(w-1,.2,.2,at(s,c,y),[7,7,7]);for(let x=-9;x<9.5;x+=2.25)iron.box(.13,3.1,.13,at(s,c+x,Y+6.9).multiply(M(0,0,0,0,0,(Math.round((x+9)/2.25)%2?.72:-.72))),[7,7,7])}
     glass.box(w-3,3.0,50,at(p+33,c,Y+6.9),[1,1,1]);con.box(w-1,.3,52,at(p+33,c,Y+8.5),[.95,.93,.88]);
     // a wall with columns along the railway, and the right-hand wall down to the trains
-    for(let s=p+4;s<q;s+=9.2)for(const l of[-15.15,3.2])con.box(.75,Y+.6,.9,at(s,l,Y/2-.3),[.74,.69,.60]);
+    for(let s=p+4;s<q;s+=9.2)for(const l of[-15.15,3.2])con.box(l<0?.3:.75,Y+.6,.9,at(s,l,Y/2-.3),[.74,.69,.60]);
     // the ramps and stairs that lead off towards Camden Street
     brick.box(9,3.2,16,at(q+7,c-1.5,Y+1.8),br);con.box(9.2,.3,16.2,at(q+7,c-1.5,Y+.1),[.7,.66,.6]);con.box(9.6,.35,16.6,at(q+7,c-1.5,Y+3.5),[.86,.82,.74])}
   // the footbridge at Camden Street, and the busway in front of Ruggles

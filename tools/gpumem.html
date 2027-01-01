@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>Graphics memory</title><style>body{margin:0;background:#222}iframe{border:0;display:block}</style>
+<script>
+// How much graphics memory a page of the game holds: tools/gpumem.html?w=1024&h=1366&u=<address of the page, encoded>. Every buffer, picture and drawing surface is counted as it is made and let go.
+const Q=new URLSearchParams(location.search),f=document.createElement('iframe');f.width=Q.get('w')||1024;f.height=Q.get('h')||1366;document.documentElement.append(f);
+const B=window.MEM={buf:0,tex:0,rb:0,peak:0,lost:0,list:()=>[...T.entries()].map(([k,v])=>v).sort((a,b)=>b.n-a.n).slice(0,30)};const T=new Map(),bufs=new Map(),rbs=new Map();
+const BPP={0x8058:4,0x8C43:4,0x881A:8,0x8814:16,0x822D:2,0x822F:4,0x8C3A:4,0x8229:1,0x822B:2,0x81A6:4,0x81A5:2,0x88F0:4,0x8CAC:4,0x8CAD:8,0x8051:3,0x1908:4,0x1907:3,0x822E:4,0x8230:8,0x8815:12,0x881B:6,0x8D62:2};
+const top_=()=>{B.peak=Math.max(B.peak,B.buf+B.tex+B.rb)};
+function hook(W){const P=W.WebGL2RenderingContext.prototype,w=(n,g)=>{const o=P[n];P[n]=function(...a){const r=o.apply(this,a);try{g.call(this,a,r)}catch(e){}return r}};
+  const cur=(gl,t)=>gl.getParameter(t==0x8892?0x8894:t==0x8893?0x8895:t==0x8A11?0x8A28:0x8894),bind={};
+  {const o=P.bindBuffer;P.bindBuffer=function(t,b){bind[t]=b;return o.call(this,t,b)}}{const o=P.bindTexture;let unit=0;const a=P.activeTexture;P.activeTexture=function(u){unit=u;return a.call(this,u)};P.bindTexture=function(t,b){bind['t'+t+unit]=b;bind['T'+t]=b;return o.call(this,t,b)}}{const o=P.bindRenderbuffer;P.bindRenderbuffer=function(t,b){bind.rb=b;return o.call(this,t,b)}}
+  {const vao=P.bindVertexArray;P.bindVertexArray=function(v){return vao.call(this,v)}}
+  w('bufferData',function([t,d]){const b=this.getParameter(t==0x8893?0x8895:0x8894)||bind[t],n=typeof d=='number'?d:d?.byteLength||0;B.buf+=n-(bufs.get(b)||0);bufs.set(b,n);top_()});
+  w('deleteBuffer',([b])=>{B.buf-=bufs.get(b)||0;bufs.delete(b)});
+  const tex=(gl,t,n,i)=>{const k=bind['T'+(t>=0x8515&&t<=0x851A?0x8513:t)],o=T.get(k)||{n:0};B.tex+=n;T.set(k,{n:o.n+n,i});top_()};
+  w('texStorage2D',function([t,l,f,x,y]){tex(this,t,x*y*(BPP[f]||4)*(l>1?1.333:1)*(t==0x8513?6:1),x+'x'+y+' '+f.toString(16)+' L'+l)});
+  w('texStorage3D',function([t,l,f,x,y,z]){tex(this,t,x*y*z*(BPP[f]||4)*(l>1?1.333:1),x+'x'+y+'x'+z+' '+f.toString(16))});
+  w('texImage2D',function(a){const[t,l,f]=a;if(a.length>=9&&a[3]&&a[4])tex(this,t,a[3]*a[4]*(BPP[f]||4)*(t>=0x8515&&t<=0x851A?1:1),a[3]+'x'+a[4]+' '+f.toString(16)+' img')});
+  w('deleteTexture',([t])=>{B.tex-=T.get(t)?.n||0;T.delete(t)});
+  w('renderbufferStorageMultisample',function([t,s,f,x,y]){const n=x*y*(BPP[f]||4)*Math.max(1,s);B.rb+=n-(rbs.get(bind.rb)?.n||0);rbs.set(bind.rb,{n,i:x+'x'+y+' '+f.toString(16)+' s'+s});top_()});
+  w('renderbufferStorage',function([t,f,x,y]){const n=x*y*(BPP[f]||4);B.rb+=n-(rbs.get(bind.rb)?.n||0);rbs.set(bind.rb,{n,i:x+'x'+y+' '+f.toString(16)});top_()});
+  w('deleteRenderbuffer',([b])=>{B.rb-=rbs.get(b)?.n||0;rbs.delete(b)})}
+MEM.rbs=()=>[...rbs.values()].sort((a,b)=>b.n-a.n).slice(0,12);MEM.say=()=>({buf:B.buf/1e6|0,tex:B.tex/1e6|0,rb:B.rb/1e6|0,peak:B.peak/1e6|0,nb:bufs.size,nt:T.size,heap:(f.contentWindow.performance.memory?.usedJSHeapSize||performance.memory?.usedJSHeapSize||0)/1e6|0});
+const u=Q.get('u');fetch(u).then(r=>r.text()).then(h=>{const d=f.contentWindow;f.src=u;const t=setInterval(()=>{try{const W=f.contentWindow;if(W.location.href!='about:blank'&&!W.__h){W.__h=1;hook(W);clearInterval(t)}}catch(e){}},0)});
+window.F=f;
+</script>

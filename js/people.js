@@ -63,7 +63,7 @@ function outfit(r,seated,hold){const L=[],u=r(),hat=r();let hair=u<.30?'long':u<
   L.push('armL');if(seated){L.push(r()<.46?'phone':'armR');return L}
   const bag=r();if(bag<.34)L.push('pack');if(hold)L.push('pole');else if(bag>.88)L.push('tote','armR');else L.push(r()<.36?'phone':'armR');return L}
 // a colour folded into one number (the graphics chip only takes 16 kinds of data per point)
-const fold=c=>c.reduce((a,v)=>a*256+Math.round(Math.sqrt(Math.min(1,Math.max(0,v)))*255),0);
+export const fold=c=>c.reduce((a,v)=>a*256+Math.round(Math.sqrt(Math.min(1,Math.max(0,v)))*255),0);
 const pick=(l,r)=>l[Math.floor(r()*l.length)],tone=(c,r,k=.22)=>{const v=1+(r()-.5)*k;return c.map(q=>q*v)};
 const look=(r,seated,hold)=>{const sk=tone(pick(SKIN,r),r,.16);sk[2]*=1.14;sk[0]*=.97;return{sk,co:tone(pick(COAT,r),r,.3),pa:tone(pick(PANT,r),r,.3),ha:tone(pick(sk[0]<.2&&r()<.9?HAIR.slice(0,3):HAIR,r),r),m:parts(outfit(r,seated,hold)),fat:-.05+.27*r()*r(),seed:r()}};
 // someone taking a picture: arms up, camera or phone at the eye

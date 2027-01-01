@@ -10,6 +10,8 @@ const SHORT={northbound:'NB',southbound:'SB',inbound:'IB',outbound:'OB'};
 const at=()=>`${from.line} ${((from.s()+(from.zero||0))/10).toFixed(1)} ${SHORT[from.way]||''}`;
 // the same words for js/flag.js, whether or not the number is on the screen
 export const where=()=>from?{spot:at(),train:from.train?.()||''}:{spot:'Main menu',train:''};
+// what the address needs to start again at the last stop (js/phone.js)
+export const place=()=>from?.again?.()||null,riding=()=>!!(from?.D&&from.live?.());
 // ---- ten seconds back: the train is put where it was, doing what it did (speed, lever, doors, how far along the stop was), and rolls on from there
 const OWN=/^(t|stops|codes|ev|log|start|len|raw|real|doorDelay|travel|block|solid|free|onward|slick|sand|away)$/,T=[],BACK=10;
 const keep=()=>{const D=from?.D;if(!D||!from.live())return;const n=T[T.length-1];if(n&&D.clock==n.clock)return;if(n&&(D.clock<n.clock||D.clock-n.clock>3||Math.abs(D.s-n.d.s)>8+60*(D.clock-n.clock)))T.length=0;else if(n&&D.clock-n.clock<.25)return;

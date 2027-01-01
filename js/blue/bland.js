@@ -1,6 +1,6 @@
-// The Blue Line in the open: Airport to Wonderland. Hills from the government's survey, everything else from the map (tools/build_bluemap.py). Checked against Google's 3D view; nothing is copied from it.
+import{shore}from'./shore.js';// The Blue Line in the open: Airport to Wonderland. Hills from the government's survey, everything else from the map (tools/build_bluemap.py). Checked against Google's 3D view; nothing is copied from it.
 import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{earthMat}from'../earth.js';import{rest}from'../rest.js';import{PHONE}from'../phone.js';import{buildBuildings,buildTrees,buildWater}from'../city.js';import{closeUp}from'../closeup.js';import{houses}from'../rlx/houses.js';
-import{pairs,groundMap,roadwork,carGeometry,PAINT,trackPiece,Traffic,highwayLanes,streetLanes}from'../outdoor.js';import{crossover,turnout}from'../switchwork.js';import{houseMats}from'./bmats.js';import{OUT0,DIP0,DIP1,WIRE,PLAT,BLUE_X,END}from'./btrack.js';
+import{pairs,groundMap,roadwork,carGeometry,PAINT,trackPiece,Traffic,highwayLanes,townLanes}from'../outdoor.js';import{crossover,turnout}from'../switchwork.js';import{houseMats}from'./bmats.js';import{OUT0,DIP0,DIP1,WIRE,PLAT,BLUE_X,END}from'./btrack.js';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=t=>t*t*(3-2*t),st=(a,b,x)=>ease(clamp((x-a)/(b-a),0,1));
 // the walled cuts: [from, to, metres from the outer rail to the wall on the left, on the right]
 export const CUTS=[[3190,3304,4.2,4.2],[3852,DIP0,3.6,3.6],[DIP1,4264,3.6,3.6],[8800,9062,7.0,7.0]];
@@ -22,7 +22,7 @@ export function terrain(track,d){
   const plat=PLAT.filter(p=>p.open);
   // height of the ground. Beside the track it follows the bed of the railway and runs up or down to the land as it really lies
   const ground=(x,z,q=loc(x,z,1))=>{let n=land(x,z);if(!q)return n;const[s,l]=q,w=track.sep(s);if(l<0?l<-w-40:l>40)return n;const yr=track.height(s),e=l>-w/2?l:-w-l;if(inYard(x,z)&&e>3)n+=(yr-.55-n)*.94;
-    /* over the short tunnel there is always half a metre of earth on its back */if(s>DIP0&&s<DIP1||s<OUT0)return n+Math.max(0,yr+6.05-n)*(1-st(6,19,e));if(s>VIA[0]&&s<VIA[1])return n;const yb=yr-.62;let edge=3.7;for(const p of plat)edge=Math.max(edge,3.7+(p.depth+1.6)*(1-st(p.half,p.half+9,Math.abs(s-p.s))));
+    /* over the short tunnel there is always half a metre of earth on its back */if(s>DIP0&&s<DIP1||s<OUT0)return n+Math.max(0,yr+6.05-n)*(1-st(6,19,e));if(s>VIA[0]&&s<VIA[1]){/* the heights of the map run up to the railway bank on both sides; under the bridge the street has to lie low enough for a bus (the user, B 774.7: cars came up through the track) */const c=yr-6.1;return n>c?n+(c-n)*st(7708,7738,s)*(1-st(7786,7826,s))*(1-st(13,39.5,e)):n}const yb=yr-.62;let edge=3.7;for(const p of plat)edge=Math.max(edge,3.7+(p.depth+1.6)*(1-st(p.half,p.half+9,Math.abs(s-p.s))));
     const c=CUTS.find(c=>s>=c[0]&&s<=c[1]);if(c){const W=l>-w/2?c[3]:c[2];return e<W+.05?yb:n}
     const t=clamp(Math.abs(n-yb)*1.5,1.6,15);return yb+(n-yb)*st(edge,edge+t,e)};
   return{ground,land,nat,wet,loc,near,inYard}}
@@ -56,6 +56,12 @@ export async function buildLand({track,mats,U,pieces,d}){
   {/* land far away, so the sea ends somewhere: Chelsea and Everett to the west, Nahant and Winthrop's hills */const b=new Builder(),far=(x,z,w,l,h)=>{const g=new T.SphereGeometry(1,18,8,0,6.3,0,1.571);g.scale(w,h,l);b.add(g,M(x,-.5,z),[.33,.36,.27])};far(-600,-4300,3350,3900,3);far(1700,-9300,5200,3000,6);far(8600,-1250,520,620,13);far(8850,-2100,420,520,20);far(8500,-2750,300,330,9);far(11200,-7600,900,500,14);far(12100,-8200,500,420,22);G.add(b.mesh(gm,false))}
   await rest();
   // ---- streets. On the ground they follow it; bridges and highways stand on columns
+  /* the map leaves out short pieces between a bridge and its street, and the deck then ended in the air right beside the track (the user, B 503). Every end that hangs free is led on: to the road that goes on there, or else down to the ground */
+  {const E=[],add=[];d.roads.forEach((r,n)=>{if(r.length>7)for(const L of[0,1]){const k=L?r.length-3:2,s=L?-3:3,l=Math.hypot(r[k]-r[k+s],r[k+1]-r[k+s+1])||1;E.push({n,k:r[1],w:r[0],x:r[k],z:r[k+1],h:r[k+2],d:[(r[k]-r[k+s])/l,(r[k+1]-r[k+s+1])/l]})}});
+  /* one that ends on another bridge is a junction */const on=a=>d.roads.some((r,n)=>{if(n==a.n||!r[1])return false;for(let i=2;i+5<r.length;i+=3){const x=r[i+3]-r[i],z=r[i+4]-r[i+1],l=x*x+z*z||1,t=Math.max(0,Math.min(1,((a.x-r[i])*x+(a.z-r[i+1])*z)/l));if(Math.hypot(r[i]+x*t-a.x,r[i+1]+z*t-a.z)<r[0]/2+.5&&Math.abs(r[i+2]+(r[i+5]-r[i+2])*t-a.h)<1.5)return true}return false});
+  for(const a of E){if(!a.k||a.used||a.h-ground(a.x,a.z)<.8||near(a.x,a.z,8)>200||on(a))continue;let t=null,m=42;for(const b of E){if(b.n==a.n)continue;const x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z),f=x*a.d[0]+z*a.d[1];if(l>1.5&&l<m&&f>l*.8&&(!b.k||b.d[0]*a.d[0]+b.d[1]*a.d[1]<-.3)){m=l;t=b}}
+    if(t){t.used=true;add.push([a.w,1,a.x,a.z,a.h,t.x,t.z,t.k?t.h:ground(t.x,t.z)]);continue}let u=6;while(u<45&&ground(a.x+a.d[0]*u,a.z+a.d[1]*u)<a.h-.5)u+=3;const x=a.x+a.d[0]*u,z=a.z+a.d[1]*u;add.push([a.w,1,a.x,a.z,a.h,x,z,Math.min(a.h,ground(x,z))])}
+  d.roads.push(...add);if(location.search.includes('dev'))window.ADDED=add}
   const area=[2550,-6480,2680,3020],rail4=d.rails.map(q=>{const o=[1];for(let i=0;i<q.length;i+=2)o.push(q[i],q[i+1],0);return o}),own=[];for(const o of[0,1]){const q=[1];for(let s=OUT0;s<END;s+=6){const p=track.point(s,o?-track.sep(s):0);q.push(p[0],p[2],0)}own.push(q)}
   /* over the railway the map gives the decks too little room: every one is raised until 5.3 m are free above the rails, and runs down to its old height within 170 m (the user, B 650) */const LIFT=[];for(const q of d.roads){if(!q[1])continue;let b=null;for(let i=2;i+5<q.length;i+=3){const l=Math.hypot(q[i+3]-q[i],q[i+4]-q[i+1]),m=Math.ceil(l/3);for(let k=0;k<=m;k++){const x=q[i]+(q[i+3]-q[i])*k/m,z=q[i+1]+(q[i+4]-q[i+1])*k/m,y=q[i+2]+(q[i+5]-q[i+2])*k/m,c=loc(x,z,1);if(!c||c[0]>END||c[0]>DIP0-3&&c[0]<DIP1+3)continue;const w=track.sep(c[0]);if(Math.abs(c[1]+w/2)>w/2+q[0]/2+4)continue;const n=track.height(c[0])+5.3+1.25-.28-y;if(n>0&&(!b||n>b[2]))b=[x,z,n]}}if(b)LIFT.push(b)}
   const lift=(x,z,y)=>{let m=0;for(const q of LIFT)m=Math.max(m,q[2]*(1-st(60,170,Math.hypot(q[0]-x,q[1]-z))));return m&&m*st(.9,2.8,y-ground(x,z))};
@@ -89,11 +95,12 @@ export async function buildLand({track,mats,U,pieces,d}){
   const LD=leads(d,Z,track);for(const o of LD.turns){const e=turnout(track,bm,o);pieces.add(e,o.a,o.b,600)}
   yardTracks({rails:LD.rails,track,loc,mats:bm,ground,G});await rest();
   // ---- cars that move: on the bridges and highways, and on every street you can see from the line
-  const cars=new Traffic([...highwayLanes(deck,(x,z)=>near(x,z,8)<260),...streetLanes(flat,(x,z,w)=>Math.max(ground(x,z),ground(x+w/2,z),ground(x-w/2,z),ground(x,z+w/2),ground(x,z-w/2))+.13,(x,z)=>near(x,z,6),{reach:PHONE?50:100,max:900,gap:PHONE?180:105})],PHONE?350:750);G.add(cars.g);await rest();
+  const cars=new Traffic(townLanes({high:highwayLanes(deck,(x,z)=>near(x,z,8)<260),flat,deck,ground,near,track,loc,clear,phone:PHONE}),PHONE?350:750);G.add(cars.g);await rest();
+  const coast=await shore({d,Z,rest,mats});G.add(coast);await rest();
   const cen=woods.map(w=>{const s=w.children[0].boundingSphere;return[s.center.x,s.center.z,s.radius,w]});let lx=1e9,lz=1e9;
   // what is too far away to matter is not drawn: the small parts of houses first, then the woods
-  const show=(x,z,k=1)=>{if(Math.hypot(x-lx,z-lz)<12)return;lx=x;lz=z;for(const q of tiles){const[a,b]=q.userData.tile,D=Math.max(0,Math.hypot(a-x,b-z)-85);q.visible=D<1500*k;if(q.visible)for(const m of q.children){m.visible=D<(m.userData.far||1500)*.62*k;m.castShadow=D<150&&m.userData.far>800}}for(const[a,b,R,w]of cen){const D=Math.hypot(a-x,b-z)-R;w.visible=D<1150*k;w.children[0].castShadow=D<120;w.children[1].visible=D<420*k}};
-  return{group:G,cars,LIFT,LD,water,ground,near,loc,street,clear,tiles,woods,Z,show}}
+  const show=(x,z,k=1)=>{if(Math.hypot(x-lx,z-lz)<12)return;lx=x;lz=z;coast.userData.show(x,z,k);for(const q of tiles){const[a,b]=q.userData.tile,D=Math.max(0,Math.hypot(a-x,b-z)-85);q.visible=D<1500*k;if(q.visible)for(const m of q.children){m.visible=D<(m.userData.far||1500)*.62*k;m.castShadow=D<150&&m.userData.far>800}}for(const[a,b,R,w]of cen){const D=Math.hypot(a-x,b-z)-R;w.visible=D<1150*k;w.children[0].castShadow=D<120;w.children[1].visible=D<420*k}};
+  return{group:G,coast,cars,LIFT,LD,water,ground,near,loc,street,clear,tiles,woods,Z,show}}
 // the yard at Orient Heights and the tails behind Wonderland: rails, ties and stones on the ground
 // Where the tracks of the map meet ours, and each other: the map draws them as lines that stop a metre or two short. Here each one bends in until it lies on the rails of the other, like a real switch (the user, B 616.2 and Wonderland)
 const JOINS=[{ids:[7,8],left:1,to:3.3},{ids:[9],to:3.3},{ids:[5,6],left:1,to:3.3},{ids:[19],to:3.3},{ids:[20],back:1,to:3.3}];

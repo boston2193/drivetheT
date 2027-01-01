@@ -1,4 +1,4 @@
-import * as T from 'three';import{clamp,lerp,TRACK2}from'./core.js';import{W,INROAD}from'./way.js';import{M,rng}from'../geo.js';import{cv,ctex}from'../train.js';import{tall}from'../people.js';import{buildLoop}from'./eloop.js';
+import * as T from 'three';import{clamp,lerp,TRACK2}from'./core.js';import{W,INROAD}from'./way.js';import{M,rng}from'../geo.js';import{cv,ctex}from'../train.js';import{tall}from'../people.js';import{buildLoop}from'./eloop.js';import{grounds}from'./longwood.js';
 // What stands along Huntington and South Huntington Avenue, each thing where the city's survey or a picture of the street has it (data/eline.json, x).
 const BLK=[.02,.021,.022],Q1=[0,0,1,0,1,1,0,1],STEEL=[.34,.35,.35],GREY=[.42,.43,.43];
 // ---------- one sheet of road signs, eight across
@@ -8,7 +8,7 @@ function signsheet(){const[c,g]=cv(2048,1024),H='"Arial Narrow",Arial,Helvetica,
     /* 20 the trolley stops in the road */()=>{g.fillStyle='#e9c21a';g.fillRect(0,0,256,256);tx('TROLLEY STOP',76,40);tx('CAUTION',118,42);tx('YIELD TO',158,36);tx('PEDESTRIANS',194,32)},()=>{box('#f4f4f0','#111');tx('DO NOT PASS',70,42);tx('STOPPED',130,54);tx('TROLLEY',190,54)},()=>{box('#00753a','#f4f4f0');g.fillStyle='#f4f4f0';g.beginPath();g.arc(128,92,66,0,7);g.fill();g.fillStyle='#111';g.fillRect(84,62,88,22);g.fillRect(116,62,24,76);tx('GREEN LINE E',202,42,'#f4f4f0')},()=>{box('#e9c21a','#111');tx('RESUME',92,58);tx('SPEED',162,62)},()=>{box('#f4f4f0');tx('S',78,76);tx('25',172,110)},()=>{box('#f4f4f0');tx('FIRST CAR',78,46);tx('STOP',136,62);tx('HERE',198,62)}];
   F.forEach((f,i)=>at(i,f));return{map:ctex(c),uv:i=>[(i%8*256+2)/2048,1-((i>>3)*256+254)/1024,(i%8*256+254)/2048,1-((i>>3)*256+2)/1024]}}
 const SIZE=[.6,.6,.76,.6,.6,.6,.76,.8,.8,.8,.8,.76,1.0,.6,.76,.42,.42,.42,.8,.6,.86,.66,.6,.5,.5,.5],DIAMOND=new Set([2,10,18,20]);
-export function dressHunt({R,St,B,d,men,mats,plate,uvN,Wy}){
+export function dressHunt({R,St,B,d,men,mats,plate,uvN,Wy,lots}){grounds({R,B,lots});
   const x=d.x,r=rng(3716),SH=signsheet(),{O,Y}=St,END=St.END;mats.road=new T.MeshStandardMaterial({map:SH.map,roughness:.45,emissive:0xffffff,emissiveMap:SH.map,emissiveIntensity:.03});
   const near=(s,w)=>s>356&&s<END-12,kerbside=(s,w,k=.6)=>{const g=w>0?1:-1,o=O(g,s),a=Math.abs(w);return a<o+.4?g*(o+k):w},yw=s=>R.yaw(s),base=(s,w)=>{const g=w>0?1:-1,a=Math.abs(w);return a>O(g,s)?Y(g,s)+.14:R.H(s,w)+.1},clear=(s,w,p=.3)=>!(Math.abs(w)>O(w>0?1:-1,s)-.2&&R.mouth(s,w>0?1:-1,p))&&!R.gap(s,p);
   const loopy=(s,w)=>w<-8&&s>2972&&s<3150;
@@ -46,4 +46,4 @@ export function dressHunt({R,St,B,d,men,mats,plate,uvN,Wy}){
     for(let k=0;k<7;k++){const S=s-g*(r()*13-1);if(R.mouth(S,g,.5))continue;men.push({s:S,w:g*(O(g,S)+.9+r()*1.4),yaw:r()*1.6-.8-(1.57),y:q=>Y(g,q)+.17,h:tall(r)})}}
   // ---------- standing about outside the university and the hospitals
   for(let k=0;k<70;k++){const g=r()<.5?1:-1,s=[420,1120,1430][k%3]+r()*[600,300,470][k%3];if(R.gap(s,-.5)||R.mouth(s,g,.5))continue;men.push({s,w:g*(O(g,s)+1.3+r()*2),yaw:r()*6.28,y:q=>Y(g,q)+.17,h:tall(r)})}
-  return buildLoop({R,St,B,Wy,men,mats,plate,uvN,stopNo:8,cabinet:(x,y,z,a)=>B.at(R.loc(x,z)[0],'metal').box(x,y,z,.7,1.5,1.2,a,[.36,.38,.37])})}
+  return buildLoop({R,St,B,Wy,men,lots,mats,plate,uvN,stopNo:8,cabinet:(x,y,z,a)=>B.at(R.loc(x,z)[0],'metal').box(x,y,z,.7,1.5,1.2,a,[.36,.38,.37])})}

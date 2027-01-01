@@ -4,9 +4,9 @@
 import*as T from'three';import{Motes,wheelSparks,glow}from'./fx.js';import{strict,real}from'./realism.js';import{trips}from'./closed.js';import{raw}from'./realism.js';import{SNOW}from'./snow.js';
 export const MPH=2.23694,G_=9.81,edge=R=>R<60?[.30,.42]:[.38,.45];
 // chance to come off at a switch: v and the limit L there in mph. turning = the train takes the leg that turns away
-export const chance=(v,L,turning)=>{if(v-L<5)return 0;const x=Math.min(1,Math.max(0,(v/L-1.2)/.8));return x*x*(turning||L<=15?1:1/6)};
+export const chance=(v,L,turning)=>{if(v-L<5)return 0;const x=Math.min(1,Math.max(0,(v/L-1.2)/.8));return x*x*(turning||L<=15?1:.4)};
 // how bad, 1 to 3. off = the speed (mph) from which this very spot throws a train off
-export const level=(v,off,hard=0)=>{const x=v/off+hard;return x>=1.65&&v>=30?3:x>=1.3&&v>=18?2:1};
+export const level=(v,off,hard=0)=>{const x=v/off+hard;return x>=1.35&&v>=28||x>=1.08&&v>=40?3:x>=1.15&&v>=17?2:1};
 // bend of the track at s: 1/radius, + = to the left
 export const bendAt=(frame,s,h=9)=>{const f=frame(s-h),g=frame(s+h),e=Math.atan2(-g.tx,-g.tz)-Math.atan2(-f.tx,-f.tz);return Math.atan2(Math.sin(e),Math.cos(e))/(2*h)};
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=x=>x*x*(3-2*x),R=Math.random,still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -76,7 +76,7 @@ export function derailing(o){
         if(g>.27&&D.clock-warn>14&&!strict()){warn=D.clock;say('Too fast for this curve',2600)}
         const V_=v*MPH,over=V_>(D.limit(s)||10)+8/* never for a few mph over what the sign says, however tight the bend */;risk=!over?Math.max(0,risk-dt):g>b?1:g>a?risk+dt*(g-a)*9:Math.max(0,risk-dt);if(g>a&&R()<dt*5){jar=Math.max(jar,.3);o.jolt?.(.35)}
         /* how bad: by the tightest spot it is thrown into, not by the one where the first wheel lets go */if(risk>=1){let r=c.R,L=D.limit(D.s);for(let q=s,far=Math.max(48,v*v/7)/* as far as it would slide */;q<s+far;q+=4){r=Math.min(r,rate(q).R);L=Math.min(L,D.limit(q)||L)}return W.go(level(V_,Math.sqrt(edge(r)[1]*G_*r)*MPH),c.side,{limit:L})}
-        if(ps!=null&&s>ps&&s-ps<8)for(const w of o.switches||[])if(ps<w&&s>=w){const L=D.limit(D.s)||10,turn=!!o.turning?.(w),h=rate(w);if(V_-L>5)W.risky.push(Math.round(V_-L));let p=chance(V_,L,turn);if(p&&R()<Math.min(1,p*(o.gentle?.()||1)*(wet()?1.2:1)*(h.R<100?1.5:1)))return W.go(level(V_,2*L),turn?h.side*(-1):R()<.5?1:-1,{what:'switch'})}
+        if(ps!=null&&s>ps&&s-ps<8)for(const w of o.switches||[])if(ps<w&&s>=w){const L=D.limit(D.s)||10,turn=!!o.turning?.(w),h=rate(w);if(V_-L>5)W.risky.push(Math.round(V_-L));let p=chance(V_,L,turn);if(p&&R()<Math.min(1,p*(o.gentle?.()||1)*(wet()?1.2:1)*(h.R<100?1.5:1)))return W.go(level(V_,1.6*L),turn?h.side*(-1):R()<.5?1:-1,{what:'switch'})}
         ps=s;return}
       // ---- it has happened
       t+=dt;if(fade>0&&(fade-=dt)<=0&&on)document.getElementById('fade')?.classList.remove('on');if(scan){const q=performance.now();let r;do r=scan.next();while(!r.done&&performance.now()-q<4);if(r.done){free=r.value;scan=null}}

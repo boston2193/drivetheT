@@ -2,7 +2,8 @@ import{nap,brew,teach}from'./rest.js';import{letters}from'./keys.js';import * as
 // Phones and tablets. The game runs whole on them; it just has to fit. Safari on an iPhone closes a page that holds about a gigabyte,
 // and freezes while a surface is being prepared, so on a phone: shapes are stored in fewer bytes, pictures at half size, the main copy of
 // both is let go once the graphics chip has its own, and the surfaces are prepared in the background with the loading screen still moving.
-export const PHONE=new URLSearchParams(location.search).has('phone')||!matchMedia('(hover:hover) and (pointer:fine)').matches;
+// (an iPad with a trackpad says it is a Mac with a mouse; no Mac has a touch screen)
+export const PHONE=new URLSearchParams(location.search).has('phone')||!matchMedia('(hover:hover) and (pointer:fine)').matches||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 const Half=typeof Float16Array!='undefined'?Float16Array:Float32Array/* Safari before 18.2 */,by=x=>Math.max(-127,Math.min(127,Math.round(x*127)));
 const gone=function(){this.array=null};
 // one shape in fewer bytes. keep: rays are cast at it, so its corners stay readable
@@ -20,6 +21,8 @@ const small=new Map();
 function shrink(t){const c=t.image;if(!t.isCanvasTexture||t.userData.live||t.userData.small||!c?.getContext||c.width*c.height<4e4)return;t.userData.small=1;let s=small.get(c);
   if(!s){s=document.createElement('canvas');s.width=Math.max(1,c.width>>1);s.height=Math.max(1,c.height>>1);const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,s.width,s.height);small.set(c,s)}
   t.image=s;t.anisotropy=Math.min(t.anisotropy,4);t.needsUpdate=true}
+// the screen stays on while the game is open: an iPad that locks itself throws the graphics away
+if(PHONE&&navigator.wakeLock){let held=null;const go=()=>{if(document.visibilityState=='visible'&&!(held&&!held.released))navigator.wakeLock.request('screen').then(l=>held=l,()=>{})};addEventListener('pointerdown',go);document.addEventListener('visibilitychange',go)}
 export function lean(root,{keep=false,pics=true}={}){if(!PHONE)return root;root.traverse(o=>{if(!o.isMesh)return;if(!o.isInstancedMesh)pack(o.geometry,keep);if(pics)for(const m of[].concat(o.material||[]))if(m)for(const k in m)if(m[k]?.isTexture)shrink(m[k])});return root}
 // cabs: their gauges are redrawn all the time and fingers are matched against their buttons
 export function live(root){if(PHONE)root.traverse(o=>{if(o.geometry)o.geometry.userData.keep=true;for(const m of[].concat(o.material||[]))if(m)for(const k in m)if(m[k]?.isTexture)m[k].userData.live=true});return root}
@@ -34,8 +37,14 @@ export const breathe=()=>PHONE?new Promise(r=>{requestAnimationFrame(()=>setTime
 export function dec(c,b,rate=32000){if(PHONE)try{return new OfflineAudioContext(1,1,rate).decodeAudioData(b)}catch{}return c.decodeAudioData(b)}
 // play even when the ringer switch is off, like a video does
 export const loud=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}};
-// Safari takes the graphics away from a page that has been in the background too long. Start again instead of showing a black screen
-export function guard(canvas){canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.getElementById('asleep'))return;const d=document.createElement('section');d.id='asleep';d.className='card';d.style.zIndex=9;for(const q of document.querySelectorAll('.card'))q.hidden=true;d.innerHTML=`<h2>This train has been taken out of service</h2><p>${PHONE?'Your phone put the game to sleep.':'The graphics stopped working.'} Start it again and it will be right back.</p><div class="row"><button class="go big">Start it again</button></div>`;d.querySelector('button').onclick=()=>location.reload();document.body.append(d)});
+// Safari takes the graphics away from a page that has been in the background too long, or that holds too much. Start again at the last stop instead of showing a black screen,
+// and if it was not in the background, offer lighter graphics first (js/lighter.js)
+const where=async()=>{const u=new URL(location.href),q=u.searchParams;try{const[{place},w]=await Promise.all([import('./marks.js'),import('./weather.js')]),o=place();if(o){for(const k in o)if(o[k]!=null)q.set(k,o[k]);const t=document.querySelector('[data-time][aria-pressed=true]')?.dataset.time;if(t)q.set('time',t);w.put(q,w.picked());q.set('go',1)}}catch{}return u},resume=async()=>{gone_=true;try{sessionStorage.removeItem('drivet.ride')}catch{}location.href=await where()};
+// a note of where you are, for a page that is thrown away whole (js/boot.js reads it)
+let gone_=false;{const K='drivet.ride',off=()=>{gone_=true;try{sessionStorage.removeItem(K)}catch{}};addEventListener('pagehide',off);addEventListener('pageshow',()=>{gone_=false});setInterval(async()=>{if(gone_||document.hidden&&!PHONE)return;try{const{riding}=await import('./marks.js');if(!riding()){sessionStorage.removeItem(K);return}const u=await where();if(!gone_&&u.searchParams.has('go'))sessionStorage.setItem(K,JSON.stringify({t:Date.now(),u:u.pathname+u.search,less:PHONE}))}catch{}},4e3);
+}
+let back_=0;document.addEventListener('visibilitychange',()=>{back_=performance.now()});
+export function guard(canvas){canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.getElementById('asleep')||document.getElementById('heavy'))return;const d=document.createElement('section');d.id='asleep';d.className='card';d.style.zIndex=9;for(const q of document.querySelectorAll('.card'))q.hidden=true;const slept=document.hidden||performance.now()-back_<4e3&&back_;if(!slept){import('./lighter.js').then(m=>m.heavy({dead:true,go:resume}));return}d.innerHTML=`<h2>This train has been taken out of service</h2><p>Your device put the game to sleep while you were away. Start it again and you are back at the last stop.</p><div class="row"><button class="go big">Start it again</button></div>`;d.querySelector('button').onclick=e=>{e.target.disabled=true;resume()};document.body.append(d)});
   if(!PHONE)return;for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault(),{passive:false})}
 
 // Power and Brake keep going while they are held, one step at a time, like the W and S keys

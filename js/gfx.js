@@ -16,12 +16,17 @@ for(const l of LEVELS)l.potato=false;
 // a phone starts on Low: its screen is small and very fine, so it gets more dots and less of everything else
 if(PHONE)[[1.25,30,0,2],[1.6,60,1024,2],[1.8,60,1024,4],[2,60,2048,4]].forEach(([pr,fps,shadow,aa],i)=>Object.assign(LEVELS[i],{pr,fps,shadow,aa,ao:i==3?8:0,shine:[0,0,0],far:1,mirror:[8,5,4,3][i]}));
 if(PHONE)LEVELS[-1].pr=1;
+// A tablet has four times the screen of a phone. What counts for its memory is the number of dots, so that is what is limited there: [million dots, edge smoothing] for each step
+const AREA=Math.max(screen.width*screen.height,innerWidth*innerHeight)/1e6;
+if(PHONE&&AREA>.5)[[.9,2],[1.25,2],[1.7,2],[2.4,4]].forEach(([m,aa],i)=>Object.assign(LEVELS[i],{aa,pr:Math.min(LEVELS[i].pr,Math.sqrt(m/AREA))}));
+if(PHONE&&AREA>.5)Object.assign(MAX,{pr:Math.min(2,Math.sqrt(3/AREA)),shadow:2048});
 export const FULL=PHONE?1:2,gfx={level:FULL,...LEVELS[FULL]};
 try{const v=localStorage.getItem('redline.graphics');if(v!=null&&LEVELS[+v])Object.assign(gfx,LEVELS[+v],{level:+v})}catch{}
 if(max.on)Object.assign(gfx,MAX);
 const spud=()=>{SPUD.on=!!gfx.potato;document.body?.classList.toggle('spud',SPUD.on);respud();recount()};spud();
 onMax(on=>{Object.assign(gfx,on?MAX:LEVELS[gfx.level]);spud()});
-export const pick=n=>{if(n<0&&max.on)setMax(false);Object.assign(gfx,LEVELS[n],max.on?MAX:{},{level:n});spud();try{localStorage.setItem('redline.graphics',n)}catch{}};
+const PL=[];export const onPick=f=>PL.push(f);
+export const pick=n=>{if(n<0&&max.on)setMax(false);Object.assign(gfx,LEVELS[n],max.on?MAX:{},{level:n});spud();try{localStorage.setItem('redline.graphics',n)}catch{}for(const f of PL)f(n)};
 // is it too early for the next picture?
 export const early=(t,last)=>gfx.fps>0&&t-last<1000/gfx.fps-3;
 let spudWas=false;const kept=new Map();let plain=false;
@@ -33,7 +38,7 @@ export function dress(root){if(!gfx.plain&&!plain)return;const seen=new Set();ro
 // text and floors stay sharp at a slant
 export function crisp(root,R){const n=max.on?R.capabilities.getMaxAnisotropy():gfx.level>1?8:0;if(!n)return;const seen=new Set();root.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k of['map','normalMap','roughnessMap']){const t=m?.[k];if(t&&!seen.has(t)&&t.generateMipmaps&&t.anisotropy<n){seen.add(t);t.anisotropy=n;if(t.version)t.needsUpdate=true}}})}
 export function light({env,post}){const s=env.sun.shadow,n=gfx.shadow||1024;if(s.mapSize.x!=n){s.mapSize.set(n,n);if(s.map){s.map.dispose();s.map=null}}if(!gfx.shadow)env.sun.castShadow=false;
-  FADE.value=gfx.far;post.shine.env=env;post.shine.set(...gfx.shine);post.bloom.strength=max.on?.36:.22;post.bloom.radius=max.on?.85:.55;finest(max.on).catch(()=>{});if(spudWas!=SPUD.on){spudWas=SPUD.on;plainer(SPUD.on)}post.bloom.enabled=gfx.glow;{const P=post.c.passes,q=P[P.indexOf(post.bloom)-1];q.enabled=!gfx.potato/* that check only matters with glow */}post.ao.enabled=gfx.ao>0;if(gfx.ao)post.ao.samples(gfx.ao);for(const t of[post.c.renderTarget1,post.c.renderTarget2])if(t.samples!=gfx.aa){t.samples=gfx.aa;t.dispose()}}
+  FADE.value=gfx.far;post.shine.env=env;post.shine.set(...gfx.shine);post.bloom.strength=max.on?.36:.22;post.bloom.radius=max.on?.85:.55;finest(max.on).catch(()=>{});if(spudWas!=SPUD.on){spudWas=SPUD.on;plainer(SPUD.on)}post.bloom.enabled=gfx.glow;{const P=post.c.passes,q=P[P.indexOf(post.bloom)-1];q.enabled=!gfx.potato/* that check only matters with glow */}post.ao.enabled=gfx.ao>0;if(gfx.ao)post.ao.samples(gfx.ao);for(const t of[post.c.renderTarget2])if(t.samples!=gfx.aa){t.samples=gfx.aa;t.dispose()}}
 // the world in potato graphics: fog instead of a sky, and nothing drawn beyond it. k: 1 = out in the open, 0 = deep in a tunnel
 const BG=new Color();
 export function haze(scene,cam,env,on,k=null){if(cam.userData.far==null)cam.userData.far=cam.far;const f=on?SPUD.far:cam.userData.far;if(cam.far!=f){cam.far=f;cam.updateProjectionMatrix()}
