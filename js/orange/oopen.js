@@ -10,7 +10,7 @@ export function dressOpen({p,G,K,at,mid,sep,track,a,z,H,mapPanel,band,edge}){
   NP??=noPass();NOTE??=[note(['ELEVATOR','out of service','since','you moved here']),note(['Next train','is a bus.','The bus is','behind the train.']),note(['Please stand','behind the','yellow line.','It bites.'])];
   // ---- the ends of the platforms
   const nb=new Builder(),bx=(w,h,d,s,l,y,ry=0)=>dk.box(w,h,d,at(s,l,y,ry),[4.4,3.2,.5]);
-  /* where stairs come down there, the fence stops beside them */const gap=e=>wel||sul?e<0?2.15:0:asm?1.25:com&&e<0?2.1:0;for(const[s,end,e]of[[a+2.2,a,-1],[z-2.2,z,1]])for(const g of[1,-1])endGate({box:bx,sign:nb,at,track,s,end,l0:q=>mid(q)+g*half(q),l1:q=>mid(q)+g*gap(e)});
+  /* where stairs come down there, the fence stops beside them */const gap=e=>wel||sul?e<0?2.15:0:asm?1.25:com&&e<0?2.1:0;for(const[s,end,e]of[[a+2.2,a,-1],[z-2.2,z,1]])for(const g of[1,-1])endGate({box:bx,sign:nb,at,track,s,end,l0:q=>mid(q)+g*(half(q)-(com?.3:0))/* this end lies in a bend: keep the sign out of the cars' way */,l1:q=>mid(q)+g*gap(e)});
   if(nb.i.length)G.add(nb.mesh(new T.MeshStandardMaterial({map:NP,vertexColors:true,roughness:.5}),true,true));
   // ---- boards on two posts: the line map on one side, an ad on the other
   const map=mapPanel(p.name,TO),stand=(s,l,front,back,w=1.55,h=1.1,ry=0)=>{const q=(x,y,d,e=0)=>at(s,l,F,ry).multiply(M(x,y,d,e));for(const e of[-1,1])dk.box(.07,2.15,.07,q(e*(w/2+.05),1.07,0),[1.4,1.4,1.4]);dk.box(w+.12,h+.12,.09,q(0,1.48,0),[1.2,1.2,1.2]);put(front,w,h,q(0,1.48,.052));put(back,w,h,q(0,1.48,-.052,Math.PI))};
