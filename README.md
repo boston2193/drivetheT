@@ -14,6 +14,7 @@ A 3D game about driving Boston's subway, right in the browser. Part relaxed sigh
 | **Orange Line** | Oak Grove to Forest Hills, the whole line | 1200s, 1400s |
 | **Blue Line** | Bowdoin to Wonderland, the whole line, under the harbor and out to the beach | 0700s |
 | **Green Line C** | Government Center to Cleveland Circle, down the middle of Beacon Street | Type 7, 8, 9 and 10 |
+| **Green Line E** | Government Center to Heath Street, down Huntington Avenue and then out into traffic with the cars | Type 7, 8, 9 and 10 |
 | **Green Line D** | Union Square to Riverside, over the Charles on the Lechmere Viaduct | Type 7, 8, 9 and 10 |
 
 Both directions work, on every line. Go at midday, sunset or night, in clear weather, rain or snow. If you would rather not work, ride as a passenger: wait on a platform, get on, and get off wherever you like.
