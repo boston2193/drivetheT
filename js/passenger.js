@@ -20,7 +20,7 @@ export function passenger(o){
   const send=quick=>{wait=0;seen=false;got=0;o.send(P.k,quick)};
   // from here to there on foot, through points in the world
   const walk=(pts,to,door)=>{P.yaw+=G.look[0];G.look[0]=0;P.go={pts,i:0,to,door};G.view='plat'};
-  P.begin=k=>{P.on=true;P.over=P.aboard=P.riding=false;P.go=null;P.home=P.k=lim(k,0,last-1);document.body.classList.add('paxing');box.hidden=false;const z=strip();P.s=o.spawn?.(P.k)??z.s;P.l=z.side*(z.l0+(z.l1-z.l0)*.45);P.gait=0;
+  P.begin=k=>{P.on=true;P.over=P.aboard=P.riding=false;P.go=null;P.home=P.k=lim(k,0,last-1);document.body.classList.add('paxing');box.hidden=false;const z=strip();P.s=o.spawn?.(P.k)??z.s;P.l=z.side*(z.at??z.l0+(z.l1-z.l0)*.45);P.gait=0;
     // not with your nose in somebody's coat
     {const L=o.people?.(P.k)||[],s0=P.s;for(let i=0;i<14;i++){P.s=s0+(i%2?1:-1)*Math.ceil(i/2)*.9;if(o.free(P.k,P.s,P.l)&&!L.some(q=>Math.abs(q[0]-P.s)<1.7&&Math.abs(q[1]-P.l)<1.7))break}}
     // facing the track, turned towards where the train will come from
