@@ -39,8 +39,7 @@ export function*clutter({b,track,at,edge,sec,a,z,bays,keep,lamps,far,seed,low={}
   for(const g of G)for(let s=a+1+r()*4;s<z-1;s+=3+r()*7){if(!free(s,g,.85))continue;const u=r(),e=edge(s,g);if(u<.45)b('prop').box(.012,.20,.17,at(s,e-g*.012,1.72+.2*r(),(r()-.5)*.02),r()<.5?[.42,.41,.37]:[.40,.38,.30]);else if(u<.75){b('dark').box(.13,.34,.24,at(s,e-g*.07,1.45+.35*r()),[1.7,1.7,1.6]);b('dark').box(.022,.8,.022,at(s,e-g*.03,2.0),[1.4,1.3,1.2])}else b('dark').box(.03,1.3+r()*.7,.045,at(s,e-g*.03,1.25),[1.5,1.0,.6])}yield;
   // a rough curb along the foot of the walls, broken here and there
   for(const g of G){if(low[g])continue;let s=a;while(s<z-.6){const w=Math.min(z-s,1.6+r()*3.2),h=.10+.10*r(),c=.55+.35*r();if(r()<.9)b('wall').box(.30,h+.26,w-.03,at(s+w/2,edge(s+w/2,g)-g*.14,h/2-.13,(r()-.5)*.01),[c,c,c],.2);s+=w}yield}
-  // the third rail stands on insulators, and the bed collects what falls off trains and people
-  for(const o of rails||(far?[[0,1],[1,-1]]:[[0,1]]))for(let s=a+1;s<z;s+=2.9){if(gap(s))continue;const l=(o[0]?far(s):0)+1.42*o[1];b('prop').box(.15,.13,.16,at(s,l,-.09),[.20,.15,.11]);b('dark').box(.05,.24,.06,at(s,l+o[1]*.13,.07),[1.1,.9,.7])}yield;
+  // the bed collects what falls off trains and people
   for(let s=a+r()*2;s<z;s+=(PHONE?2.2:.75)*(.3+1.4*r())){const o=far&&r()<.5?far(s):0,l=o+(r()-.5)*3.3,u=r(),t=Math.abs(Math.abs(l-o)-.7525)<.1;if(t)continue;const y=-.165+.02*r();
     if(u<.5)b('prop').box(.05+.13*r(),.006,.07+.15*r(),at(s,l,y,r()*6).multiply(M(0,0,0,0,(r()-.5)*.5,(r()-.5)*.4)),[[.50,.47,.40],[.42,.36,.24],[.55,.53,.50],[.30,.08,.05],[.10,.16,.24]][Math.floor(r()*5)].map(v=>v*(.4+.5*r())));
     else if(u<.62)b('prop').add(new T.CylinderGeometry(.032,.032,.12,8),at(s,l,y+.02,r()*6).multiply(M(0,0,0,0,1.57)),r()<.5?[.35,.36,.38]:[.40,.05,.04]);

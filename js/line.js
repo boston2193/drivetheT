@@ -1,4 +1,4 @@
-import{calmly,learn}from'./rest.js';import{lean,PHONE}from'./phone.js';import{SPUD}from'./fade.js';import{redWays,backWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{stopAt}from'./drive.js';import{IN,SUM,Flip,turnStops}from'./flip.js';
+import{powerRail}from'./thirdrail.js';import{calmly,learn}from'./rest.js';import{lean,PHONE}from'./phone.js';import{SPUD}from'./fade.js';import{redWays,backWays}from'./exitsign.js';import{noPass,endGate}from'./gate.js';import{stopAt}from'./drive.js';import{IN,SUM,Flip,turnStops}from'./flip.js';
 import * as T from 'three';
 import{Builder,M,rng,loft,flip}from './geo.js';
 import{bakedMat}from './light.js';
@@ -58,7 +58,7 @@ export function buildLine(track,ug,scene){
     // track
     for(const lt of both?[zero,far]:[zero]){b('ballast').sweep(track,[[-2.05,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.05,-.2,.7]],a,z,2.4,{lat:lt,uv:.45,smooth:true});
       for(const q of[-.7525,.7525]){b('rust').sweep(track,[[q-.07,-.17],[q-.012,-.13],[q-.012,-.04],[q-.034,-.03],[q-.034,-.004]],a,z,3,{lat:lt});b('rust').sweep(track,[[q+.034,-.004],[q+.034,-.03],[q+.012,-.04],[q+.012,-.13],[q+.07,-.17]],a,z,3,{lat:lt});b('steel').sweep(track,[[q-.034,-.004],[q-.026,0],[q+.026,0],[q+.034,-.004]],a,z,3,{lat:lt,smooth:true})}
-      const e=(lt==zero&&k!='harvard')!=(c.a>17000/* platforms outside, so the power rails lie between the tracks */)?1:-1,q=1.42*e;b('rust').sweep(track,[[q-.045,-.03],[q-.04,.075],[q+.04,.075],[q+.045,-.03]],a,z,3,{lat:lt,col:[1.4,1.3,1.2]});b('paint').sweep(track,e>0?[[q-.1,.15],[q-.1,.185],[q+.13,.185],[q+.13,-.02]]:[[q-.13,-.02],[q-.13,.185],[q+.1,.185],[q+.1,.15]],a,z,3,{lat:lt,col:[.62,.6,.55]});yield;
+      const e=(lt==zero&&k!='harvard')!=(c.a>17000/* platforms outside, so the power rails lie between the tracks */)?1:-1,P3={ru:b('rust'),st:b('steel'),pa:b('paint')};powerRail(track,P3,at,a,z,e,{lat:lt});yield;
       let n=0;for(let s=a;s<z;s+=.61){const h=.75+.5*r();b('wood').box(2.5,.17,.23,at(s,lt(s),-.245),[h,h*.97,h*.93],.5);if(++n%40==0)yield}}
     // the ground between tracks that stand apart
     if(both&&sep((a+z)/2)>4.6&&!ISLE.has(k))loft(b('wall'),track,s=>[[far(s)+1.95,-.21],[far(s)+1.95,-.02],[-1.95,-.02],[-1.95,-.21]],a,z,3);
