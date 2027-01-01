@@ -23,7 +23,7 @@ export function leave(){const h=hue(),way=P.dir?'out':'in';last={...P,tr:{...P.t
   if(P.line=='blue'){const N=names('blue'),i=N.indexOf(P.st);V.set('k',P.dir?i:N.length-1-i);V.set('go',1);location.href='blue.html?'+V;return true}
   V.set('from',from());
   if(h=='red'){V.set('branch',br);V.set('fleet',P.tr.red);if(riding())V.set('ride',1);V.set('go',1);location.href='index.html?'+V;return true}
-  V.set('go',1);V.set('type',P.tr.green);if(riding())V.set('ride',from());location.href=(P.line=='greenC'?'beacon':'dline')+'.html?'+V;return true}
+  V.set('go',1);V.set('type',P.tr.green);if(riding())V.set('ride',from());location.href=({greenC:'beacon',greenE:'eline'}[P.line]||'dline')+'.html?'+V;return true}
 // ---- the screens
 let step=0,back=null;const SCR=['front','mapScr','setScr','ctlScr'];
 const screen=id=>{for(const s of SCR)$('#'+s).hidden=s!=id;document.body.classList.toggle('menu-in',id!='front');if(id!='front')$('#'+id+' h2').focus({preventScroll:true})};
@@ -66,7 +66,7 @@ for(const b of all('[data-scr]'))b.onclick=()=>{back=b;screen(b.dataset.scr)};fo
 svg.addEventListener('click',e=>{const g=e.target.closest('.s');if(g)pick(g.dataset.s,g.dataset.l)});
 // arrows go to the next station that way
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.s');if(!g)return;if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(g.dataset.s,g.dataset.l);return}const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;e.preventDefault();const c=q=>{const k=q.querySelector('circle');return[+k.getAttribute('cx'),+k.getAttribute('cy')]},a=c(g);let b=null,m=1e9;for(const q of svg.querySelectorAll('.s')){const p=c(q),x=p[0]-a[0],y=p[1]-a[1],f=x*d[0]+y*d[1],s=Math.abs(x*d[1])+Math.abs(y*d[0]);if(f<2||s>f*1.6)continue;const w=f+s*1.5;if(w<m){m=w;b=q}}if(b){b.focus({preventScroll:true});centre(b.dataset.s)}});
-for(const b of all('[data-jump]'))b.onclick=()=>centre({red:'Park St',orange:'Haymarket',greenC:'Coolidge Corner',greenD:'Reservoir',blue:'Wood Island'}[b.dataset.jump]);
+for(const b of all('[data-jump]'))b.onclick=()=>centre({red:'Park St',orange:'Haymarket',greenC:'Coolidge Corner',greenD:'Reservoir',greenE:'Brigham Circle',blue:'Wood Island'}[b.dataset.jump]);
 for(const b of all('[data-fleet]'))b.addEventListener('click',()=>{P.tr.red=b.dataset.fleet;if(covered()&&step==2)show(3)});
 for(const b of all('[data-bf]'))b.addEventListener('click',()=>{P.tr.blue=b.dataset.bf;show(3)});
 for(const b of all('[data-of]'))b.addEventListener('click',()=>{P.tr.orange=b.dataset.of;show(3)});

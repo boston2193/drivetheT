@@ -1,4 +1,4 @@
-import{rest}from'../rest.js';import{PHONE}from'../phone.js';
+import{W,C}from'./way.js';import{rest}from'../rest.js';import{PHONE}from'../phone.js';
 import{soften,level}from'../track.js';
 import * as T from 'three';
 // Shared tools for Beacon Street: a fast mesh collector, and the route itself (the real line of the outbound track).
@@ -34,26 +34,30 @@ export class Blocks{
   // the same, a little at a time (js/rest.js)
   async settle(mats,opt={}){const G=new T.Group();this.tris=0;for(const[q,b]of this.b){await rest();if(!b.m)continue;const[i,k]=q.split('|'),o=opt[k]||{},m=b.mesh(mats[k],o.cast!==false,o.recv!==false);m.userData={k,block:+i,far:o.far||1e9};if(o.order)m.renderOrder=o.order;this.tris+=b.m/3;G.add(m)}this.b.clear();return G}
 }
-export const TRACK2=-3.1,PORTAL=352,LAST=4120;
+export const TRACK2=-3.1,PORTAL=352,LAST=W.last;
 export class Route{
   constructor(d){d.c=soften(d.c,d.step,()=>8);d.yT=level(d.yT,d.step,9);this.d=d;this.step=d.step;this.a=d.c;this.n=d.c.length/2;this.len=d.len;this.end=(this.n-2)*d.step;
     // past the end of the mapped line the street simply runs on as it was
     const e=Math.floor((d.len-24)/d.step);for(const k of['yT','yN','yS','hN','hS','fN','fS','nI','nO','sI','sO','lN','lS','dN','dS'])for(let i=e;i<d[k].length;i++)d[k][i]=d[k][e];
     for(const k of['dN','dS']){const v=d[k],o=v.slice();for(let i=0;i<v.length;i++){let t=0,n=0;for(let j=-2;j<=2;j++){t+=v[clamp(i+j,0,v.length-1)];n++}o[i]=t/n>.5?1:0}d[k]=o}
     // the bank between Brandon Hall and Washington Square is taller and steeper than the coarse survey heights show
-    for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(2212,2320,s)*(1-ss(2725,2832,s));d.yN[i]+=3.1*k;d.hN[i]+=4.2*k;d.fN[i]+=4*k}
+    if(C)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(2212,2320,s)*(1-ss(2725,2832,s));d.yN[i]+=3.1*k;d.hN[i]+=4.2*k;d.fN[i]+=4*k}
     // Cleveland Circle is level: road, tracks and pavement meet at one height, with angled parking north of the tracks
-    for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(4050,4085,s);if(k)for(const q of['yN','yS','hN','hS'])d[q][i]=lerp(d[q][i],d.yT[i]+.12,k);if(s>4134&&s<4192)d.dN[i]=1}
-    /* a fourth value: this crossing has no traffic light, only STOP signs (OpenStreetMap, 28 Dec 2026) */this.gaps=d.gaps.filter(g=>g[0]<d.len-20);for(const g of this.gaps)if(['Westbourne Terrace','Winthrop Road','Strathmore Road','Ayr Road'].includes(g[2]))g[3]=true}
+    if(C)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(4050,4085,s);if(k)for(const q of['yN','yS','hN','hS'])d[q][i]=lerp(d[q][i],d.yT[i]+.12,k);if(s>4134&&s<4192)d.dN[i]=1}
+    // the yard of the loop at Heath Street is level with the road; the hill begins behind it
+    if(d.x?.loop)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(2950,2976,s)*(1-ss(3146,3180,s));d.hS[i]=lerp(d.hS[i],d.yS[i]-.9,k);d.fS[i]=lerp(d.fS[i],lerp(d.yS[i],d.fS[i],.5),k)}
+    /* a fourth value: this crossing has no traffic light, only STOP signs (OpenStreetMap, 28 Dec 2026) */this.gaps=d.gaps.filter(g=>g[0]<d.len-20);if(C)for(const g of this.gaps)if(['Westbourne Terrace','Winthrop Road','Strathmore Road','Ayr Road'].includes(g[2]))g[3]=true}
   xz(s){const f=clamp(s/this.step,1,this.n-2.001),i=Math.floor(f),t=f-i,a=this.a,o=[0,0];for(let k=0;k<2;k++){const p=a[i*2-2+k],q=a[i*2+k],r=a[i*2+2+k],w=a[i*2+4+k]??2*r-q;o[k]=.5*(2*q+(r-p)*t+(2*p-5*q+4*r-w)*t*t+(3*q-p-3*r+w)*t*t*t)}return o}
   frame(s){const e=clamp(s,6,(this.n-3)*this.step-2),[x,z]=this.xz(s),[a,b]=this.xz(e-1.5),[c,d]=this.xz(e+1.5),l=Math.hypot(c-a,d-b),tx=(c-a)/l,tz=(d-b)/l;return{x,z,tx,tz,rx:-tz,rz:tx}}
   yaw(s){const f=this.frame(s);return Math.atan2(-f.tx,-f.tz)} // turns -Z to point outbound
   g(k,s){const v=this.d[k],f=clamp(s/this.step,0,v.length-1.001),i=Math.floor(f);return v[i]+(v[i+1]-v[i])*(f-i)}
   yT(s){return this.g('yT',s)}
+  // do the cars drive on the rails here?
+  street(s){return!!this.d.st&&this.d.st[clamp(Math.round(s/this.step),0,this.n-1)]>0}
   // height of the land at (s,w), before kerbs
   H(s,w){const g=k=>this.g(k,s);if(s<480){if(w>-4.72&&w<1.82)return s<PORTAL?g('yN'):g('yT');}
     const E=s<480?[-4.75,1.85]:[-4.9,2.0],yT=s<480?null:g('yT');
-    if(w<0){const a=g('sI'),b=g('sO'),y=g('yS');if(w>E[0])return yT??y;if(w>-a)return yT==null?y:lerp(yT,y,clamp((E[0]-w)/(E[0]+a),0,1));if(w>-b-5)return y;const h=g('hS'),k=Math.max(40,b+12);if(w>-k)return lerp(y,h,(-w-b-5)/(k-b-5));return lerp(h,g('fS'),clamp((-w-k)/(110-k),0,1))}
+    if(w<0){const a=g('sI'),b=g('sO'),y=g('yS');if(w>E[0])return yT??y;if(w>-a)return yT==null?y:lerp(yT,y,clamp((E[0]-w)/(E[0]+a),0,1));if(w>-b-5)return y;const h=g('hS'),k=Math.max(this.d.x?.loop&&s>2950&&s<3180?lerp(40,70,ss(2950,2976,s)*(1-ss(3146,3180,s))):40,b+12);if(w>-k)return lerp(y,h,(-w-b-5)/(k-b-5));return lerp(h,g('fS'),clamp((-w-k)/(110-k),0,1))}
     const a=g('nI'),b=g('nO'),y=g('yN');if(w<E[1])return yT??y;if(w<a){if(yT==null)return y;const t=clamp((w-E[1])/(a-E[1]),0,1);return lerp(yT,y,lerp(t,ss(.06,.94,t),clamp((y-yT-1.5)/2,0,1)))};if(w<b+5)return y;const h=g('hN'),k=Math.max(40,b+12);if(w<k)return lerp(y,h,(w-b-5)/(k-b-5));return lerp(h,g('fN'),clamp((w-k)/(110-k),0,1))}
   pt(s,w,up=0){const f=this.frame(s);return[f.x+f.rx*w,this.H(s,w)+up,f.z+f.rz*w]}
   at(s,w,y){const f=this.frame(s);return[f.x+f.rx*w,y,f.z+f.rz*w]}

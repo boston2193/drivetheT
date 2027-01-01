@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{E}from'./way.js';import * as T from 'three';
 import{clamp,lerp}from './core.js';
 import{M,rng}from '../geo.js';
 // The stores and landmarks people know the street by, matched to Google Street View (2026) between Coolidge Corner and Cleveland Circle.
@@ -11,8 +11,12 @@ export const SIGNS=[
   [1,4069,4077.6,'DUNKIN’','#efece6','#e8641b',3,0],[1,4077.6,4084,'BEACON CONVENIENCE','#f2f1ec','#1c6b5a',0,0],[1,4084,4088,'SANTANDER','#c8201e','#fff',0,0],[1,4088,4092,'PHONE REPAIR','#1d4fa0','#f7d73d',0,0],[1,4092,4097,'KUNG FU TEA','#1b1a19','#d8452f',2,0],[1,4097,4108,'EAGLE’S DELI','#5a4632','#f0d9a0',1,0],[1,4108,4120.4,'PINO’S PIZZA','#b5231f','#fff',4,RED],[1,4120.4,4133,'CHIPOTLE','#7c1f14','#f5efe4',3,0],[1,4133,4144.6,'RESERVOIR WINE & SPIRITS','#141f42','#e8dcae',1,NAVY],[1,4144.6,4160,'HAPPY HUNAN','#8d1c1a','#f3cf57',4,0],
   [-1,2920,2950,'WASHINGTON SQ TAVERN','#23211f','#d9b67a',1,BLKA],[-1,2950,2963,'CAFFÈ NERO','#1d2530','#e9ecef',0,BLUE],[-1,2963,2977,'GIMBELS LIQUORS','#1c1b19','#f0c81e',3,0],[-1,2977,2993,'TD BANK','#0f7a3a','#fff',0,0],[-1,2993,3008,'SHAH LAW','#4a3a2b','#efe4c9',1,0],[-1,3008,3024,'WASHINGTON SQ TAILOR','#e8e4d8','#2c3a55',4,0],[-1,3024,3048,'BAR VLAHA','#e6e1d4','#28323a',2,0],[-1,3048,3066,'THE ABBEY','#17191d','#e7e2d4',1,BLKA],[-1,3066,3092,'ATLAS','#2a3236','#e8eaea',3,0],
   [-1,3096,3113,'BURRO BAR','#4b1d3b','#f5c23a',2,0],[-1,3113,3136,'DRY CLEANERS','#efeeea','#b3201f',0,0],[-1,3255,3310,'STAR MARKET','#d6d3ca','#c21f1f',0,0],[-1,4092,4128,'CVS pharmacy','#f2f1ee','#c8201e',0,0],[-1,4128,4142,'BEACON BARBERS','#2a2c2e','#e8e2d0',3,0],[-1,4176,4206,'DUNKIN’','#d9d3c6','#c9773f',3,0,'empty']];
+// the E: the signs stand in the building's own entry, 'words|board|letters|typeface', and are shared out over its shops
+const mineS=new Map();if(E)SIGNS.length=0;
+export const signList=d=>{for(const b of d.b){const l=b.o&&(b.o.gs||b.o.sg);if(!Array.isArray(l))continue;for(const q of l)if(!mineS.has(q)&&SIGNS.length<59){const[w,bg,fg,f]=q.split('|');mineS.set(q,SIGNS.length);SIGNS.push([0,0,0,w,bg,fg,+f||0,0])}}EX=SIGNS.length};
+const turnN=new Map();export const signOf=(b,l,front)=>{if(!Array.isArray(l)||!front)return null;const k=l[0],n=turnN.get(k)||0;turnN.set(k,n+1);return mineS.get(l[n%l.length])??null};
 export const signFor=(g,s)=>{const i=SIGNS.findIndex(q=>q[0]==g&&s>=q[1]&&s<q[2]);return i<0?null:i};
-export const EX=SIGNS.length;let sheet;
+export let EX=SIGNS.length;let sheet;
 export function landmarkSign(){if(sheet)return sheet;const c=document.createElement('canvas');c.width=c.height=2048;const G=c.getContext('2d');G.fillStyle='#ddd';G.fillRect(0,0,2048,2048);const put=(i,t,bg,fg,f)=>{const x=i%3*682,y=(i/3|0)*100;G.fillStyle=bg;G.fillRect(x,y,682,100);G.fillStyle=fg;G.font=f;G.textAlign='center';G.textBaseline='middle';const k=Math.min(.86,630/G.measureText(t).width);G.save();G.translate(x+341,y+53);G.scale(k,k);G.fillText(t,0,0);G.restore()};
   SIGNS.forEach((q,i)=>put(i,q[3],q[4],q[5],F[q[6]]));['FOR SALE','PARKING FOR STAR MARKET','DENTAL OFFICE','LAUNDRY','LAW OFFICE','ACUPUNCTURE'].forEach((t,k)=>put(EX+k,t,['#c21f1f','#8f1f1c','#1f4f86','#2f62a8','#2b2a28','#2d5b49'][k],'#fff',F[0]));
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return sheet=new T.MeshStandardMaterial({map:t,roughness:.5,vertexColors:true})}
