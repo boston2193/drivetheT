@@ -1,12 +1,12 @@
-import*as T from'three';import{Outdoors,ASHMONT}from'../rlx/open.js';import{flat}from'../outdoor.js';import{earthMat}from'../earth.js';import{rest}from'../rest.js';import{snowy}from'../snow.js';import{belts}from'../woods.js';import{locator}from'./way.js';import{PHONE}from'../phone.js';
+import*as T from'three';import{scrap,Outdoors,ASHMONT}from'../rlx/open.js';import{flat}from'../outdoor.js';import{earthMat}from'../earth.js';import{rest}from'../rest.js';import{snowy}from'../snow.js';import{belts}from'../woods.js';import{locator}from'./way.js';import{PHONE}from'../phone.js';
 // The way to Braintree, in the open: first the stretch it shares with the Ashmont branch (js/ash), then eight pieces of its own, about a mile each.
 // One is built at a time, long before the train gets there, and thrown away again when it lies far behind: they are never all in memory.
 const CUT=[16400,18000,19640,21050,22500,24090,25790,27200,29000],get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
-const AHEAD=2300,SEEN=1500,BACK=3000;
+const AHEAD=PHONE?1800:2300,SEEN=1500,BACK=PHONE?1700:3000;
 const piece=(i,way)=>{const a=CUT[i],b=CUT[i+1];return{name:'brt'+i,a,b,wake:s=>s>a-AHEAD&&s<b+AHEAD||s<0,fast:s=>s>a-1300&&s<b+1300,near:s=>s>a&&s<=b,load:async()=>{const[{build},d]=await Promise.all([import('./build.js'),get(`data/brt/${i}.json`)]);return o=>build({...o,d,last:i==CUT.length-2})}}};
 export class Quincy{
   // way: the track to Braintree; old: the one to Ashmont, for the shared stretch; at: where the train is
-  constructor(way,old,mats,U,scene,at){Object.assign(this,{way,mats,U,scene,at});this.ash=new Outdoors(old,mats,U,scene,{...ASHMONT,wake:s=>s>13300&&s<17600||s<0,near:s=>s>15300&&s<=16400});this.P=CUT.slice(1).map((_,i)=>this.fresh(i));this.world=null;this.far=null;
+  constructor(way,old,mats,U,scene,at){Object.assign(this,{way,mats,U,scene,at});this.ash=new Outdoors(old,mats,U,scene,{...ASHMONT,wake:s=>s>13300&&s<17600||s<0,drop:s=>s<12900||s>18300,near:s=>s>15300&&s<=16400});this.P=CUT.slice(1).map((_,i)=>this.fresh(i));this.world=null;this.far=null;
     get('data/brt/far.json').then(f=>{this.far=land(f,mats);this.far.add(canopy(f,way));scene.add(this.far);snowy(this.far)}).catch(e=>console.warn('far:',e))}
   fresh(i){return new Outdoors(this.way,this.mats,this.U,this.scene,piece(i,this.way))}
   get done(){return this.ash.done}
@@ -18,7 +18,8 @@ export class Quincy{
     // one after the other
     let t=busy;for(const q of this.around(p)){if(q.done&&!q.warm.length||!t){q.update(menu?-1:p,dt,G);t||=!q.done}else if(q.on)q.world?.update(p,dt,G)}
     this.P.forEach((q,i)=>{if((q.job||q.done)&&!menu&&gap(q,p)>BACK)this.toss(i)})}
-  toss(i){const p=this.P[i];p.it=null;p.gone=true;const G=p.G,own=new Set();G.traverse(m=>{m.geometry?.dispose();if(m.isInstancedMesh)m.dispose();for(const t of m.userData.toss||[])own.add(t)});for(const t of p.world?.toss||[])own.add(t);for(const t of own)t.dispose();this.scene.remove(G);if(p.nl)this.scene.remove(p.nl.g);p.see(0,false);const dark=p.dark??p.late?.[0];this.P[i]=this.fresh(i);if(dark!=null)this.P[i].nights(dark)}
+  spare(s){this.ash.spare(s)}
+  toss(i){const p=this.P[i];p.it=null;p.gone=true;scrap(p.G,p.world,this.scene);if(p.nl)this.scene.remove(p.nl.g);p.see(0,false);const dark=p.dark??p.late?.[0];this.P[i]=this.fresh(i);if(dark!=null)this.P[i].nights(dark)}
   see(s,open){this.ash.see(s&&s<17900?s:0,open);if(this.far)this.far.visible=open&&s>15000;for(const p of this.P)p.see(s&&gap(p,s)<SEEN?s:0,open)}
   nights(on){this.ash.nights(on);for(const p of this.P)p.nights(on)}
   winter(on){this.ash.winter(on);for(const p of this.P)p.winter(on)}
