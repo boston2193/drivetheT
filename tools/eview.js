@@ -1,0 +1,8 @@
+// Test helper for the E: await at('name',[[label,x,y,z,tx,ty,tz],…],cols): pictures from anywhere, looking at a point (world metres)
+export async function at(name,list,cols=2,w=800,h=450){const{G,R,cam}=B,c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(list.length/cols)*h;const g=c.getContext('2d');let i=0;B.R3.setPixelRatio(1);B.R3.setSize(w*1.5,h*1.5,false);B.post.size(w*1.5,h*1.5,1);B.cam.aspect=w/h;
+  for(const[t,x,y,z,a,b,e]of list){G.mode='fly';G.fly=[x,y,z];const d=Math.hypot(a-x,e-z)||.01;G.look=[Math.atan2(-(a-x),-(e-z)),Math.atan2(b-y,d)];B.step(.03);G.fly=[x,y,z];G.jump=1;B.draw(.016);B.draw(.016);g.drawImage(B.R3.domElement,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText(t,i%cols*w+8,Math.floor(i/cols)*h+24);i++}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return name}
+// from the operator's seat, at street metres
+export async function cab(name,list,cols=2,w=800,h=450,view='cab'){const{G,kit}=B,c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(list.length/cols)*h;const g=c.getContext('2d');let i=0;B.R3.setPixelRatio(1);B.R3.setSize(w*1.5,h*1.5,false);B.post.size(w*1.5,h*1.5,1);B.cam.aspect=w/h;G.mode='ride';
+  for(const[t,s,look=[0,0],v=view]of list){kit.run.put(B.U(s));B.deep.flush(s);kit.rig.show?.(v);G.look=look;for(let k=0;k<3;k++)B.step(.03);await B.deep.settle(s);G.look=look;G.jump=1;B.draw(.016);B.draw(.016);g.drawImage(B.R3.domElement,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText(t||s+3360,i%cols*w+8,Math.floor(i/cols)*h+24);i++}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return name}
