@@ -1,7 +1,7 @@
-import{E as EL}from'./way.js';import * as T from 'three';import{clamp,Buf}from './core.js';import{M}from '../geo.js';import{cv,ctex}from '../train.js';import{strict}from '../realism.js';
+import{E as EL,B as BC}from'./way.js';import * as T from 'three';import{clamp,Buf}from './core.js';import{M}from '../geo.js';import{cv,ctex}from '../train.js';import{strict}from '../realism.js';
 // The crossings of Beacon Street without a traffic light (user, and OpenStreetMap agrees): STOP signs for the cars and nothing at all for the trolleys.
 // At two of them a car now and then rolls out, stops on the tracks to wait for a hole in the traffic, and has to be honked at.
-const PLACES=['Westbourne Terrace','Winthrop Road'];// right before Washington Square, and the one up toward Tappan Street
+const PLACES=BC?['Linden Street','Strathmore Road']:['Westbourne Terrace','Winthrop Road'];// right before Washington Square, and the one up toward Tappan Street
 const mouthOf=(R,q)=>R.d.mouths.filter(m=>m[2]>=8&&Math.abs(m[0]-q[0])<14);
 export function stopSigns({R,St}){
   const[c,x]=cv(256,256),oct=r=>{x.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;x.lineTo(128+Math.cos(a)*r,128+Math.sin(a)*r)}x.closePath();x.fill()};

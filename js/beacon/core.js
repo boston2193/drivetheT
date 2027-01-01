@@ -1,4 +1,4 @@
-import{W,C}from'./way.js';import{rest}from'../rest.js';import{PHONE}from'../phone.js';
+import{W,C,H,B as BC}from'./way.js';import{rest}from'../rest.js';import{PHONE}from'../phone.js';
 import{soften,level}from'../track.js';
 import * as T from 'three';
 // Shared tools for Beacon Street: a fast mesh collector, and the route itself (the real line of the outbound track).
@@ -45,7 +45,9 @@ export class Route{
     // Cleveland Circle is level: road, tracks and pavement meet at one height, with angled parking north of the tracks
     if(C)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(4050,4085,s);if(k)for(const q of['yN','yS','hN','hS'])d[q][i]=lerp(d[q][i],d.yT[i]+.12,k);if(s>4134&&s<4192)d.dN[i]=1}
     // the yard of the loop at Heath Street is level with the road; the hill begins behind it
-    if(d.x?.loop)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(2950,2976,s)*(1-ss(3146,3180,s));d.hS[i]=lerp(d.hS[i],d.yS[i]-.9,k);d.fS[i]=lerp(d.fS[i],lerp(d.yS[i],d.fS[i],.5),k)}
+    if(H)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(2950,2976,s)*(1-ss(3146,3180,s));d.hS[i]=lerp(d.hS[i],d.yS[i]-.9,k);d.fS[i]=lerp(d.fS[i],lerp(d.yS[i],d.fS[i],.5),k)}
+    // the yard at Boston College is level, with the avenue on one side and the woods on the other
+    if(BC)for(let i=0;i<d.yN.length;i++){const s=i*d.step,k=ss(6832,6850,s)*(1-ss(6972,6996,s));d.hN[i]=lerp(d.hN[i],42.0,k);d.fN[i]=lerp(d.fN[i],41.9,k)}
     /* a fourth value: this crossing has no traffic light, only STOP signs (OpenStreetMap, 28 Dec 2026) */this.gaps=d.gaps.filter(g=>g[0]<d.len-20);if(C)for(const g of this.gaps)if(['Westbourne Terrace','Winthrop Road','Strathmore Road','Ayr Road'].includes(g[2]))g[3]=true}
   xz(s){const f=clamp(s/this.step,1,this.n-2.001),i=Math.floor(f),t=f-i,a=this.a,o=[0,0];for(let k=0;k<2;k++){const p=a[i*2-2+k],q=a[i*2+k],r=a[i*2+2+k],w=a[i*2+4+k]??2*r-q;o[k]=.5*(2*q+(r-p)*t+(2*p-5*q+4*r-w)*t*t+(3*q-p-3*r+w)*t*t*t)}return o}
   frame(s){const e=clamp(s,6,(this.n-3)*this.step-2),[x,z]=this.xz(s),[a,b]=this.xz(e-1.5),[c,d]=this.xz(e+1.5),l=Math.hypot(c-a,d-b),tx=(c-a)/l,tz=(d-b)/l;return{x,z,tx,tz,rx:-tz,rz:tx}}
@@ -54,11 +56,21 @@ export class Route{
   yT(s){return this.g('yT',s)}
   // do the cars drive on the rails here?
   street(s){return!!this.d.st&&this.d.st[clamp(Math.round(s/this.step),0,this.n-1)]>0}
+  // tarmac from kerb to kerb, tracks and all: the bridge over the Turnpike, and the avenue beyond the last stop
+  paved(s){return BC&&(s>W.split||this.d.x.paved.some(q=>s>q[0]&&s<q[1]))}
+  // the narrow second road beside the avenue: [inner kerb, outer kerb, height], or null where there is none
+  sv(g,s){if(!BC)return null;const x=this.d.x,K=g>0?['rA','rB','rY']:['mA','mB','mY'],i=clamp(Math.round(s/this.step),0,this.n-1);if(!x[K[0]][i])return null;const f=clamp(s/this.step,0,this.n-1.001),a=Math.floor(f),t=f-a;return K.map(k=>{const p=x[k][a]||x[k][a+1],q=x[k][a+1]||x[k][a];return p+(q-p)*t})}
+  // the outer edge of the whole street on side g, and how high it lies
+  out(g,s){const v=this.sv(g,s);return v?v[1]:this.g(g>0?'nO':'sO',s)}
+  outY(g,s){const v=this.sv(g,s);return v?v[2]:this.g(g>0?'yN':'yS',s)}
+  bridge(s){return BC&&s>this.d.x.bridge[0]&&s<this.d.x.bridge[1]}
   // height of the land at (s,w), before kerbs
   H(s,w){const g=k=>this.g(k,s);if(s<480){if(w>-4.72&&w<1.82)return s<PORTAL?g('yN'):g('yT');}
     const E=s<480?[-4.75,1.85]:[-4.9,2.0],yT=s<480?null:g('yT');
-    if(w<0){const a=g('sI'),b=g('sO'),y=g('yS');if(w>E[0])return yT??y;if(w>-a)return yT==null?y:lerp(yT,y,clamp((E[0]-w)/(E[0]+a),0,1));if(w>-b-5)return y;const h=g('hS'),k=Math.max(this.d.x?.loop&&s>2950&&s<3180?lerp(40,70,ss(2950,2976,s)*(1-ss(3146,3180,s))):40,b+12);if(w>-k)return lerp(y,h,(-w-b-5)/(k-b-5));return lerp(h,g('fS'),clamp((-w-k)/(110-k),0,1))}
-    const a=g('nI'),b=g('nO'),y=g('yN');if(w<E[1])return yT??y;if(w<a){if(yT==null)return y;const t=clamp((w-E[1])/(a-E[1]),0,1);return lerp(yT,y,lerp(t,ss(.06,.94,t),clamp((y-yT-1.5)/2,0,1)))};if(w<b+5)return y;const h=g('hN'),k=Math.max(40,b+12);if(w<k)return lerp(y,h,(w-b-5)/(k-b-5));return lerp(h,g('fN'),clamp((w-k)/(110-k),0,1))}
+    if(w<0){if(BC){const q=this.wide(-1,s,-w);if(q!=null)return q}const a=g('sI'),b=g('sO'),y=g('yS');if(w>E[0])return yT??y;if(w>-a)return yT==null?y:lerp(yT,y,clamp((E[0]-w)/(E[0]+a),0,1));if(w>-b-5)return y;const h=g('hS'),k=Math.max(H&&s>2950&&s<3180?lerp(40,70,ss(2950,2976,s)*(1-ss(3146,3180,s))):40,b+12);if(w>-k)return lerp(y,h,(-w-b-5)/(k-b-5));return lerp(h,g('fS'),clamp((-w-k)/(110-k),0,1))}
+    if(BC){const q=this.wide(1,s,w);if(q!=null)return q}const a=g('nI'),b=g('nO'),y=g('yN');if(w<E[1])return yT??y;if(w<a){if(yT==null)return y;const t=clamp((w-E[1])/(a-E[1]),0,1);return lerp(yT,y,lerp(t,ss(.06,.94,t),clamp((y-yT-1.5)/2,0,1)))};if(w<b+5)return y;const h=g('hN'),k=Math.max(40,b+12);if(w<k)return lerp(y,h,(w-b-5)/(k-b-5));return lerp(h,g('fN'),clamp((w-k)/(110-k),0,1))}
+  // the B: outside the avenue's own kerb come a bank, the second road, and then the land
+  wide(g,s,a){const m=this.g(g>0?'nO':'sO',s);if(a<=m)return null;const v=this.sv(g,s),y0=this.g(g>0?'yN':'yS',s);let b=m,y=y0;if(v){if(a<v[0])return lerp(y0,v[2],ss(m+1,v[0]-.6,a));if(a<=v[1])return v[2];b=v[1];y=v[2]}const br=this.bridge(s);if(a<=b+(br?3.2:5))return y;const h=this.g(g>0?'hN':'hS',s),k=br?b+3.5:Math.max(40,b+12);if(a<k)return lerp(y,h,(a-b-(br?3.2:5))/(k-b-(br?3.2:5)));return lerp(h,this.g(g>0?'fN':'fS',s),clamp((a-k)/(110-k),0,1))}
   pt(s,w,up=0){const f=this.frame(s);return[f.x+f.rx*w,this.H(s,w)+up,f.z+f.rz*w]}
   at(s,w,y){const f=this.frame(s);return[f.x+f.rx*w,y,f.z+f.rz*w]}
   loc(x,z){const a=this.a;let b=1e18,k=0;for(let i=0;i<this.n;i+=5){const e=(a[i*2]-x)**2+(a[i*2+1]-z)**2;if(e<b){b=e;k=i}}for(let i=Math.max(0,k-5),e=Math.min(this.n-1,k+5);i<=e;i++){const q=(a[i*2]-x)**2+(a[i*2+1]-z)**2;if(q<b){b=q;k=i}}const s=k*this.step,f=this.frame(s),dx=x-a[k*2],dz=z-a[k*2+1];return[s+dx*f.tx+dz*f.tz,dx*f.rx+dz*f.rz]}

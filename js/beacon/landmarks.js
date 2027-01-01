@@ -1,4 +1,4 @@
-import{E}from'./way.js';import * as T from 'three';
+import{E,B as BC}from'./way.js';import * as T from 'three';
 import{clamp,lerp}from './core.js';
 import{M,rng}from '../geo.js';
 // The stores and landmarks people know the street by, matched to Google Street View (2026) between Coolidge Corner and Cleveland Circle.
@@ -13,14 +13,14 @@ export const SIGNS=[
   [-1,3096,3113,'BURRO BAR','#4b1d3b','#f5c23a',2,0],[-1,3113,3136,'DRY CLEANERS','#efeeea','#b3201f',0,0],[-1,3255,3310,'STAR MARKET','#d6d3ca','#c21f1f',0,0],[-1,4092,4128,'CVS pharmacy','#f2f1ee','#c8201e',0,0],[-1,4128,4142,'BEACON BARBERS','#2a2c2e','#e8e2d0',3,0],[-1,4176,4206,'DUNKIN’','#d9d3c6','#c9773f',3,0,'empty']];
 // the E: the signs stand in the building's own entry, 'words|board|letters|typeface', and are shared out over its shops
 const mineS=new Map();if(E)SIGNS.length=0;
-export const signList=d=>{for(const b of d.b){const l=b.o&&(b.o.gs||b.o.sg);if(!Array.isArray(l))continue;for(const q of l)if(!mineS.has(q)&&SIGNS.length<59){const[w,bg,fg,f]=q.split('|');mineS.set(q,SIGNS.length);SIGNS.push([0,0,0,w,bg,fg,+f||0,0])}}EX=SIGNS.length};
+export const signList=d=>{for(const b of d.b){const l=b.o&&(b.o.gs||b.o.sg);if(!Array.isArray(l))continue;for(const q of l)if(!mineS.has(q)&&SIGNS.length<(BC?78:59)){const[w,bg,fg,f]=q.split('|');mineS.set(q,SIGNS.length);SIGNS.push([0,0,0,w,bg,fg,+f||0,0])}}EX=SIGNS.length};
 const turnN=new Map();export const signOf=(b,l,front)=>{if(!Array.isArray(l)||!front)return null;const k=l[0],n=turnN.get(k)||0;turnN.set(k,n+1);return mineS.get(l[n%l.length])??null};
 export const signFor=(g,s)=>{const i=SIGNS.findIndex(q=>q[0]==g&&s>=q[1]&&s<q[2]);return i<0?null:i};
 export let EX=SIGNS.length;let sheet;
-export function landmarkSign(){if(sheet)return sheet;const c=document.createElement('canvas');c.width=c.height=2048;const G=c.getContext('2d');G.fillStyle='#ddd';G.fillRect(0,0,2048,2048);const put=(i,t,bg,fg,f)=>{const x=i%3*682,y=(i/3|0)*100;G.fillStyle=bg;G.fillRect(x,y,682,100);G.fillStyle=fg;G.font=f;G.textAlign='center';G.textBaseline='middle';const k=Math.min(.86,630/G.measureText(t).width);G.save();G.translate(x+341,y+53);G.scale(k,k);G.fillText(t,0,0);G.restore()};
+export function landmarkSign(){if(sheet)return sheet;const c=document.createElement('canvas');c.width=2048;c.height=SH;const G=c.getContext('2d');G.fillStyle='#ddd';G.fillRect(0,0,2048,SH);const put=(i,t,bg,fg,f)=>{const x=i%3*682,y=(i/3|0)*100;G.fillStyle=bg;G.fillRect(x,y,682,100);G.fillStyle=fg;G.font=f;G.textAlign='center';G.textBaseline='middle';const k=Math.min(.86,630/G.measureText(t).width);G.save();G.translate(x+341,y+53);G.scale(k,k);G.fillText(t,0,0);G.restore()};
   SIGNS.forEach((q,i)=>put(i,q[3],q[4],q[5],F[q[6]]));['FOR SALE','PARKING FOR STAR MARKET','DENTAL OFFICE','LAUNDRY','LAW OFFICE','ACUPUNCTURE'].forEach((t,k)=>put(EX+k,t,['#c21f1f','#8f1f1c','#1f4f86','#2f62a8','#2b2a28','#2d5b49'][k],'#fff',F[0]));
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return sheet=new T.MeshStandardMaterial({map:t,roughness:.5,vertexColors:true})}
-export const signUV=i=>[(i%3*682+2)/2048,1-((i/3|0)*100+98)/2048,(i%3*682+680)/2048,1-((i/3|0)*100+2)/2048];
+const SH=BC?2816:2048;export const signUV=i=>[(i%3*682+2)/2048,1-((i/3|0)*100+98)/SH,(i%3*682+680)/2048,1-((i/3|0)*100+2)/SH];
 // ---------- what the map gets wrong: single-storey stores it does not know about, shown as blocks of flats before
 const FIX=[[2994.9,-24.7,{t:'retail',l:1,tone:'red'}],[3072.2,-24.4,{t:'retail',l:1,tone:'dark'}],[3118,-20.8,{l:1,tone:'grey'}],[3034.2,29.5,{l:1,tone:'dark',lm:'publick'}],[2974.9,30.4,{l:1,tone:'white'}],[2944,-19.8,{l:1,tone:'lime'}],[3096,28.6,{t:'retail',l:1,tone:'white'}],[3213.7,34.9,{l:1,tone:'grey'}],[3283.7,-47.5,{l:1,tone:'red',lm:'star',w:-45.9}]];
 export function retype(R,d){

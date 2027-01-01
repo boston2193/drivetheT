@@ -1,4 +1,4 @@
-import{C as CL,W}from'./way.js';import{tall}from'../people.js';import * as T from 'three';
+import{SHELTER}from'./bshelter.js';import{C as CL,B as BC,W}from'./way.js';import{tall}from'../people.js';import * as T from 'three';
 import{clamp,lerp,TRACK2}from './core.js';
 import{M,rng}from '../geo.js';
 import{cv,ctex}from '../train.js';
@@ -42,7 +42,7 @@ export class Eink{
     // heading: C, where to, the time
     g.fillStyle=INK;g.fillRect(14,6,IW-28,70);g.fillStyle='#ccd5d3';g.beginPath();g.arc(39,48,15,0,7);g.fill();tx(W.line,39,55,'700 20px',INK,'center');tx('TO',61,30,'400 14px','#ccd5d3');tx(dir>0?W.to:'Government Ctr',61,56,'600 21px','#ccd5d3','left',150);g.fillStyle='#59615f';g.fillRect(236,14,43,17);tx(clock,257.5,28,'500 14px','#d5dddb','center');tx('UPDATED LIVE',278,52,'500 7px','#ccd5d3','right');tx('EVERY MINUTE',278,61,'500 7px','#ccd5d3','right');
     // the line: what is ahead in black, what is behind in grey with the next train on it
-    const ahead=[];for(let q=me+dir;q>=0&&q<n&&ahead.length<3;q+=dir)ahead.unshift(this.stops[q][0]);if(!ahead.length)ahead.push(dir>0?'End of the line':CL?'Kenmore':'Symphony');const y0=98,ym=y0+ahead.length*26;g.fillStyle='#8f9997';g.fillRect(33,ym,8,366-ym);g.fillStyle=INK;g.fillRect(33,y0-14,8,ym-y0+14);g.beginPath();g.moveTo(32,y0-13);g.lineTo(37,y0-21);g.lineTo(42,y0-13);g.fill();
+    const ahead=[];for(let q=me+dir;q>=0&&q<n&&ahead.length<3;q+=dir)ahead.unshift(this.stops[q][0]);if(!ahead.length)ahead.push(dir>0?'End of the line':CL||BC?'Kenmore':'Symphony');const y0=98,ym=y0+ahead.length*26;g.fillStyle='#8f9997';g.fillRect(33,ym,8,366-ym);g.fillStyle=INK;g.fillRect(33,y0-14,8,ym-y0+14);g.beginPath();g.moveTo(32,y0-13);g.lineTo(37,y0-21);g.lineTo(42,y0-13);g.fill();
     ahead.forEach((s,i)=>{g.fillStyle='#c0cac9';g.beginPath();g.arc(37,y0+i*26,3.2,0,7);g.fill();tx(s,48,y0+3+i*26,'400 8.5px',INK,'left',76)});g.fillStyle=INK;g.beginPath();g.arc(37,ym,7.5,0,7);g.fill();g.fillStyle='#c0cac9';g.beginPath();g.arc(37,ym,3.8,0,7);g.fill();tx(this.stops[me][0],48,ym+3,'700 8.5px',INK,'left',76);for(let y=ym+26;y<360;y+=25){g.fillStyle='#b4bebc';g.beginPath();g.arc(37,y,3.2,0,7);g.fill()}
     {const y=Math.min(346,ym+18+mins[0]*13);g.fillStyle=INK;g.beginPath();g.moveTo(37,y-13);g.lineTo(44,y-5);g.lineTo(30,y-5);g.fill();g.beginPath();g.arc(37,y,7.5,0,7);g.fill();g.fillStyle='#c0cac9';rr(33.6,y-4.5,6.8,7.5,1.5);g.fillStyle=INK;g.fillRect(34.8,y-3,1.9,2.4);g.fillRect(37.4,y-3,1.9,2.4);tx(mins[0]?mins[0]+'m':'NOW',49,y+4,'700 10.5px')}
     // big minutes, with the ghost of the last page behind them as e-ink does
@@ -56,7 +56,7 @@ export class Eink{
 }
 // ---------- the platforms themselves and everything that stands on them
 export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
-  const r=rng(61),names=d.stops.map(q=>q[0].toUpperCase()),S=signSheet(names),ink=new Eink(d.stops,mats);mats.sign2=new T.MeshStandardMaterial({map:S.map,roughness:.45});mats.milky=new T.MeshStandardMaterial({color:0xc9d4d4,roughness:.25,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide});
+  const r=rng(61),names=d.stops.map(q=>q[0].toUpperCase()),S=signSheet(names),ink=new Eink(d.stops,mats);mats.sign2=new T.MeshStandardMaterial({map:S.map,roughness:.45});mats.tinted=new T.MeshStandardMaterial({vertexColors:true,roughness:.08,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide});mats.milky=new T.MeshStandardMaterial({color:0xc9d4d4,roughness:.25,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide});
   const plate2=(k,s,p,w,h,yaw,[a,b,c,e],off=.012,both=true)=>{for(const q of both?[0,Math.PI]:[0]){const y=yaw+q,ux=Math.cos(y),uz=-Math.sin(y),nx=Math.sin(y)*off,nz=Math.cos(y)*off,P=(u,v)=>[p[0]+ux*u+nx,p[1]+v,p[2]+uz*u+nz];B.at(s,k).quad(P(-w/2,0),P(w/2,0),P(w/2,h),P(-w/2,h),[a,b,c,b,c,e,a,e])}};
   const uvF=i=>S.uv(i%4*512+4,102+(i>>2)*64,504,60),STRIP={1:S.uv(1024,0,1024,96),[-1]:S.uv(0,0,1024,96)},MAP1=S.uv(0,300,700,700),MAP2=S.uv(720,300,700,700),TT=S.uv(1440,300,512,512);
   STOPS.forEach((K,i)=>{
@@ -68,20 +68,23 @@ export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
       const nodes=[];{const seg=(a,b)=>{const n=Math.max(1,Math.ceil((b-a)/3));for(let k=0;k<n;k++)nodes.push(lerp(a,b,k/n))};if(p.flat)seg(p.wa,p.wb);else{seg(p.wa,p.a);seg(p.a,p.b);seg(p.b,p.wb)}nodes.push(p.wb)}
       for(let k=0;k<nodes.length-1;k++){const s=nodes[k],e=nodes[k+1],m=(s+e)/2,yaw=R.yaw(m),w0=back(s),w1=back(e),y0=h(s),y1=h(e),q=(k,a,b,c2,d2,uv,col)=>{const Q=g>0?[a,b,c2,d2]:[b,a,d2,c2];B.at(s,k).quad(...Q,uv,col)},up=!p.flat&&m>p.a&&m<p.b,t=up?.68:0;
         q(fl,P(s,e0+t,y0),P(s,w0,y0),P(e,w1,y1),P(e,e0+t,y1),[(e0+t)*us,s*us,w0*us,s*us,w1*us,e*us,(e0+t)*us,e*us],fc);
-        if(up){q('dome',P(s,e0+.08,y0),P(s,e0+.68,y0),P(e,e0+.68,y1),P(e,e0+.08,y1),[0,s/.6,1,s/.6,1,e/.6,0,e/.6],[1.08,1.08,1.08]);q('stone',P(s,e0,y0),P(s,e0+.08,y0),P(e,e0+.08,y1),P(e,e0,y1),Q1,[.6,.6,.58])}
+        if(up&&p.bare){/* no bumpy edge: a stripe of old yellow paint, and not all of it */const v=.8+.35*Math.sin(s*1.7)*Math.sin(s*.43);if(Math.sin(s*5.3)+Math.sin(s*2.1)>-1.45)q('stone',P(s,e0+.06,y0+.004),P(s,e0+.34,y0+.004),P(e,e0+.34,y1+.004),P(e,e0+.06,y1+.004),Q1,[.56*v,.38*v,.05*v])}else if(up){q('dome',P(s,e0+.08,y0),P(s,e0+.68,y0),P(e,e0+.68,y1),P(e,e0+.08,y1),[0,s/.6,1,s/.6,1,e/.6,0,e/.6],[1.08,1.08,1.08]);q('stone',P(s,e0,y0),P(s,e0+.08,y0),P(e,e0+.08,y1),P(e,e0,y1),Q1,[.6,.6,.58])}
         q('stone',P(s,e0,y0-.5),P(s,e0,y0),P(e,e0,y1),P(e,e0,y1-.5),Q1,[.42,.41,.39]);q('stone',P(s,w0,y0),P(s,w0,y0-.6),P(e,w1,y1-.6),P(e,w1,y1),Q1,[.5,.49,.47]);
         if(!K.old&&!p.flat&&up&&k%2==0)B.at(s,'black').quad(...(a=>g>0?a:[a[1],a[0],a[3],a[2]])([P(s,e0+.7,y0+.004),P(s,w0-.05,y0+.004),P(s+.02,w0-.05,y0+.004),P(s+.02,e0+.7,y0+.004)]),Q1,[.25,.25,.24]);
-        if(p.flat)continue;
+        if(p.barrier&&m>p.a&&m<p.b){/* sand-coloured concrete between the people and the cars */const J=[[.02,-.3],[.02,.66],[.20,.66],[.27,.22],[.46,-.05],[.46,-.4]],b=(s,o,y)=>P(s,back(s)+o,h(s)+y*(y>0?Math.min(1,(s-p.a)/4,(p.b-s)/4):1));for(let j=0;j<J.length-1;j++){const[A,C]=[J[j],J[j+1]];q('concrete',b(s,A[0],A[1]),b(s,C[0],C[1]),b(e,C[0],C[1]),b(e,A[0],A[1]),[0,s*.3,.3,s*.3,.3,e*.3,0,e*.3],[1.22,1.10,.88])}}
+        if(p.pipe)for(const y of[.55,1.02]){B.at(s,'fine').bar(P(s,w0-.1,y0+y),P(e,w1-.1,y1+y),.024,[.30,.31,.31],6);if(y>1)B.at(s,'metal').bar(P(s,w0-.1,y0),P(s,w0-.1,y0+1.02),.026,[.30,.31,.31],6)}
+        if(p.flat||p.bare)continue;
+        if(K.wall)q('stone',P(s,w0-.16,y0),P(s,w0-.16,y0+.42),P(e,w1-.16,y1+.42),P(e,w1-.16,y1),Q1,[.52,.51,.48]),q('stone',P(s,w0-.16,y0+.42),P(s,w0,y0+.42),P(e,w1,y1+.42),P(e,w1-.16,y1+.42),Q1,[.62,.61,.58]),q('stone',P(s,w0,y0+.42),P(s,w0,y0-.1),P(e,w1,y1-.1),P(e,w1,y1+.42),Q1,[.52,.51,.48]);
         // black iron pickets on the road side
         const bw=w=>w-.07;for(const y of[.14,1.04])B.at(s,'fine').bar(P(s,bw(w0),y0+y),P(e,bw(w1),y1+y),.018,BLK,4);const n=Math.round((e-s)/.15);for(let a=0;a<n;a++){const u=a/n,b=P(lerp(s,e,u),bw(lerp(w0,w1,u)),lerp(y0,y1,u)+.05);B.at(s,'fence').bar(b,[b[0],b[1]+1.0,b[2]],.009,BLK,3)}{const a=P(s,bw(w0),y0);B.at(s,'metal').bar(a,[a[0],a[1]+1.16,a[2]],.04,BLK,6);if(K.old)B.at(s,'metal').add(new T.SphereGeometry(.055,8,6),M(a[0],a[1]+1.18,a[2]),BLK)}
         // Cleveland Circle has a concrete barrier between the platform and the cars
         if(K.jersey&&g<0){const b=(s,o,y)=>P(s,back(s)+o,h(s)+y),J=[[.02,-.5],[.02,.42],[.24,.42],[.30,.02],[.56,-.22],[.56,-.5]];for(let j=0;j<J.length-1;j++){const[A,C]=[J[j],J[j+1]];q('concrete',b(s,A[0],A[1]),b(s,C[0],C[1]),b(e,C[0],C[1]),b(e,A[0],A[1]),[0,s*.3,.3,s*.3,.3,e*.3,0,e*.3],[1.15,1.13,1.08])}}
       }
       if(p.flat)continue;
-      const mid=(p.a+p.b)/2,clear=s=>p.sh.every(q=>Math.abs(q[1]-s)>q[2]/2+1.4)&&Math.abs(s-p.eink)>1.1;
+      const mid=(p.a+p.b)/2,clear=s=>p.sh.every(q=>Math.abs(q[1]-s)>q[2]/2+1.4)&&(p.eink==null||Math.abs(s-p.eink)>1.1);
       const at0=s=>{const f=R.frame(s),y=h(s);return(ds,w,up)=>[f.x+f.rx*g*w+f.tx*ds,y+up,f.z+f.rz*g*w+f.tz*ds]};
       // ---- lamps
-      const gapL=K.lamp=='led'?14:16;for(let s=p.a+(K.old||g<0?4:6);s<p.b-(K.old||g>0?0:5);s+=gapL){let q=s;while(!clear(q)&&q<s+7)q+=1;const m=B.at(q,'metal'),yaw=R.yaw(q),w=back(q)-.32,[x,y,z]=P(q,w,h(q)),col=K.lamp=='globe'?[.25,.17,.11]:BLK,H=K.lamp=='led'?4.7:K.lamp=='globe'?4.1:3.6;
+      const gapL=p.bare?27:K.lamp=='led'?14:16;for(let s=p.a+(K.old||g<0?4:6);s<p.b-(K.old||g>0?0:5);s+=gapL){let q=s;while(!clear(q)&&q<s+7)q+=1;const m=B.at(q,'metal'),yaw=R.yaw(q),w=back(q)-.32,[x,y,z]=P(q,w,h(q)),col=K.lamp=='globe'?[.25,.17,.11]:BLK,H=K.lamp=='led'?4.7:K.lamp=='globe'?4.1:3.6;
         m.bar([x,y,z],[x,y+.8,z],K.lamp=='led'?.07:.10,col,10,.065);m.bar([x,y+.8,z],[x,y+H,z],K.lamp=='globe'?.075:.048,col,8,K.lamp=='globe'?.06:.04);
         if(K.lamp=='globe')B.at(q,'bulb').add(new T.SphereGeometry(.25,18,12),M(x,y+H+.22,z));
         else if(K.lamp=='led'){const a=P(q,w-.75,h(q)+H);m.bar([x,y+H,z],a,.03,col,6);m.box(a[0],a[1]-.03,a[2],.62,.06,.30,yaw+1.57,col);B.at(q,'bulb').box(a[0],a[1]-.05,a[2],.54,.02,.22,yaw+1.57)}
@@ -89,7 +92,7 @@ export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
       // ---- benches: black slats and curved arms
       const seat=(s,w,ds=0)=>{const at=at0(s),yaw=R.yaw(s),m=B.at(s,'metal');for(let k=0;k<4;k++)m.box(...at(ds,w-.17+k*.115,.43),.085,.035,1.75,yaw,BLK);for(let k=0;k<4;k++)m.box(...at(ds,w+.26+k*.02,.54+k*.11),.03,.075,1.75,yaw,BLK);for(const e of[-.8,0,.8]){m.box(...at(ds+e,w-.14,0),.05,.43,.05,yaw,BLK);m.box(...at(ds+e,w+.24,0),.05,.92,.05,yaw,BLK);m.bar(at(ds+e,w+.26,.66),at(ds+e,w-.1,.68),.020,BLK,5);m.bar(at(ds+e,w-.1,.68),at(ds+e,w-.17,.45),.020,BLK,5)}};
       for(const s of p.bench||[])seat(s,back(s)-.55);
-      const bin=(s,col)=>{const a=P(s,back(s)-.42,h(s)),m=B.at(s,'metal');m.add(new T.CylinderGeometry(.27,.25,.92,14),M(a[0],a[1]+.46,a[2]),col);m.add(new T.CylinderGeometry(.29,.29,.06,14),M(a[0],a[1]+.94,a[2]),BLK)};const spot=s=>{while(!clear(s)||(p.bench||[]).some(b=>Math.abs(b-s)<1.7))s+=.6;return s};const b0=spot(p.a+7.2);bin(b0,BLK);bin(spot(p.b-8.4),K.old?DKG:BLK);
+      const bin=(s,col)=>{const a=P(s,back(s)-.42,h(s)),m=B.at(s,'metal');m.add(new T.CylinderGeometry(.27,.25,.92,14),M(a[0],a[1]+.46,a[2]),col);m.add(new T.CylinderGeometry(.29,.29,.06,14),M(a[0],a[1]+.94,a[2]),BLK)};const spot=s=>{while(!clear(s)||(p.bench||[]).some(b=>Math.abs(b-s)<1.7))s+=.6;return s};const b0=spot(p.a+7.2);if(!p.bare||K.k!='Chiswick')bin(b0,BLK);bin(spot(p.b-8.4),K.old?DKG:BLK);
       {let s=spot(Math.max(p.a+9.2,b0+1.25));const a=P(s,back(s)-.40,h(s)),m=B.at(s,'metal'),y=R.yaw(s);m.box(a[0],a[1]+.05,a[2],.60,.60,1.1,y,[.42,.31,.045]);m.box(a[0],a[1]+.65,a[2],.67,.045,1.17,y,[.33,.24,.035]);m.box(a[0],a[1]+.695,a[2],.56,.05,1.06,y,[.40,.30,.045]);m.box(a[0],a[1],a[2],.48,.05,.98,y,BLK)} // sand for icy days
       // ---- names
       const twoPosts=(s,w,hh,W2,col=BLK)=>{const at=at0(s);for(const e of[-W2/2-.04,W2/2+.04])B.at(s,'metal').bar(at(e,w,0),at(e,w,hh),.035,col,6);return at};
@@ -104,7 +107,7 @@ export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
         // electrical cabinet
         {const q=g>0?p.b-1.5:p.a+1.5,a=P(q,back(q)-.36,h(q));B.at(q,'metal').box(...a,.36,1.15,.62,R.yaw(q),[.03,.10,.28])}}
       // ---- the arrival display on its black post, solar panel above, and the trolley service sign next to it
-      {const s=p.eink,w=back(s)-.42,at=at0(s),yw=R.yaw(s),m=B.at(s,'metal'),k='eink'+(i*2+(g<0?1:0)),GR=[.004,.150,.050],SI=[.50,.52,.53],y0=.98,W2=.45;
+      if(p.eink!=null){const s=p.eink,w=back(s)-.42,at=at0(s),yw=R.yaw(s),m=B.at(s,'metal'),k='eink'+(i*2+(g<0?1:0)),GR=[.004,.150,.050],SI=[.50,.52,.53],y0=.98,W2=.45;
         m.bar(at(0,w,0),at(0,w,3.35),.052,BLK,12);m.bar(at(0,w,0),at(0,w,.30),.125,BLK,14,.10);m.bar(at(0,w,.30),at(0,w,.52),.085,BLK,14,.055);m.bar(at(0,w,.52),at(0,w,.55),.075,BLK,14);
         m.box(...at(0,w,y0+.13),W2,1.09,.125,R.yaw(s),SI);m.box(...at(0,w,y0),W2+.006,.13,.142,R.yaw(s),GR);
         const n=8,arc=q=>.045*(1-Math.pow(q*2-1,2));for(let a=0;a<n;a++)m.box(...at(0,w+(((a+.5)/n)-.5)*W2,y0+1.22),W2/n+.001,.165+arc((a+.5)/n),.142,R.yaw(s),GR);
@@ -117,7 +120,8 @@ export function buildPlatforms({R,St,B,d,plate,uvN,men,mats}){
       for(const[kind,c,L]of p.sh){const f=R.frame(c),y=h(c),yaw=R.yaw(c),at=(ds,w,up)=>[f.x+f.rx*g*w+f.tx*ds,y+up,f.z+f.rz*g*w+f.tz*ds],m=B.at(c,'metal'),bk=back(c),
           sheet=(k,ds0,ds1,w0,w1,y0,y1,col,thick=.05,un=[.12,.12,.12])=>{const q=[at(ds0,w0,y0),at(ds1,w0,y0),at(ds1,w1,y1),at(ds0,w1,y1)],up=g>0?[q[0],q[3],q[2],q[1]]:q,uv=[0,0,(ds1-ds0)*.5,0,(ds1-ds0)*.5,1,0,1];B.at(c,k).quad(...up,uv,col);if(thick)B.at(c,k).quad(...up.slice().reverse().map(v=>[v[0],v[1]-thick,v[2]]),uv,un)},
           pane=(d0,d1,w,a0,a1)=>{const a=at(d0,w,a0),b=at(d1,w,a0);B.at(c,'glassy').quad(a,b,[b[0],b[1]+a1-a0,b[2]],[a[0],a[1]+a1-a0,a[2]],Q1)},side=(ds,wa,wb,a0,a1)=>{const a=at(ds,wa,a0),b=at(ds,wb,a0);B.at(c,'glassy').quad(a,b,[b[0],b[1]+a1-a0,b[2]],[a[0],a[1]+a1-a0,a[2]],Q1)};
-        if(kind=='seam'){ // St. Mary's, Washington Square and Cleveland Circle: a pale metal roof with standing seams, curving down to the road, on a dark green frame glazed in tall panes
+        if(SHELTER[kind])SHELTER[kind]({B,c,L,g,at,yaw,bk,e0,sheet,pane,side,seat,r});
+        else if(kind=='seam'){ // St. Mary's, Washington Square and Cleveland Circle: a pale metal roof with standing seams, curving down to the road, on a dark green frame glazed in tall panes
           const out=bk-.38,inn=Math.max(e0+1.0,out-1.55),wa=inn-.55,wb=out+.52,n=8,Y=t=>2.98-.62*Math.pow(t,1.7),SV=[.60,.635,.64];
           for(let k=0;k<n;k++)sheet('metal',-L/2-.45,L/2+.45,lerp(wa,wb,k/n),lerp(wa,wb,(k+1)/n),Y(k/n),Y((k+1)/n),SV,.05,[.30,.33,.32]);const ns=Math.round((L+.9)/.62);for(let j=0;j<=ns;j++){const ds=-L/2-.45+j*(L+.9)/ns;for(let k=0;k<n;k++)B.at(c,'fine').bar(at(ds,lerp(wa,wb,k/n),Y(k/n)+.018),at(ds,lerp(wa,wb,(k+1)/n),Y((k+1)/n)+.018),.017,[.50,.53,.535],4)}
           for(const[w,yy,rr]of[[wa,2.93,.05],[wb-.02,2.31,.085]])m.bar(at(-L/2-.45,w,yy),at(L/2+.45,w,yy),rr,DKG,8);const nb=Math.max(2,Math.round(L/2.9));
