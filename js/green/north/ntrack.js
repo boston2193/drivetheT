@@ -7,7 +7,7 @@ export const NP=-915,NEND=-3768;// the mouth of the tunnel at Science Park; the 
 export const NSTOPS=[
   {name:'Union Square',p:[-3723,-3655],out:-3669.5,in:-3708.5,os:-1,is:-1},
   {name:'Lechmere',p:[-2089,-1984],out:-2003,in:-2069,os:-1,is:-1},
-  {name:'Science Park/West End',p:[-1237,-1168],out:-1182.5,in:-1222.5,os:1,is:1},
+  {name:'Science Park/West End',p:[-1237,-1158],out:-1182.5,in:-1222.5,os:1,is:1},
   {name:'North Station',p:[-504,-375],out:-396,in:-483,os:-1,is:1},
   {name:'Haymarket',p:[-83,4],out:-10.5,in:-68.5,os:-1,is:-1}];
 // heights of the rails. Outdoors both tracks share them (tools/build_glx.py uses the same list)

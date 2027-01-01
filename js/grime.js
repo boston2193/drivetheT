@@ -50,8 +50,8 @@ const KIND={
     vec2 fq=vec2(vG.x*15.,v*1.9+gt*1.1);float fl=rn(fq)-rn(fq+vec2(.5,0.));normal=normalize(mix(normal,normalize(vNormal)*faceDirection,.8*wetm)+(viewMatrix*vec4(fl*GN.z,.0,-fl*GN.x,0.)).xyz*.30*wetm*(1.-smoothstep(14.,40.,far)));roughnessFactor=mix(mix(.86,.62,md),.42,wetm);`,
   // painted marks and running rails: no extra dirt, only the light
   mark:``,rail:`C=vec3(.52,.50,.47)*(.7+.35*q1);roughnessFactor=.26+.2*q1;metalnessFactor=.9;`,
-  // the board over the third rail: once pale, now brake dust, grease and boot marks
-  cover:`float a=rn(vec2(vG.x*.9,vG.y*9.)),b2=rn(vec2(vG.x*5.,vG.y*30.)),jt=1.-smoothstep(.0,.012,abs(fract(vG.x/3.05)-.5)*3.05);C=mix(vec3(.060,.050,.040),vec3(.150,.128,.098),smoothstep(.25,.9,a*.45+b2*.55))*(.7+.5*q1);C*=1.-.8*jt;normal=relief(normal,b2*.004);roughnessFactor=.8;`,
+  // the board over the third rail: cream, with brake dust, grease and boot marks on it (made lighter so that you see it, the user, 1 Jan 2027)
+  cover:`float a=rn(vec2(vG.x*.9,vG.y*9.)),b2=rn(vec2(vG.x*5.,vG.y*30.)),jt=1.-smoothstep(.0,.012,abs(fract(vG.x/3.05)-.5)*3.05);C=mix(vec3(.165,.140,.095),vec3(.430,.385,.270),smoothstep(.22,.80,a*.45+b2*.55))*(.75+.45*q1);C*=1.-.75*jt;normal=relief(normal,b2*.004);roughnessFactor=.8;`,
   // station tiles: some gone, some replaced with ones that never matched, grey film, brown runs
   tile:`vec2 t=vMapUv*vec2(7.,14.);float row=floor(t.y),id=rh(vec2(floor(t.x+mod(row,2.)*.5),row));vec2 tu=vec2(fract(t.x+mod(row,2.)*.5),fract(t.y));float r1=rn(vec2(vG.x*4.3,v*.5)),r2=rn(vec2(vG.x*15.,v*.9+3.)),L=sd,e=L*1.25-r1*.45-r2*.25,wetm=smoothstep(.12,.36,e);
     C*=mix(vec3(1.),vec3(.80,.74,.62),.25+.6*q0);C*=.72+.42*q1;C*=1.-.30*smoothstep(.54,.76,r1*.6+r2*.4);C*=mix(vec3(1.),vec3(.52,.47,.40),(1.-smoothstep(1.15,2.0,vG.z))*(.35+.6*q1));C*=id>.955?vec3(.80,.86,.74):vec3(1.);

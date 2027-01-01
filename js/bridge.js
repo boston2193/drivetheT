@@ -1,4 +1,4 @@
-import{archLit,lampsAt}from'./archlight.js';import{noPass,endGate}from'./gate.js';import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
+import{PHONE}from'./phone.js';import{glassHalls}from'./glasshall.js';import{powerRail}from'./thirdrail.js';import{archLit,lampsAt}from'./archlight.js';import{noPass,endGate}from'./gate.js';import{signTexture,plate,CARDINAL}from'./signs.js';import{SNOW}from'./snow.js';import{plowParts,plowTick,plowSpeed,PLOWCOL,PLOWLEN}from'./plow.js';
 import * as T from 'three';
 import{SPECS,carGeometry}from './roadcars.js';
 import{Builder,M,rng,loft}from './geo.js';
@@ -19,10 +19,8 @@ export function buildTrack(track,mats,s0,s1){
   const r=rng(8);
   for(let s=s0;s<s1;s+=.61){const y=track.yaw(s),g=Math.atan(track.frame(s).grade);for(const lt of[0,-track.sep(s)]){const k=.75+.5*r(),long=Math.round(s/.61)%5==0;const p=track.point(s,lt+(long?(lt?-.2:.2):0),-.245);wood.box(long?3:2.55,.17,.23,M(p[0],p[1],p[2],y+(r()-.5)*.01,g),[k,k*.97,k*.93],.5);
       if(s<B1+300)for(const q of[-.7525,.7525]){const a=track.point(s,lt+q,-.152);rust.box(.34,.02,.17,M(a[0],a[1],a[2],y,g),[.8,.8,.8])}
-      if(long){const a=track.point(s,lt+(lt?-1.42:1.42),-.09);paint.box(.1,.13,.1,M(a[0],a[1],a[2],y,g),[.5,.42,.36])}}}
-  for(const[lt,sg]of[[()=>0,1],[s=>-track.sep(s),-1]]){const q=1.42*sg;
-    rust.sweep(track,[[q-.045,-.03],[q-.04,.075],[q+.04,.075],[q+.045,-.03]],s0,s1,3,{lat:lt,col:[1.4,1.3,1.2]});
-    paint.sweep(track,sg>0?[[q-.1,.15],[q-.1,.185],[q+.13,.185],[q+.13,-.02]]:[[q-.13,-.02],[q-.13,.185],[q+.1,.185],[q+.1,.15]],s0,s1,3,{lat:lt,col:[.62,.6,.55]})}
+      }}
+  for(const[lt,sg]of[[()=>0,1],[s=>-track.sep(s),-1]])powerRail(track,{ru:rust,st:steel,pa:paint},(s,l,h)=>{const p=track.point(s,l,h);return M(p[0],p[1],p[2],track.yaw(s),Math.atan(track.frame(s).grade))},s0,s1,sg,{lat:lt,sun:.85});
   G.add(bal.mesh(mats.ballast,false),steel.mesh(mats.steel,false),rust.mesh(mats.rust,false),wood.mesh(mats.wood,false),paint.mesh(mats.paint,false));return G;
 }
 function stripGeo(track,lat,y0,y1,s0,s1,per){const P=[],N=[],U=[],I=[],n=Math.ceil((s1-s0)/3);for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,f=track.frame(s),l=lat(s);for(const y of[y0,y1]){P.push(f.x+f.rx*l,f.y+y,f.z+f.rz*l);N.push(f.rx,0,f.rz);U.push((s-s0)/per,y==y0?0:1)}if(i<n){const a=i*2;I.push(a,a+2,a+3,a,a+3,a+1)}}
@@ -143,7 +141,7 @@ export function buildCars(track,n=32,scene=null){
 // maroon back walls with paned windows; then a walled ramp that sinks into Beacon Hill.
 export function buildCharles(track,mats,U){
   const clear=new T.MeshStandardMaterial({color:0x9fb4b6,roughness:.04,metalness:0,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false,envMapIntensity:.8});
-  const G=new T.Group(),S0=B1+6,SR=S0+26,S1=8814,c=s=>-track.sep(s)/2,B={},K=['cop','con','pnt','irn','gra','em','wal','gls','win','pav'];for(const k of K)B[k]=new Builder();const NP=new Builder();const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  const G=new T.Group(),S0=B1+6,SR=S0+26,S1=8814,GW=8762/* from here on the back wall is glass */,c=s=>-track.sep(s)/2,B={},K=['cop','con','pnt','irn','gra','em','wal','gls','win','pav'];for(const k of K)B[k]=new Builder();const NP=new Builder();const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const at=(s,l,y,ry=0)=>{const p=track.point(s,c(s)+l,y);return M(p[0],p[1],p[2],track.yaw(s)+ry)},E=3.6;
   const out=s=>8.4+4.3*ss(8752,8782,s)-6.6*Math.pow(ss(8786,S1+1,s),1.7); // outer wall: flares at the headhouse, then curves back in
   const L=(b,g,fn,a,z,d=2,o={})=>loft(b,track,s=>{const p=fn(s,out(s)).map(q=>[c(s)+g*q[0],q[1],q[2]??1]);return g>0?p:p.reverse()},a,z,d,o);
@@ -159,27 +157,32 @@ export function buildCharles(track,mats,U){
     for(let s=S0+.4;s<=SR;s+=2.55){B.irn.box(.08,1.55,.08,at(s,g*(out(s)-.1),1.93));if(s+2.55<=SR+.1){B.pnt.box(.04,.40,2.47,at(s+1.27,g*(out(s+1.27)-.17),2.08),red);if(Math.round((s-S0)/2.55)%3==1){const q=new T.Mesh(new T.PlaneGeometry(2.3,.34),new T.MeshStandardMaterial({map:fenceSign,roughness:.4}));q.applyMatrix4(at(s+1.27,g*(out(s+1.27)-.195),2.08,g>0?-Math.PI/2:Math.PI/2));G.add(q)}}}for(const y of[1.34,2.45])L(B.irn,g,(s,o)=>[[o-.13,y],[o-.13,y+.05],[o-.07,y+.05],[o-.07,y]],S0,SR,3);
     for(let s=S0+5;s<SR;s+=11){B.irn.add(new T.CylinderGeometry(.05,.08,3.6,10),at(s,g*(out(s)-.5),2.96));B.em.box(.5,.05,.22,at(s,g*(out(s)-.75),4.72),[1,.94,.82]);B.irn.box(.62,.07,.3,at(s,g*(out(s)-.7),4.77))}
     // back wall: maroon boards, red band between white stripes, dark paned windows above
-    L(B.wal,g,(s,o)=>[[o-.22,1.16],[o-.22,2.80]],SR,S1,2,{uv:.4,col:mar});L(B.wal,g,(s,o)=>[[o-.22,4.08],[o-.22,4.5]],SR,S1,2,{uv:.4,col:mar});
-    for(const[y0,y1,k]of[[2.16,2.22,wht],[2.22,2.62,red],[2.62,2.68,wht]])L(B.pnt,g,(s,o)=>[[o-.245,y0],[o-.245,y1]],SR,S1,2,{col:k});
-    for(let s=SR+.6;s<S1-.5;s+=1.25)B.wal.box(.05,1.62,.07,at(s,g*(out(s)-.24),1.98),mar.map(v=>v*.7));
+    L(B.wal,g,(s,o)=>[[o-.22,1.16],[o-.22,2.80]],SR,GW,2,{uv:.4,col:mar});L(B.wal,g,(s,o)=>[[o-.22,4.08],[o-.22,4.5]],SR,GW,2,{uv:.4,col:mar});
+    for(const[y0,y1,k]of[[2.16,2.22,wht],[2.22,2.62,red],[2.62,2.68,wht]])L(B.pnt,g,(s,o)=>[[o-.245,y0],[o-.245,y1]],SR,GW,2,{col:k});
+    for(let s=SR+.6;s<GW;s+=1.25)B.wal.box(.05,1.62,.07,at(s,g*(out(s)-.24),1.98),mar.map(v=>v*.7));
     const yo=s=>-g*Math.atan((out(s+1)-out(s-1))/2);
     // the window band is really open, with clear panes, so the platform looks out over Charles Circle, the river and Beacon Hill
-    L(B.irn,g,(s,o)=>[[o-.26,2.80],[o+.09,2.80]],SR,S1,2,{col:[3,3,3]});L(B.irn,g,(s,o)=>[[o+.09,4.08],[o-.26,4.08]],SR,S1,2,{col:[3,3,3]});
-    {const pane=new T.Mesh(stripGeo(track,s=>c(s)+g*(out(s)-.08),2.80,4.08,SR,S1,2),clear);pane.renderOrder=4;pane.castShadow=pane.receiveShadow=false;G.add(pane)}
-    for(let s=SR+.35;s<S1;s+=2.5){const h=s>8752,m=(l,y)=>at(s,g*(out(s)+l),y,yo(s));B.wal.box(.09,1.30,h?.22:.46,m(-.20,3.44),mar);h?B.irn.box(.09,1.30,.22,m(.03,3.44),[4,4.4,4.4]):B.cop.box(.12,1.30,.46,m(.02,3.44),[.85,.95,.9]);B.irn.box(.24,1.30,h?.18:.42,m(-.09,3.44));
-      for(const k of[.85,1.65]){const e=s+k;if(e<S1-.2)B.irn.box(.07,1.30,.045,at(e,g*(out(e)-.08),3.44,yo(e)))}}L(B.irn,g,(s,o)=>[[o-.115,3.42],[o-.115,3.465],[o-.045,3.465],[o-.045,3.42],[o-.115,3.42]],SR,S1,2);
+    L(B.irn,g,(s,o)=>[[o-.26,2.80],[o+.09,2.80]],SR,GW,2,{col:[3,3,3]});L(B.irn,g,(s,o)=>[[o+.09,4.08],[o-.26,4.08]],SR,GW,2,{col:[3,3,3]});
+    {const pane=new T.Mesh(stripGeo(track,s=>c(s)+g*(out(s)-.08),2.80,4.08,SR,GW,2),clear);pane.renderOrder=4;pane.castShadow=pane.receiveShadow=false;G.add(pane)}
+    for(let s=SR+.35;s<GW;s+=2.5){const h=s>8752,m=(l,y)=>at(s,g*(out(s)+l),y,yo(s));B.wal.box(.09,1.30,h?.22:.46,m(-.20,3.44),mar);h?B.irn.box(.09,1.30,.22,m(.03,3.44),[4,4.4,4.4]):B.cop.box(.12,1.30,.46,m(.02,3.44),[.85,.95,.9]);B.irn.box(.24,1.30,h?.18:.42,m(-.09,3.44));
+      for(const k of[.85,1.65]){const e=s+k;if(e<GW-.1)B.irn.box(.07,1.30,.045,at(e,g*(out(e)-.08),3.44,yo(e)))}}L(B.irn,g,(s,o)=>[[o-.115,3.42],[o-.115,3.465],[o-.045,3.465],[o-.045,3.42],[o-.115,3.42]],SR,GW,2);
+    // the glass passage at the Boston end: panes wider than high in six rows, grey-green posts, silver panels overhead with cream-coloured drums of light
+    {B.wal.box(.30,3.3,.30,at(GW,g*(out(GW)-.14),2.8),mar);const Y=[1.46,1.94,2.43,2.92,3.41,3.90,4.40],fr=[2.4,2.9,2.8];L(B.gra,g,(s,o)=>[[o-.24,1.16],[o-.24,1.46],[o+.06,1.46]],GW,S1,2,{col:[.95,.94,.90]});
+      const pane=new T.Mesh(stripGeo(track,s=>c(s)+g*(out(s)-.08),1.46,4.40,GW,S1,2),new T.MeshStandardMaterial({color:0xa6cdc0,roughness:.04,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false,envMapIntensity:.9}));pane.renderOrder=4;pane.castShadow=pane.receiveShadow=false;G.add(pane);
+      for(const y of Y)L(B.irn,g,(s,o)=>[[o-.11,y-.022],[o-.11,y+.022],[o-.05,y+.022],[o-.05,y-.022],[o-.11,y-.022]],GW,S1,2,{col:fr});for(let s=GW+1.3;s<S1-.3;s+=1.73)B.irn.box(.07,2.94,.05,at(s,g*(out(s)-.08),2.93,yo(s)),fr);
+      for(let s=GW+2.6;s<S1-1;s+=5.19){const l=g*(out(s)-.42);B.pnt.add(new T.CylinderGeometry(.085,.085,3.25,14),at(s,l,2.78),[.50,.60,.55]);B.pnt.box(.34,.05,.34,at(s,l,1.185),[.45,.52,.48]);const x=g*((E+out(s))/2+.55);B.irn.box(.025,.36,.025,at(s+2.6,x,4.15),[2,2,2]);B.em.add(new T.CylinderGeometry(.27,.27,.34,PHONE?12:22),at(s+2.6,x,3.84),[1,.92,.76]);for(const y of[4.02,3.66])B.pnt.add(new T.CylinderGeometry(.285,.285,.03,22),at(s+2.6,x,y),[.62,.62,.60])}}
     // canopy: warm underside with two rows of tube lights, dark fascia, white membrane roof
-    L(B.wal,g,(s,o)=>[[o,4.42],[E+.15,4.30]],SR,S1,2,{col:[.44,.32,.22]});for(let s=SR+.8;s<S1-.5;s+=1.2){const o=out(s);B.wal.box(o-E-.2,.012,.02,at(s,g*(o+E)/2,4.352).multiply(M(0,0,0,0,0,g*Math.atan(.12/(o-E)))),[.16,.11,.08])}L(B.pnt,g,()=>[[E+.12,4.28],[E+.12,4.74]],SR,S1,2,{col:[.10,.045,.035]});L(B.pnt,g,(s,o)=>[[E+.12,4.74],[(E+o)/2,4.86],[o+.35,4.80],[o+.35,4.45]],SR,S1,2,{col:wht});
+    L(B.wal,g,(s,o)=>[[o,4.42],[E+.15,4.30]],SR,GW,2,{col:[.44,.32,.22]});L(B.pnt,g,(s,o)=>[[o,4.42],[E+.15,4.30]],GW,S1,2,{col:[.60,.62,.64]});for(let s=SR+.8;s<S1-.5;s+=1.2){const o=out(s);B.wal.box(o-E-.2,.012,.02,at(s,g*(o+E)/2,4.352).multiply(M(0,0,0,0,0,g*Math.atan(.12/(o-E)))),[.16,.11,.08])}L(B.pnt,g,()=>[[E+.12,4.28],[E+.12,4.74]],SR,S1,2,{col:[.10,.045,.035]});L(B.pnt,g,(s,o)=>[[E+.12,4.74],[(E+o)/2,4.86],[o+.35,4.80],[o+.35,4.45]],SR,S1,2,{col:wht});
     B.pnt.box(out(SR)-E+.3,.46,.12,at(SR,g*(out(SR)+E+.4)/2,4.55),[.10,.045,.035]);
     for(let s=SR+1.4;s<S1-1;s+=2.6)for(const l of[E+.95,E+2.95]){B.em.box(.10,.04,2.1,at(s,g*l,4.27),[1,.95,.86]);B.irn.box(.18,.05,2.2,at(s,g*l,4.31),[3,3,3])}
-    for(let s=SR+2;s<S1-2;s+=6){B.wal.box(.17,3.2,.17,at(s,g*(E+2.0),2.76),[.30,.05,.045]);B.wal.box(out(s)-E-.2,.20,.13,at(s,g*(out(s)+E)/2,4.25),mar)}
+    for(let s=SR+2;s<S1-2;s+=6){const k=s>GW,b=k?B.pnt:B.wal;b.box(.17,3.2,.17,at(s,g*(E+2.0),2.76),k?[.50,.60,.55]:[.30,.05,.045]);b.box(out(s)-E-.2,.20,.13,at(s,g*(out(s)+E)/2,4.25),k?[.50,.60,.55]:mar)}
     for(let s=SR+9;s<S1-14;s+=21){const l=g*(out(s)-.62);B.wal.box(.46,.07,2.3,at(s,l,1.62),[.5,.28,.14]);B.wal.box(.05,.4,2.3,at(s,l+g*.24,1.95),[.5,.28,.14]);for(const e of[-1,1])B.irn.box(.42,.44,.06,at(s+e*.9,l,1.38));B.irn.add(new T.CylinderGeometry(.28,.25,.95,18),at(s+4,l,1.64),[5,5,5])}
     const HP=plate('CHARLES/MGH',CARDINAL[g>0?'+':'-']);for(const s of[SR+30,S1-40]){const l=g*(E+2.0),w=2.3,h=.52,p=at(s,l,3.62);B.irn.box(w+.06,h+.06,.08,p,[2,2,2]);for(const e of[-.9,.9])B.irn.box(.03,.6,.03,at(s,l+e,4.1));for(const f of[1,-1]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:HP,roughness:.4}));q.applyMatrix4(at(s,l,3.62,f>0?0:Math.PI).multiply(M(0,0,.046)));G.add(q)}}
-    const sign=signTexture('CHARLES/MGH');for(let s=SR+5.5;s<S1-6;s+=10){const q=new T.Mesh(new T.PlaneGeometry(2.62,.39),new T.MeshStandardMaterial({map:sign,roughness:.4}));q.applyMatrix4(at(s,g*(out(s)-.30),2.42,(g>0?-Math.PI/2:Math.PI/2)+yo(s)));q.receiveShadow=true;G.add(q)}
+    const sign=signTexture('CHARLES/MGH');for(let s=SR+5.5;s<GW-1.5;s+=10){const q=new T.Mesh(new T.PlaneGeometry(2.62,.39),new T.MeshStandardMaterial({map:sign,roughness:.4}));q.applyMatrix4(at(s,g*(out(s)-.30),2.42,(g>0?-Math.PI/2:Math.PI/2)+yo(s)));q.receiveShadow=true;G.add(q)}
     // outside: copper-green bays at the west end, dark glass curtain wall round the headhouse, clerestory above
-    for(const[m,a,z,d]of[[B.cop,SR,8752,2],[B.gls,8752,S1,1.6]]){L(m,g,(s,o)=>[[o+.05,4.6],[o+.05,4.08]],a,z,d);L(m,g,(s,o)=>[[o+.05,2.80],[o+.05,-1.05]],a,z,d)}L(B.cop,g,(s,o)=>[[o+.02,2.0],[o+.02,-1.05]],S0,SR,2);
+    for(const[m,a,z,d]of[[B.cop,SR,8752,2],[B.gls,8752,S1,1.6]]){const k=m==B.gls;L(m,g,(s,o)=>[[o+.05,4.6],[o+.05,4.08]],a,k?GW:z,d);L(m,g,(s,o)=>[[o+.05,2.80],[o+.05,-1.05]],a,k?GW:z,d);if(k){L(B.pnt,g,(s,o)=>[[o+.06,4.62],[o+.06,4.38]],GW,z,d,{col:[.66,.68,.69]});L(B.pnt,g,(s,o)=>[[o+.06,1.46],[o+.06,.9],[o+.06,-.1],[o+.06,-1.05]],GW,z,d,{col:[.50,.53,.54]})}}L(B.cop,g,(s,o)=>[[o+.02,2.0],[o+.02,-1.05]],S0,SR,2);
     for(let s=SR;s<8752;s+=3){B.cop.box(.16,3.8,.22,at(s,g*(out(s)+.1),.85),[.85,.95,.9])}
-    for(let s=8752;s<S1;s+=1.6)B.irn.box(.07,3.8,.06,at(s,g*(out(s)+.07),.85),[4,4.4,4.4]);for(const y of[-.9,.6,2.1])L(B.irn,g,(s,o)=>[[o+.06,y],[o+.06,y+.06],[o+.10,y+.06],[o+.10,y]],8752,S1,1.6,{col:[4,4.4,4.4]});
+    for(let s=8752;s<S1;s+=1.6){const k=s>GW;B.irn.box(.07,k?2.4:3.8,.06,at(s,g*(out(s)+.07),k?.2:.85),[4,4.4,4.4])}for(const y of[-.9,.6,2.1])L(B.irn,g,(s,o)=>[[o+.06,y],[o+.06,y+.06],[o+.10,y+.06],[o+.10,y]],8752,y>2?GW:S1,1.6,{col:[4,4.4,4.4]});
     L(B.gls,g,(s,o)=>[[E+2.2,4.8],[E+2.2,6.0]],8764,8800,2);L(B.gls,g,(s,o)=>[[o-.3,6.0],[o-.3,4.7]],8764,8800,2);L(B.pnt,g,(s,o)=>[[E+1.8,5.95],[E+1.8,6.2],[o+.1,6.3],[o+.1,6.0]],8763,8801,2,{col:wht});for(const s of[8764,8800])B.gls.box(out(s)-E-2.5,1.3,.1,at(s,g*(out(s)+E+1.9)/2,5.4));
     // deck edge beam and columns down to the street
     for(let s=S0+4;s<S1;s+=14.5){const h=track.height(s)-GROUND+1;for(const l of[3.2,out(s)-1.3]){B.con.add(new T.CylinderGeometry(.62,.68,h,18),at(s,g*l,-1.2-h/2),[.9,.9,.9])}}
@@ -190,6 +193,9 @@ export function buildCharles(track,mats,U){
   }
   loft(B.con,track,s=>{const o=out(s);return[[c(s)-o,-.46],[c(s)+o,-.46],[c(s)+o,-1.15],[c(s)-o,-1.15],[c(s)-o,-.46]]},S0-3,S1,2,{col:[.8,.8,.8]});loft(B.con,track,s=>[[c(s)-5,-.46],[c(s)+5,-.46]],S1-1,PORTAL_E+2,3);
   for(let s=S0+4;s<S1;s+=14.5)B.con.box(2*out(s)-1,.9,1.3,at(s,0,-1.55),[.85,.85,.85]);
+  // the riveted girder between the two tracks, over the road
+  {const a=8771,z=8803,K=[1.0,1.5,1.25];B.irn.sweep(track,[[.09,-.45],[.09,.62],[.24,.62],[.24,.70],[-.24,.70],[-.24,.62],[-.09,.62],[-.09,-.45]].reverse(),a,z,2,{lat:c,col:K});for(let s=a+.6;s<z;s+=1.6)B.irn.box(.30,1.02,.07,at(s,0,.12),K);if(!PHONE)for(let s=a+.2;s<z;s+=.4)B.irn.box(.20,.03,.03,at(s,0,.50),K.map(v=>v*1.5))}
+  glassHalls(track,c,GROUND,G,B,signTexture);
   // granite portal
   const h=track.height(PORTAL_E);for(const g of[1,-1])B.gra.box(6,8+h,2,at(PORTAL_E,g*7.9,8-(8+h)/2),[.9,.88,.85]);B.gra.box(21.8,2.6,2.4,at(PORTAL_E,0,6.6),[.95,.93,.9]);
   B.gra.sweep(track,[[-7.2,-14],[-7.2,6.2],[7.2,6.2],[7.2,-14]],PORTAL_E+.5,9330,5,{lat:c,col:[.9,.88,.85]});
@@ -204,7 +210,7 @@ export function buildCharles(track,mats,U){
     // green until a train passes it, then red behind the train
     U.homeSignal=red=>{lens[0].setRGB(...(red?[.004,.03,.012]:[.15,2.6,.9]));lens[1].setRGB(...(red?[7,.16,.10]:[.05,.004,.003]))};U.homeSignal(false)}
   U.platLamp=new T.MeshStandardMaterial({color:0,emissive:0xffe9c8,emissiveIntensity:2.5});
-  const mt={cop:mats.copper,con:mats.concrete,pnt:mats.paint,irn:mats.iron,gra:mats.granite,em:U.platLamp,pav:mats.concrete,wal:Object.assign(new T.MeshStandardMaterial({roughness:.62,vertexColors:true}),{onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vec3(.42,.37,.30);')}}),gls:new T.MeshStandardMaterial({color:0x14282a,roughness:.07,metalness:.25,envMapIntensity:1.3,side:T.DoubleSide}),win:new T.MeshStandardMaterial({color:0x0a0e12,roughness:.08})};
+  const mt={cop:mats.copper,con:mats.concrete,pnt:mats.paint,irn:mats.iron,gra:mats.granite,em:U.platLamp,pav:mats.concrete,wal:Object.assign(new T.MeshStandardMaterial({roughness:.62,vertexColors:true}),{onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vec3(.42,.37,.30);')}}),gls:new T.MeshStandardMaterial({color:0x2c4a47,roughness:.07,metalness:.25,envMapIntensity:1.3,side:T.DoubleSide}),win:new T.MeshStandardMaterial({color:0x0a0e12,roughness:.08})};
   {const q=NP.mesh(new T.MeshStandardMaterial({map:noPass(),roughness:.5,side:T.DoubleSide}),false);G.add(q)}for(const k of K)if(B[k].p.length)G.add(B[k].mesh(mt[k],k!='em'));return G;
 }
 export{signTexture}from'./signs.js';

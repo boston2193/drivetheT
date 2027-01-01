@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{powerRail}from'./thirdrail.js';import * as T from 'three';
 import{M,loft as _loft,flip}from'./geo.js';import{PHONE as PH}from'./phone.js';import{span,wayOut}from'./exits.js';
 // Harvard, the upper platform, where the trains to Alewife stop (after photographs of it): on the right the wall of pale concrete slabs with a line of light, posters
 // and a cove that curls into the coffered ceiling; on the left grey brick, benches between blocks of maroon tile, tan tile leaning out over them with the name on a red and white band,
@@ -22,7 +22,7 @@ export function*harvardUp({c,b,sg,em,board,r,track,sec,prev,next}){
   // ---- the track: stones, sleepers, bright rails, and the power rail under its board beside the wall
   b('ballast').sweep(track,[[U-tr,-.12,.7],[-1.2,-.165,.95],[1.2,-.165,.95],[1.64,-.2,.75]],a,z,2.4,{lat:()=>tr,y:()=>h,uv:.45,smooth:true});let n=0;for(let s=a+.4;s<z;s+=.61){const k=.95+.5*r();b('wood').box(2.4,.17,.23,at(s,tr,h-.225),[k,k*.96,k*.9],.5);if(++n%60==0)yield}
   for(const q of[-.7525,.7525]){b('rust').sweep(track,[[q-.07,-.17],[q-.034,-.004],[q+.034,-.004],[q+.07,-.17]],a,z,3,{lat:()=>tr,y:()=>h,col:[1.4,1.3,1.2]});b('steel').sweep(track,[[q-.034,-.004],[q-.026,0],[q+.026,0],[q+.034,-.004]],a,z,3,{lat:()=>tr,y:()=>h,smooth:true,col:[1.3,1.3,1.3]})}
-  {const q=-1.42;b('rust').sweep(track,[[q-.045,-.03],[q-.04,.075],[q+.04,.075],[q+.045,-.03]],a,z,3,{lat:()=>tr,y:()=>h,col:[1.4,1.3,1.2]});b('paint').sweep(track,[[q-.13,-.02],[q-.13,.185],[q+.1,.185],[q+.1,.15]],a,z,3,{lat:()=>tr,y:()=>h,col:[.62,.6,.55]})}yield;
+  powerRail(track,{ru:b('rust'),st:b('steel'),pa:b('paint')},at,a,z,-1,{lat:()=>tr,y:()=>h});yield;
   // ---- the platform: grey bricks, a yellow edge, pale slabs in a stripe along the seats and thin ones across
   sw('ceil',[[ue,h-.4,.4],[ue,F-.5,.85],[ue,F]]);sw('yellow',[[ue,F+.001],[ue+.61,F+.001]],{uv:1.64});sw('ceil',[[ue+.61,F+.001],[ue+.72,F+.001]],{uv:.3,col:[1.25,1.2,1.1]});sw('paver',line(ue+.72,F,Q,F),{uv:.8,col:[1.08,1.08,1.1]});for(const[p,e]of[[a,h0],[h1,z]])sw('paver',line(Q,F,S,F),{uv:.8,col:[1.02,1.02,1.04]},p,e);yield;
   sw('kt',[[2.40,F+.004],[2.82,F+.004]],{uv:.2,col:[1.1,1.2,1.3]});for(let s=a+2.7;s<z;s+=5.44)b('kt').box(2.4-ue-.72,.008,.14,at(s,(2.4+ue+.72)/2,F+.001),[1.0,1.1,1.2],.2);yield;
