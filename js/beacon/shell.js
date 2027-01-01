@@ -17,7 +17,7 @@ export function trim(type,S,{b,P,K,PR,pl,h,cab,rear,L,front,face}){const r=rng(t
   const wrap=(k,y,out,rad,c,back,n=5)=>{const w=pl(PR,y),pts=[];for(const[x]of S.plan)pts.push([x*w/1.32+out*(x>.9?.8:0),y,front(x,y)-out-h]);const ds=[];for(let d=S.plan[0][1]+.22;d<back;d+=.45)ds.push(d);ds.push(back);for(const d of ds)pts.unshift([w*K(d)+out,y,d-h]);const line=[...pts,...pts.slice().reverse().filter(p=>p[0]>.001).map(p=>[-p[0],p[1],p[2]])];for(let i=0;i<line.length-1;i++)b[k].bar(line[i],line[i+1],rad,c,n)};
   if(cab&&type==7){for(let i=0;i<4;i++)wrap('dark',.42+i*.052,.060+(i==3?.012:0),.027,i%2?[.030,.029,.028]:BLK,.95);
     {const x0=.27,x1=.45,z=x=>front(x,.95)-h-.006;b.sign.quad([x1,.86,z(x1)],[x0,.86,z(x0)],[x0,1.04,z(x0)],[x1,1.04,z(x1)],[0,0,.146,0,.146,.375,0,.375],[1,1,1])}}
-  if(cab&&type==9){for(let i=0;i<4;i++)wrap('dark',.44+i*.05,.02,.016,i%2?[.05,.05,.052]:BLK,.42);
+  if(cab&&type==9){
     for(let i=0;i<=11;i++)for(const y of[2.485,2.785]){const x=(i/11-.5)*1.62;b.dark.add(new T.CylinderGeometry(.009,.009,.012,6),M(x,y,front(x,y)-h-.006,0,Math.PI/2),[.42,.43,.43])}for(const x of[-1.02,1.02])for(let i=0;i<9;i++){const y=1.42+i*.12;b.dark.add(new T.CylinderGeometry(.008,.008,.012,6),M(x,y,front(x,y)-h-.008,0,Math.PI/2),[.36,.37,.37])}}
   if(cab&&type<9)for(const g of[1,-1])for(const q of(g>0?S.Rd:S.Ld)){// the door gear shows at the top corners and the foot; behind the door, a lamp that says it is open
     const m=(q.a+q.b)/2,X=(d,y,o)=>g*(pl(PR,y)*K(d)+o);for(const d of[q.a+.05,q.b-.05])b.dark.box(X(d,2.5,.0),2.50,d-h,.05,.10,.10,0,[.05,.045,.042]);for(const d of[m-.05,m+.05])b.dark.box(X(d,.5,-.02),.415,d-h,.05,.13,.035,0,[.10,.085,.07]);
