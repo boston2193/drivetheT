@@ -14,6 +14,7 @@ A 3D game about driving Boston's subway, right in the browser. Part relaxed sigh
 | **Orange Line** | Oak Grove to Forest Hills, the whole line | 1200s, 1400s |
 | **Blue Line** | Bowdoin to Wonderland, the whole line, under the harbor and out to the beach | 0700s |
 | **Green Line C** | Government Center to Cleveland Circle, down the middle of Beacon Street | Type 7, 8, 9 and 10 |
+| **Green Line B** | Government Center to Boston College, all sixteen street stops of Commonwealth Avenue and round the yard at the end | Type 7, 8, 9 and 10 |
 | **Green Line E** | Government Center to Heath Street, down Huntington Avenue and then out into traffic with the cars | Type 7, 8, 9 and 10 |
 | **Green Line D** | Union Square to Riverside, over the Charles on the Lechmere Viaduct | Type 7, 8, 9 and 10 |
 
