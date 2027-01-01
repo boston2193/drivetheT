@@ -1,4 +1,4 @@
-import*as T from'three';
+import{B as BC}from'../beacon/way.js';import*as T from'three';
 import{M,rng}from'../geo.js';import{cv,ctex}from'../train.js';import{bakedMat}from'../light.js';import{SIGN}from'./park.js';
 // The bends between Government Center and Park Street: almost no light, partitions that lead nowhere (some only chain-link fence), and a lot of maintenance
 // equipment that nobody has ever seen move. Places are [metres along our track, metres to its right (minus = left)], like the halls.
@@ -8,7 +8,7 @@ export const murk=s=>ss(388,408,s)*(1-ss(738,756,s));// how dark it is meant to 
 export const dimmed=(q,s)=>{const k=murk(s);if(!k)return q;const h=Math.abs(Math.sin(s*12.9898)*43758.5453)%1;return q*(1-k)+(h<.70?.012:q*.45)*k};
 // two bays where the wall steps back to make room for equipment: one on our side, one across the tracks
 const bump=(a,b,d)=>s=>d*ss(a,a+5,s)*(1-ss(b-5,b,s));const bay1=bump(434,468,3.4),bay2=bump(3680,3716,3.4);export const bayR=s=>s<2000?bay1(s):bay2(s),bayL=bump(520,556,3.4);
-export const workLamps=[[451,4.4,2.35],[709,-7.6,2.55],[3690,4.3,2.6],[3699,4.4,2.5],[3707,4.2,2.6],[3805,-9.2,3.0],[3811,-11.9,3.0],[3817,-14,3.0],[3956,-14.6,3.0],[3963,-13.6,3.0],[3969,-12.6,3.0],[3976,-11.6,3.0]];
+export const workLamps=[[451,4.4,2.35],[709,-7.6,2.55],[3690,4.3,2.6],[3699,4.4,2.5],[3707,4.2,2.6],[3805,-9.2,3.0],[3811,-11.9,3.0],[3817,-14,3.0],[3956,-14.6,3.0],[3963,-13.6,3.0],[3969,-12.6,3.0],[3976,-11.6,3.0]].filter(q=>!BC||q[0]<3790);
 const F=(g,t,x,y,s,w,col)=>{g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.font=`800 ${s}px Helvetica,Arial`;const k=g.measureText(t).width;if(k>w)g.font=`800 ${s*w/k|0}px Helvetica,Arial`;g.fillText(t,x,y)};
 const sign=(L,bg,fg,head)=>()=>{const[c,g]=cv(768,512);g.fillStyle=bg;g.fillRect(0,0,768,512);g.strokeStyle=fg;g.lineWidth=12;g.strokeRect(14,14,740,484);let y=0;if(head){g.fillStyle=head[1];g.fillRect(20,20,728,120);F(g,head[0],384,84,92,660,head[2]);y=120}const n=L.length;L.forEach((t,i)=>F(g,t,384,y+(512-y)*(i+.5)/n+(i-(n-1)/2)*-8,n>2?84:104,680,fg));const r=rng(L.join('').length*7+3);for(let i=0;i<260;i++){g.fillStyle=`rgba(60,45,30,${.05+r()*.16})`;g.beginPath();g.arc(r()*768,r()*512,1+r()*r()*22,0,7);g.fill()}return ctex(c)};
 Object.assign(SIGN,{wkshow:sign(['THIS EQUIPMENT','IS FOR','DISPLAY ONLY'],'#e9e6da','#141414'),wkcrew:sign(['CREW ON BREAK','BACK IN','2031'],'#f08a1c','#141414'),wktemp:sign(['TEMPORARY WALL','EST. 1978'],'#f08a1c','#141414'),wkauth:sign(['AUTHORIZED','PERSONNEL ONLY','(BOTH OF THEM)'],'#ecebe6','#141414',['NOTICE','#1c4f9c','#fff']),wkkeep:sign(['WHATEVER IS BACK','HERE, LEAVE IT'],'#ecebe6','#141414',['DANGER','#b3161c','#fff']),wkmove:sign(['LAST MOVED','6 / 14 / 94'],'#f0c21a','#141414'),wkoos:sign(['OUT OF','SERVICE'],'#ecebe6','#b3161c'),wkdays:sign(['DAYS SINCE THIS','WAS PLUGGED IN','11,284'],'#1d6b3c','#fff')});
@@ -24,11 +24,11 @@ const EQUIP=[['gen',441.5,4.3,.1],['drum',445.6,3.4],['drum',446.4,3.6],['cone',
   // Kenmore: a bay on the right before the station, and the wide places between the tracks on both sides of it
   ['gen',3688.6,4.3,.1],['drum',3692.4,3.4],['drum',3693.1,3.7],['cone',3694.6,3.3],['table',3697.4,4.4,.3],['ladder',3701,5.2],['reel',3704,4.2,.3],['bags',3707.6,3.9,.1],
   ['drum',3803.6,-9.9],['drum',3808.2,-11.3],['cone',3809.4,-11.5],['reel',3813.4,-13,.4],['tower',3818.2,-14.2,2.4],
-  ['cart',3955.5,-16.2,.2],['ties',3960.4,-15.5,.2],['tower',3965.2,-14.7,.6],['gen',3970.2,-13.9,.25],['porta',3975.1,-13.1,Math.PI/2],['drum',3979.4,-12.4],['cone',3980.6,-12.2]];
+  ['cart',3955.5,-16.2,.2],['ties',3960.4,-15.5,.2],['tower',3965.2,-14.7,.6],['gen',3970.2,-13.9,.25],['porta',3975.1,-13.1,Math.PI/2],['drum',3979.4,-12.4],['cone',3980.6,-12.2]].filter(q=>!BC||q[1]<3790);
 // the 13,800 volt line on its way into Kenmore: a fat yellow pipe high on our right, covered in stickers
 const tape=(t,u,bg='#f07a12',fg='#0c0c0c')=>()=>{const[c,g]=cv(1024,256);g.fillStyle=bg;g.fillRect(0,0,1024,256);g.fillStyle=fg;g.fillRect(0,0,1024,16);g.fillRect(0,240,1024,16);const bolt=x=>{g.beginPath();for(const[i,[a,b]]of[[.62,0],[.10,.56],[.44,.56],[.30,1],[.92,.38],[.56,.38],[.80,0]].entries())g[i?'lineTo':'moveTo'](x+a*110,40+b*176);g.fill()};bolt(18);bolt(896);if(u){F(g,t,512,96,92,720,fg);F(g,u,512,186,60,720,fg)}else F(g,t,512,134,186,740,fg);return ctex(c)};
 Object.assign(SIGN,{hv0:tape('13,800V'),hv1:tape('DANGER','HIGH VOLTAGE','#c3161c','#fff'),hv2:tape('13,800V'),hv3:tape('DO NOT LICK','YES, AGAIN','#f5c518')});
-export function*hvPipe({b,sg,board,track,at,a,z}){const R=.17,l=1.90,y=3.45,Y=[1.05,.72,.02];for(const[p,q]of[[3556,3819.6],[3953,4058]]){const u=Math.max(a,p),v=Math.min(z,q);if(v<=u)continue;
+export function*hvPipe({b,sg,board,track,at,a,z}){const R=.17,l=1.90,y=3.45,Y=[1.05,.72,.02];for(const[p,q]of BC?[[3556,3776]]:[[3556,3819.6],[3953,4058]]){const u=Math.max(a,p),v=Math.min(z,q);if(v<=u)continue;
     b('prop').sweep(track,Array.from({length:13},(_,i)=>[Math.cos(-i/12*6.2832)*R,y+Math.sin(-i/12*6.2832)*R]),u,v,2.4,{lat:()=>l,col:Y,smooth:true});yield;
     for(const s of[p,q])if(s>=a&&s<z){b('prop').add(new T.CylinderGeometry(R,R,1.2,14),at(s,l,y+.55),Y);b('prop').add(new T.SphereGeometry(R*1.12,12,8),at(s,l,y),Y);b('dark').add(new T.CylinderGeometry(R*1.5,R*1.5,.06,14),at(s,l,4.44),[2,2,2])}
     for(let s=Math.ceil(u/3.6)*3.6;s<v;s+=3.6){b('dark').box(.30,.05,.07,at(s,l+.09,y-R-.03),[1.6,1.6,1.6]);b('dark').box(.03,.42,.07,at(s,l+.21,y),[1.6,1.6,1.6]);if(Math.round(s/3.6)%3==0)b('prop').add(new T.CylinderGeometry(R*1.22,R*1.22,.12,16),at(s,l,y).multiply(M(0,0,0,0,Math.PI/2)),[.62,.42,.02])}
