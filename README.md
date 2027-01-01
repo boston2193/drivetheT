@@ -29,7 +29,6 @@ Almost everything works by pressing the buttons in the cab. On a phone, tap them
 | --- | --- |
 | W / S | go / slow down |
 | A | let the train drive itself |
-| Space | emergency brake |
 | C | change the view |
 | L | lean out of the window |
 | V | door panel view, at a stop |
