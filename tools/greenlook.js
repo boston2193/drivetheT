@@ -1,0 +1,7 @@
+// pictures of a Green Line page (?dev): await sheet('name',[[label,()=>{set up}],...]); cabAt(s,look) seatAt(s,look) flyAt(map s, l, h, yaw, pitch); kind(7..10)
+window.upB=async()=>{for(let i=0;i<70&&!(window.B&&B.kit&&document.getElementById('loading')?.hidden!==false);i++)await new Promise(r=>setTimeout(r,500));return!!window.B};
+window.kind=t=>document.querySelector('[data-kind="'+t+'"]').click();
+window.sheet=async(name,L,cols=2,w=760,h=460,n=16)=>{const{G,R3,cam}=B,c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(L.length/cols)*h;const g=c.getContext('2d');G.hold3=true;if(G.mode!='ride')B.toMode('ride');R3.setPixelRatio(1);R3.setSize(w,h,false);B.post.size(w,h,1);cam.aspect=w/h;let i=0;for(const[t,f]of L){await f();for(let k=0;k<n;k++){B.draw(.05);await new Promise(r=>setTimeout(r,12))}g.drawImage(R3.domElement,i%cols*w,Math.floor(i/cols)*h,w,h);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText(t,(i%cols)*w+6,Math.floor(i/cols)*h+22);i++}return(await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})).status};
+const at=(v,s,look)=>{const{G,kit}=B;if(G.mode!='ride')B.toMode('ride');kit.run.put(s,0);B.deep?.flush(B.wo(s));B.nc?.clear?.(B.wo(s));G.view=v;G.look=look;G.jump=1};
+window.cabAt=(s,look=[0,0])=>at('cab',s,look);window.seatAt=(s,look=[0,0])=>at('seat',s,look);
+window.flyAt=(m,l,h,yaw=0,pit=-.05)=>{const{G}=B;B.toMode('fly');const t=B.tk||null,p=t?t.point(m,l,h):null;if(p){G.fly=p;G.look=[t.yaw(m)+yaw,pit]}G.near=m;G.jump=1};
