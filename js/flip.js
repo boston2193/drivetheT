@@ -1,7 +1,7 @@
 // Which way you drive. The world is built once, along the southbound track (metres from Alewife); driving the other way is the same world
 // read backwards: a place u metres along your ride is at SUM - u on the map, on the other track, with right and left changed over.
 // Everything about the ride (stops, limits, signals, other trains, cameras) counts in u; everything about the map stays in s.
-const Q=new URLSearchParams(location.search),green=/beacon|dline/.test(location.pathname),KEY=(green?'greenline':'redline')+'.dir',get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
+const Q=new URLSearchParams(location.search),green=/beacon|dline|eline|bline/.test(location.pathname),KEY=(green?'greenline':'redline')+'.dir',get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
 if(Q.has('dir'))try{localStorage.setItem(KEY,Q.get('dir')=='in'?'in':'out')}catch{}
 export const IN=Q.has('scene')?false:Q.has('dir')?Q.get('dir')=='in':get()=='in';
 // the other way: the page starts again, because every sign, signal and stop is set up for one direction
