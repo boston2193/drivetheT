@@ -29,6 +29,11 @@ export const ALL=[
 ['Changing "2 min" to "3 min"...','Changing "3 min" to "Stopped 6 stops away"...'],['Making an announcement nobody can understand...','Making it again, louder and worse...'],'Announcing a train that is already leaving...','Thanking you for your patience without asking for it...',
 // more Green Line
 ['Waiting for a guy in a Lexus to get off the tracks...','Dinging at him...','Dinging at him some more...'],['Standing by at Kenmore...','Still standing by at Kenmore...'],'Sending a D train express after everyone sat down...','Sending the C train express to Cleveland Circle because there\'s another train 14 minutes behind it...','Holding outside Government Center, you can see it from here...','Asking everyone in the back to come tap at the front...',
+'Yelling back door until somebody opens the back door...','Parking on the trolley tracks, just for one second...','Waking up the guy at the last stop...','Opening Medford/Tufts, only 32 years after promising it...','Requesting a stop that was already requested...','Finishing drawing number 200, still no train...',
+// Blue Line
+'Switching from the third rail to the wire...','Turning it off and on again, like the internet...','Getting off at Airport, now looking for the airport...','Asking a seagull to stand clear of the doors...','Pretending that drip is not the harbor...',
+// Orange Line
+['Shutting the Orange Line for 30 days to make it faster...','Opening it again, slower...'],'Losing a race to the traffic jam on I-93...','Slamming one door, waiting for the other one...','Getting passed by the commuter rail...',
 // more Red Line
 ['Stopping on the Longfellow so you can enjoy the view...','Still enjoying the view...'],['Taping a garbage bag over the cab window...','Adding a second garbage bag for style...'],'Marking one door out of service, the one you\'re at...','Teaching the 1500s what a computer is...',
 // Boston
