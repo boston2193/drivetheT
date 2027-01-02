@@ -1,0 +1,14 @@
+// The inbound track between Government Center and Park Street: one smooth bend, as distances from the outbound track. fit(a,b,d) -> table for SEP0 in js/green/gtrack.js
+import{GTrack,pchip}from'/js/green/gtrack.js';
+export async function fit({a=640,b=846,at=748,d=27.5,gap=4.25}={}){const g=await(await fetch('/data/green.json')).json(),tk=new GTrack(g.c,g.step,[[0,0],[9000,0]]);
+  const old=s=>{const f=tk.frame(s),l=-tk.sep(s);return[f.x+f.rx*l,f.z+f.rz*l]},f=tk.frame(at),C=[f.x-f.rx*d,f.z-f.rz*d];
+  // the stiffest line through: where it comes from, the one point, where it goes
+  const A=[],Z=[];for(let s=a-12;s<=a;s+=3)A.push(old(s));for(let s=b;s<=b+12;s+=3)Z.push(old(s));const P0=A[A.length-1],P1=Z[0],L1=Math.hypot(C[0]-P0[0],C[1]-P0[1]),L2=Math.hypot(P1[0]-C[0],P1[1]-C[1]),n1=Math.round(L1/3),n2=Math.round(L2/3);
+  const P=[...A];for(let i=1;i<=n1;i++)P.push([P0[0]+(C[0]-P0[0])*i/n1,P0[1]+(C[1]-P0[1])*i/n1]);const m=P.length-1;for(let i=1;i<n2;i++)P.push([C[0]+(P1[0]-C[0])*i/n2,C[1]+(P1[1]-C[1])*i/n2]);P.push(...Z);
+  const O=[];for(let s=a-20;s<b+20;s+=1){const f=tk.frame(s);O.push([f.x,f.z,f.rx,f.rz])}/* never closer to the outbound track than two cars need */const out=p=>{let m=1e9,o=null;for(const q of O){const e=(q[0]-p[0])**2+(q[1]-p[1])**2;if(e<m){m=e;o=q}}const l=-(p[0]-o[0])*o[2]-(p[1]-o[1])*o[3],w=gap-l;if(w>0&&m<400){p[0]-=o[2]*w;p[1]-=o[3]*w}};
+  const fix=i=>i<A.length||i>=P.length-Z.length||i==m;for(let k=0;k<9000;k++)for(let i=2;i<P.length-2;i++)if(!fix(i))for(const j of[0,1]){const v=(4*(P[i-1][j]+P[i+1][j])-P[i-2][j]-P[i+2][j])/6;P[i][j]+=(v-P[i][j])*1.5;if(j&&k%4==0)out(P[i])}
+  const hit=s=>{const f=tk.frame(s),n=[-f.rx,-f.rz];let best=null;for(let i=0;i+1<P.length;i++){const e=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]],q=[P[i][0]-f.x,P[i][1]-f.z],D=n[0]*-e[1]+e[0]*n[1];if(Math.abs(D)<1e-9)continue;const l=(q[0]*-e[1]+e[0]*q[1])/D,t=(n[0]*q[1]-n[1]*q[0])/D;if(t>=-.001&&t<=1.001&&l>0&&l<60&&(best==null||l<best))best=l}return best};
+  const T=[];for(let s=a;s<=b;s+=3){const v=hit(s);if(v==null)return{miss:s,P:P.map(q=>q.map(Math.round).join(',')).join(' ')};T.push([s,+v.toFixed(2)])};return{T,...check(tk,pchip(T),a+2,b-2)}}
+// how sharp, and does it ever run backwards?
+export function check(tk,S,a,b){const pt=s=>{const f=tk.frame(s),l=S(s);return[f.x-f.rx*l,f.z-f.rz*l]};let back=0,slow=9,Q=[pt(a)];for(let s=a;s<b;s+=.25){const p=pt(s),q=pt(s+.25),f=tk.frame(s),v=Math.hypot(q[0]-p[0],q[1]-p[1])/.25;slow=Math.min(slow,v);const o=Q[Q.length-1];if(Q.length>1){const r=Q[Q.length-2];if((q[0]-p[0])*(o[0]-r[0])+(q[1]-p[1])*(o[1]-r[1])<0)back++}if(Math.hypot(q[0]-o[0],q[1]-o[1])>4)Q.push(q)}
+  const R=[];for(let i=1;i+1<Q.length;i++){const a1=Math.atan2(Q[i][1]-Q[i-1][1],Q[i][0]-Q[i-1][0]),a2=Math.atan2(Q[i+1][1]-Q[i][1],Q[i+1][0]-Q[i][0]);let e=a2-a1;e=Math.atan2(Math.sin(e),Math.cos(e));R.push(Math.round(4/(Math.abs(e)+1e-4)))}return{back,slow:+slow.toFixed(2),R}}

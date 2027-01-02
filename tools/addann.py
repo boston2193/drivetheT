@@ -1,6 +1,7 @@
 # More announcements behind the ones a file already has, which stay exactly as they are (python3 -I tools/addann.py old.wav ride.wav out.wav Key=from-to ...; 24000 Hz, one channel, 16 bit). Prints the new lines for the table in js/annc.js.
 # 29 Dec, Andrew and JFK/UMass. 1800s: JFK=16.3-18.62 JFKNear=18.64-21.05 Andrew=21.35-23.55 AndrewNear=23.58-25.78 JFKHere=17.5-18.62 AndrewHere=22.68-23.5
 # 1900s: JFKNear=59.35-68.35 JFKHere=104.78-107.2 Andrew=132.98-135.42 AndrewNear=180.95-187.9 AndrewHere=205.05-207.05 (what follows, about face coverings, is left out)
+# 1 Jan 2027, 1900s, the user's ride from Harvard to Braintree: CharlesNear=76.66-81.62 CharlesHere=103.28-106.12 ParkNear=117.2-125.32 ParkHere=137.22-139.66 SouthNear=195.92-209.48 SouthHere=234.56-237.06 JFKLast=256.5-260.56 WollastonHere=326.02-328
 import sys,array,math,struct
 SR=24000
 def load(f):
