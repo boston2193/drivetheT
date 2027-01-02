@@ -9,9 +9,9 @@ export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
 export const DOORS=[-6.7,-2.05,2.6,7.25];const WINS=[[-4.375,.98],[.275,.98],[4.925,.98],[9.25,.62]];
 const HL=CAR/2,NOSE=.62;
 // The sides are flat and lean in a little, then there is a real shoulder, and the roof is a low gable with a soft top: no loaf of bread (the user, 2 Jan, and a straight-on photo of the first 1900)
-const PROF=[[.80,1.475],[.92,1.53],[1.15,1.55],[1.65,1.56],[2.2,1.55],[2.6,1.535],[3.0,1.515],[3.25,1.500]]; // y,halfwidth
+const PROF=[[.80,1.450],[.92,1.512],[1.15,1.545],[1.65,1.562],[2.2,1.552],[2.6,1.530],[3.0,1.499],[3.25,1.472]]; // y,halfwidth
 const fx=y=>{for(let i=1;i<PROF.length;i++)if(y<=PROF[i][0]){const[a,A]=PROF[i-1],[b,B]=PROF[i];return A+(B-A)*Math.max(0,(y-a)/(b-a))}return 1.5};
-const ROOF=[[1.500,3.25],[1.492,3.285],[1.468,3.315],[1.425,3.342],[1.20,3.452],[.98,3.545],[.77,3.622],[.52,3.695],[.26,3.742],[0,3.76]];
+/* one soft arch from shoulder to shoulder: between the loaf it was and the ruler it became (the user, 2 Jan 2027: "a little too straight") */const ROOF=[[1.472,3.25],[1.456,3.300],[1.420,3.346],[1.360,3.392],[1.20,3.482],[.98,3.580],[.77,3.655],[.52,3.717],[.26,3.750],[0,3.76]];
 export const half19=halfOf(PROF,ROOF);
 const D0=1.02,D1=3.03,DW=.72; // door opening: sill, head, half width
 export const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
@@ -50,8 +50,9 @@ export function shared(Z=STD){
   const leaves={};for(const s of[-1,1])leaves[s]=[leaf(-1)(s),leaf(1)(s)];
   // ribbed roof
   {const z0=-HL+NOSE,z1=HL-NOSE,pts=[...ROOF.map(([x,y])=>[-x,y]),...ROOF.slice(0,-1).reverse()];let u=0;for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);roof.quad([a[0],a[1],z1],[b[0],b[1],z1],[b[0],b[1],z0],[a[0],a[1],z0],[0,u/3.2,0,(u+l)/3.2,8,(u+l)/3.2,8,u/3.2]);u+=l}
-    for(const z of[-4.9,5.3]){roof.box(1.5,.16,3.6,M(0,3.79,z),[.9,.9,.9]);for(let k=0;k<11;k++)roof.box(1.2,.02,.12,M(0,3.88,z-1.5+k*.3),[.25,.25,.25]);for(const x of[-.34,.34])roof.add(new T.CylinderGeometry(.27,.27,.04,20),M(x,3.885,z+.9),[.12,.12,.12])}
-    for(const z of[-9.2,0,9.4])roof.box(.3,.06,.3,M(0,3.78,z),[.3,.3,.3])}
+    /* the air conditioning sits inside the roof: from outside there is only its grille, level with the metal around it. Nothing sticks up (the user, 2 Jan 2027) */
+    const ry=x=>{x=Math.abs(x);for(let i=1;i<ROOF.length;i++)if(x>=ROOF[i][0]){const[a,A]=ROOF[i-1],[b,B]=ROOF[i];return B+(A-B)*(x-b)/(a-b||1)}return ROOF[ROOF.length-1][1]},XS=[-.62,...ROOF.flatMap(([x])=>x<.6?[-x,x]:[]),.62].sort((a,b)=>a-b).filter((x,i,a)=>!i||x-a[i-1]>.01),flat=(z0,z1,u,col)=>{for(let i=1;i<XS.length;i++){const a=XS[i-1],b=XS[i];roof.quad([a,ry(a)+u,z1],[b,ry(b)+u,z1],[b,ry(b)+u,z0],[a,ry(a)+u,z0],[0,0,0,0,0,0,0,0],col)}};
+    for(const z of[-4.9,5.3]){flat(z-1.72,z+1.72,.004,[.62,.62,.62]);for(let k=0;k<11;k++)flat(z-1.56+k*.3,z-1.44+k*.3,.007,[.16,.16,.16])}}
   G0={};
   // interior: pale walls, red benches, yellow poles, twin light strips
   inn.box(2.9,.05,CAR-1.3,M(0,1.12,.3),[.075,.095,.105]);inn.quad([-1.38,3.22,-9],[1.38,3.22,-9],[1.38,3.22,10.15],[-1.38,3.22,10.15],[0,0,0,0,0,0,0,0],[.62,.62,.60]);inn.box(2.9,2.3,.05,M(0,2.1,-8.62),[.05,.05,.055]);

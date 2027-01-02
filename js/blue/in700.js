@@ -22,6 +22,7 @@ export function dress700(snd,L){if(snd.is700||!snd.c)return snd;snd.is700=true;c
   snd.waiting=()=>{};snd.bellButton=()=>{if(snd.on)cut(next('bell'),.8*vol())};const chime=g=>{const x=cut(next('pa'),g);if(x){x.q.disconnect();x.q.connect(paOut(c,bus))}};snd.paChime=loud=>{if(snd.on)chime((loud?1.1:.9)*(snd.far??1))};
   const ring=(key,bell,at)=>{const t=Math.max(at,said+.4);const w=bell?1.75:0,has=talk.has(key);if(!has&&!bell)return false;/* one that is still talking may finish. No recording for this stop yet: the chime, and nothing after it */const go=()=>{if(bell)chime(.62*(snd.far??1));if(has)talk.say(key,1.05,0,w)};const d=t-c.currentTime;d>.05?setTimeout(()=>snd.on&&go(),d*1000):go();said=t+w+(W[key]?.[1]||0);return true};
   // next:, in: and at: a station. The chime rings before the first two; with the doors open there is only the voice
+  snd.wordTime=key=>({len:1.75+(W[key]?.[1]||1.5),rest:Math.max(0,said-c.currentTime)});
   snd.word=key=>{if(!snd.on)return false;return key.startsWith('at:')?ring(key,false,Math.max(c.currentTime+.05,openT+1.1)):ring(key,true,c.currentTime+.02)};
   // the reminders that belong to no station (js/general.js)
   snd.remind=k=>snd.on&&!snd.talking()&&ring(k,true,c.currentTime+.02);snd.talking=()=>c.currentTime<said;

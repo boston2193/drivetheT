@@ -1,0 +1,2 @@
+// Dev helper (index.html?dev, the menu): how long each picture takes while the opening plays. await frames(seconds)
+export const frames=(sec=12)=>new Promise(r=>{const o={},t0=performance.now();let l=t0;const f=t=>{const d=t-l;l=t;const k=K.mon.k||'?',q=o[k]??={n:0,slow:0,worst:0,sum:0};q.n++;q.sum+=d;if(d>34)q.slow++;q.worst=Math.max(q.worst,d|0);if(t-t0<sec*1000)requestAnimationFrame(f);else r(Object.entries(o).map(([k,q])=>k+': '+q.n+' pictures, '+(q.sum/q.n).toFixed(1)+' ms, slow '+q.slow+', worst '+q.worst).join('; '))};requestAnimationFrame(f)});

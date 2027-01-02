@@ -9,7 +9,7 @@ class Way{constructor(t){this.t=t;this.more={s0:CUT[0]};this.len=-2400}
   frame(s){if(s>=BUF+6)return this.t.frame(s);const f=this.t.frame(BUF+6),d=s-BUF-6;return{...f,x:f.x+f.tx*d,z:f.z+f.tz*d}}xz(s){const f=this.frame(s);return[f.x,f.z]}point(s,l=0,u=0){const f=this.frame(s);return[f.x+f.rx*l,f.y+u,f.z+f.rz*l]}}
 // what the map of the way to Union Square has where our own pieces lie is left out there; and the bare rails to Medford as well, they get a real viaduct
 const thin=(g,L)=>{const[ox,oz]=g.o,on=(x,z)=>{const i=Math.floor((x+ox-L.x)/L.g),j=Math.floor((z+oz-L.z)/L.g);return i>=0&&j>=0&&i<L.nx&&j<L.nz&&L.on[j*L.nx+i]=='1'},mid=(q,i0)=>{let x=0,z=0,n=0;for(let i=i0;i+1<q.length;i+=2){x+=q[i];z+=q[i+1];n++}return on(x/n,z/n)},two=a=>{const o=[];for(let i=0;i<a.length;i+=2)if(!on(a[i],a[i+1]))o.push(a[i],a[i+1]);return o};
-  return{...g,houses:g.houses.filter(h=>!mid(h,2)),own:g.own.filter(h=>!mid(h,3)),flat:g.flat.filter(f=>!mid(f,1)),roads:g.roads.flatMap(q=>clip(q,2,on)),rails:g.rails.filter(q=>!high(q)).flatMap(q=>clip(q,1,on)),trees:two(g.trees),scrub:two(g.scrub)}},
+  return{...g,houses:g.houses.filter(h=>!mid(h,2)),own:g.own.filter(h=>!mid(h,3)),flat:g.flat.filter(f=>!mid(f,1)),roads:g.roads.flatMap(q=>clip(q,2,on)),over:g.rails.filter(high)/* only where they run, so that no wall is put in their way */,rails:g.rails.filter(q=>!high(q)).flatMap(q=>clip(q,1,on)),trees:two(g.trees),scrub:two(g.scrub)}},
   high=q=>{let h=0;for(let i=3;i<q.length;i+=3)h=Math.max(h,q[i]);return h>GROUND+2.5};
 export class Medford{
   constructor({m,d,H0,gp,tk,nin,mats,H,U,scene,tmats,people,lamps,OFF,at}){Object.assign(this,{m,tk,nin,mats,U,scene,at,OFF});const g=m.g,w=this.way=new Way(tk),track=this.track=w;

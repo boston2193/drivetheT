@@ -1,4 +1,4 @@
-import{Trolley}from'../../beacon/trolley.js';import{consist,older}from'../payers.js';import{DR}from'../turn.js';import{NP,NEND,NSTOPS}from'./ntrack.js';import{HAY,NOR}from'./nstations.js';import{SPUD}from'../../fade.js';
+import{Trolley,renew}from'../../beacon/trolley.js';import{consist,older}from'../payers.js';import{DR}from'../turn.js';import{NP,NEND,NSTOPS}from'./ntrack.js';import{HAY,NOR}from'./nstations.js';import{SPUD}from'../../fade.js';
 // The other trolleys between Union Square and Government Center, and the people waiting for them.
 const TOP=196,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),HALLS=[HAY,NOR];
 // o: for the way to Medford/Tufts, its own stops, buffers and limits (js/green/med/mopen.js)
@@ -11,4 +11,4 @@ export function ncars(scene,tmats,tk,nin,{stops=NSTOPS,end=NEND,line='D',dest=['
         // round again, but never where you can see it
         const a=end+58,e=t.dir>0?t.s>TOP:t.s<a;if(e){const n=t.dir>0?a+t.L:TOP;if(!ride||Math.abs(n-s)>260)t.s=n;else{t.s=t.dir>0?TOP:a;t.v=0;t.wait=4}}}},
     clear(s){for(const t of L)if(t.dir==DR){const g=(t.s-s)*DR;if(g>-95&&g-t.L<130){const n=s+DR*(t.L+150);t.s=n>end+60+t.L&&n<TOP?n:s-DR*170;if(t.s>TOP||t.s<end+60)t.s=DR>0?end+60+t.L:TOP}}},
-    draw(dt,s,fly){for(const t of L){const a=t.dir>0?t.s-t.L:t.s,b=a+t.L,far=SPUD.on?260:950;t.group.visible=a<s+far&&b>s-far&&(s<NP+340||b>NP-20||fly);if(!t.group.visible)continue;const V=t.dir>0?out:inn;t.sway(dt,t.v,q=>V==out?tk.yaw(q):nin.yaw(q));t.place(V,t.s);for(const p of t.parts){const q=t.s-t.dir*p.at;p.o.visible=q<NP+4||(t.dir==DR?q<TOP+4:HALLS.some(h=>q>h[0]&&q<h[1]))}}}}}
+    draw(dt,s,fly){renew(L,consist);for(const t of L){const a=t.dir>0?t.s-t.L:t.s,b=a+t.L,far=SPUD.on?260:950;t.group.visible=a<s+far&&b>s-far&&(s<NP+340||b>NP-20||fly);if(!t.group.visible)continue;const V=t.dir>0?out:inn;t.sway(dt,t.v,q=>V==out?tk.yaw(q):nin.yaw(q));t.place(V,t.s);for(const p of t.parts){const q=t.s-t.dir*p.at;p.o.visible=q<NP+4||(t.dir==DR?q<TOP+4:HALLS.some(h=>q>h[0]&&q<h[1]))}}}}}

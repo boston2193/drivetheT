@@ -1,0 +1,4 @@
+// Dev helper: one look at a running page: rides n seconds, tells where it is, and leaves a picture. await ride(name, seconds)
+export async function ride(name,sec=60){const K=window.K||window.O,B=window.B,G=(K||B).G??window.G,D=(K&&(K.D??window.D))||B.kit.run.D;let t=0;if(K){G.hold=true;G.mode='run';G.view='cab';if(!G.auto)(K.act).auto();G.autoDoor=true}else{B.G.hold3=true;D.auto=true}
+  const s0=D.s;for(let i=0;t<sec;i++){if(K){(K.ride??K.tick)(.05);K.draw(.05)}else{B.step(.05);if(i%4==0)B.draw(.05)}t+=.05;if(i%20==0){window.AT=[t|0,D.s|0];await new Promise(r=>setTimeout(r,0))}}
+  const c=document.getElementById('c')||document.querySelector('canvas');(K||B).draw(.016);const q=document.createElement('canvas');q.width=640;q.height=Math.round(640*c.height/c.width);q.getContext('2d').drawImage(c,0,0,q.width,q.height);await fetch('/shot/'+name,{method:'POST',body:q.toDataURL('image/png')});if(K)G.hold=false;else B.G.hold3=false;return[s0|0,D.s|0,D.k,(D.v*2.237)|0]}
