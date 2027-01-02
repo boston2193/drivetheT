@@ -1,6 +1,6 @@
 # Drive the T
 
-A 3D game about driving Boston's subway, right in the browser. Part relaxed sightseeing, part satire. No timetable, no score.
+A 3D game about driving Boston's subway, right in the browser. Part relaxed sightseeing, part satire. No schedule, no score.
 
 **[Play it here](https://boston2193.github.io/drivetheT/)**
 
