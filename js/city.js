@@ -17,9 +17,9 @@ export function facadeMaterial(U){
   m.onBeforeCompile=s=>{
     s.uniforms.uLit=U.lit;s.uniforms.uBr={value:br.map};s.uniforms.uBn={value:br.normalMap};
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-attribute vec4 aB;attribute vec2 aW;varying vec4 vB;varying vec2 vW;`).replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;vW=aW;');
+attribute vec4 aB;attribute vec2 aW;flat varying vec4 vB;varying vec2 vW;/* flat: blended across the wall, the building's number came out a hair different from dot to dot, and its lit windows flickered on and off */`).replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;vW=aW;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform float uLit;uniform sampler2D uBr,uBn;varying vec4 vB;varying vec2 vW;
+uniform float uLit;uniform sampler2D uBr,uBn;flat varying vec4 vB;varying vec2 vW;
 float gBr;
 float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float pI(float x,float a,float b){return floor(x)*(b-a)+clamp(fract(x)-a,0.,b-a);}
@@ -63,18 +63,18 @@ float gRough,gMetal,gWin;vec3 gEmit;vec2 gTilt;`)
    gRough=mix(.9,GL?.13:.24+.4*rl,k);gMetal=k*(GL?.82:.35*(1.-rl));
    gTilt=(vec2(h1(id+sd),h1(id.yx+sd*3.))-.5)*(GL?.035:.05)*k*(1.-far);
    // night. Offices: a few whole floors still lit, some wings with the cleaners in, single desks; homes: here and there. Far away several windows share a dot and go on and off as a group, floor by floor, never as one even grey sheet
-   float office=step(1.5,st),fw=max(w.x,w.y)*.62,lv=max(0.,log2(max(fw,1e-4))),lf=lv<=0.?0.:fract(lv);vec3 em=vec3(0);
-   for(int i=0;i<2;i++){float l=exp2(floor(lv)+float(i));vec2 c=floor(q/l);float wt=i==0?1.-lf:lf,fl=h1(vec2(c.y*7.13,sd*131.)),zn=h1(vec2(floor(c.x/(3.+floor(r2*5.))),c.y)+sd*57.),pb=office>.5?(fl>.85?.90:zn>.74?.62:.13):.34+.16*zn;
-    float on=step(1.-pb*clamp(uLit*2.3,0.,1.),h1(c+sd*91.+3.*l)),br=.30+.70*h1(c*3.1+sd);vec3 tone=office>.5?mix(mix(vec3(1.,.84,.62),vec3(.90,.95,1.),smoothstep(.3,.8,r3)),vec3(1.,.72,.42),step(.86,h1(c*1.7+sd))):mix(vec3(1.,.62,.28),vec3(1.,.83,.58),h1(c*1.7+sd));if(office<.5&&h1(c*4.7+sd)>.95)tone=vec3(.42,.60,1.);
-    em+=wt*mix(on*br,pb*.62*step(.02,uLit),clamp(lv*.24,0.,.72))*tone;}
+   float office=step(1.5,st),lv=max(0.,log2(max(max(w.x,w.y)*1.15,1e-4)));vec2 l2=max(vec2(0.),log2(max(w*1.15,vec2(1e-4)))),lf=fract(l2);vec3 em=vec3(0);/* across and up each on their own: windows are narrow and floors are high, and grouped both ways at once the panes came out chopped in halves */
+   if(uLit>.01)for(int i=0;i<4;i++){vec2 ij=vec2(float(i&1),float(i>>1)),ww=mix(1.-lf,lf,ij);float wt=ww.x*ww.y;if(wt<.004)continue;vec2 l=exp2(floor(l2)+ij),c=floor(q/l);float fl=h1(vec2(c.y*7.13,sd*131.)),zn=h1(vec2(floor(c.x/(3.+floor(r2*5.))),c.y)+sd*57.),pb=office>.5?(fl>.85?.90:zn>.74?.62:.13):.34+.16*zn;
+    float on=step(1.-pb*clamp(uLit*2.3,0.,1.),h1(c+sd*91.+3.*l.x+11.*(l.y-1.))),br=.30+.70*h1(c*3.1+sd);vec3 tone=office>.5?mix(mix(vec3(1.,.84,.62),vec3(.90,.95,1.),smoothstep(.3,.8,r3)),vec3(1.,.72,.42),step(.86,h1(c*1.7+sd))):mix(vec3(1.,.62,.28),vec3(1.,.83,.58),h1(c*1.7+sd));if(office<.5&&h1(c*4.7+sd)>.95)tone=vec3(.42,.60,1.);
+    em+=wt*mix(on*br,pb*.62*step(.02,uLit),clamp(lv*.34,0.,.78))*tone;}
    // some glass towers have a line of light running all the way up between the windows instead of lit rooms
    if(GL&&st<4.&&H>62.&&r3<.34){float ln=1.-smoothstep(.10,.10+w.x*.5+.02,abs(fract(q.x*.5)-.25)*2.);em=em*.40+vec3(.86,.95,1.)*ln*min(1.,.45/max(w.x,.01))*2.1*smoothstep(.10,.30,uLit);}
    // the ceiling lights are at the top of the room, a blind keeps most of it in, and something always stands on the windowsill
    float room=mix(1.,(.50+.75*smoothstep(0.,1.,fy))*(1.-.62*rl)*mix(1.,.55,step(fy,.16+.12*h1(vec2(floor(q.x*7.),id.y)))*step(st,2.5)),nr);
-   gEmit=k*em*room*(office>.5?.29:.30);
+   gEmit=k*em*room*(1.-.93*(GL?pulse(q.y,.70,1.,w.y):0.))*(office>.5?.29:.30);/* between two floors of a glass tower there is a dark strip: without it the lit rooms of neighboring floors ran together into zigzags */
    // the lobby stays on all night, and tall towers wear a coloured crown
-   if(H>34.&&office>.5){float lb=1.-smoothstep(5.,5.6,vW.y);gEmit=mix(gEmit,mix(vec3(1.,.80,.54),vec3(.93,.96,1.),r2)*(.35+.35*gx),lb*max(k,.25));}
-   if(H>72.&&r3>.34){vec3 cc=r2<.40?vec3(1.,.93,.80):r2<.58?vec3(.35,.55,1.):r2<.74?vec3(1.,.55,.18):r2<.86?vec3(.55,.30,1.):vec3(1.,.16,.10);float cr=smoothstep(H-9.,H-.5,vW.y);gEmit+=cc*cr*(.10+.30*gx);}
+   if(H>34.&&office>.5){float lb=1.-smoothstep(5.,5.6,vW.y);gEmit=mix(gEmit,mix(vec3(1.,.80,.54),vec3(.93,.96,1.),r2)*(.15+.22*gx),lb*max(k,.25));}
+   if(H>72.&&r3>.34){vec3 cc=r2<.40?vec3(1.,.93,.80):r2<.58?vec3(.35,.55,1.):r2<.74?vec3(1.,.55,.18):r2<.86?vec3(.55,.30,1.):vec3(1.,.16,.10);float cr=smoothstep(H-9.,H-.5,vW.y);gEmit+=cc*cr*(.05+.15*gx);}
    // street lamps reach the bottom of every wall
    gEmit+=(1.-k)*wall*vec3(1.,.66,.36)*exp(-max(vW.y,0.)/4.5)*.16;
   }}`)

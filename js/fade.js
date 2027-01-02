@@ -1,11 +1,11 @@
-import * as T from 'three';
+import * as T from 'three';import{ULTRA}from'./ultra.js';
 // Nothing in the distance is allowed to pop. Things dissolve in and out dot by dot over a stretch of road instead of being switched on,
 // and a detailed tree or car melts into its simpler version.
 // Potato graphics: only the cab, the track and what you need to stop at. Everything reads this while drawing, so it can be switched at any time
 export const SPUD={on:false,far:460,fog:.0042};
 export const FADE={value:1};// how far the small things reach: more on a strong graphics level, less on a weak one
 // how fast we go, 0 to 1, eased: the faster, the simpler the small things off to the sides, which nobody can look at then anyway. Straight ahead stays sharp.
-export const RUSH={value:0},rush=(v,dt)=>{const x=Math.min(1,Math.max(0,(Math.abs(v)-5)/13));RUSH.value+=(x-RUSH.value)*(1-Math.exp(-dt*.6))};
+export const RUSH={value:0},rush=(v,dt,cab=false)=>{ULTRA.blur=cab&&Math.abs(v)>1?1:0;const x=Math.min(1,Math.max(0,(Math.abs(v)-5)/13));RUSH.value+=(x-RUSH.value)*(1-Math.exp(-dt*.6))};
 const done=new WeakSet(),SOFT=[];
 // in potato graphics some surfaces only reach this far (metres); what is not listed keeps its reach
 const NEAR={trim:95,cloth:70,iron:45,detail:55,sign:150,lsign:150,copper:160,hedge:90,mesh:80,rock:160,forest:260,far:0,pane:120,flat:200,slate:260,tar:0};
