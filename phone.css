@@ -8,7 +8,6 @@ button,a,summary,input{touch-action:manipulation}button:focus,.go:focus-visible{
 .desk{display:none}.thumb{display:inline}
 #menu{padding:calc(var(--t) + 8px) var(--r) calc(var(--b) + 20px) calc(var(--l) + 6px);-webkit-overflow-scrolling:touch}
 /* the menu fills a phone, so the caption of the opening gets a strip of its own along the bottom; touches go through it */
-#soon{left:0;right:0;bottom:0;max-width:none;z-index:3;text-align:left;font-size:20px;line-height:1.25;padding:12px var(--r) calc(var(--b) + 8px) calc(var(--l) + 6px);background:rgba(8,9,11,.9);text-shadow:none}
 .card{max-height:calc(100dvh - 24px);padding:22px;overscroll-behavior:contain}
 #trip{top:var(--t);left:var(--l);padding:8px 13px 9px;min-width:0;max-width:calc(100vw - var(--l) - var(--r) - 136px)}#next{font-size:20px}#dist{font-size:15px;margin-right:0}
 #speed{top:var(--t);right:var(--r)}#speed>div{padding:7px 12px 8px}#mph{font-size:34px;min-width:44px}#lim{font-size:22px;line-height:1.5}
