@@ -73,5 +73,5 @@ export function buildSouth({track,mats,G,at,abs,B,pieces,trackPiece}){
   const park=[],lamps=[];for(let s=8352;s<9240;s+=11.5){for(const l of[-15.5,-24,7.5]){const p=track.point(s+r()*5,l+r()*3);if(r()<.8)park.push([p[0],p[2]])}}
   return{park}}
 // ---- the cars on the roads
-export{Traffic,highwayLanes,carGeometry,PAINT}from'../outdoor.js';
+export{Traffic,highwayLanes}from'../outdoor.js';
 export const pikeLanes=track=>{const o=[],a=OUT0-1,z=OUT1+1,len=z-a;for(const[l,d]of[[17.4,-1],[21.2,-1],[25,-1],[31.5,1],[35.4,1],[39.2,1]])o.push({len,v:22+(l%3),gap:40,at:u=>{const s=d>0?a+u:z-u,p=track.point(s,l,-.24);return[...p,track.yaw(s)+(d>0?0:Math.PI)]}});return o};
