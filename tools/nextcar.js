@@ -1,0 +1,4 @@
+// Dev helper: standing at both ends of a car, looking at the next one. await ends('name',car) on the Red, Orange or Blue page
+export async function ends(name,cars=[0],zs=[[9.2,0],[6.5,.35]],yaw=.5,W=800,H=480){const X=window.K||window.O,{G,D}=window.K?window:window.O,C=document.createElement('canvas'),g=C.getContext('2d'),e=document.getElementById('c');C.width=W*zs.length;C.height=H*cars.length;window.K?X.size(W,H,1):0;G.hold=true;G.mode='run';G.view='seat';D.v=0;
+  for(const[j,n]of cars.entries())for(const[i,[z,b]]of zs.entries()){G.car=n;const flip=n%2,z_=flip?-z:z,h=(flip?0:Math.PI)+b+yaw;G.look=[0,.03];for(let k=0;k<5;k++){G.walk={l:0,z:z_,up:1,go:0,h};X.draw(.03)}const a=e.width/e.height,q=W/H,sw=a>q?e.height*q:e.width,sh=a>q?e.height:e.width/q;g.drawImage(e,(e.width-sw)/2,(e.height-sh)/2,sw,sh,i*W,j*H,W,H)}
+  await fetch('/shot/'+name,{method:'POST',body:C.toDataURL('image/png')});return 1}
