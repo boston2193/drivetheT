@@ -1,4 +1,4 @@
-import*as T from'three';import{M}from'../geo.js';import{materials,kit,F}from'../ash/kit.js';import{plate,signTexture,posterStrip}from'../signs.js';import{PLAT,EDGE}from'../orange/otrack.js';import{TO}from'../orange/oway.js';import{lampRows,roofs}from'./deck.js';
+import{house,oakGrove,beside}from'./houses.js';import*as T from'three';import{M}from'../geo.js';import{materials,kit,F}from'../ash/kit.js';import{plate,signTexture,posterStrip}from'../signs.js';import{PLAT,EDGE}from'../orange/otrack.js';import{TO}from'../orange/oway.js';import{lampRows,roofs}from'./deck.js';
 // The eight stations of the two ends of the Orange Line, all of them an island between the tracks. The two in the north are siblings from 1975 to 1977: heavy concrete roofs on pairs of
 // square columns. The six in the south opened on one day in 1987: brown brick underfoot, black ceilings, white lines of light and orange names on black pipes. Looks after photos, nothing copied from them.
 const ORG='#de6b0c',OC=[.80,.17,.008],WHO=[['Oak Grove'],['Malden Center'],[],['Ruggles','Roxbury Crossing'],['Jackson Square'],['Stony Brook','Green Street'],['Forest Hills']];
@@ -26,11 +26,7 @@ function*north(p,o,m){const{at,abs,sep,con,iron,pnt,wal,r,Z,track,inn,asp}=o,oak
   yield*finish(k,inn);
   // ---- outside
   const q=kit({track,at,abs,m,U:o.U,lamps:o.lamps}),gl=q.b('glass'),glaze=[.80,.23,.07];
-  if(oak){// the lobby lies across the tracks on a bridge, of glazed brick as orange as the line
-    const s=p.s+84,y=6.2,w=34,c=-7;con.box(w,.7,16,at(s,c,y),[.86,.82,.74]);for(const e of[-1,1]){q.b('brick').box(w,3.6,.4,at(s+e*7.6,c,y+2.1),glaze.map(v=>v*2.6));gl.box(w-6,1.5,.46,at(s+e*7.6,c,y+2.4),[1,1,1])}for(const e of[-1,1])q.b('brick').box(.4,3.6,15.2,at(s,c+e*w/2,y+2.1),glaze.map(v=>v*2.6));con.box(w+2.4,.75,18,at(s,c,y+4.2),[.90,.86,.78]);con.box(w-4,.5,13,at(s,c,y+4.8),[.86,.82,.74]);
-    for(const l of[3.4,-sep(s)-16.5,-sep(s)/2-.6])for(const e of[-5,5])con.box(.9,y+.6,1.2,at(s+e,l,y/2-.5),[.80,.76,.68]);for(const e of[-1,1])q.put(bp,8,1.15,at(s+e*7.9,c,y+3.5,e>0?Math.PI:0));
-    // it reaches the ground on the side of the car park
-    const l=-sep(s)-24,P=track.point(s,l),gy=Z.ground(P[0],P[2]);q.b('brick').box(9,y+track.height(s)+4-gy,15,abs(s,l,(y+track.height(s)+4+gy)/2),glaze.map(v=>v*2.6));con.box(11,.7,17,abs(s,l,y+track.height(s)+4.3),[.9,.86,.78]);gl.box(9.1,2.6,8,abs(s,l,gy+1.5),[1,1,1]);q.put(bp,6,.86,abs(s,l-4.62,gy+3.6,-Math.PI/2));q.lamp(s,l-6,gy-track.height(s)+3.4,.9)}
+  if(oak){oakGrove(p,q,o,bp);beside(q,o,-3401,-3276,-25.6,-17.6,[-3355,-3277])}
   else{// Malden Center stands on two concrete shelves over the streets, with the platform of the commuter rail beside it
     const A=-2169,B=-1978,n=11;for(let j=0;j<=n;j++){const s=A+(B-A)*j/n,h=track.height(s);if(j==0||j==n)continue;for(const l of[1.6,-sep(s)-1.6])con.box(1.1,h-1.6-3,1.4,abs(s,l,(h-1.6+3)/2),[.82,.78,.70]);con.box(sep(s)+6,.9,1.6,at(s,-sep(s)/2,-1.75),[.80,.76,.68])}
     strip(con,A,B,mid,(s,c)=>{con.box(sep(s)+5.6,.7,3.02,at(s,c,-.95),[.78,.74,.66]);for(const e of[-1,1]){con.box(.35,1.5,3.02,at(s,c+e*(sep(s)/2+2.65),-.3),[.84,.80,.72]);iron.box(.04,.9,.04,at(s,c+e*(sep(s)/2+2.65),.85),[1,1,1])}for(const e of[-1,1])iron.box(.05,.05,3.02,at(s,c+e*(sep(s)/2+2.65),1.25),[1,1,1])});
@@ -38,7 +34,6 @@ function*north(p,o,m){const{at,abs,sep,con,iron,pnt,wal,r,Z,track,inn,asp}=o,oak
     for(let u=A+42;u<B-18;u+=3){const l1=-sep(u)-7.4;con.box(3.6,.45,3.02,at(u,l1-8.4,.45),[.82,.79,.72])}for(let u=A+48;u<B-20;u+=9)con.box(.6,track.height(u)-3,.6,abs(u,-sep(u)-15.8,(track.height(u)+3)/2),[.8,.76,.68])}
   yield*q.done()}
 // ---------------- the six in the Southwest Corridor
-const HOUSE={Ruggles:null,'Roxbury Crossing':{s:-52,w:30,d:24,h:7},'Jackson Square':{s:-26,w:26,d:30,h:7.5,round:1},'Stony Brook':{s:-8,w:22,d:20,h:6.5},'Green Street':{s:-50,w:22,d:20,h:6.5},'Forest Hills':{s:20,w:38,d:52,h:9}};
 function*south(p,o,m){const{at,abs,sep,con,iron,Z,track,inn,r}=o,{k,a,z,mid,L,roof:[ra,rz]}=base(p,o,m,'quarry',[1.42,1.05,.72]),D=k.b('dark'),st=k.b('steel'),H=4.42,tp=dirs(p),bp=band(p);yield;
   // a black ceiling like an egg crate, round steel coffers in it
   strip(D,ra,rz,mid,(s,c)=>D.box(sep(s)-1.5,.1,3.02,at(s,c,H+.16),[.35,.35,.35]));for(let s=ra+.6;s<rz;s+=1.2)D.box(sep(s)-1.5,.16,.05,at(s,mid(s),H+.05),[.6,.6,.6]);for(let x=-5;x<=5;x+=1.25)k.both('dark',s=>[[mid(s)+x*(sep(s)-3)/11,H-.03],[mid(s)+x*(sep(s)-3)/11+.05,H-.03]],ra,rz,{col:[.6,.6,.6]});
@@ -53,19 +48,8 @@ function*south(p,o,m){const{at,abs,sep,con,iron,Z,track,inn,r}=o,{k,a,z,mid,L,ro
   for(let s=a+8;s<z-6;s+=24){D.box(.05,1.9,7.2,at(s,3.42,2.05),[.9,.9,.9]);k.put(posterStrip(Math.round(s)%2),6.9,1.7,at(s,3.38,2.05,-Math.PI/2))}yield;
   // where the roof stops, white ribs curve on over the tracks
   const ribs=(u,v,d)=>{for(let s=u;s<v;s+=d)for(const g of[1,-1]){const e=g>0?-EDGE-.6:L(s)+.6,x=g>0?3.45:-sep(s)-3.3;let P=null;for(let i=0;i<=8;i++){const t=i/8*Math.PI/2,q=[s,e+(x-e)*Math.sin(t),1.9+3.2*Math.cos(t)];if(P)k.rod('paint',P,q,.075,[.88,.88,.85],8);P=q}k.rod('paint',[s,e,F],[s,e,5.1],.07,[.88,.88,.85],8)}};
-  if(rz<z-4){ribs(rz+2,z-1,p.name=='Roxbury Crossing'?2.75:5.5);for(let s=rz+8;s<z-2;s+=12){const c=mid(s);k.rod('dark',[s,c,F],[s,c,F+3.9],.07,[.7,.7,.7]);for(const e of[-1,1]){k.b('dark').box(1.3,.12,.3,at(s,c+e*.8,F+3.9),[1,1,1]);k.lamp(s,c+e*1.1,F+3.8,.8)}k.hang(s+.15,c,F+2.4,2.2,.33,bp,bp)}}
+  if(rz<z-4){if(p.name=='Roxbury Crossing'){ribs(Math.max(ra+1,10812),rz-.5,5)}else ribs(rz+2,z-1,5.5);for(let s=rz+8;s<z-2;s+=12){const c=mid(s);k.rod('dark',[s,c,F],[s,c,F+3.9],.07,[.7,.7,.7]);for(const e of[-1,1]){k.b('dark').box(1.3,.12,.3,at(s,c+e*.8,F+3.9),[1,1,1]);k.lamp(s,c+e*1.1,F+3.8,.8)}k.hang(s+.15,c,F+2.4,2.2,.33,bp,bp)}}
   yield*finish(k,inn);
   // ---- the hall on top
-  const q=kit({track,at,abs,m,U:o.U,lamps:o.lamps}),gl=q.b('glass'),G=(s,l)=>{const P=track.point(s,l);return Z.ground(P[0],P[2],[s,l])},h=HOUSE[p.name],br=[.78,.56,.46];
-  if(h){const s=p.s+h.s,c=mid(s)-1,y=Math.max(G(s,c),track.height(s)+6.1);q.b('brick').box(h.w,h.h,h.d,abs(s,c,y+h.h/2-.4),br);for(const e of[-1,1]){gl.box(h.w-5,h.h-2.6,.3,abs(s+e*h.d/2,c,y+h.h/2-.5),[1,1,1]);gl.box(.3,h.h-3.4,h.d-8,abs(s,c+e*h.w/2,y+h.h/2-.4),[1,1,1]);for(let x=-h.w/2+3.6;x<h.w/2-3;x+=2.4)q.b('dark').box(.12,h.h-2.6,.36,abs(s+e*h.d/2,c+x,y+h.h/2-.5),[1,1,1]);q.put(bp,8,1.15,abs(s+e*(h.d/2+.2),c,y+h.h-1.0,e>0?Math.PI:0));q.put(bp,8,1.15,abs(s,c+e*(h.w/2+.2),y+h.h-1.0,e*Math.PI/2));q.b('steel').box(h.w+2,.16,2.2,abs(s+e*(h.d/2+1),c,y+3.1),[.8,.8,.82]);for(const x of[-6,6])q.lamp(s+e*(h.d/2+1.6),c+x,y-track.height(s)+3,.9)}
-    con.box(h.w+1.4,.5,h.d+1.4,abs(s,c,y+h.h-.2),[.88,.84,.76]);
-    // a roof of glass runs along the top
-    for(let i=0;i<2;i++)for(const e of[-1,1])gl.box(3.4,.1,h.d-4,abs(s,c+e*1.45,y+h.h+1.15).multiply(M(0,0,0,0,0,-e*.6)),[1,1,1]);if(h.round){q.b('steel').add(new T.CylinderGeometry(6.4,6.4,.3,40),abs(s+h.d/2+2,c,y+4.2),[.8,.8,.82])}
-    if(p.name=='Forest Hills'){// the clock over the bus yard, 35 metres of it
-      const t=s+34,l=c-20,Y=G(t,l),B=q.b('brick');B.box(4.2,29,4.2,abs(t,l,Y+14.5),[.80,.58,.48]);for(const v of[9,18,27])con.box(4.6,.5,4.6,abs(t,l,Y+v),[.9,.86,.78]);con.box(4.9,.7,4.9,abs(t,l,Y+33.4),[.9,.86,.78]);for(const x of[-1.7,1.7])for(const v of[-1.7,1.7])B.box(.7,4.4,.7,abs(t+v,l+x,Y+31.2),[.80,.58,.48]);q.b('steel').add(new T.ConeGeometry(3.4,3.6,4).rotateY(Math.PI/4),abs(t,l,Y+35.5),[.42,.52,.48]);for(const[e,u,ry]of[[0,2.16,Math.PI/2],[0,-2.16,-Math.PI/2],[2.16,0,Math.PI],[-2.16,0,0]]){q.em.add(new T.CircleGeometry(1.45,32),abs(t+e,l+u,Y+24.3,ry),[1.5,1.45,1.25]);q.b('dark').box(.12,1.1,.03,abs(t+e*1.02,l+u*1.02,Y+24.8,ry),[.3,.3,.3]);q.b('dark').box(.8,.1,.03,abs(t+e*1.02,l+u*1.02,Y+24.3,ry).multiply(M(.35,0,0)),[.3,.3,.3])}
-      // shelters of the buses on both sides
-      for(const e of[-1,1])for(let u=-38;u<52;u+=9){const x=c+e*(h.w/2+13),Y=G(s+u,x);q.rod('dark',[s+u,x,Y-track.height(s+u)],[s+u,x,Y-track.height(s+u)+3.7],.09,[1,1,1]);q.b('steel').box(5.6,.14,8.6,abs(s+u+4.5,x,Y+3.8).multiply(M(0,0,0,0,0,e*.08)),[.8,.8,.82]);q.lamp(s+u+4.5,x,Y-track.height(s+u)+3.6,.6)}}}
-  else{// Ruggles: a tunnel of glass right across the corridor, from the bus ramps to the university
-    const s=9994,c=-16,R=9,y=Math.max(G(s,c),track.height(s)+6.1);con.box(84,.8,24,abs(s,c,y+.1),[.82,.78,.70]);for(const e of[-1,1]){q.b('brick').box(80,5.6,.5,abs(s+e*10,c,y+3.2),br);for(let x=-36;x<=36;x+=6)gl.box(3.6,3.0,.6,abs(s+e*10,c+x,y+3.6),[1,1,1])}
-    const v=new T.CylinderGeometry(R+.9,R+.9,80,36,1,true,0,Math.PI);v.rotateZ(Math.PI/2);gl.add(v,abs(s,c,y+6),[1,1,1]);for(let x=-40;x<=40;x+=5)q.b('steel').add(new T.TorusGeometry(R+1,.13,6,30,Math.PI).rotateY(Math.PI/2),abs(s,c+x,y+6),[.9,.9,.92]);for(const e of[-1,1]){gl.add(new T.CircleGeometry(R+.7,30,0,Math.PI).rotateY(e*Math.PI/2),abs(s,c+e*40,y+6),[1,1,1]);gl.box(.2,5,18,abs(s,c+e*40,y+3.2),[1,1,1]);q.put(bp,9,1.3,abs(s,c+e*40.25,y+6.2,e*Math.PI/2));for(const u of[-7,7])q.lamp(s+u,c+e*43,y-track.height(s)+4,1)}}
+  const q=kit({track,at,abs,m,U:o.U,lamps:o.lamps}),gl=q.b('glass'),G=(s,l)=>{const P=track.point(s,l);return Z.ground(P[0],P[2],[s,l])},_=house(p.name,p,q,o,bp,ORG);if(p.name=='Forest Hills')beside(q,o,14161,14344,s=>track.nec(s,0)-5.9,s=>track.nec(s,0)-1.65,null,track.drop(14250));
   yield*q.done()}

@@ -36,7 +36,7 @@ export function*decks({d,track,mats,Z,S0,S1,at,abs,sep,con,iron,r}){
         run(b,s=>[[K(s)-.15,-.65-dr(s)],[K(s)-.15,.35],[K(s)+.15,.35],[K(s)+.15,-.65]].reverse(),{uv:.25,col:[.66,.62,.55]});for(let s=p+1.5;s<q;s+=3)k.box(.05,1.3,.05,at(s,K(s),.98),[.8,.8,.8]);for(const y of[.45,1.0,1.55])run(k,s=>[[K(s)-.02,y-.02],[K(s)-.02,y+.02],[K(s)+.02,y+.02],[K(s)+.02,y-.02],[K(s)-.02,y-.02]].reverse(),{col:[.8,.8,.8]});for(let s=p+.4;s<q;s+=.42)k.box(.012,1.15,.012,at(s,K(s),.98),[.9,.9,.9]);
         for(let s=Math.ceil(p/10)*10;s<q;s+=10)b.box(.62,h+dr(s)+.4,.9,at(s,K(s),(h-dr(s))/2-.3),[.60,.56,.49])}
       const kon=mats.concrete;G.add(b.mesh(kon,false),k.mesh(dk,false));if(wh.i.length)G.add(wh.mesh(kon,false));
-      G.add(trackPiece(track,mats,p,q,[{lat:()=>0,third:'sb'},{lat:s=>-sep(s),third:'nb'},...(S?[0,1,2].map(i=>({lat:s=>track.nec(s,i),y:s=>-track.drop(s)})):[])],{bed:false,seed:3}));yield G;yield}
+      G.add(trackPiece(track,mats,p,q,[{lat:()=>0,third:'sb'},{lat:s=>-sep(s),third:'nb'},...(S?[0,1,2].map(i=>({lat:s=>track.nec(s,i),y:s=>-track.drop(s)})):[])],{bed:false,seed:3,blocks:p>10884&&p<12484}));yield G;yield}
     // the lamps themselves
     {const e=new Builder();for(const[s,l,y,,n,plat]of lampRows(track))if(!plat&&s>=a&&s<z){e.box(.14,.10,n,at(s,l,y),[3.6,3.45,3.1])}if(e.i.length){const G=new T.Group();G.add(e.mesh(new T.MeshBasicMaterial({vertexColors:true}),false,false));yield G}}
     // ---- the mouths, seen from outside: a deep beam with a parapet and a fence on it
