@@ -10,7 +10,7 @@ export function lastCheck({G,kit,rig,talk,stops,turn}){
   const put=(k,d,l,yaw,y,fill)=>{const b=new Buf(),p=inCar(mine(),k,l,y,d,new T.Vector3()),g=new T.Group();fill(b);g.add(new T.Mesh(b.geometry(),kit.tmats.inn));g.position.set(p.flip?-l:l,y,p.flip?p.at-d:d-p.at);g.rotation.y=yaw+(p.flip?Math.PI:0);g.traverse(o=>o.frustumCulled=false);p.o.add(g);return g};
   const seats=k=>{const L=carLen(k),A=SPOT[k].map(q=>q.slice()),far=SPOT[k].map(([d,l,w,y])=>[L-d,-l,w+Math.PI,y]),M=(MID[k]||[]).map(([d,l,w,y])=>[S[k].L+.1+d,l,w,y]);return[A,M,far]};
   const T_=turnback({noun:'trolley',how:()=>ENDS.test(end)?'ends':'loop',name:()=>end,to:()=>IN?'outbound':'inbound',partner:()=>PARTNER[G.kind]?' Your partner in the second car gives a thumbs up.':'',
-    push(v){G.key.brisk=1.7;G.key.ArrowUp=v>0;G.key.ArrowDown=v<0},say:L=>talk.say(L,true),
+    push(v){G.key.brisk=v?1.7:0;/* or your own feet would march backward ever after (player, 2 Jan) */G.key.ArrowUp=v>0;G.key.ArrowDown=v<0},say:L=>talk.say(L,true),
     enter(){fade(()=>{folk(false);rig.show('seat');G.walk=walk.start(G.kind,SEAT[G.kind]);G.walk.h=Math.PI-SEAT[G.kind][2];G.look=[0,0]})},
     leave(now){const f=()=>{G.walk=null;G.key.ArrowUp=G.key.ArrowDown=false;G.key.brisk=0;rig.show('cab');if(now)folk(true)};now?f():fade(f)},
     at:()=>G.walk?.d??0,end:()=>carLen(G.kind)-(ENDS.test(end)?G.kind==10?2.35:1.7:3.4),dist:f=>G.walk?Math.abs(G.walk.d-f.d):99,
