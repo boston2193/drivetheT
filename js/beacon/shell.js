@@ -15,8 +15,9 @@ export function stopLeaf(g,type=7){const x=type==8?406:330,w=72,H=type==8?[.42,2
 export function trim(type,S,{b,P,K,PR,pl,h,cab,rear,L,front,face}){const r=rng(type*97+(rear?13:0)+(cab?1:5));
   // a rail that follows the nose from one side, round the front, to the other
   const wrap=(k,y,out,rad,c,back,n=5)=>{const w=pl(PR,y),pts=[];for(const[x]of S.plan)pts.push([x*w/1.32+out*(x>.9?.8:0),y,front(x,y)-out-h]);const ds=[];for(let d=S.plan[0][1]+.22;d<back;d+=.45)ds.push(d);ds.push(back);for(const d of ds)pts.unshift([w*K(d)+out,y,d-h]);const line=[...pts,...pts.slice().reverse().filter(p=>p[0]>.001).map(p=>[-p[0],p[1],p[2]])];for(let i=0;i<line.length-1;i++)b[k].bar(line[i],line[i+1],rad,c,n)};
-  if(cab&&type==7){for(let i=0;i<4;i++)wrap('dark',.42+i*.052,.034+(i==3?.010:0),.027,i%2?[.030,.029,.028]:BLK,.95);
-    {const x0=.27,x1=.45,z=x=>front(x,.95)-h-.006;b.sign.quad([x1,.86,z(x1)],[x0,.86,z(x0)],[x0,1.04,z(x0)],[x1,1.04,z(x1)],[0,0,.146,0,.146,.375,0,.375],[1,1,1])}}
+  if(cab&&type==7){// three rubber ribs across the face, and no further
+    for(let i=0;i<3;i++){const y=.485+i*.056,p=S.plan.map(([x])=>[x*.985,y,front(x,y)-.050-h]),l=[...p,...p.slice(0,-1).reverse().map(([x,y,z])=>[-x,y,z])];for(let j=0;j<l.length-1;j++)b.dark.bar(l[j],l[j+1],.029,[.034,.033,.032],6)}
+    {const x0=.305,x1=.485,z=x=>front(x,.95)-h-.006;b.sign.quad([x1,.885,z(x1)],[x0,.885,z(x0)],[x0,1.065,z(x0)],[x1,1.065,z(x1)],[0,0,.146,0,.146,.375,0,.375],[1,1,1])}}
   if(cab&&type==9){
     for(let i=0;i<=11;i++)for(const y of[2.485,2.785]){const x=(i/11-.5)*1.62;b.dark.add(new T.CylinderGeometry(.009,.009,.012,6),M(x,y,front(x,y)-h-.006,0,Math.PI/2),[.42,.43,.43])}for(const x of[-1.02,1.02])for(let i=0;i<9;i++){const y=1.42+i*.12;b.dark.add(new T.CylinderGeometry(.008,.008,.012,6),M(x,y,front(x,y)-h-.008,0,Math.PI/2),[.36,.37,.37])}}
   if(cab&&type<9)for(const g of[1,-1])for(const q of(g>0?S.Rd:S.Ld)){// the door gear shows at the top corners and the foot; behind the door, a lamp that says it is open

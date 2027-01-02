@@ -11,12 +11,12 @@ const P7=()=>[W(2.70,3.91,1.62,2.48,.07),W(3.97,5.18,1.62,2.48,.07),W(5.24,6.45,
 // where silver gives way to green along a Type 9, d metres back: down past the front door, level under the windows, then on a slant to the center doors
 export const line9=d=>pl([[.30,1.33],[.88,1.36],[2.0,1.56],[5.4,1.56],[6.1,1.05],[99,1.05]],d);
 export const CAR={
-  7:{L:10.9,mid:0,k:[[.62,.803],[.85,.836],[1.22,.882],[1.75,.934],[2.42,.980],[2.9,.997],[3.3,1]],plan:PLAN7,f0:.40,eave:2.80,lean:[[1.5,0],[2.95,0]],rows:[.36,.62,1.46,1.55,2.54,2.95],
+  7:{L:10.9,mid:0,k:[[.42,.731],[.85,.786],[1.22,.832],[1.75,.892],[2.42,.952],[2.9,.984],[3.5,1]],plan:PLAN7,f0:.40,eave:2.80,lean:[[1.5,0],[2.95,0]],rows:[.36,.62,1.46,1.55,2.54,2.95],
     side:y=>y<1.5?G7:y<2.64?WHT:SHO,brk:[1.5,2.64],roof:[.25,.265,.275],high:.88,seat:[.05,.11,.20],notch:[2.45,4.35,.70],bog:[3.4],
     face:(y,x)=>y<.62?['dark',BLK]:y<1.46?['body',G7]:y<1.55?['dark',[.022,.022,.023]]:y<2.54?x<1.06?['pane',WHT,.055]:['body',WHT]:['body',WHT],
     L_:[W(.76,1.46,1.62,2.48,.07),W(1.66,2.04,1.62,2.48,.07),...P7()],Ld:[D(6.80,8.18,4)],
     R_:[W(.78,1.00,1.60,2.48,.10),...P7()],Rd:[D(1.20,2.28,4),D(6.80,8.18,4)],
-    leaf:[[1.62,2.44],[.80,1.38]],ads:[[4.45,6.25,.93,1.33],[8.55,10.20,.93,1.33]],logo:[3.95,1.27],signs:[[5.85,2.30]],led:[1.24,.21,2.768,-.115]},
+    leaf:[[1.62,2.44],[.80,1.38]],ads:[[4.45,6.25,.93,1.33],[8.55,10.20,.93,1.33]],logo:[3.95,1.27],signs:[[5.85,2.30]],led:[.925,.240,2.772,0]},
   8:{L:9.6,mid:3,k:[[.18,.80],[1.0,.932],[1.90,1]],plan:[[1.056,.18],[.97,.05],[.80,0]],lean:[[1.24,0],[2.5,.03],[2.95,.07]],rows:[.36,.62,1.26,2.42,2.86,2.95],
     side:y=>y<.8?TEAL:SIL,brk:[.8],roof:[.42,.43,.43],high:.88,seat:[.012,.085,.055],notch:[2.02,4.92,.62],bog:[3.47],
     face:(y,x)=>y<.62?['dark',BLK]:y<1.26?['body',MSK]:y<2.42?x<.97?['glass']:['body',MSK]:['body',MSK],
@@ -27,7 +27,7 @@ export const CAR={
     side:y=>y<1.05?SLV:y<2.74?GRN:SLV,brk:[1.05,2.74],roof:[.44,.45,.445],high:.88,seat:[.02,.20,.09],notch:[2.35,4.65,.42],bog:[3.5],
     face:(y,x)=>y<1.32?x<1.12?['dark',BLK]:['body',SLV]:y<2.46?x<1.12?['glass']:['dark',BLK]:y<2.80&&x<.92?['dark',BLK]:['body',SLV],
     L_:[W(.45,.68,1.72,2.46,.10),...P9()],Ld:[D(.88,1.88,1),D(6.12,7.75,2)],R_:null,Rd:null,
-    M_:[W(.95,2.05,1.14,2.54,.13)],leaf:[[1.12,2.42],[.56,.94]],ads:[],logo:null,signs:[[3.06,2.40]],led:[1.12,.18,2.63,-.02]}};
+    M_:[W(.95,2.05,1.14,2.54,.13)],leaf:[[1.12,2.42],[.56,.94]],ads:[],logo:null,signs:[[3.06,2.40]],led:[1.56,.229,2.63,-.02]}};
 // the operator's side has a big sliding window where the other side has its narrow front door
 CAR[9].R_=CAR[9].L_;CAR[9].Rd=CAR[9].Ld;CAR[9].L_=[W(.46,1.56,1.62,2.46,.13),...P9()];CAR[9].Ld=CAR[9].Rd.slice(1);
 // how far behind the very tip the front is, at x across and y up
@@ -98,9 +98,9 @@ export function detail(type,cab,rear,leaves=true,n){if(type==10)return detail10(
     // coupler, wipers, mirrors
     coupler(b,h);
     if(type<9){// hanging from the top: two on a 7, resting outwards, one long one in the middle of an 8
-      const V=(x,y,o)=>[x,y,Math.min(frontAt(type,x,y),type==7&&y>2.5?frontAt(7,x,2.6):9)-h-o];for(const[x0,x1,y0,y1]of type==7?[[.52,.95,2.55,1.94],[-.52,-.95,2.55,1.94]]:[[0,.70,2.47,1.66]])wiper(b,h,(x,y)=>V(x,y,0)[2]+h,[x0,y0],[x1,y1])}
+      const V=(x,y,o)=>[x,y,Math.min(frontAt(type,x,y),9)-h-o];for(const[x0,x1,y0,y1]of type==7?[[.40,.70,2.50,1.98],[-.40,-.70,2.50,1.98]]:[[0,.70,2.47,1.66]])wiper(b,h,(x,y)=>V(x,y,0)[2]+h,[x0,y0],[x1,y1])}
     else{const wy=S.rows[2]+.04;wiper(b,h,(x,y)=>frontAt(type,x,y),[.03,S.rows[3]+.06],[.62,S.rows[2]+.30]);}
-    for(const g of[1,-1]){const x0=1.30*K(.8),z=.8-h;b.dark.bar([g*x0,2.72,z],[g*(x0+.26),2.52,z-.16],.014,DK,5);if(type==9){b.dark.box(g*(x0+.27),2.08,z-.17,.20,.42,.08,0,BLK);b.dark.box(g*(x0+.27),2.11,z-.125,.16,.36,.01,0,[.30,.33,.35])}else{b.dark.box(g*(x0+.27),2.14,z-.17,.17,.34,.05,0,BLK);b.dark.box(g*(x0+.27),2.17,z-.14,.14,.28,.01,0,[.30,.33,.35])}}
+    if(type==7){/* one small one, close to the body by the front door */const x0=1.31*K(1.05),z=1.05-h;b.dark.bar([x0,2.44,z],[x0+.13,2.40,z-.07],.011,DK,5);b.dark.box(x0+.145,2.27,z-.08,.13,.27,.05,0,[.40,.41,.40]);b.dark.box(x0+.145,2.27,z-.05,.11,.24,.01,0,[.30,.33,.35])}else for(const g of[1,-1]){const x0=1.30*K(.8),z=.8-h;b.dark.bar([g*x0,2.72,z],[g*(x0+.26),2.52,z-.16],.014,DK,5);if(type==9){b.dark.box(g*(x0+.27),2.08,z-.17,.20,.42,.08,0,BLK);b.dark.box(g*(x0+.27),2.11,z-.125,.16,.36,.01,0,[.30,.33,.35])}else{b.dark.box(g*(x0+.27),2.14,z-.17,.17,.34,.05,0,BLK);b.dark.box(g*(x0+.27),2.17,z-.14,.14,.28,.01,0,[.30,.33,.35])}}
     }
   // ---- inside: js/green/saloon.js
   const{t:pics,v:nv}=saloon(type,S,cab,rear,r,{off:h,rider:leaves&&cab?rider:(B,...a)=>rider(b.folk,...a)/* the middle section too: its riders also get off at the last stop */,into:b.inn,leaves,drape:leaves||rear});
