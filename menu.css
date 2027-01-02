@@ -18,8 +18,6 @@
 #front .ln>:is(:hover,:focus-visible){padding-left:58px}#front .ln>:is(:hover,:focus-visible)::before{transform:scale(1.18);box-shadow:inset 0 0 0 4px #ffc72c}#front .ln>#play:is(:hover,:focus-visible)::before{box-shadow:inset 0 0 0 8px #ffc72c}
 #front .news{position:absolute;right:5vw;top:8.5vh;width:282px;margin:0;padding:14px 19px 16px;border-radius:22px;font-size:15px;line-height:1.42;color:#eceae5;background:var(--glass);box-shadow:var(--hair),var(--lift)}#front .news b{display:block;font-size:16px;color:#ffd257}
 #front .fine{position:absolute;left:5vw;right:5vw;bottom:2.8vh;margin:0;color:#d4d2cd;font-size:12.5px;text-shadow:0 1px 5px #000}
-body.menu-in #soon{display:none}
-#soon{right:5vw;bottom:9vh;max-width:44vw;text-align:right;font-size:clamp(18px,2.2vw,34px)}
 /* ---- the map, and the steps as a sheet of paper lying on it */
 #mapScr{background:#f4f2ec;display:grid;grid-template-columns:1fr 412px}#mapBox{position:relative;min-width:0}#mapBox svg{outline:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #mapBox text{font:700 14.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1c2226;letter-spacing:-.1px}#mapBox text.w{font:italic 400 15px Georgia,serif;fill:#5f8799;letter-spacing:2px}#mapBox text.bt{fill:#fff;font-size:14px;letter-spacing:.3px}#mapBox text.k{font-weight:500;font-size:13.5px;fill:#4b545a}
@@ -48,7 +46,6 @@ body.menu-in #soon{display:none}
   #front{background:linear-gradient(180deg,rgba(4,6,9,.6),transparent 34%,transparent 44%,rgba(4,6,9,.74) 76%)}#front .top{top:calc(max(20px,env(safe-area-inset-top)) + 14px);left:6vw}#front .top p{font-size:17px;margin-top:10px;text-wrap:balance}
   #front .ln{left:6vw;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}#front .ln>*{min-height:42px}
   #front .fine{left:6vw;right:6vw;bottom:max(12px,env(safe-area-inset-bottom));font-size:11px;line-height:1.35}
-  #soon{left:6vw;right:6vw;top:calc(max(20px,env(safe-area-inset-top)) + 150px);bottom:auto;max-width:none;text-align:left;font-size:21px;line-height:1.25;padding:0;background:none;text-shadow:0 2px 14px #000,0 0 3px #000;z-index:auto}
   /* the map on top, to push around with a finger, and the steps underneath */
   #mapScr{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#mapScr.deep{grid-template-rows:minmax(130px,1fr) auto}#mapBox{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}#mapBox svg{position:static;display:block;width:1030px;height:772px}
   #step{max-height:70dvh;margin:-22px 0 0;border-radius:28px 28px 0 0;padding:18px 5vw calc(max(14px,env(safe-area-inset-bottom)) + 2px)}#stepPic{display:none}#step h2{font-size:27px;margin-bottom:10px}#crumb{margin:12px 0 2px}#step .opt{min-height:48px}

@@ -6,7 +6,8 @@ import{Motes}from'./fx.js';
 import{stormWater}from'./rain.js';
 import{PHONE,lean}from'./phone.js';
 import{SPUD}from'./fade.js';
-// The opening: a few shots, one after the other, behind the menu. The Longfellow, a station, and the Orange Line on the bridge over the Mystic
+// The opening: a few shots, one after the other, behind the menu, every one of them drawn right here at whatever graphics you have on (no films any more: the user, 2 Jan 2027). Each has its own time of day
+// and weather, a mix of everything. The Longfellow, the tunnel, and the Orange Line on the bridge over the Mystic
 // before Wellington, where a 1200 does what a 1200 did there in July 2022. Everyone got off that one all right.
 const X0=-206,Z0=-4116,WL=2.62,DECK=11.4,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=t=>{t=cl(t);return t*t*(3-2*t)};
 // s = metres north from the middle of the river, l = to the right (east), h = above the rails
@@ -57,7 +58,7 @@ function bridge(mats){
   box(c,0,3.8,DECK-1.02,L,17.2,.56,[.92,.88,.80]);for(const l of[-4.72,12.3]){box(c,0,l,DECK-.55,L,.24,.86,[1,.96,.88]);for(const h of[.42,.82])box(ir,0,l,DECK+h,L,.05,.05,[1.6,1.6,1.6]);for(let s=-L/2;s<=L/2;s+=2.75)box(ir,s,l,DECK+.40,.06,.06,.95,[1.6,1.6,1.6])}
   box(b,0,3.8,DECK-.62,L,16.6,.28);
   for(const l of[0,4.5,9])for(const r of[-.75,.75]){box(st,0,l+r,DECK-.07,L,.07,.14,[.8,.62,.5])}for(const l of[0,4.5,9])for(let s=-L/2;s<L/2;s+=PHONE?1.3:.65)box(wd,s,l,DECK-.24,.24,2.6,.18);
-  for(const l of[1.55,2.95])box(wd,0,l,DECK+.13,L,.28,.05,[1.5,1.35,1.1]);
+  for(const l of[-1.55,2.95])box(wd,0,l,DECK+.13,L,.28,.05,[1.5,1.35,1.1]);
   for(let s=-L/2;s<=L/2+1;s+=33){box(c,s,3.8,DECK-4.0,2.0,18.2,1.25,[.95,.90,.80]);for(const l of[-1.3,8.9]){box(c,s,l,(DECK-4.6+0)/2,1.9,3.1,DECK-4.6,[.86,.80,.70]);box(c,s,l,WL+.05,3.0,4.3,1.1,[.62,.55,.45])}}
   // the abutments and the banks the line runs away on
   for(const e of[-1,1])box(c,e*(L/2+60),3.8,DECK/2-.4,120,18.6,DECK-.8,[.8,.76,.68]);
@@ -69,7 +70,8 @@ function boats(){const b=new Builder(),d=new Builder(),r=rng(31),G=new T.Group()
   G.add(b.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.35})),d.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.9})));return G}
 
 export class Montage{
-  constructor({scene,mats,U,cap,fade,hide}){Object.assign(this,{cap,fade,hide});this.t=0;this.i=0;this.T=0;this.V=[0,1].map(()=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.className='clip';v.style.display='none';document.getElementById('c').after(v);return v});this.on=false;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // look(time, 'rain'|'snow'|'', pink): dresses the world for a shot. null: back to what it was
+  constructor({scene,mats,U,fade,hide,look}){Object.assign(this,{fade,hide,look});this.t=0;this.T=0;this.on=false;this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;
     const G=this.group=new T.Group(),r=rng(77);G.visible=false;scene.add(G);
     // the river widens toward the marina; the banks wander
     const P=[],bank=(x,k)=>k*(150+16*Math.sin(x*.013+k)+9*Math.sin(x*.041+2*k)+(k>0?46*Math.exp(-(((x+40)/170)**2)):0));for(let x=-900;x<=900;x+=30)P.push(X0+x,Z0+bank(x,-1));for(let x=900;x>=-900;x-=30)P.push(X0+x,Z0+bank(x,1));
@@ -86,34 +88,47 @@ export class Montage{
     const st=new T.CanvasTexture(sc);st.colorSpace=T.SRGBColorSpace;this.soot=new T.Mesh(new T.PlaneGeometry(17,2.25),new T.MeshStandardMaterial({map:st,transparent:true,roughness:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));
     // car 1 is turned round, and the camera stands on its left: that side is the same whichever way it faces, because these hang on the car and not on its body
     inside.position.set(-1.02,2.45,0);this.soot.position.set(-1.585,2.0,0);for(const m of[inside,this.soot]){m.rotation.y=-Math.PI/2;car.add(m)}inside.renderOrder=3;this.soot.renderOrder=3;this.inside=inside;
+    // what started it: a long panel under the side of the car worked itself loose, hung down, and touched the third rail
+    const pn=this.panel=new T.Group(),sk=new T.Mesh(new T.BoxGeometry(.05,.62,5.4),new T.MeshStandardMaterial({color:0xb8480f,roughness:.5,metalness:.25})),bk=new T.Mesh(new T.BoxGeometry(.03,.56,5.3),new T.MeshStandardMaterial({color:0x6d6a62,roughness:.6,metalness:.6}));sk.position.z=bk.position.z=-2.7;bk.position.x=.04;sk.castShadow=true;pn.add(sk,bk);car.add(pn);
     const gt=glow(),gm=(o)=>new T.MeshBasicMaterial({map:gt,color:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,...o});this.halo=new T.Sprite(new T.SpriteMaterial({map:gt,color:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false/* or the fog would colour its empty corners */}));this.halo.scale.set(34,24,1);this.halo.renderOrder=6;
-    this.wash=new T.Mesh(new T.PlaneGeometry(34,5.2),gm({polygonOffset:true,polygonOffsetFactor:-4}));this.wash.rotation.y=-Math.PI/2;G.add(this.halo,this.wash);
+    this.wash=new T.Mesh(new T.PlaneGeometry(34,5.2),gm({polygonOffset:true,polygonOffsetFactor:-4}));this.wash.rotation.y=-Math.PI/2;this.arc=this.halo.clone();this.arc.material=this.halo.material.clone();this.arc.scale.set(9,7,1);G.add(this.halo,this.wash,this.arc);
     lean(G)}
-  // shots: [seconds, what the camera does]. The menu is on the left, so on a wide screen the subject stands to the right of the middle
-  // 'clip' = filmed from this game beforehand (tools/introfilm.js): the other lines, night and snow would each need a world of their own. One that has not arrived in time is left out this round
-  get list(){const v=n=>({d:7.45,k:'clip',src:'clips/intro-'+n+'.mp4'});return this.L??=[{d:9,k:'long'},v('street'),{d:this.still?1e9:16.5,k:'orange'},v('night'),{d:8,k:'under'},v('rain'),{d:8.5,k:'near'},v('bridge'),v('snow'),v('woods')]}
-  get clip(){return this.on&&this.k=='clip'}
-  film(i){return this.V[this.list.slice(0,i).filter(q=>q.k=='clip').length%2]}
-  fetch(){if(this.still||this.dull||SPUD.on||navigator.connection?.saveData)return;for(let n=1;n<=2;n++){const i=(this.i+n)%this.list.length,q=this.list[i];if(q.k!='clip')continue;const v=this.film(i);if(v.src_==q.src)return;if(this.clip&&v==this.film(this.i))return;v.src_=q.src;v.src=q.src;v.load();return}}
-  next(){const L=this.list;do{this.i=(this.i+1)%L.length}while(L[this.i].k=='clip'&&!(!SPUD.on&&!this.dull&&this.film(this.i).src_==L[this.i].src&&this.film(this.i).readyState>=3));this.show()}
-  show(){for(const v of this.V)if(!this.clip||v!=this.film(this.i)){v.style.display='none';if(!v.paused)v.pause()}if(this.clip){const v=this.film(this.i);v.currentTime=0;v.style.display='block';v.play().catch(()=>{/* some phones play nothing by themselves while saving power */if(this.clip&&v.paused&&v.style.display=='block'){this.dull=true;this.t=1e3}})}}
+  // d: seconds, n/w: time of day and weather. The menu is on the left, so on a wide screen the subject stands to the right of the middle
+  get list(){const o=(k,d,n,w='',pink)=>({k,d,n,w,pink});return this.L??=[o('gold',9.5,'sunset','',0),o('air',9,'day'),{...o('orange',17.5,'day'),d:this.still?1e9:17.5},o('mirror',9.5,'sunset','rain'),o('dawn',9,'morning'),o('under',8.6,'day'),o('snow',8.5,'day','snow'),o('rose',9,'sunset','',1),o('storm',9,'sunset','rain'),o('city',9,'night')]}
   get k(){return this.on?this.list[this.i].k:''}get deep(){return this.k=='under'}
-  warm(k){this.on=true;this.i=this.list.findIndex(q=>q.k==k);this.t=k=='orange'?BURST+3:1}
-  stop(){if(!this.on)return;this.on=false;for(const v of this.V){v.style.display='none';if(v.src_){v.src_='';v.pause();v.removeAttribute('src');v.load()}}this.group.visible=false;this.cap.className='';this.fade.classList.remove('on')}
+  // every visit begins somewhere else, never with the fire
+  i=[0,1,3,4,7,8,9][Math.random()*7|0];
+  dress(){const q=this.list[this.i];this.look(q.n,q.w,q.pink);this.spot=null}
+  warm(k){this.on=true;this.i=this.list.findIndex(q=>q.k==k);this.t=k=='orange'?BURST+3:1;this.dress()}
+  stop(){if(!this.on)return;this.on=false;this.group.visible=false;this.fade.classList.remove('on');this.look(null)}
   // call it before the picture is drawn while the menu is up
-  step(dt){this.T+=dt;if(!this.on){this.on=true;this.i=this.t=0;this.spark.live=0}if(this.still)return;const q=this.list[this.i];this.t+=dt;if(this.t>.8)this.fetch();if(this.t>q.d-.34)this.fade.classList.add('on');if(this.t>q.d){this.next();this.t=0;this.burst=false;setTimeout(()=>this.on&&this.fade.classList.remove('on'),130)}
-    const o=this.k=='orange';this.group.visible=o;const u=this.t-BURST;this.cap.className=o&&u>1.5&&this.t<q.d-.3?u>3.7?'on two':'on':'';if(o)this.orange(dt)}
+  step(dt){this.T+=dt;if(!this.on){this.on=true;this.t=0;this.spark.live=0;this.dress()}if(this.still)return;const q=this.list[this.i];this.t+=dt;if(this.t>q.d-.34)this.fade.classList.add('on');if(this.t>q.d){this.i=(this.i+1)%this.list.length;this.t=0;this.burst=false;this.lost=null;this.dress();setTimeout(()=>this.on&&this.fade.classList.remove('on'),130)}
+    const o=this.k=='orange';this.group.visible=o;if(o)this.orange(dt)}
   orange(dt){const t=this.t,u=t-BURST,s=-66+run(t),f=cl(u/.25);this.train.place(s,undefined,1);const cs=at(s-32.35),c=-66+V0*BURST-32.35;
     this.u.uT.value=Math.max(0,u);this.u.uCar.value.set(c,0);this.fire.visible=this.smoke.visible=this.inside.visible=u>0;const j=.82+.18*Math.sin(t*23)*Math.sin(t*13.7+1)+.1*Math.sin(t*41),fl=u>0?1+2.6*Math.exp(-u*5):0,p=this.u.uN;p.value=u>0?.55+.45*ez(u/3)+.5*Math.exp(-u*3):0;
     this.soot.material.opacity=ez(u/7);this.halo.material.color.setRGB(1.5*fl*j,.42*fl*j,.05*fl*j).multiplyScalar(.55);this.halo.position.set(cs[0]-2,cs[1]+2.2,cs[2]);this.wash.material.color.setRGB(1.25*fl*j,.34*fl*j,.04*fl*j).multiplyScalar(.7);this.wash.position.set(X0-4.86,DECK-1.9,cs[2]);
+    // before that: flashes from the third rail as it comes, then the panel drops at one end, bounces along the rail in a shower of sparks, and lets go
+    const pn=this.panel,LOOSE=1.5,v=V0*(u<0?1:0),low=at(s-32.35-2.2,-1.62,.30);let arc=0;if(this.lost&&t<1)this.lost=null;
+    if(u<.05){const k=cl((t-LOOSE)/.28),hop=t>LOOSE?Math.abs(Math.sin(t*17)*Math.sin(t*6.1+1))*.07:0;pn.visible=true;if(pn.parent!=this.car)this.car.add(pn);const F=Math.sign(this.car.getWorldDirection(this.q??=new T.Vector3()).z)||1;pn.position.set(-1.60,1.02,F>0?-2.7:2.7);pn.rotation.set((F>0?-1:1)*(-.155*k+hop*.9),F>0?Math.PI:0,0);
+      if(t<LOOSE)arc=[.25,.62,.70,1.15].some(x=>t>x&&t<x+.07)?1:0;else arc=(Math.sin(t*61)*Math.sin(t*23.7)>.05?.55:.12)*(1+k);if(dt)for(let i=0,n=(t<LOOSE?(arc?70:0):150*k)*Math.min(dt,.05)*2.2;i<n;i++){if(n-i<1&&Math.random()>n-i)break;const h=t<LOOSE?at(s-32.35+(Math.random()<.5?6.8:-6.8),-1.55,.25):low,w=Math.random();this.spark.one(h,[-.4-Math.random()*3.2,.8+Math.random()*4.6*w,-v*(.25+.6*Math.random())],.45+Math.random()*.8,.05,.07,t<LOOSE?.3:1)}}
+    else{if(!this.lost){this.group.attach(pn);this.lost={p:pn.position.clone(),r:pn.rotation.clone(),t}}const L=this.lost,w=t-L.t,y=Math.max(WL-2,L.p.y+4.2*w-4.9*w*w);pn.position.set(L.p.x-5.6*w,y,L.p.z-4.5*w);pn.rotation.set(L.r.x+2.6*w,L.r.y+1.1*w,L.r.z+3.4*w);pn.visible=y>WL-1.9;arc=u<.5?3*Math.exp(-u*9):0}
+    this.arc.position.set(low[0]-.5,low[1],t<LOOSE?cs[2]+6.8:low[2]);this.arc.material.color.setRGB(.9*arc,1.15*arc,1.6*arc);
     // the bang, then a steady rain of sparks into the river
     if(u>0&&dt){const n=this.burst?dt*46:PHONE?90:210;this.burst=true;for(let i=0;i<n;i++){const b=n>40,a=Math.random()*6.28,w=b?2+Math.random()*9:.6+Math.random()*1.6;if(!b&&Math.random()>n%1&&i>=Math.floor(n))continue;this.spark.one([cs[0]-1.7,cs[1]+.7+Math.random()*1.4,cs[2]+(Math.random()-.5)*(b?8:13)],[-Math.abs(Math.cos(a))*w-.4,(b?3+Math.random()*8:Math.random()*2.4),Math.sin(a)*w],b?.9+Math.random()*1.3:1.2+Math.random()*.9,b?.05:.035,.05,1)}}this.spark.step(dt)}
   // where the camera stands for this shot; false = the ordinary view of the Longfellow
   camera(cam,env,{track,spotAt}){const k=this.k,t=this.t,W=innerWidth,side=W>900?1:0,mid=side?700/W:0/* the middle of what the menu leaves free, -1..1 */,aim=(p,q,fov)=>{cam.fov=fov;cam.position.set(...p);cam.lookAt(...q);cam.rotateY(Math.atan(mid*Math.tan(fov*Math.PI/360)*cam.aspect))};
-    if(k=='orange'){cam.near=1;const e=ez(t/16),b=ez((t-BURST)/2.5);aim([X0-92+e*14,WL+5.2+e*2.6,Z0-74+e*8],[X0,DECK+1.6+b*3.2,Z0+20-b*2],side?27:32);env.focus(X0,DECK,Z0+10,110);return true}
-    if(k=='near'){cam.near=.5;const s=8462,p=track.point(s,17-t*.25,1.3+t*.12),q=track.point(s-46+t*3.4,-1,2.0);aim(p,q,side?38:46);env.focus(q[0],q[1],q[2],95);return true}
-    if(k=='under'){cam.near=.05;const S=this.spot??=spotAt(9330),q=track.point(this.s-6,0,1.9),l=track.point(S.s-60,0,1.7),e=cl((this.s-(S.s-64))/40);aim(S.p,q.map((v,i)=>l[i]+(v-l[i])*e),side?46:54);env.focus(...q,60);return true}
+    if(k=='orange'){cam.near=1;/* close on the car that is about to have a bad day, then back for the whole of it */const s=-66+run(t)-32.35,b=ez((t-BURST-.9)/3.2),c=at(s-1,0,1.3),m=(x,y)=>x+(y-x)*b;aim([m(X0-19,X0-88),m(DECK+1.5,WL+6.6),m(c[2]-15,Z0-62)],[X0,m(DECK+1.1,DECK+4.6),m(c[2]-1.5,Z0+18)],(side?34:44)-b*6);env.focus(X0,DECK,c[2],110);return true}
+    const P=(s,l,h)=>track.point(s,l,h),A=(s,l,y)=>{const q=track.point(s,l,0);q[1]=y;return q},S=this.s,go=(p,q,f,F=95)=>{aim(p,q,side?f:f*1.22);env.focus(q[0],q[1],q[2],F);return true};cam.near=.4;
+    if(k=='gold')return go(P(8452-t*.5,7.2,2.3+t*.10),P(8392-t*1.2,-1,3.4),40);// it comes out of the sun
+    if(k=='air'){const e=t/9;return go(A(8215+e*70,118-e*22,30+e*5),A(8430+e*55,0,15),38,170)}
+    if(k=='storm')return go(P(8236+t*2.2,-2.15,2.75),P(8330+t*2.2,-1.2,3.0),50);// between the tracks, and it comes by from behind
+    if(k=='mirror'){cam.near=.05;return go(P(8689+t*.35,4.3,1.34),P(8740,2.3,2.05),50,70)}// the user's film: the lens all but lying on the wet platform at Charles
+    if(k=='dawn')return go(A(8268+t*1.5,-74,5.2+t*.25),A(8352+t*6.5,0,15.6),36,150);
+    if(k=='rose'){const e=t/9;return go(A(8610-e*30,-24+e*4,24-e*2),A(8450,0,15.5),40,150)}
+    if(k=='city')return go(A(8215+t*3.2,58,21-t*.2),A(8352+t*6.5,0,17),36,150);
+    if(k=='snow'){const p=P(8466,15-t*.25,1.4+t*.12),q=P(8424+t*3.2,-1,2.0);return go(p,q,44)}
+    if(k=='under'){cam.near=.05;/* it does not stop: it goes right past your nose */const Q=this.spot??=spotAt(9352),l=P(Q.s-58,0,1.8),c=P(Math.min(S-3,Q.s-7),0,1.8),e=ez((S-(Q.s-58))/50);aim(Q.p,c.map((v,i)=>l[i]+(v-l[i])*e),side?50:58);env.focus(...c,60);return true}
     return false}
   // where the Red Line train is in each shot
-  place(T0){const k=this.k,t=this.t;return this.s=k=='near'?8392+t*11:k=='under'?9262+Math.min(60,t*12.5-.42*t*t):null}
+  place(){const k=this.k,t=this.t,R={gold:8362+t*11,air:8360+t*13,storm:8196+t*17,dawn:8330+t*12,mirror:8664+t*13-t*t*.45,rose:8430+t*13,city:8330+t*13,snow:8392+t*11,under:9252+t*18}[k];return this.s=R??null}
 }

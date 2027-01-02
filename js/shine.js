@@ -3,9 +3,11 @@ import{Pass,FullScreenQuad}from'three/addons/postprocessing/Pass.js';
 // Reflections in floors, wet track, steel and glass, light thrown back by coloured walls, and shafts of low sun. All of it is worked out from the finished picture:
 // every solid surface leaves a note in the picture's spare channel saying how much of a mirror it is (1 = not at all).
 // Only water, glass and polished metal count: platform floors, yellow edges and ballast are dull and dirty, "no mbta floor is sparkling" (the user, 28 Dec)
+// Rain is the exception: a soaked platform is a mirror (the user's own photos and film of 2 Jan 2027). POOL = how much water stands here, set by js/rain.js and js/snow.js
+T.ShaderChunk.normal_pars_fragment+='\nfloat POOL=0.;\n';
 T.ShaderChunk.opaque_fragment+=`
 #if defined(STANDARD)&&defined(OPAQUE)
-{float sR=clamp(roughnessFactor,0.,1.),sV=1.-clamp(dot(normal,geometryViewDir),0.,1.),sF=mix(.045,.55,metalnessFactor);gl_FragColor.a=1.-clamp((sF+(1.-sF)*sV*sV*sV*sV)*smoothstep(.40,.10,sR),0.,.5);}
+{float sR=clamp(roughnessFactor,0.,1.),sV=1.-clamp(dot(normal,geometryViewDir),0.,1.),sF=mix(.045,.55,metalnessFactor);gl_FragColor.a=POOL>.03?.47-.34*min(1.,POOL*(.55+.60*sV))/* .47 to .13 is water, from a damp gleam to a mirror */:1.-clamp((sF+(1.-sF)*sV*sV*sV*sV)*smoothstep(.40,.10,sR),0.,.5);}
 #endif`;
 export const MAXU={value:0};// 1 while Max graphics is on: close surfaces show their grain (js/light.js)
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -17,10 +19,10 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 const LIGHT=(n,g,m,wide=0)=>HEAD+`
 void main(){vec3 p=pos(u);float z=-p.z;if(z>160.){gl_FragColor=vec4(0.,0.,0.,z);return;}vec4 c=texture2D(t,u);if(bad(c.rgb))c=vec4(0.,0.,0.,1.);
   vec3 a=pos(u+vec2(px.x,0.))-p,b=p-pos(u-vec2(px.x,0.)),e=pos(u+vec2(0.,px.y))-p,f=p-pos(u-vec2(0.,px.y));vec3 dx=abs(a.z)<abs(b.z)?a:b,dy=abs(e.z)<abs(f.z)?e:f,N=normalize(cross(dx,dy)+vec3(0.,0.,1e-12)),o=vec3(0.);float j=ign(gl_FragCoord.xy),k=1.-c.a;
-  ${n?`if(k>.02&&k<.9){vec3 v=normalize(p),r=normalize(reflect(v,N)+(vec3(ign(gl_FragCoord.yx+17.),ign(gl_FragCoord.xy+41.),j)-.5)*.045);float s=.05+.012*z,l=0.;s*=.6+.8*j;
+  ${n?`if(k>.02&&k<.9){float W=step(.515,k);if(W>.5)k=clamp((k-.53)/.34,0.,1.);vec3 v=normalize(p),J=vec3(ign(gl_FragCoord.yx+17.),ign(gl_FragCoord.xy+41.),j)-.5,r=normalize(reflect(v,N)+J*mix(.045,.012,W)+N*J.x*.075*W);/* standing water: far, sharp sideways, drawn out downward */float s=mix(.05+.012*z,.10+.03*z,W),l=0.;s*=.6+.8*j;
     for(int i=0;i<${n};i++){vec3 P=p+r*s;if(P.z>-.05)break;vec2 q=P.xy/(-P.z)/pr*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)break;float D=-P.z-lin(q);
-      if(D>.0&&D<.10+(s-l)*1.6){float lo=l,hi=s;for(int h=0;h<${m};h++){float md=(lo+hi)*.5;vec3 M=p+r*md;vec2 w=M.xy/(-M.z)/pr*.5+.5;if(-M.z-lin(w)>0.){hi=md;q=w;}else lo=md;}vec2 E=smoothstep(vec2(0.),vec2(.12),q)*smoothstep(vec2(1.),vec2(.88),q);vec3 h=texture2D(t,q).rgb;h=bad(h)?vec3(0.):min(h,vec3(1.4));o+=h*k*E.x*E.y*smoothstep(${(n*1.6).toFixed(1)},${(n*.5).toFixed(1)},s)*smoothstep(160.,90.,z);break;}
-      l=s;s*=${(1+3.6/n).toFixed(4)};s+=.015;}}`:''}
+      if(D>.0&&D<.10+(s-l)*1.6){float lo=l,hi=s;for(int h=0;h<${m};h++){float md=(lo+hi)*.5;vec3 M=p+r*md;vec2 w=M.xy/(-M.z)/pr*.5+.5;if(-M.z-lin(w)>0.){hi=md;q=w;}else lo=md;}vec2 E=smoothstep(vec2(0.),vec2(.12),q)*smoothstep(vec2(1.),vec2(.88),q);vec3 h=texture2D(t,q).rgb;h=bad(h)?vec3(0.):min(h,vec3(mix(1.4,4.,W)));o+=(h-min(c.rgb,vec3(4.))*W)*k*E.x*E.y*mix(smoothstep(${(n*1.6).toFixed(1)},${(n*.5).toFixed(1)},s),smoothstep(140.,70.,s),W)*smoothstep(160.,90.,z);break;}
+      l=s;s*=mix(${(1+3.6/n).toFixed(4)},${(1+5.4/n).toFixed(4)},W);s+=.015;}}`:''}
   ${g?`{float R=clamp(z*.42,.35,${wide?'4.2':'2.6'}),rs=min(R/(z*pr.y*2.),.34);vec3 s=vec3(0.);for(int i=0;i<${g};i++){float w=(float(i)+j)/${g}.,A=6.2832*(j+w*${(g*.618).toFixed(3)});vec2 q=u+vec2(cos(A),sin(A))*rs*sqrt(w)*vec2(pr.y/pr.x,1.);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;vec3 v=pos(q)-p;float l=dot(v,v)+.0004;vec3 tq=texture2D(t,q).rgb;if(bad(tq))continue;s+=min(tq,vec3(3.5))*max(0.,dot(v,N)/sqrt(l)-.06)*smoothstep(R*R*1.8,R*R*.2,l);}
     float mx=max(c.r,max(c.g,c.b));vec3 al=c.rgb/(mx+.10);o+=s/${g}.*1.05*al*smoothstep(4.,1.2,mx)*smoothstep(110.,50.,z);}`:''}
   if(bad(o))o=vec3(0.);gl_FragColor=vec4(o,z);}`;

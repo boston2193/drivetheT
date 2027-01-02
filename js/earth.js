@@ -1,7 +1,7 @@
 import{turf}from'./season.js';
 // The ground of a city that nobody looks after: worn asphalt, gravel, bare dirt and weeds that run into each other, with cracks and stains up close.
 // green: how much of it grows (0..1). wet: optional map {tex,x,z,w,h} of where water is; the ground is left out there.
-export const earthMat=(mat,{green=.35,wet=null,key=''}={})=>{const m=mat.clone();m.onBeforeCompile=s=>{if(wet)s.uniforms.uWet={value:wet.tex};
+export const earthMat=(mat,{green=.35,wet=null,key=''}={})=>{const m=mat.clone();m.defines={...m.defines,EARTH:''};m.onBeforeCompile=s=>{if(wet)s.uniforms.uWet={value:wet.tex};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vG;').replace('#include <project_vertex>','#include <project_vertex>\nvG=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 ${wet?'uniform sampler2D uWet;':''}varying vec3 vG;float UPWALL=0.;vec3 UPCOL=vec3(0.);float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return vn(p)*.5+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.2;}`)

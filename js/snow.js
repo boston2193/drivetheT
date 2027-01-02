@@ -37,8 +37,14 @@ if(sA>.001){vec3 sN=normalize((vec4(nonPerturbedNormal,0.)*viewMatrix).xyz),sP=c
  k*=sA;float near=1.-smoothstep(12.,45.,length(vViewPosition));vec3 sC=vec3(.76,.785,.83)*(.90+.16*a)+near*(step(.988,snH(floor(sP.xz*70.)))*.25);
  diffuseColor.rgb=mix(diffuseColor.rgb,sC,k*.97);roughnessFactor=mix(roughnessFactor,.88,k);metalnessFactor*=1.-k;normal=normalize(mix(normal,nonPerturbedNormal+(viewMatrix*vec4(snN(sP.xz*1.4)-.5,0.,snN(sP.zx*1.4+7.)-.5,0.)).xyz*.22,k*.85));}
 #ifndef SNOWT
-if(uSnow.z>.01){vec3 sN=normalize((vec4(nonPerturbedNormal,0.)*viewMatrix).xyz),sP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;float up=smoothstep(.80,.985,sN.y),pd=smoothstep(.47,.60,snN(sP.xz*.30)*.62+snN(sP.xz*1.35)*.38)*up*uSnow.z,pave=1.-step(.03,abs(float(SNOW)-.72));pd*=pave;/* puddles stand on pavement; earth and ballast only go dark */
- diffuseColor.rgb*=mix(1.,.56,uSnow.z*(.35+.65*up));roughnessFactor=mix(roughnessFactor,mix(mix(.80,.36,pave),.13,pd),uSnow.z*(.25+.75*up));normal=normalize(mix(normal,nonPerturbedNormal,max(up*uSnow.z*.45*pave,pd*.96)));}
+if(uSnow.z>.01){vec3 sN=normalize((vec4(nonPerturbedNormal,0.)*viewMatrix).xyz),sP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;float up=smoothstep(.80,.985,sN.y),pd=smoothstep(.44,.58,snN(sP.xz*.30)*.62+snN(sP.xz*1.35)*.38)*up*uSnow.z,pave=
+#if defined(EARTH)||defined(STONES)||defined(SNOWDIM)||defined(USE_ALPHATEST)
+0.;
+#else
+1.-smoothstep(1.03,1.14,diffuseColor.g/max(max(diffuseColor.r,diffuseColor.b),.02))*step(float(SNOW),1.5)/* grass stays grass */;
+#endif
+pd*=pave;float fl=.76*up*uSnow.z*pave;POOL=max(pd*.95,fl);/* puddles stand on pavement; earth and ballast only go dark */
+ diffuseColor.rgb*=mix(1.,.56,uSnow.z*(.35+.65*up))*mix(1.,.72,fl);roughnessFactor=mix(roughnessFactor,mix(mix(.80,.22,pave),.06,pd),uSnow.z*(.25+.75*up));normal=normalize(mix(normal,nonPerturbedNormal,max(up*uSnow.z*.45*pave,pd*.96)));}
 #endif
 }
 #endif

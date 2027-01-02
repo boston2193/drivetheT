@@ -1,0 +1,4 @@
+// Dev helper (dline.html, rain): any spot north of the tunnel. await storm('name',[[p,q,fov]...],cols) with p,q = [metre,right,up] of the outbound track
+export async function storm(name,V,cols=2,W=900,H=506){const{G,R3,tk,cam,post}=B,c=document.createElement('canvas'),g=c.getContext('2d');c.width=W*cols;c.height=H*Math.ceil(V.length/cols);R3.setPixelRatio(1);R3.setSize(W*1.5,H*1.5,false);post.size(W*1.5,H*1.5,1);cam.aspect=W/H;G.hold3=true;
+  for(const[i,[p,q,f]]of V.entries()){const a=tk.point(...p),b=tk.point(...q),d=Math.hypot(b[0]-a[0],b[2]-a[2]);G.mode='fly';G.near=p[0];cam.fov=f;cam.near=.05;cam.updateProjectionMatrix();for(let n=0;n<6;n++){G.look=[Math.atan2(-(b[0]-a[0]),-(b[2]-a[2])),Math.atan2(b[1]-a[1],d)];G.jump=1;G.fly=[...a];B.draw(n?.016:1)}g.drawImage(R3.domElement,i%cols*W,(i/cols|0)*H,W,H)}
+  return(await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})).status}

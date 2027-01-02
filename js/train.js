@@ -183,7 +183,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     const inner=new T.Group();if(flip)inner.rotation.y=Math.PI;inner.scale.set(Z.kx,1,Z.kz);c.add(inner);
     const add=(g,m,p=inner,sh=true)=>{const e=new T.Mesh(g,m);e.castShadow=sh;e.receiveShadow=true;p.add(e);return e};
     for(const k of['sil','red','blk','roof','und','whl','inn','stl']){const e=add(S[k],mats[k]);e.name=k;if(k=='whl')e.scale.x=1/Z.kx/* the rails are as far apart as ever */}for(const[g,m]of[[S.lit,mats.lit],[S.card,cardMaterial()],[S.scr,mats.scr]])add(g,m,inner,false).name='trimmings';const gl=add(S.gls,mats.gls,inner,false);gl.renderOrder=4;
-    q.leaves={};for(const s of[-1,1]){q.leaves[s]=[-1,1].map((e,k)=>{const g=new T.Group();inner.add(g);S.leaves[s][k].forEach((x,j)=>{const m=add(x,[mats.sil,mats.blk,mats.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g})}q.flip=flip;
+    q.leaves={};for(const s of[-1,1]){q.leaves[s]=[-1,1].map((e,k)=>{const g=new T.Group();inner.add(g);S.leaves[s][k].forEach((x,j)=>{const m=add(x,[mats.sil,mats.blk,mats.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g})}q.flip=flip;q.glassDoors={z:Z.DOORS,w:DW,k:inner.scale.z};
     add(S.cab.red,mats.red);add(S.cab.mask,A?mats.mask:mats.maskC);add(S.cab.mask,mats.maskP).rotation.y=Math.PI;{const w=ORNG;add(endPanes(Z==STD?1900:1400,i,{z0:-8.55,z1:HL-.45,a:w,b:w}),endMat(Z==STD?1900:1400),inner,false).name='trimmings'}add(S.cab.chr,mats.chr);add(S.cab.blk,mats.blk);const lead=A&&!flip,rear=END&&flip;
     const lamp=add(S.cab.lit,lead?mats.head:mats.blk,inner,false);lamp.visible=true;add(S.cab.tail,rear?mats.tailOn:lead?mats.markOn:mats.tailOff,inner,false);
     // fleet number and T roundel on each flank

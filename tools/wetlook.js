@@ -1,0 +1,4 @@
+// Dev helper: any view on the Red Line page at a given light and weather. await wetlook('name',[[time,rain,[s,l,h],[s,l,h],fov,trainS]...],cols,W,H)
+export async function wetlook(name,V,cols=2,W=900,H=520){const{K,G,D}=window,c=document.createElement('canvas'),g=c.getContext('2d'),e=document.getElementById('c'),m=K.mon;G.hold=true;G.mode='menu';c.width=W*cols;c.height=H*Math.ceil(V.length/cols);K.size(W,H,1);
+  const list=m.L,cam=m.camera,pl=m.place;for(const[i,[t,w,p,q,f,s,y]]of V.entries()){m.on=true;m.still=true;m.look(t,w,0);m.camera=(c,env,{track:P})=>{const a=(x)=>{const q=P.point(...x);if(y)q[1]=x[2];return q};c.fov=f;c.near=.05;c.position.set(...a(p));c.lookAt(...a(q));env.focus(...a(q),60);return true};m.place=()=>m.s=s;for(let n=0;n<14;n++)K.draw(.05);g.drawImage(e,i%cols*W,(i/cols|0)*H,W,H)}
+  m.camera=cam;m.place=pl;m.still=false;return(await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')})).status}
