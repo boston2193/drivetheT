@@ -78,7 +78,7 @@ export async function buildStations({track,two,mats,pieces}){
       const P=[.62,.035,.22];for(const s of[a-10]){const c=mid(s)+6;K.b('con').box(74,.35,3.2,at(s,c,6.6),[.9,.86,.78]);for(const e of[-1.6,1.6]){for(const y of[6.9,9.3])K.b('org').box(74,.2,.2,at(s+e,c,y),P);for(let x=-37;x<37;x+=3){K.b('org').box(.13,2.4,.13,at(s+e,c+x,8.1),P);K.b('org').box(.11,3.75,.11,at(s+e,c+x+1.5,8.1,0).multiply(M(0,0,0,0,0,.9)),P)}}for(const x of[-34,-14,9,33])K.b('con').box(1.1,8,1.1,at(s,c+x,2.6),cc);K.b('con').box(4,5.4,9,at(s+7,mid(s),3.6),[1.1,1.05,.96])}}
     dressOpen({p,G,K,at,mid,sep,track,a,z,H:p.name=='Wellington'?5.3:p.name=='Sullivan Square'?4.6:p.name=='Assembly'?4.55:p.name=='Community College'?5.12:0,mapPanel,band,edge:EDGE});K.done(G,x=>x,true);const e=em.mesh(new T.MeshBasicMaterial({vertexColors:true}),false,false);G.add(e);glow.push(e);open.add(G);OPEN.push(G);pieces.add(G,a-60,z+60,1100)}
   // ================= underground: js/orange/odeep.js
-  const ledm=tex('led2',()=>board(NICE+'   2 min','Mind the gap, please')),bm=new Map(),bk=x=>bm.get(x)||bm.set(x,bakedMat(x)).get(x);
+  const ledm=tex('led2',()=>board(NICE+'   2 min','Watch the gap, please')),bm=new Map(),bk=x=>bm.get(x)||bm.set(x,bakedMat(x)).get(x);
   const D=await buildDeep({track,two,mats,m,lamps,pieces,sOf,deep,at,tex,slab,plate:(a,b,c=ORG)=>plate(a,b,c),band,mapPanel,ledm});
   // ---- all the lamps are known: the light on the stations outdoors
   for(const G of OPEN){G.traverse(e=>{if(e.isMesh&&!e.material.transparent&&!e.material.isMeshBasicMaterial)e.material=bk(e.material)});await calmly(lamps.bake(G))}

@@ -31,7 +31,9 @@ export const letGo=()=>{for(const c of small.keys())c.width=c.height=0;small.cle
 // prepare every surface without freezing the page. `look` sets the scene up the way it will be drawn, one call for each different set of lights
 export async function ready(R,scene,cam,target,looks,sun/* the light that stops throwing shadows under ground */){R.debug.checkShaderErrors=new URLSearchParams(location.search).has('dev');
   if(!PHONE){const at=on=>()=>{const was=sun.castShadow;sun.castShadow=on;return()=>sun.castShadow=was};const L=sun?.castShadow?[at(true),at(false)]:looks,n=await brew(R,scene,cam,target,L);teach(o=>brew(R,scene,cam,target,L,4e3,o,1));return n}const tell=()=>{};
-  for(const look of looks){look();R.setRenderTarget(target);const p=R.compileAsync(scene,cam);R.setRenderTarget(null);await Promise.race([p,new Promise(r=>setTimeout(r,45e3))]);tell()}}
+  for(const look of looks){look();R.setRenderTarget(target);R.compile(scene,cam);R.setRenderTarget(null);await settled(R);tell()}}
+// wait until the chip has every surface ready. Safari on an iPad sometimes never says so for a few of them: once nothing has moved for a while, go on without waiting for those
+async function settled(R){const t0=performance.now();let was=1e9,since=t0;for(;;){const L=(R.info.programs||[]).filter(p=>!p.isReady()),t=performance.now();if(!L.length)return;if(L.length<was){was=L.length;since=t}if(t-since>2500||t-t0>45e3){window.slowOnes=[L.length,R.info.programs.length,Math.round(t-t0),[...new Set(L.map(p=>p.name))].join()];return}await new Promise(r=>setTimeout(r,40))}}
 export const breathe=()=>PHONE?new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,120)}):nap();
 // sound: decoded at a lower rate, which is a third to a half of the memory
 export function dec(c,b,rate=32000){if(PHONE)try{return new OfflineAudioContext(1,1,rate).decodeAudioData(b)}catch{}return c.decodeAudioData(b)}

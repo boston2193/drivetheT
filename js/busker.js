@@ -44,9 +44,9 @@ function sign(){const c=document.createElement('canvas');c.width=512;c.height=34
 const at=(l,...s)=>[s,l];
 export const RED_SPOTS={out:{Porter:at(-5.09,63,64),Harvard:at(4.24,62,63),Central:at(4.89,66),'Kendall/MIT':at(4.89,66),'Park Street':at(4.89,66),'Downtown Crossing':at(3.84,65),'South Station':at(5.49,66),Broadway:at(-4.19,65),Andrew:at(3.84,66)},
   in:{Andrew:at(4.59,66),Broadway:at(-4.24,67),'South Station':at(5.49,66),'Downtown Crossing':at(3.84,66),'Park Street':at(4.89,65),'Kendall/MIT':at(4.89,66),Central:at(4.89,66),Harvard:at(-3.84,66)}};
-export const GREEN_SPOTS={out:{'Government Center':at(-6.55,11.5),'Park Street':at(-6.55,11.5),Boylston:at(3.7,16),Arlington:at(4.45,16),Copley:at(4.45,16),'Hynes Convention Center':at(4.45,16),Kenmore:at(-6.55,11.5)},
+export const GREEN_SPOTS={out:{'Government Center':at(-6.55,11.5),'Park Street':at(-6.55,11.5),Boylston:at(5.6,-7),Arlington:at(4.45,16),Copley:at(4.45,16),'Hynes Convention Center':at(4.45,16),Kenmore:at(-6.55,11.5)},
   /* going in, the platforms lie along the other track, some way off: which way to face (1 = back across the tracks), and how far the track is turned there */
-  in:{'Government Center':[[1.4],-63.0,1,-1.01],'Park Street':[[-27.8],-22.9,1,-.04],Boylston:[[40.2],-8.1,-1],Arlington:[[-16],-8.75,-1],Copley:[[-16],-8.75,-1],'Hynes Convention Center':[[-16],-8.75,-1],Kenmore:[[-35.8],-17.8,1]}};
+  in:{'Government Center':[[1.4],-63.0,1,-1.01],'Park Street':[[-27.8],-22.9,1,-.04],Boylston:[[11.2],-8.1,-1],Arlington:[[-16],-8.75,-1],Copley:[[-16],-8.75,-1],'Hynes Convention Center':[[-16],-8.75,-1],Kenmore:[[-35.8],-17.8,1]}};
 /* a step back from the railing at the end of the platform */export const ORANGE_SPOTS={'North Station':at(5.0,60.3),Haymarket:at(4.1,59.6),State:at(-4.25,59.4),'Downtown Crossing':at(4.6,55.5),Chinatown:at(4.15,59.6),'Tufts Medical Center':at(4.5,59.6),'Back Bay':at(-4.4,59.8)};
 export const ORANGE_SPOTS_IN={'North Station':at(4.6,59.8),Haymarket:at(4.1,59.6),State:at(4.15,59.4),'Downtown Crossing':at(4.2,55.5),Chinatown:at(4.15,59.6),'Tufts Medical Center':at(4.5,59.6),'Back Bay':at(-4.4,59.8)};
 export const BLUE_SPOTS={Bowdoin:at(-3.9,42.5),'Government Center':at(-3.9,42.5),State:at(3.5,42.5),Aquarium:at(3.9,42.5),Maverick:at(-3.9,42.5)};

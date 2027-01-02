@@ -14,7 +14,7 @@ export class GTrack extends Track{
   sep(s){return this.S(s)}
 }
 // the seven stations under downtown: middle of the platform we stop at, kind of station, half its length
-const DEEP0=[['Government Center',318,'gov',44],['Park Street',824,'hall',66],['Boylston',1123,'hall',30],['Arlington',1788,'side',44],['Copley',2336,'side',44],['Hynes Convention Center',3200,'side',44],['Kenmore',3889,'hall',50]];
+const DEEP0=[['Government Center',318,'gov',44],['Park Street',824,'hall',66],['Boylston',1152,'hall',44],['Arlington',1788,'side',44],['Copley',2336,'side',44],['Hynes Convention Center',3200,'side',44],['Kenmore',3889,'hall',50]];
 export const DEEP=E?[...DEEP0.slice(0,5),['Prudential',3016,'side',35]]:DEEP0;
 // heights of the rails under downtown (there is no public survey of the tunnel: these are my estimate from the streets above)
 const DEPTH0=[[0,2.6],[220,3],[390,3],[560,3.6],[690,3.8],[1245,3.8],[1420,-1.5],[1740,-6],[1835,-6],[2290,-6],[2382,-6],[2760,-6.8],[3150,-5.5],[3250,-5.5],[3500,-7],[3765,-6],[4060,-6]];

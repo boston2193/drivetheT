@@ -1,4 +1,4 @@
-import * as T from 'three';
+import{dayGlass}from'./dayglass.js';import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
@@ -163,7 +163,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
   const Z=spec,{DOORS,IN}=Z,S=shared(Z),B=tx(),U=dynU(),root=new T.Group(),P=(m,o)=>patch(m,U,o),st=(o)=>P(new T.MeshStandardMaterial(o));
   const mm=maskMaps(dest,String(first),Z),mats={
     sil:st({...B.brush,color:0xc9cac8,metalness:.80,roughness:1,normalScale:new T.Vector2(.35,.35),vertexColors:true}),red:st({color:Z.paint,roughness:.33,metalness:.08,vertexColors:true}),blk:st({color:0x17181a,roughness:.5,metalness:.15,vertexColors:true}),
-    gls:st({depthWrite:false,color:0x1b2526,roughness:.03,metalness:0,transparent:true,opacity:.42,side:T.DoubleSide,envMapIntensity:1.6}),inn:P(new T.MeshStandardMaterial({roughness:.7,vertexColors:true,emissive:0xffffff,envMapIntensity:.1})),
+    gls:dayGlass(st({depthWrite:false,color:0x1b2526,roughness:.03,metalness:0,transparent:true,opacity:.42,side:T.DoubleSide,envMapIntensity:1.6})),inn:P(new T.MeshStandardMaterial({roughness:.7,vertexColors:true,emissive:0xffffff,envMapIntensity:.1})),
     lit:new T.MeshBasicMaterial({vertexColors:true}),und:st({color:0x1c1b1a,roughness:.82,metalness:.25,vertexColors:true}),whl:st({color:0xa5a3a0,roughness:.35,metalness:.9,vertexColors:true}),
     roof:st({map:B.ribs.map,normalMap:B.ribs.normalMap,color:0x7d8084,roughness:.6,metalness:.5,vertexColors:true}),chr:st({color:0xd4d6d8,roughness:.3,metalness:.85,vertexColors:true}),
     mask:st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:mm.em,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3}),maskC:0,maskP:0,scr:new T.MeshBasicMaterial({map:ledTexture(dest)}),

@@ -1,4 +1,4 @@
-import*as T from'three';import{Buf}from'./beacon/core.js';import{M,rng}from'./geo.js';import{CAR,frontAt}from'./beacon/trolley3d.js';import{SNOW}from'./snow.js';
+import*as T from'three';import{Buf}from'./beacon/core.js';import{M,rng}from'./geo.js';import{CAR,frontAt}from'./beacon/trolley3d.js';import{SNOW}from'./snow.js';import{wrap}from'./wrap.js';
 // The holidays, on whenever it snows: the lights of the Green Line holiday trolley (after press photos of the real 2026 ones), and trees, wreaths, strings of lights and snowmen
 // at the stations and along the streets. Everything drawn here; no photo is used.
 const HUE=[[2.3,.05,.03],[.03,1.5,.14],[2.0,.86,.07],[.07,.42,2.4]],MB=HUE.map(c=>new T.MeshBasicMaterial({color:new T.Color(...c)})),ball=new T.SphereGeometry(1,6,5);
@@ -28,14 +28,14 @@ export class Decor{
   mesh(){const g=new T.Group();if(this.b.m){const m=new T.Mesh(this.b.geometry(),solid);m.castShadow=true;g.add(m)}const x=new T.Matrix4();this.l.forEach((L,i)=>{if(!L.length)return;const m=new T.InstancedMesh(ball,MB[i],L.length);L.forEach(([a,b,c,r],j)=>m.setMatrixAt(j,x.makeScale(r,r,r).setPosition(a,b,c)));m.computeBoundingSphere();g.add(m)});return g}
 }
 const PR=[[.34,1.22],[.62,1.30],[.80,1.32],[2.5,1.32],[2.75,1.31],[2.95,1.27]],pl=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0])return t[i-1][1]+(t[i][1]-t[i-1][1])*(x-t[i-1][0])/(t[i][0]-t[i-1][0]);return t[t.length-1][1]};
-// dress a trolley (js/beacon/trolley.js) the way the two of 2026 were (the user, 31 Dec): only strings of red and green lights, no wrap, no pictures
+// dress a trolley (js/beacon/trolley.js) the way the two of 2026 were (the user, 31 Dec): strings of red and green lights; since 1 Jan also a wrap, js/wrap.js
 export function holidayTrolley(t){if(t.noel)return t.noel;/* a trolley the lights do not fit stays as it is */if(t.parts.some(p=>!CAR[p.type]?.k||!CAR[p.type].R_))return t.noel={set(){}};const all=[];const n=t.parts.length;t.parts.forEach((p,i)=>{const S=CAR[p.type],per=S.mid?3:2,k=i%per,cab=!(S.mid&&k==1),front=i==0,back=i==n-1,L=cab?S.L:S.mid,h=L/2,K=d=>cab?pl(S.k,d):1,P=(g,d,y,o)=>[g*(pl(PR,y)*K(d)+o),y,d-h],F0=cab?S.plan[0][1]:0,D=new Decor(),G=new T.Group();
     for(const g of[1,-1]){const doors=(cab?g>0?S.Rd:S.Ld:[]).map(q=>({a:q.a-.03,b:q.b+.03}));
       // along the eaves, along the skirt, and up both sides of every door
       for(let d=F0+.25,j=0;d<L;d+=.30,j++){D.bulb(P(g,d,2.90,.035),j%2,.034);if(!doors.some(q=>d>q.a&&d<q.b)&&!(cab&&d>S.notch[0]-.1&&d<S.notch[1]+.1))D.bulb(P(g,d,.52,.035),j%2,.032)}for(const q of doors)for(let y=.6,j=0;y<2.7;y+=.30,j++)for(const e of[q.a-.03,q.b+.03])D.bulb(P(g,e,y,.03),j%2,.028)}
     // and all the way round the two ends of the train
     if(cab&&(front||back||k==0||k==per-1)){const X=p.type==7?1.02:.92,F=(x,y,o=.035)=>[x,y,frontAt(p.type,x,y)-h-o];for(let j=0;j<=14;j++){const x=-X+2*X*j/14;D.bulb(F(x,2.92),j%2,.034);D.bulb(F(x,.66),j%2,.032)}for(const g of[1,-1])for(let y=.85,j=0;y<2.9;y+=.26,j++)D.bulb(F(g*(X+.07),y),j%2,.034)}
-    G.add(D.mesh());p.o.add(G);all.push(G)});
+    G.add(D.mesh());if(p.type<9)G.add(wrap(S,L,F0,cab,P,p.at,!!p.flip));p.o.add(G);all.push(G)});
   let on=true;return t.noel={set(v){if(v==on)return;on=v;for(const g of all)g.visible=v}}}
 // the cab: a string of lights across the top of the windshield . Origin = the operator's eyes
 export function holidayCab(g,on){if(!on&&!g.userData.noel)return;if(!g.userData.noel){const D=new Decor(),n=6,P=Array.from({length:n+1},(_,i)=>[-1.05+2.2*i/n,.47,-.92]);D.string(P,{sag:.07,step:.10,green:false});for(const L of D.l)for(const b of L)b[3]=.0085;const m=D.mesh();m.traverse(o=>{o.castShadow=false});g.add(m);g.userData.noel=m}g.userData.noel.visible=on}

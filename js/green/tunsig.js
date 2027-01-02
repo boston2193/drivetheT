@@ -4,7 +4,7 @@ import{M}from '../geo.js';import{cv,ctex}from '../train.js';import{Buf}from '../
 // They really watch the trolleys: red while one is in the stretch behind the signal, yellow while the next stretch is taken, green otherwise.
 const OFF=[[.010,.045,.034],[.055,.030,.010],[.070,.012,.009]],ON=[[.22,4.6,2.2],[4.6,2.3,.12],[5.6,.20,.10]],LAT=1.86;
 // where nobody puts a signal: beside the platforms [from, to]
-export const PLATS=[[-3730,-3650],[-2094,-1978],[-1242,-1162],[-510,-370],[-90,10],[262,440],[752,902],[1088,1158],[1744,1832],[2292,2380],[3156,3244],[3834,3944]];
+export const PLATS=[[-3730,-3650],[-2094,-1978],[-1242,-1162],[-510,-370],[-90,10],[262,440],[752,902],[1088,1188],[1744,1832],[2292,2380],[3156,3244],[3834,3944]];
 const spots=(g,s0,s1)=>{const E=PLATS.filter(([a,b])=>b>s0&&a<s1),L=[];/* leaving a platform, and coming up to one */for(const[a,b]of E){L.push(g>0?b+5:a-5,g>0?a-46:b+46)}L.push(g>0?s0+30:s1-30,g>0?s1:s0);
   const ok=s=>s>=s0&&s<=s1&&!E.some(([a,b])=>s>a-3&&s<b+3),K=[];for(const s of L.filter(ok).sort((a,b)=>a-b))if(!K.length||s-K[K.length-1]>42)K.push(s);const o=[];K.forEach((s,i)=>{o.push(s);const e=K[i+1];if(e==null||E.some(([a,b])=>a>s-6&&b<e+6))return;const n=Math.floor((e-s)/165);for(let k=1;k<=n;k++)o.push(s+(e-s)*k/(n+1))});return o.filter(ok)};
 let halo;const glow=()=>{if(halo)return halo;const[c,g]=cv(64,64),k=g.createRadialGradient(32,32,2,32,32,32);k.addColorStop(0,'rgba(255,255,255,.75)');k.addColorStop(.25,'rgba(255,255,255,.22)');k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.fillRect(0,0,64,64);return halo=ctex(c)};

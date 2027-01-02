@@ -18,5 +18,5 @@ export const redSpots=(track,PLAT,lamps)=>{const out=PLAT.map((p,i)=>({s:p.s,r:6
 export class Festive{
   constructor(scene,spots,say){this.p=places(scene,spots);this.cheer=cheer(say);this.star=null}
   // Only the holiday train itself wears lights: one coming the other way when its switch says so (far = [trolleys, where you are among them] per stretch), or yours when you chose to drive it or it is the star of its own scene
-  update(s,dt,far=[],mine=null){const star=!!mine&&(mine==this.star&&SNOW.on||holi.mine);this.p.update(s);if(star)this.cheer(dt);if(star)holidayTrolley(mine).set(true);else mine?.noel?.set(false);far.forEach(([L,at],i)=>{const m=(this.m??=[])[i]??={};if(holi.on&&!star){const t=lineUp(m,L,at,dt);if(t)holidayTrolley(t).set(true)}else m.me?.noel?.set(false)});return star}
+  update(s,dt,far=[],mine=null){const star=!!mine&&(mine==this.star&&SNOW.on||holi.mine);this.p.update(s);if(star)this.cheer(dt);if(star)holidayTrolley(mine).set(true);else mine?.noel?.set(false);far.forEach(([L,at],i)=>{const m=(this.m??=[])[i]??={};if(holi.on&&!star&&!holi.met){const t=lineUp(m,L,at,dt);if(t)holidayTrolley(t).set(true)}else m.me?.noel?.set(false)});return star}
 }

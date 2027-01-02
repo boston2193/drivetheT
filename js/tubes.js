@@ -3,6 +3,8 @@ import{PHONE}from'./phone.js';
 // The light tubes in the running tunnels, worked out for every single dot on the walls instead of only at the corners of each shape.
 // That is what makes a pool of light round each lamp and lets every board mark and broken edge catch it.
 // Each short stretch of the line knows its few nearest tubes; they are kept in a small table the graphics chip can read.
+// the user, 1 Jan 2027: "all tunnels are too bright, they are not that bright in real life, partly because the walls are dirty brown from brake dust". How much light a wall lamp gives; the film on the walls is in js/grime.js
+export const GLOOM=.42;
 export const N=PHONE?3:5,R=PHONE?11:14;
 // a tube on its last legs is written with its blue below zero; every surface it lights, its own glass and the haze round it then flicker together
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -16,7 +18,7 @@ const ROW=2048;// the table is folded into rows of this many cells, or it would 
 export function pack(L,s0,s1,strength=1){const cell=2,n=Math.ceil((s1-s0)/cell),W=ROW,B=Math.ceil(n/W),A=new Float32Array(W*B*N*2*4),at=(c,k)=>((Math.floor(c/W)*N*2+k)*W+c%W)*4,S=L.slice().sort((a,b)=>a.s-b.s);let i0=0;
   for(let c=0;c<n;c++){const s=s0+(c+.5)*cell;while(i0<S.length&&S[i0].s<s-R-2)i0++;const q=[];for(let i=i0;i<S.length&&S[i].s<s+R+2;i++){const d=Math.abs(S[i].s-s);q.push([(S[i].c[0]+S[i].c[1])*Math.max(.001,1-d/(R+2)),S[i]])}
     q.sort((a,b)=>b[0]-a[0]);for(let k=0;k<Math.min(N,q.length);k++){const t=q[k][1];A.set([...t.p,t.yaw],at(c,k*2));A.set([...t.c,t.wall],at(c,k*2+1))}}
-  const t=new T.DataTexture(A,W,B*N*2,T.RGBAFormat,T.FloatType);t.needsUpdate=true;TU.tubes.value=t;TU.tubeS.value.set(s0,cell,n,strength)}
+  const t=new T.DataTexture(A,W,B*N*2,T.RGBAFormat,T.FloatType);t.needsUpdate=true;TU.tubes.value=t;TU.tubeS.value.set(s0,cell,n,strength*GLOOM)}
 export const TUBEHEAD=`varying vec3 vWp;uniform highp sampler2D tubes;uniform vec4 tubeS;${FLK}`;
 // goes where the lamps' light is added up. Needs vG (metres along, across, up) and vWp (the place in the world)
 // (very thin wires come out as rough as can be: without the two lower limits their shine was 0 to the power 0, and they glowed white)

@@ -17,10 +17,17 @@ export function stopSigns({R,St}){
   const mat=new T.MeshStandardMaterial({map:ctex(c),roughness:.45,emissive:0xffffff,emissiveIntensity:.04}),metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4,side:T.DoubleSide});
   if(face.m)group.add(face.mesh(mat,false,true),post.mesh(metal,true,true));return group}
 
-const E=new T.Euler(),Q=new T.Matrix4(),WAIT=['The driver waved. They think you were saying hello','The driver is looking for the traffic light. There is no traffic light','The driver is mouthing something. It does not look like "sorry"'],GO=['The driver has found the gas pedal','And they are off. No apology','The tracks are clear. The driver will tell this story wrong at dinner'];
+const E=new T.Euler(),Q=new T.Matrix4(),/* what each kind of driver is doing there, what they do when you honk, and how they leave. Nobody is the same twice in a row */KIND=[
+  {told:'A car on the tracks. It has not noticed that it is on the tracks',wait:['The driver waved. They think you were saying hello','The driver is looking for whoever you are honking at'],go:['The driver has found the gas pedal','The driver has looked left. And there you were']},
+  {told:'A car on the tracks, with its hazard lights on. In Boston that makes it a parking spot',wait:['The hazards are still blinking. That is the answer','They held up one finger. They mean a minute, we think'],go:['Delivered. Whatever it was, it is cold','The parking spot is a track again'],need:2},
+  {told:'A car on the tracks, halfway through a three-point turn. They are on point two',wait:['Point two has been extended','Forward a bit. Back a bit. The same bit'],go:['Point three. Applause is optional'],need:2},
+  {told:'A rental car on the tracks. It is following its navigation to the letter',wait:['The navigation says to make a U-turn when possible. It was not possible','The driver is asking the phone. The phone is thinking'],go:['Recalculating. In your favor, for once']},
+  {told:'A car ran out of road before it ran out of yellow. It is now yours',wait:['The car in front of it will not move either. It is a team effort','They are looking straight ahead, as if that made them invisible'],go:['A gap has opened. So has a window, and an opinion'],back:1},
+  {told:'A moving van on the tracks. Well, a van',wait:['Somebody is getting out to measure something','The mattress on the roof has seen you. The driver has not'],go:['The van lives up to its name'],need:3},
+  {told:'A car on the tracks. The driver is on the phone with somebody more important than you',wait:['They are wrapping up. They have been wrapping up for a while','They honked back. It is a conversation now'],go:['"Anyway, I have to go, there is a train." There was'],back:1}],WAIT=['The driver waved. They think you were saying hello','The driver is looking for the traffic light. There is no traffic light','The driver is mouthing something. It does not look like "sorry"'],GO=['The driver has found the gas pedal','And they are off. No apology','The tracks are clear. The driver will tell this story wrong at dinner'];
 // at a crossing with lights it is somebody who wanted to turn left or go back the way they came, and did not fit
-const WAIT2=['The driver points at a green light. It was green for somebody else','The driver is waiting for a gap in the traffic. They brought no food','The driver waved. They think you were saying hello','Their navigation said "make a U-turn when possible"','The driver is mouthing something. It does not look like "sorry"'];
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const WAIT2=['The light changed. So did their mind','The driver is waiting for a gap in the traffic. They brought no food','The driver waved. They think you were saying hello','Their navigation said "make a U-turn when possible"','The driver is mouthing something. It does not look like "sorry"'];
+const NEAR=42/* metres */,USED=new WeakMap,pick=a=>{/* nothing is said twice until everything has been said once */let u=USED.get(a);if(!u?.length){const last=u?.last;u=a.slice().sort(()=>Math.random()-.5);if(u.length>1&&u[u.length-1]===last)u.reverse();USED.set(a,u)}const x=u.pop();u.last=x;return x};
 export class Stray{
   // cars: the Traffic of the street; force: always, for testing
   constructor(R,St,cars,force,last=1e9,often=.1){this.often=often;this.R=R;this.St=St;this.cars=cars;this.force=force;this.last=null;this.seen=0;this.dr=1;/* -1: driving toward downtown */
@@ -59,14 +66,16 @@ export class Stray{
       else if(o.state=='done'){if(d>400||d<-500){o.state='idle';o.luck=null}}
       else if(o.state=='come'){o.near=d<190;if(d<0||d>420){this.end(o);continue}
         if(this.drive(o,o.stop,dt)&&(o.t+=dt)>1&&d<150){if(d<v*v/1.6+26||others.some(t=>Math.abs(t.s-t.dir*t.L/2-c)<t.L/2+42)){this.end(o);continue}o.state='cross';o.track=true}}
-      else if(o.state=='cross'){if(this.drive(o,o.rail,dt)){o.state='sit';o.near=false;o.t=o.w=0;o.need=Math.random()<.55?1:Math.random()<.8?2:3}}
-      else if(o.state=='sit'){o.t+=dt;if(d<115&&d>0){if(!o.told&&(o.told=true))say(auto?(strict()?'A car is stopped on the tracks':'A car on the tracks. It has not noticed that it is on the tracks'):'A car is stopped on the tracks. You have the right of way. Honk at it',5200);
+      else if(o.state=='cross'){if(this.drive(o,o.rail,dt)){o.state='sit';o.near=false;o.t=o.w=0;o.need=Math.random()<.35?1:Math.random()<.7?2:3}}
+      else if(o.state=='sit'){o.t+=dt;if(d<115&&d>0){if(!o.told&&(o.told=true)){o.kd=pick(KIND);if(o.kd.need&&!strict())o.need=Math.max(o.need,o.kd.need);say(strict()?'A car is stopped on the tracks'+(auto?'':'. You have the right of way. Honk at it'):o.kd.told+(auto?'':'. Honk at it'),5600)}
           if(auto&&v<4&&(o.r=(o.r??.6)-dt)<0){o.r=3.6+Math.random()*1.5;ring()}
-          if(honk&&this.gapT<=0&&!o.go){this.gapT=.8;if(--o.need<=0)o.go=.45+Math.random()*.9;else say(strict()?'The car has not moved. Honk again':pick(o.turn?WAIT2:WAIT),3400)}}
+          // only somebody right in front of them gets their attention: honking from down the street used to send them off before you arrived (the user, 1 Jan 2027)
+          if(honk&&!auto&&!o.go&&d>=NEAR){if(!o.far_){o.far_=1;say(strict()?'Too far away. Pull up to the car, then honk':'They heard a horn. In this city that is birdsong. Get closer',3600)}}
+          else if(honk&&this.gapT<=0&&!o.go){this.gapT=.8;if(--o.need<=0)o.go=.45+Math.random()*.9;else{if(o.kd?.back&&Math.random()<.7)setTimeout(()=>o.car&&this.horns?.blow(o.car,1),700);say(strict()?'The car has not moved. Honk again':pick(o.kd&&Math.random()<.75?o.kd.wait:o.turn?WAIT2:WAIT),3400)}}}
         // it stays until somebody honks
-        if(o.go?(o.go-=dt)<=0:d<-60||d>420){o.state='leave';o.away=true;o.t=0;if(d>0&&d<115)say(strict()?'The car is moving off the tracks':pick(GO),3600)}}
+        if(o.go?(o.go-=dt)<=0:d<-60||d>420){o.state='leave';o.away=true;o.t=0;if(d>0&&d<115)say(strict()?'The car is moving off the tracks':pick(o.kd&&Math.random()<.75?o.kd.go:GO),3600)}}
       else if(o.state=='leave'){if((o.t+=dt)<.9)continue;const n=this.drive(o,o.L,dt,o.flee?12:7.5,o.flee?9:2.4);if(o.q0>o.rail+5.6)o.track=false;if(n||o.q0>o.L-1.2){/* from here on it is ordinary traffic */const m=o.car;Object.assign(m,{s:o.out,w:0,g:o.far,lane:0,l:0,v:Math.max(3,m.v),vt:10,sway:0});this.cars.moving.push(m);m.l=m.lane=0;o.away=false;this.end(o,true)}}}}
-  end(o,keep){o.state='done';o.near=o.away=o.track=o.told=o.flee=false;o.go=o.r=null;if(o.turn&&o.car){/* an ordinary car: it goes on with its day */const m=o.car;if(!keep&&!this.cars.moving.includes(m)){const far=o.q0>o.rail;Object.assign(m,{s:far?o.out:o.pt[0][0],g:far?o.far:o.g,lane:0,l:0,v:3});this.cars.moving.push(m)}o.car=null}else if(!keep){o.car.off=true;o.car.v=0}}
+  end(o,keep){o.state='done';o.near=o.away=o.track=o.told=o.flee=false;o.go=o.r=null;o.far_=0;if(o.turn&&o.car){/* an ordinary car: it goes on with its day */const m=o.car;if(!keep&&!this.cars.moving.includes(m)){const far=o.q0>o.rail;Object.assign(m,{s:far?o.out:o.pt[0][0],g:far?o.far:o.g,lane:0,l:0,v:3});this.cars.moving.push(m)}o.car=null}else if(!keep){o.car.off=true;o.car.v=0}}
   // the ride jumped somewhere else
   reset(){this.last=null;for(const o of this.at)if(o.state!='idle'){this.end(o,!o.car||this.cars.moving.includes(o.car));o.state='idle'}}
 }
