@@ -1,6 +1,6 @@
 // Where the E and the cars use the same lane (Brigham Circle to Heath Street). The cars in it drive ahead of the trolleys and behind them; now and then one wants to turn left and stands on the rails until somebody rings at it.
 // Nobody may pass a trolley with open doors, so the lane beside it stops too.
-const CAR=2.4,pick=a=>a[Math.floor(Math.random()*a.length)],SAY=['They had their indicator on. That makes it legal','Moved over. Took it personally','"Where did YOU come from?" From the rails','They will mention this at dinner'],JUMP=['They saw you in the mirror. In the last possible second','Close. Everybody involved is awake now','A swerve, a honk, a gesture. Boston'];
+const CAR=2.4,pick=a=>a[Math.floor(Math.random()*a.length)],SAY=['They had their blinker on. That makes it legal','Moved over. Took it personally','"Where did YOU come from?" From the rails','They will mention this at dinner'],JUMP=['They saw you in the mirror. In the last possible second','Close. Everybody involved is awake now','A swerve, a honk, a gesture. Boston'];
 export class Share{
   constructor({R,cars,IN}){this.R=R;this.cars=cars;this.g=IN?-1:1;this.T=[];this.seen=0;this.turnT=12;this.n={in:0,out:0,dbl:0};this.was=null;for(const m of cars.moving)m.home=m.lane}
   // the next thing in the way of car m: a trolley's tail, or in the kerb lane a trolley with its doors open

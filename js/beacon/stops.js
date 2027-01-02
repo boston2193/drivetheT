@@ -27,6 +27,9 @@ export const STOPS=C?BEACON:B?COMM:HUNT;
 export const E0=g=>g>0?1.56:4.66;
 // the platform or paved walkway at s on side g, if there is one
 export const platAt=(s,g,pad=0)=>{for(const q of STOPS)for(const p of g>0?q.o:q.i)if(s>p.wa-pad&&s<p.wb+pad)return p;return null};
+// THE stop point of each trolley: so far back that the FIRST CAR STOP HERE post (12 m on, js/green/stops.js) still stands beside the platform and the front door opens onto its level part.
+// stops = [name, outbound, inbound], put right in place (players drove past South Street and Chestnut Hill Avenue, 1 Jan 2027)
+export const settleStops=stops=>{for(const q of stops){const o=platAt(q[1]-4,1)||platAt(q[1]-14,1),i=platAt(q[2]+4,-1)||platAt(q[2]+14,-1);if(o&&!o.flat)q[1]=Math.min(q[1],Math.min(o.wb-2.5,o.b+1)-12);if(i&&!i.flat)q[2]=Math.max(q[2],Math.max(i.wa+2.5,i.a-1)+12)}return stops};
 export const backOf=(p,g,kerb)=>clamp(kerb-.22,E0(g)+1.35,E0(g)+p.W);
 // height above the track bed: sloping ends, level middle
 export const rise=(p,s)=>p.flat?.13:p.bare?.13+.07*clamp(Math.min(s-p.wa,p.wb-s),0,1):.13+.21*clamp(Math.min((s-p.wa)/Math.max(.1,p.a-p.wa),(p.wb-s)/Math.max(.1,p.wb-p.b)),0,1);
