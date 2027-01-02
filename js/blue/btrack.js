@@ -22,7 +22,8 @@ export const under=s=>{const d=inside(s);return d<=0?1:Math.pow(Math.max(0,1-d/4
 // the third rail ends and the wire begins at Airport; through the station there are both, so either kind of train can change over standing still
 export const RAIL_END=3570,WIRE=3430;
 // the platforms. s = middle, side: 1 right, -1 left (an island), half = half its length
-export const EDGE=1.5;
+// how far from the middle of the track a platform begins. At the height of the floor a car is 1.31 wide on each side, and bulges out over the edge above it
+export const EDGE=1.39;
 const st=(name,s,side,depth,o={})=>({name,s,side,lat:side*EDGE,depth,far:null,half:46,...o});
 export const PLAT=[
   st('Bowdoin',0,-1,5),st('Government Center',227,-1,10),st('State',554,1,3.4,{far:1}),st('Aquarium',949,1,5.5,{far:1}),st('Maverick',2438,-1,7.4),
