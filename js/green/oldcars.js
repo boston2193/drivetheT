@@ -1,0 +1,33 @@
+import*as T from'three';import{M}from'../geo.js';
+// The old trolleys behind the fence at Boylston, close enough to touch: a Type 5 of 1924 (orange and cream, arched roof, a row of tall sash windows) and a PCC of 1951 (round and low, green and gray).
+// Built ring by ring: the outline of the car from above, walked round once for every band of its side. mat(x,y,z) turns the car's own meters (z along it, y above the rail) into the world
+const KIND={
+  5:{L:14,W:1.28,end:1.05,tip:.66,rake:()=>0,n:11,bands:[[.46,.96,'lo'],[.96,1.36,'body'],[1.36,1.44,'trim'],[1.44,2.34,'win'],[2.34,2.40,'trim'],[2.40,2.66,'top']],roof:[[1,2.66],[1.03,2.70],[.98,2.84],[.84,3.04],[.62,3.18],[.34,3.26],[0,3.29]],
+    lo:[.34,.10,.018],body:[.50,.155,.024],trim:[.17,.055,.016],top:[.60,.51,.33],post:[.57,.48,.31],rc:[.15,.145,.135],sill:.09,door:[1,10],lamp:[1.10,.155]},
+  0:{L:14.1,W:1.27,end:1.9,tip:.52,rake:y=>y<1.3?0:Math.min(.42,(y-1.3)*.40),n:12,bands:[[.36,.86,'lo'],[.86,1.30,'body'],[1.30,1.38,'trim'],[1.38,2.02,'win'],[2.02,2.12,'top'],[2.12,2.36,'high'],[2.36,2.50,'top']],roof:[[1,2.50],[.96,2.66],[.84,2.84],[.66,2.95],[.40,3.01],[0,3.03]],
+    lo:[.045,.14,.075],body:[.050,.165,.088],trim:[.50,.50,.46],top:[.52,.52,.48],post:[.46,.46,.42],rc:[.20,.21,.20],sill:.05,door:[0,6],lamp:[1.02,.125]}};
+export function*oldCar({b,sg},kind,mat,r){const K=KIND[kind],h=K.L/2,V=new T.Vector3(),w=(x,y,z)=>V.set(x,y,z).applyMatrix4(mat).toArray(),s0=h-K.end;
+  const quad=(k,A,B,C,D,col,uv=[0,0,1,0,1,1,0,1])=>b(k).quad(w(...B),w(...A),w(...D),w(...C),uv,col),two=(...a)=>{quad(...a);quad(a[0],a[2],a[1],a[4],a[3],a[5])},at=(x,y,z,yaw=0,p=0,q=0)=>mat.clone().multiply(M(x,y,z,yaw,p,q)),add=(k,g,m,c)=>b(k).add(g,m,c);
+  // once round: [x, z, what this stretch is, outward normal comes from the order]. Starts at the front left, goes back along the left side, round the rear and forward again
+  const ring=[],curve=(sz)=>{const N=7,o=[];for(let i=0;i<=N;i++){const t=i/N*Math.PI/2;o.push([K.W-(K.W-K.tip)*(1-Math.cos(t))**1.15,s0+K.end*Math.sin(t)])}return o.map(([x,z])=>[x*1,z*sz])};
+  {const side=(g)=>{const A=[],p=(2*s0)/K.n,pw=.13;for(let i=0;i<K.n;i++){const a=-s0+i*p;A.push([a,a+pw,'post'],[a+pw,a+p,(g<0?K.door:[]).includes(i)?'door':'pane'])}A.push([s0,s0,'end']);return A};
+    const R=side(1).slice(0,-1),L=side(-1).slice(0,-1),f=curve(1);
+    for(const[a,c,k]of R)ring.push([[K.W,a],[K.W,c],k]);for(let i=0;i+1<f.length;i++)ring.push([f[i],f[i+1],i>1&&i!=4?'pane':'post']);{const e=f.at(-1);ring.push([e,[.07,e[1]+.035],'pane'],[[.07,e[1]+.035],[-.07,e[1]+.035],'post'],[[-.07,e[1]+.035],[-e[0],e[1]],'pane'])}for(let i=f.length-1;i>0;i--)ring.push([[-f[i][0],f[i][1]],[-f[i-1][0],f[i-1][1]],i-1>1&&i-1!=4?'pane':'post']);
+    for(const[a,c,k]of L.reverse())ring.push([[-K.W,c],[-K.W,a],k]);const n=ring.length,half=ring.filter(q=>q[0][1]>s0-.001&&q[1][1]>s0-.001);for(const[p,q,k]of half)ring.push([[-p[0],-p[1]],[-q[0],-q[1]],k])}
+  // the ends lean back with height
+  const pt=([x,z],y,o=0)=>{const e=Math.max(0,(Math.abs(z)-s0)/K.end),l=Math.hypot(x,0)||1;return[x-Math.sign(x)*o*(1-e),y,z-Math.sign(z)*(K.rake(y)*e+o*e)]};
+  let n=0;const grime=()=>.72+.36*r();
+  for(const[p,q,k]of ring){const g=grime();for(const[y0,y1,what]of K.bands){const c=c=>c.map(v=>v*g*(.92+.16*r()));
+      if(what=='win'||what=='high'){if(k=='post'){quad('tint',pt(p,y0),pt(q,y0),pt(q,y1),pt(p,y1),c(K.post));continue}if(k=='door'&&what=='win'){quad('dark',pt(p,y0,.05),pt(q,y0,.05),pt(q,y1,.05),pt(p,y1,.05),[.16,.17,.17]);continue}
+        /* the sash sits back in the wall: its four reveals, then dirty glass */const o=.045;quad('dark',pt(p,y0,o),pt(q,y0,o),pt(q,y1,o),pt(p,y1,o),what=='high'?[.26,.27,.26]:r()<.1?[.55,.50,.40]:[.13,.14,.15]);quad('tint',pt(p,y0),pt(q,y0),pt(q,y0,o),pt(p,y0,o),c(K.post));quad('tint',pt(p,y0),pt(p,y0,o),pt(p,y1,o),pt(p,y1),c(K.post).map(v=>v*.7));quad('tint',pt(q,y0,o),pt(q,y0),pt(q,y1),pt(q,y1,o),c(K.post).map(v=>v*.7));quad('tint',pt(p,y1,o),pt(q,y1,o),pt(q,y1),pt(p,y1),c(K.post).map(v=>v*.5));
+        if(what=='win'&&kind==5){const m=y0+(y1-y0)*.52;quad('tint',pt(p,m,o-.012),pt(q,m,o-.012),pt(q,m+.045,o-.012),pt(p,m+.045,o-.012),c(K.trim))}continue}
+      if(k=='door'&&what!='top'){const d=what=='lo'?.07:.05;quad('tint',pt(p,y0,d),pt(q,y0,d),pt(q,y1,d),pt(p,y1,d),c(K[what]).map(v=>v*.55));continue}quad('tint',pt(p,y0),pt(q,y0),pt(q,y1),pt(p,y1),c(K[what]))}
+    // the roof closes over it, a ring at a time
+    const R=K.roof,z9=([x,z],k)=>[x*k,z-Math.sign(z)*(1-k)*(Math.abs(z)>s0?1.15:0)*Math.min(1,(Math.abs(z)-s0)/K.end+.0)];for(let i=0;i+1<R.length;i++){const[a,y0]=R[i],[c,y1]=R[i+1],A=z9(p,a),B=z9(q,a),C=z9(q,c),D=z9(p,c),e=K.rake(2.5),f=v=>[v[0],v[1]-Math.sign(v[1])*e*Math.max(0,(Math.abs(v[1])-s0)/K.end)],[a1,b1,c1,d1]=[A,B,C,D].map(f),k0=K.rc.map(v=>v*(.75+.4*r()));quad('tint',[a1[0],y0,a1[1]],[b1[0],y0,b1[1]],[c1[0],y1,c1[1]],[d1[0],y1,d1[1]],i==0&&kind==5?K.trim:k0)}if(++n%6==0)yield}
+  // underneath: a dark floor, two trucks with their wheels, steps
+  b('dark').box(2.3,.12,K.L-1.2,at(0,.52,0),[.25,.24,.23]);for(const z of[-3.9,3.9]){b('rust').box(1.9,.22,2.1,at(0,.50,z),[.42,.34,.28]);for(const e of[-.84,.84])for(const x of[-.7525,.7525])add('rust',new T.CylinderGeometry(.335,.335,.11,20),at(x,.335,z+e,0,0,Math.PI/2),[.48,.36,.29]);for(const x of[-.92,.92]){b('rust').box(.09,.17,2.3,at(x,.47,z),[.40,.30,.24]);for(const e of[-.84,.84])b('rust').box(.13,.24,.26,at(x,.36,z+e),[.36,.28,.23])}}yield;
+  for(const g of[-1,1]){const z=g*(h+.02);// a headlight, a bumper, a coupler, the roll sign
+    const[ly,lr]=K.lamp;add('steel',new T.CylinderGeometry(lr+.03,lr+.05,.13,20),at(0,ly,z+g*.05,0,Math.PI/2),[.5,.49,.45]);add('dark',new T.CylinderGeometry(lr,lr,.02,20),at(0,ly,z+g*.125,0,Math.PI/2),[1.5,1.5,1.4]);b('dark').box(K.tip*2.2,.13,.16,at(0,.60,z+g*.02),[.55,.54,.5]);b('rust').box(.16,.12,.5,at(0,.46,z+g*.2),[.5,.38,.3]);
+    const y=kind==5?2.53:2.26,zz=z-g*(K.rake(y)-.012);b('dark').box(.98,.24,.05,at(0,y,zz),[.35,.35,.35]);const q=(x,v)=>w(x*-g*-1,y+v,zz+g*.032),Q=g>0?[q(-.46,-.10),q(.46,-.10),q(.46,.10),q(-.46,.10)]:[q(.46,-.10).slice(),q(-.46,-.10),q(-.46,.10),q(.46,.10)];sg('trolroll').quad(...Q,[0,0,1,0,1,1,0,1])}
+  // on the roof: the pole, tied down, and the ventilators
+  const ry=K.roof.at(-1)[1];{const A=new T.Vector3(0,ry+.16,-.6),B=new T.Vector3(0,ry+.42,4.9),l=A.distanceTo(B);b('dark').box(.5,.16,1.0,at(0,ry+.05,-.6),[.5,.5,.5]);add('dark',new T.CylinderGeometry(.022,.034,l,8),at(0,(A.y+B.y)/2,(A.z+B.z)/2,0,Math.PI/2-Math.atan2(B.y-A.y,B.z-A.z)),[.8,.8,.8])}for(const z of kind==5?[-4.6,-2.4,2.2,4.3]:[-3.4,2.8])for(const x of[-.5,.5])b('tint').box(.22,.12,.42,at(x,ry-.06,z),K.rc.map(v=>v*1.3));yield}

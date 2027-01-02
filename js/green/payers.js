@@ -2,6 +2,7 @@ import*as T from'three';import{tall,crowdMesh,personShader,PART}from'../people.j
 // Everything that moves about inside your own trolley: the people who get on at any open door and (sometimes) tap, and you, when you leave your seat.
 const lerp=(a,b,t)=>a+(b-a)*t,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[Math.floor(Math.random()*L.length)];
 // what runs together: 7 and 8 always as a pair, now and then a lonely 8, and the 9s on their own or two at a time. Never a 7 by itself
+export const older=()=>consist(Math.random()<.5?7:8);
 export const consist=(k=0,r=Math.random)=>{if(k==10)return[10];k||=r()<.58?r()<.5?7:8:9;return k==7?[7,8]:k==8?r()<.12?[8]:[8,7]:r()<.5?[9,9]:[9]};
 export const carLen=k=>{const S=CAR[k];return k==10?S.total: 2*S.L+(S.mid?S.mid+.4:.2)};
 // the floor under a point d metres behind the nose of the first trolley
@@ -16,7 +17,7 @@ const reach=(k,g,d)=>{if(k==10)return reachTen(g,d);if(g<0&&d<PLAN[k].dp+.45||g>
 export const walk={start:(k,s)=>({k,l:s[0],d:s[1]+.25,h:0,up:0,go:0}),
   step(w,dt,key,yaw){const f=(key.ArrowUp?1:0)-(key.ArrowDown?1:0),t=(key.ArrowLeft?1:0)-(key.ArrowRight?1:0),L=carLen(w.k),S=CAR[w.k],q=(S.Rd||S.Ld)[0],a0=(q.a+q.b)/2-.1;w.up=Math.min(1,w.up+dt*1.6);w.h+=t*dt*1.9;
     // first out of the seat and into the aisle
-    if(w.up<1){w.l=lerp(w.l,0,1-Math.exp(-dt*5));return}if(!f)return;const v=f*1.55*dt,l=w.l-Math.sin(yaw+w.h)*v,d=lim(w.d-Math.cos(yaw+w.h)*v,a0,L-(w.k==10?2.35:1.7)),ok=(x,z)=>Math.abs(x)<=Math.max(reach(w.k,Math.sign(x),z),Math.abs(x)<Math.abs(w.l)?9:0),x0=w.l,z0=w.d;
+    if(w.up<1){w.l=lerp(w.l,0,1-Math.exp(-dt*5));return}if(!f)return;if(key.brisk){/* the check at the last stop walks by itself: down the middle, wherever you look */const d0=w.d;w.d=lim(w.d+f*1.55*key.brisk*dt,a0,L-(w.k==10?2.35:1.7));w.l*=Math.exp(-dt*4);w.go+=Math.abs(w.d-d0);return}const v=f*1.55*(key.brisk||1)*dt,l=w.l-Math.sin(yaw+w.h)*v,d=lim(w.d-Math.cos(yaw+w.h)*v,a0,L-(w.k==10?2.35:1.7)),ok=(x,z)=>Math.abs(x)<=Math.max(reach(w.k,Math.sign(x),z),Math.abs(x)<Math.abs(w.l)?9:0),x0=w.l,z0=w.d;
     if(ok(l,d)){w.l=l;w.d=d}else if(ok(w.l,d)){w.d=d}else if(ok(l,w.d))w.l=l;else w.l*=Math.exp(-dt*4);w.go+=Math.hypot(w.l-x0,w.d-z0)}};
 
 const PAID=['Paid. In full. You may frame this moment.','I actually paid. Tell someone.','Tapped on the first try. I have been training for this.','Tap. Beep. Look at me, funding the system.','That is $2.40 toward the Type 10s. You are welcome.'];
@@ -38,7 +39,7 @@ export function payers({scene,rig,run,snd,talk,lamps,world,G,cab}){
   /* the last stop: nobody gets on, everybody still aboard gets off */
   const inDoor=p=>p.off?p.at>=1&&p.at<4:p.at<5&&p.at>=1,off=(all,which)=>{const y0=world.under(G.s)<.5?.30:.18,k=G.kind,L=carLen(k);if(!which){P.length=0;said=0;worn.fill(-1);m.dress()}const n=Math.min(N-P.length,which?3:4+Math.floor(R()*4));
     for(let i=0;i<n;i++){const q=all[i%all.length],g=q.g,d=(q.a+q.b)/2,H=floorAt(k,d),e=lim(d+(i%2?-1:1)*(1.8+R()*2.4),3.3,L-3.3),t=(R()<.5?-1:1)*(7+R()*9);let s=0;while(P.some(z=>z.n==s))s++;P.push({n:s,w:[[0,e,floorAt(k,e)],[g*.16,lerp(d,e,.25),H],[g*1.02,d,H],[g*1.62,d,y0],[g*2.3,d+Math.sign(t)*.7,y0],[g*(2.4+R()*.5),d+t,y0]],q,off:1,s0:G.s,done:true,free:true,at:0,f:0,ph:R()*6,h:tall(R),yaw:0,wait:0,t:Math.floor(i/all.length)*1.1+R()*.7})}return n};
-  return{P,gates,get busy(){return P.some(inDoor)},waits(w,g){return P.some(p=>inDoor(p)&&(w=='b'||p.q.w==w)&&(!g||p.q.g==g))},
+  return{P,gates,/* somebody who slept through the last stop gets up at d and walks out (js/green/lastcheck.js) */leave(d,l){const A=gates().filter(q=>!shutG(q)).sort((p,q)=>Math.abs((p.a+p.b)/2-d)-Math.abs((q.a+q.b)/2-d)),q=A[0];if(!q)return;if(P.length>=N)P.shift();const g=q.g,c=(q.a+q.b)/2,k=G.kind,y0=world.under(G.s)<.5?.30:.18,t=R()<.5?-1:1;let s=0;while(P.some(z=>z.n==s))s++;P.push({n:s,w:[[l*.5,d,floorAt(k,d)],[g*.16,lerp(d,c,.9),floorAt(k,c)],[g*1.02,c,floorAt(k,c)],[g*1.62,c,y0],[g*2.3,c+t*.7,y0],[g*2.7,c+t*12,y0]],q,off:1,s0:G.s,done:true,free:true,at:0,f:0,ph:R()*6,h:tall(R),yaw:0,wait:0,t:.5})},get busy(){return P.some(inDoor)},waits(w,g){return P.some(p=>inDoor(p)&&(w=='b'||p.q.w==w)&&(!g||p.q.g==g))},
     // one stop's worth: sometimes nobody, usually one or two, now and then a queue
     open(which,g){const all=gates().filter(q=>!shutG(q)&&(!which||q.w==which)&&(!g||q.g==g));if(!all.length)return 0;if(run.last)return off(all,which);const want=boarders(R,N);if(!want)return 0;const gated=world.under(G.s)<.5,y0=gated?.30:.18;/* under() is 1 outdoors. Under ground they paid at the faregates (user): they just walk on */if(!which){P.length=0;said=0;worn.fill(-1);m.dress()}const n=Math.min(N-P.length,which?Math.min(2,want):want);
       for(let i=0;i<n;i++){const k=R(),q=all[i%all.length];let s=0;while(P.some(z=>z.n==s))s++;/* the same body from the first step to the last */P.push({n:s,w:way(q,i,y0),q,done:gated,free:gated,at:0,f:0,ph:R()*6,h:tall(R),yaw:0,wait:0,pays:k<.72,slow:k>.67&&k<.72||k>.96,t:Math.floor(i/all.length)*.8+R()*.6})}return n},
