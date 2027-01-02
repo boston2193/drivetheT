@@ -93,7 +93,7 @@ export class Sound{
   slide(d=0){if(!this.on)return;const c=this.c,t=c.currentTime+d,s=c.createBufferSource(),f=c.createBiquadFilter(),q=c.createGain();s.buffer=this.nb;f.type='bandpass';f.frequency.value=700;q.gain.setValueAtTime(.001,t);q.gain.linearRampToValueAtTime(.12,t+.2);q.gain.linearRampToValueAtTime(.08,t+1.7);q.gain.linearRampToValueAtTime(.001,t+1.9);s.connect(f).connect(q).connect(this.bus);s.start(t,0,2);this.thump(t+1.88,.2)}
   // each fleet its own (js/horns.js)
   get hornK(){return HORN(this.as||this.fleet)}
-  horn(on){if(!this.on||!this.hr)return;const t=this.c.currentTime,d=(v,k)=>this.half.gain.setTargetAtTime(v,t,k);/* everything else ducks under it */if(on){this.hs??=this.hr.blow(this.hornK,this.hornG);if(this.hs)d(.12,.02)}else if(this.hs){this.hs();this.hs=null;d(.4,.35)}}
+  horn(on){if(!this.on||!this.hr)return;const t=this.c.currentTime,d=(v,k)=>this.half.gain.setTargetAtTime(v,t,k);/* everything else ducks under it */if(on){this.hs??=this.hr.blow(this.hornK,this.hornG);if(this.hs)d(.05,.02)}else if(this.hs){this.hs();this.hs=null;d(.4,.35)}}
   // a wheel over a gap in a switch. late = seconds since it happened: playing everything a fixed moment later keeps the rhythm of the wheels exact
   clack(near,big,late,v){near*=this.far??1;if(!this.on||near<.02)return;this.ck(this.c.currentTime+Math.max(0,.055-late),(this.xg??.45)*(this.fleet==1500?1.6:1)*near*Math.min(1.15,Math.max(.3,Math.pow(v/11,.8))),big,near)}
   // somebody meeting the floor, and the brakes grabbing all at once
