@@ -63,6 +63,8 @@ export class GreenSound{
   // a card on the farebox: one beep if it is good, three quick ones if it is not
   // somebody asked for the next stop: one soft bell (made here, there is no recording of one yet)
   request(){const c=this.c;if(!c||!this.on)return;const g=c.createGain(),t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+1.1);g.connect(this.out);for(const[f,k]of[[988,1],[1979,.34],[2967,.12]]){const o=c.createOscillator(),q=c.createGain();o.frequency.value=f;q.gain.value=k;o.connect(q).connect(g);o.start(t);o.stop(t+1.2)}}
+  // somebody in the back who wants to get off: one person, in three slots of 1.6 s (tools/yell4.py, the take the user picked on 2 Jan 2027)
+  async yell(n=0){if(!this.on||!this.c)return;const c=this.c,k='y'+n%3;if(!this.b?.y0){const a=await(this.yl??=fetch('sounds/backdoor.wav').then(r=>r.arrayBuffer()).then(b=>dec(c,b)).catch(()=>null));if(!a||!this.b)return;const r=a.sampleRate;for(let i=0;i<3;i++){const b=c.createBuffer(1,Math.round(1.6*r),r);b.copyToChannel(a.getChannelData(0).subarray(Math.round(1.6*i*r),Math.round(1.6*(i+1)*r)),0);this.b['y'+i]=b}}this.play(k,.34,-.15)/* from the back, just above the noise of the trolley (user) */}
   fare(ok){this.play(ok?'ok':'no',.55,.35)}
   // the card readers on the posts, at the center doors and at every door of a Type 10, beep differently (the user's own recording, tools/cuttap.py); fainter the further back the door is
   tap(d=1){this.play('tap',.52/(1+Math.max(0,d-2)*.09),.3)}
