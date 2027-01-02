@@ -97,7 +97,7 @@ export function buildBridge(track,mats,U){
     for(const g of[1,-1]){const nose=new T.CylinderGeometry(w/2,w/2*1.06,h+2.5,main?8:18);if(main)nose.rotateY(Math.PI/8);const u=nose.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*w*.8,u.getY(k)*(h+2.5)*.25);
       gra.add(nose,at(s,g*(main?20:16.6),(h-2.5)/2-track.height(s)));
       if(main){gra.box(5.6,h+2.5,w,at(s,g*17.4,(h-2.5)/2-track.height(s)));tower(gra,win,irn,at(s,g*20.2,-.18,g>0?0:Math.PI),1)
-        for(const q of[-1,1]){gra.box(4.4,1.15,.42,at(s+q*4.1,g*17.8,.4),[1.05,1.03,1])}}
+        for(const q of[-1,1]){gra.box(4.4,2.1,.42,at(s+q*4.1,g*17.8,-.075),[1.05,1.03,1])}}
     }});
   for(const g of[1,-1])tower(gra,win,irn,at(B0+4,g*20.5,-.2,g>0?0:Math.PI),.74);
   for(const g of[1,-1]){gra.box(11,track.height(B0)+2,13,at(B0+4,g*20.5,-(track.height(B0)+2)/2-.2))}
@@ -116,7 +116,7 @@ export function buildBridge(track,mats,U){
 // Octagonal granite tower: battered shaft, belt course, upper lantern stage, domed cap and finial
 function tower(g,win,irn,m,k){
   const S=(a,b,h,y,seg=8,col=[1,1,1])=>{const q=new T.CylinderGeometry(b,a,h,seg,1).toNonIndexed();q.rotateY(Math.PI/seg);q.computeVertexNormals();const u=q.attributes.uv,L=2*Math.PI*(a+b)/2*.25;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*Math.round(L),(y+(u.getY(i)-.5)*h)*.25);g.add(q,m.clone().multiply(new T.Matrix4().makeScale(k,k,k)).multiply(M(0,y,0)),col)};
-  S(4.15,4.15,.9,.45,8,[.92,.92,.9]);S(4.0,3.75,.7,1.25);S(3.55,3.05,8.6,5.9);S(3.2,3.55,.55,10.45,8,[1.05,1.04,1]);S(3.55,3.45,.35,10.9);S(3.0,2.8,4.6,13.35);S(2.9,3.35,.55,15.9,8,[1.05,1.04,1]);S(3.35,3.2,.4,16.35);S(2.75,2.65,.7,16.9);
+  S(4.32,4.32,1.6,-.72,8,[.90,.90,.88]);/* down to the pier: there was a gap you could look through at deck level */S(4.15,4.15,.9,.45,8,[.92,.92,.9]);S(4.0,3.75,.7,1.25);S(3.55,3.05,8.6,5.9);S(3.2,3.55,.55,10.45,8,[1.05,1.04,1]);S(3.55,3.45,.35,10.9);S(3.0,2.8,4.6,13.35);S(2.9,3.35,.55,15.9,8,[1.05,1.04,1]);S(3.35,3.2,.4,16.35);S(2.75,2.65,.7,16.9);
   const dome=new T.SphereGeometry(2.6,24,10,0,6.284,0,1.571),K=new T.Matrix4().makeScale(k,k,k),mm=m.clone().multiply(K);dome.scale(1,.72,1);g.add(dome,mm.clone().multiply(M(0,17.2,0)),[.95,.95,.92],2);
   g.add(new T.LatheGeometry([[.7,0],[.45,.3],[.3,.7],[.5,1],[.3,1.35],[0,1.7]].map(q=>new T.Vector2(...q)),12),mm.clone().multiply(M(0,19,0)));
   for(let i=0;i<4;i++){const a=i*Math.PI/2,R=(r,y,w,h)=>{win.box(w,h,.3,mm.clone().multiply(M(Math.sin(a)*r,y,Math.cos(a)*r,a)));for(const q of[-1,1])g.box(.22,h+.5,.34,mm.clone().multiply(M(Math.sin(a)*(r+.05)+Math.cos(a)*q*(w/2+.12),y,Math.cos(a)*(r+.05)-Math.sin(a)*q*(w/2+.12),a)));g.box(w+.8,.3,.5,mm.clone().multiply(M(Math.sin(a)*(r+.08),y+h/2+.18,Math.cos(a)*(r+.08),a)))};

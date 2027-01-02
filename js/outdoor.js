@@ -112,6 +112,8 @@ export const helpers=track=>({at:(s,l=0,y=0,ry=0)=>{const p=track.point(s,l,y);r
   // the same without the slope, at a fixed height in the world
   abs:(s,l,y,ry=0)=>{const p=track.point(s,l,0);return M(p[0],y,p[2],track.yaw(s)+ry)}});
 // ---- pieces of the line that are only drawn when they are near
+// everything built for a station is there from both sides: roof edges, ledges and liners are single sheets, and from behind a sheet is not drawn at all ("at the wrong angle part of it disappears", the user, 2 Jan 2027)
+export const solid=(...roots)=>{for(const r of roots)r?.traverse(o=>{for(const m of o.isMesh?[].concat(o.material):[])if(m?.isMeshStandardMaterial&&!m.transparent&&m.side===T.FrontSide){m.side=T.DoubleSide;m.shadowSide=T.BackSide}})};
 export class Pieces{
   constructor(){this.L=[]}
   add(root,s0,s1,far=0){this.L.push({root,s0,s1,far});return root}

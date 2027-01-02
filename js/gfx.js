@@ -9,7 +9,7 @@ export const LEVELS=[
   {name:'Low',note:'Smooth surfaces and soft shadows, no glow.',pr:1,fps:60,shadow:1024,glow:false,aa:2,plain:true,mirror:4,ao:0,shine:[0,0,0],far:.95},
   {name:'Medium',note:'All the textures, sun shafts, and shiny floors that reflect.',pr:1.25,fps:60,shadow:2048,glow:true,aa:4,plain:false,mirror:3,ao:10,shine:[12,0,1],far:1.1},
   {name:'Full detail',note:'Sharper picture and shadows, clearer reflections, light bouncing off the walls, and everything visible from further away.',pr:1.6,fps:0,shadow:4096,glow:true,aa:4,plain:false,mirror:2,ao:16,shine:[18,6,1],far:1.4}];
-LEVELS[-1]={name:'Potato',note:'For slow computers. The cab and the driving stay, the scenery mostly goes: a foggy world, a still picture behind this menu, and no view from outside the train.',pr:.8,fps:60,shadow:0,glow:false,aa:2,plain:true,mirror:1e9,ao:0,shine:[0,0,0],far:.8,potato:true};
+LEVELS[-1]={name:'Potato',note:'For slow computers. The cab and the driving stay, the scenery mostly goes: a foggy world, behind this menu too, and no view from outside the train.',pr:.8,fps:60,shadow:0,glow:false,aa:2,plain:true,mirror:1e9,ao:0,shine:[0,0,0],far:.8,potato:true};
 // Max graphics is not a step of the slider: it goes on top of whatever the slider says (js/maxgfx.js)
 const MAX={name:'Max',note:'Max graphics is on. The slider counts again once you turn it off.',pr:PHONE?2:2,fps:0,shadow:PHONE?4096:8192,glow:true,aa:4,plain:false,mirror:1,ao:28,shine:[34,14,1,1],far:PHONE?1.3:2.2,potato:false};
 // Ultra: for a gaming PC, and for looks before speed. ss = how many dots are drawn for every dot of the screen, each way; the rest is in js/ultra.js
