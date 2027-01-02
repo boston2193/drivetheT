@@ -69,7 +69,7 @@ export function derailing(o){
       scan=survey(scene,new Set([...(o.skip?.()||[]),bits,arc]),frame,height,s0-o.L*Math.min(N,5)-6,s0+v0*v0/5.6+10);
       if(l>1&&still()){document.getElementById('fade')?.classList.add('on');fade=.9;D.s+=v0*v0/6;D.v=0}if(quip)say(quip,7000);else if(!strict())say(['Off the rails.','Off the rails, and not by a little.','That was the train. All of it.'][l-1],4200);o.gone?.(info);D.slam=3;return true},
     // called for every step of the ride, after the train has moved
-    step(dt){if(!dt)return;const v=D.v;if(!on){k=0;const lost=o.run()&&!D.auto&&raw_()&&(trips.on||real.on)&&v>2;const s=D.s-(o.nose??3);if(!lost){risk=0;tilt*=Math.exp(-dt*2);ps=s;return}
+    step(dt){if(!dt)return;const v=D.v;if(!on){k=0;const lost=o.run()&&!D.auto&&(raw_()||D.wild/* pushed past the limit on purpose, where nothing holds the train back: the track does not hold it either */)&&(trips.on||real.on)&&v>2;const s=D.s-(o.nose??3);if(!lost){risk=0;tilt*=Math.exp(-dt*2);ps=s;return}
         const c=rate(s),g=v*v/c.R/G_,[a,b]=edge(c.R).map(x=>x-(wet()?.03:0)+(o.low||0));W.g=g;
         tilt+=(-c.side*.05*lim((g-.2)/.24,0,1)-tilt)*(1-Math.exp(-dt*3));
         if(g>.25&&fx!==0){effects();if(R()<dt*60*(g-.2)*3)for(const d of o.axles||[2,4])wheelSparks(fx.spark,at,frame(s+1-d),s+1-d,.74*c.side,v,2,.8)}

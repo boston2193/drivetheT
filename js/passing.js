@@ -1,6 +1,6 @@
 // Meeting another train: a roar that builds, a slam of air when the noses meet, wheels hammering by car after car, then it drops away.
 // In a tunnel the older trains leak so badly that the pressure plugs your ears first, and they pop clear once it has gone.
-const LOUD=2;
+const LOUD=1.15;/* was 2: as loud as an explosion (a player, 1 Jan 2027) */
 export function passing(c,muffled,direct,ear,earG){
   const sr=c.sampleRate;let seed=23;const R=()=>(seed=seed*16807%2147483647)/2147483647,W=()=>R()*2-1,make=(d,f)=>{const b=c.createBuffer(1,Math.ceil(d*sr),sr),x=b.getChannelData(0);f(x);let m=0;for(const v of x)m=Math.max(m,Math.abs(v));for(let i=0;i<x.length;i++)x[i]/=m;return b};
   const rush=make(3.1,x=>{let a=0,b=0;const n=x.length,o=Math.floor(.2*sr),y=new Float32Array(n+o);for(let i=0;i<n+o;i++){const w=W();a+=(w-a)*.05;b+=(w-b)*.35;y[i]=a*2.4+b*.55}for(let i=0;i<n;i++)x[i]=i<o?y[i]*(i/o)+y[n+i]*(1-i/o):y[i]});

@@ -148,6 +148,7 @@ export function rig(track,list,U,DZ,open,post,kz=1/* how long a car is, next to 
   return{place,relight,doors,doorS,flash,fault};
 }
 // where the poles stand along a car (js/interior.js puts them there): at the ends of the benches, and on the old cars two more along each long bench
+/* where the passenger view sits, in metres of the car: between two doors, whether there are three of them or four */export const seatAt=k=>k==1900?.45:k==1800?.95:-2.15;
 export const poleZ=(b,style)=>b.flatMap(([c,w])=>[c-w/2-.035,c+w/2+.035,...(style<2&&w>3?[c-w/6,c+w/6]:[])]).filter(z=>Math.abs(z)<8.2);
 // Riders: one to a seat, and some standing. In the car with the passenger camera nobody sits or stands on top of the viewer.
 export function ride(inner,rm,r,zs,seed,near,eye,stand,x=1.13,px=.91,poles=[],room=[-8,8.5]){const free=[];for(const s of[-1,1])for(const z of zs)if(!(near&&s>0&&Math.abs(z-eye)<1.15))free.push([s,z]);for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
