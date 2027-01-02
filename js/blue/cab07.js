@@ -46,7 +46,7 @@ export function desk07({hot,G,add,box,cyl,mat,H,hue,gauge,lever,chrome,alu,black
       hot.push({o:g,id:'panto',tip:'Pantographs: lift the cover and press',p0:g.position.clone(),d:[0,0,0]});flips.push({rk,cv})}}
   // t: seconds since somebody reached for it (undefined: nobody did), up: which way the rocker lies, dn: how far down the pantographs are
   G.userData.panto=(t,up,dn)=>{const S=(a,b)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)},o=t==null?0:S(0,.28)-S(1.25,1.5);for(const f of flips){f.cv.rotation.x=-2.0*o;f.rk.rotation.x=up?-.16:.16}downM.emissiveIntensity=dn?1.9:0};
-  [['auto','AUTO'],['doors','AUTO DR'],['ack','ACK'],['reset','RESET'],['gripe','GRIPES'],['','SPARE'],['pa','P.A.'],['pavol','P.A. VOL']].forEach(([id,t],i)=>i==5?lampDn(.960,.332):sq(.906+i%2*.054,.072+(i>>1)*.130,id,t));
+  [['auto','AUTO'],['doors','AUTO DR'],['ack','ACK'],['reset','RESET'],['gripe','GRIPES'],['bat','EMER PWR'],['pa','P.A.'],['pavol','P.A. VOL']].forEach(([id,t],i)=>i==5?lampDn(.960,.332):sq(.906+i%2*.054,.072+(i>>1)*.130,id,t));
   on(C(.031,.004,32),dull,.933,.692,.002);on(C(.017,.020,24),black,.933,.692,.010);H(on(mushroom(.0265,.026),hue('eb'),.933,.692,.026),'eb',0,-.010*c,-.010*s);tx('EMERGENCY',.933,.858,11);
   const dial=(x,t,r,G2)=>{on(new RoundedBoxGeometry(r*2.32,.018,r*2.32,3,.012),black,x,t,.007);on(new T.TorusGeometry(r*1.03,.0035,10,44).rotateX(Math.PI/2),dull,x,t,.0165);for(const a of[-1,1])for(const b of[-1,1])on(C(.0036,.003,8),dull,x+a*r*.99,t+b*r*.99/L,.0165);const m=new T.Mesh(new T.CircleGeometry(r,48),std(0xffffff,{map:G2.t,emissiveMap:G2.t,emissive:0xffffff,emissiveIntensity:.34,roughness:.28}));m.position.set(...at(x,t,.0168));m.rotation.x=-Math.PI/2+A;G.add(m)};
   const gs=gauge('MAIN RES',200,132),gd=gauge('BRAKE',200,110);dial(1.110,.245,.0505,gs);dial(1.110,.680,.0505,gd);
@@ -101,7 +101,7 @@ function panel(q,st,F){const T_=(t,x,y,p,w=600,a='left',c=INK,m)=>{q.fillStyle=c
     // power to the right, brakes to the left of one middle line
     if(!big){const y=462,m=520,u=62;T_('BRAKE',30,y+32,24,700);T_('POWER',1010,y+32,24,700,'right');for(let k=1;k<=5;k++)for(const s of[-1,1]){const x=m+s*(k*u-u/2)-23,f=s>0?st.notch>=k:-st.notch>=k;q.lineWidth=3;q.strokeStyle=f?INK:PALE;if(f){q.fillStyle=s<0&&k==5?BAD:INK;q.fillRect(x,y,46,42)}q.strokeRect(x,y,46,42)}line([[m,y-10],[m,y+52]],5)}
     else T_(open?'OPEN: count them out, count them in':'ALL 24 LEAVES SHUT, FOR NOW',520,490,28,600,'center',open?AMBER:INK)}
-  if(st.dead){const f=st.blink;q.fillStyle=f?BAD:'#3d0905';q.fillRect(0,190,1040,330);T_('NO POWER',520,322,120,700,'center','#fff');T_(st.dead=='up'?'RAISE PANTOGRAPHS':'LOWER PANTOGRAPHS',520,430,76,700,'center','#ffd9a0')}
+  if(st.dead){const f=st.blink;q.fillStyle=f?BAD:'#3d0905';q.fillRect(0,190,1040,330);T_('NO POWER',520,322,120,700,'center','#fff');T_(st.dead=='bat'?'EMERGENCY POWER: J':st.dead=='up'?'RAISE PANTOGRAPHS':'LOWER PANTOGRAPHS',520,430,76,700,'center','#ffd9a0')}
   if(st.speed>st.limit+1.5){q.fillStyle=BAD;q.fillRect(0,190,1040,44);T_('OVER THE LIMIT: '+(st.limit||'STOP'),520,223,30,700,'center','#fff')}
   // the names of the keys
   for(let i=0;i<10;i++){const x=i*104,a=i==st.tab;q.fillStyle=a?INK:PAPER;q.fillRect(x,535,104,58);if(i<5)T_(KEYS[i],x+52,574,22,700,'center',a?PAPER:INK)}line([[0,535],[1040,535]],3);for(let i=1;i<10;i++)line([[i*104,535],[i*104,593]],2,i<6?INK:PALE)}
