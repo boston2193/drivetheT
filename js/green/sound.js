@@ -61,6 +61,8 @@ export class GreenSound{
   // short pieces of the Red Line recordings: the door hiss and thump, the closing bell, the brakes letting go
   async red(k,vol,pan=0,at=0){if(!this.on||!this.b)return;if(!this.b['r_'+k]){const c=this.c,all=this.rall??=dec(c,await(await fetch('sounds/real1700.wav')).arrayBuffer()),q=await all,r=q.sampleRate,[a,l]=RED[k],b=c.createBuffer(1,Math.round(l*r),r);b.copyToChannel(q.getChannelData(0).subarray(Math.round(a*r),Math.round((a+l)*r)),0);this.b['r_'+k]=b}if(at)await new Promise(r=>setTimeout(r,at*1000));this.play('r_'+k,vol,pan)}
   // a card on the farebox: one beep if it is good, three quick ones if it is not
+  // somebody asked for the next stop: one soft bell (made here, there is no recording of one yet)
+  request(){const c=this.c;if(!c||!this.on)return;const g=c.createGain(),t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+1.1);g.connect(this.out);for(const[f,k]of[[988,1],[1979,.34],[2967,.12]]){const o=c.createOscillator(),q=c.createGain();o.frequency.value=f;q.gain.value=k;o.connect(q).connect(g);o.start(t);o.stop(t+1.2)}}
   fare(ok){this.play(ok?'ok':'no',.55,.35)}
   // the card readers on the posts, at the center doors and at every door of a Type 10, beep differently (the user's own recording, tools/cuttap.py); fainter the further back the door is
   tap(d=1){this.play('tap',.52/(1+Math.max(0,d-2)*.09),.3)}
