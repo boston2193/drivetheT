@@ -2,8 +2,8 @@
 // back into the usual one, so no line has to know about it. A new line gets this for free. Arrows, Escape and Enter always stay as they are.
 const KEY='drivet.keys';
 // name for it, what the settings call it, the usual key ('' = none), and which lines have it, if not all
-export const ACTS=[['up','More power','KeyW'],['down','Less power, then brake','KeyS'],['auto','Drive for me','KeyA'],['ack','ACK: silence the alarm','KeyK'],['pa','P.A. announcement','KeyT'],['horn','Horn','KeyH'],['gong','Gong','KeyG','Green Line'],['sand','Sand, while held','KeyX'],['fog','Defogger','KeyF'],
-  ['panto','Pantographs up or down','KeyU','Blue Line, at Airport'],['bat','Emergency power','KeyJ','Blue Line, in realism mode'],['door','Doors','','the door panel in the cab always works'],['cam','Camera','KeyC'],['lean','Lean out of the window','KeyL'],['wide','Door panel view','KeyV'],['rain','Rain','KeyR'],['snow','Snow','KeyN'],['mute','Sound','KeyM'],['full','Fullscreen','','F11 works too'],['pause','Pause','KeyP']];
+export const ACTS=[['up','More power','KeyW'],['down','Less power, then brake','KeyS'],['auto','Drive for me','KeyA'],['ack','ACK: silence the alarm','KeyK'],['pa','P.A. announcement','KeyT'],['horn','Horn','KeyH'],['gong','Gong','KeyG','Green Line'],['sand','Sand','KeyX','hold it, or tap once to keep it on'],['fog','Defogger','KeyF'],
+  ['panto','Pantographs up or down','KeyU','Blue Line, at Airport'],['bat','Emergency power','KeyJ','Blue Line, in realism mode'],['door','Doors','','the door panel in the cab always works'],['cam','Camera','KeyC'],['lean','Lean out of the window','KeyL'],['wide','Door panel view','KeyV'],['rain','Rain','KeyR'],['snow','Snow','KeyN'],['mute','Sound','KeyM'],['hud','Hide the display','','the eye in the corner does it too'],['full','Fullscreen','','F11 works too'],['pause','Pause','KeyP']];
 const usual=Object.fromEntries(ACTS.map(a=>[a[0],a[2]])),FIXED=/^(Arrow|Escape|Enter|NumpadEnter|Tab|F\d|Shift|Control|Alt|Meta|OS|Caps|ContextMenu|Unidentified|$)/;
 export const free=c=>!!c&&!FIXED.test(c);
 let own={};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}'),seen=new Set;for(const[id]of ACTS)if(typeof o[id]=='string'&&(o[id]==''||free(o[id])))own[id]=o[id];/* two on one key, from a damaged list: back to the usual ones */for(const[id]of ACTS){const c=own[id]??usual[id];if(c&&seen.has(c)){own={};break}seen.add(c)}}catch{own={}}
@@ -26,13 +26,19 @@ const FEET=/^(Key[WASDEQ]|Space|Enter)$/,afoot=()=>document.body.classList.conta
 const down=new Map;let ask=null;
 const swap=e=>{if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey&&e.type=='keydown')return;/* the phone buttons press the usual keys */const c=e.code;let to;/* the space bar does nothing while driving (the user: no key for the emergency brake), so it must not press the button clicked last either */if(c=='Space'&&actOf(c)==null&&!afoot()&&document.getElementById('hud')?.hidden===false&&document.getElementById('pause')?.hidden!==false&&/^(BUTTON|BODY|CANVAS)$/.test(e.target?.tagName)){e.preventDefault();return}
   if(e.type=='keyup'){if(!down.has(c))return;to=down.get(c);down.delete(c)}else if(e.repeat&&down.has(c))to=down.get(c);
-  else{if(!free(c)||!changed()||afoot()&&FEET.test(c)||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName))return;const id=actOf(c);to=id=='door'||id=='full'?id:id?usual[id]:'none';down.set(c,to)}
+  else{if(!free(c)||!changed()||afoot()&&FEET.test(c)||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName))return;const id=actOf(c);to=id=='door'||id=='full'||id=='hud'?id:id?usual[id]:'none';down.set(c,to)}
   if(to=='full'){e.preventDefault();e.stopImmediatePropagation();if(e.type=='keydown'&&!e.repeat)import('./full.js').then(m=>m.toggleFull());return}
+  if(to=='hud'){e.preventDefault();e.stopImmediatePropagation();if(e.type=='keydown'&&!e.repeat)bare();return}
   if(to=='door'){e.preventDefault();e.stopImmediatePropagation();const b=document.getElementById('doorBtn');if(e.type=='keydown'&&!e.repeat&&b&&document.getElementById('hud')?.hidden===false&&document.getElementById('pause')?.hidden!==false&&!afoot())b.click();return}
   if(to!=c)Object.defineProperty(e,'code',{value:to})};
+// the display away, for those who want only the cab (player, 2 Jan 2027)
+export const bare=()=>{const on=document.body.classList.toggle('bare');for(const b of document.querySelectorAll('[data-f=eye]')){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Show the display':'Hide the display')}};
+// sand: held down as ever, or tapped once and it runs until the next tap (player, the same day: "I'm holding the button down constantly just to drive")
+let sandAt=0,stuck=false;const sandy=e=>{if(e.code!='KeyX'||afoot()||document.getElementById('hud')?.hidden!==false||document.getElementById('pause')?.hidden===false)return;if(e.type=='keydown'){if(!e.repeat){sandAt=e.timeStamp;if(stuck){stuck=false;sandAt=-1e9}}return}
+  if(e.timeStamp-sandAt<260){stuck=true;e.stopImmediatePropagation();const m=document.getElementById('msg');if(m){m.textContent=letters('The sander stays on. Press X again to shut it off');m.classList.add('on');setTimeout(()=>m.classList.remove('on'),2600)}}};
 const hear=e=>{if(!ask)return;e.preventDefault();e.stopImmediatePropagation();if(e.type=='keyup'||e.repeat)return;const{id,done}=ask;if(e.code=='Escape'||e.code=='Tab'){ask=null;return done('')}if(e.code=='Backspace'&&!usual[id]){ask=null;bind(id,'');return done('No key for it any more')}
   if(!free(e.code))return done('That one is taken for good. Try another',true);ask=null;const c=e.code,o=bind(id,c),N=i=>ACTS.find(a=>a[0]==i)[1];down.clear();done(o?`${nice(c)} is now ${N(id)}. ${N(o)} moved to ${label(o)}`:`${nice(c)} is now ${N(id)}`)};
-if(typeof addEventListener=='function'){for(const t of['keydown','keyup']){addEventListener(t,hear,true);addEventListener(t,swap,true)}addEventListener('blur',()=>down.clear());
+if(typeof addEventListener=='function'){for(const t of['keydown','keyup']){addEventListener(t,hear,true);addEventListener(t,swap,true);addEventListener(t,sandy,true)}addEventListener('blur',()=>{stuck=false});addEventListener('blur',()=>down.clear());
   addEventListener('storage',e=>{if(e.key!=KEY)return;try{own=JSON.parse(e.newValue||'{}')}catch{own={}}show()})}
 
 // ---- the list in the settings and in the pause cards (js/options.js puts it there)

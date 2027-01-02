@@ -13,12 +13,13 @@ const L={
   stop:['That was a stop or a crash, I could not tell.','You can land it a bit softer.','Every single stop, like that.']};
 // seconds before the same kind of complaint comes back
 const GAP={jerk:110,stop:75,saw:60};
-export function badride(say,frame){
+// on: when they speak up at all. On the Red and Green Lines other things are said outside realism mode; on the others this is all there is (player, 2 Jan 2027)
+export function badride(say,frame,on=strict){
   const left={},last={};let t=0,quiet=0,hard=0,over=0,flips=[],was=0,vo=0,go=0,ebs=0,ao=0,miss=0,log=0,s0=null,n=0;
   const pick=k=>{if(!left[k]?.length)left[k]=[...L[k]].sort(()=>Math.random()-.5);return left[k].pop()};
-  const grumble=(k,wait=1)=>{if(t<quiet||t-(last[k]??-999)<(GAP[k]||38))return;last[k]=t;quiet=t+13;n++;const a=Math.floor(Math.random()*4);setTimeout(()=>strict()&&say(pick(k),a),wait*1000);if(k=='eb'||k=='miss'||Math.random()<.3)setTimeout(()=>strict()&&say(pick(k),a+2),wait*1000+2100)};
+  const grumble=(k,wait=1)=>{if(t<quiet||t-(last[k]??-999)<(GAP[k]||38))return;last[k]=t;quiet=t+13;n++;const a=Math.floor(Math.random()*4);setTimeout(()=>on()&&say(pick(k),a),wait*1000);if(k=='eb'||k=='miss'||Math.random()<.3)setTimeout(()=>on()&&say(pick(k),a+2),wait*1000+2100)};
   return{get n(){return n},last,
-    step(dt,D){if(!strict()||!dt)return;t+=dt;const v=D.v,S=v*2.23694,auto=D.auto;
+    step(dt,D){if(!on()||!dt)return;t+=dt;const v=D.v,S=v*2.23694,auto=D.auto;
       // a new ride, or a jump to another stop
       if(s0==null||Math.abs(D.s-s0)>40||D.ebs<ebs||D.missed<miss||D.log.length<log){hard=over=go=0;flips=[];was=D.notch;ebs=D.ebs;miss=D.missed;log=D.log.length;vo=v;ao=0}s0=D.s;
       if(!auto){
