@@ -3,14 +3,16 @@ import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
 import{tall,sitting,lift,crowdMesh,personShader}from './people.js';import{SPARE,aboard}from'./crowds.js';
-import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';import{noseKit,exitSign,sticker}from'./noses.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
+import{halfOf}from'./cabskin.js';import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';import{noseKit,exitSign,sticker}from'./noses.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,railShader,lampAt}from './interior.js';
 // CRRC 1900-series Red Line cars, built from reference photos. Local space: -z forward, y=0 at rail top.
 export const CAR=21.2,GAP=.55,PITCH=CAR+GAP,HW=1.56,FLOOR=1.15;
 export const DOORS=[-6.7,-2.05,2.6,7.25];const WINS=[[-4.375,.98],[.275,.98],[4.925,.98],[9.25,.62]];
 const HL=CAR/2,NOSE=.62;
-const PROF=[[.80,1.47],[.92,1.525],[1.15,1.55],[1.65,1.56],[2.2,1.555],[2.6,1.535],[3.0,1.50],[3.18,1.47]]; // y,halfwidth
-const fx=y=>{for(let i=1;i<PROF.length;i++)if(y<=PROF[i][0]){const[a,A]=PROF[i-1],[b,B]=PROF[i];return A+(B-A)*Math.max(0,(y-a)/(b-a))}return 1.47};
-const ROOF=[[1.47,3.18],[1.43,3.29],[1.34,3.41],[1.19,3.53],[.98,3.63],[.72,3.70],[.38,3.745],[0,3.76]];
+// The sides are flat and lean in a little, then there is a real shoulder, and the roof is a low gable with a soft top: no loaf of bread (the user, 2 Jan, and a straight-on photo of the first 1900)
+const PROF=[[.80,1.475],[.92,1.53],[1.15,1.55],[1.65,1.56],[2.2,1.55],[2.6,1.535],[3.0,1.515],[3.25,1.500]]; // y,halfwidth
+const fx=y=>{for(let i=1;i<PROF.length;i++)if(y<=PROF[i][0]){const[a,A]=PROF[i-1],[b,B]=PROF[i];return A+(B-A)*Math.max(0,(y-a)/(b-a))}return 1.5};
+const ROOF=[[1.500,3.25],[1.492,3.285],[1.468,3.315],[1.425,3.342],[1.20,3.452],[.98,3.545],[.77,3.622],[.52,3.695],[.26,3.742],[0,3.76]];
+export const half19=halfOf(PROF,ROOF);
 const D0=1.02,D1=3.03,DW=.72; // door opening: sill, head, half width
 export const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 export const ctex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return t};
@@ -27,13 +29,13 @@ export function shared(Z=STD){
   const sil=new Builder(),red=new Builder(),blk=new Builder(),gls=new Builder(),inn=new Builder(),lit=new Builder(),und=new Builder(),whl=new Builder(),roof=new Builder(),scr=new Builder(),card=new Builder(),stl=new Builder();
   // side skin: grid of panels with true openings
   const zs=[-HL+NOSE,-9.95,-9.86,-8.82];for(const d of DOORS)zs.push(d-DW,d+DW);for(const[c,w]of WINS)zs.push(c-w/2,c+w/2);zs.push(HL-NOSE);zs.sort((a,b)=>a-b);
-  const ys=[.80,.92,1.02,1.35,1.64,1.66,2.04,2.35,2.7,3.0,3.03,3.10,3.18],inD=z=>DOORS.some(d=>Math.abs(z-d)<DW),inW=z=>WINS.some(([c,w])=>Math.abs(z-c)<w/2)||z>-9.86&&z<-8.82;
+  const ys=[.80,.92,1.02,1.35,1.64,1.66,2.04,2.35,2.7,3.0,3.03,3.10,3.25],inD=z=>DOORS.some(d=>Math.abs(z-d)<DW),inW=z=>WINS.some(([c,w])=>Math.abs(z-c)<w/2)||z>-9.86&&z<-8.82;
   for(const s of[-1,1])for(let i=0;i<zs.length-1;i++)for(let j=0;j<ys.length-1;j++){const a=zs[i],b=zs[i+1],y0=ys[j],y1=ys[j+1],zc=(a+b)/2,yc=(y0+y1)/2;if(b-a<.001)continue;if(inD(zc)&&yc>D0&&yc<D1||inW(zc)&&yc>2.04&&yc<3.0)continue;
     const B=yc<1.65&&!inD(zc)&&yc>.92?red:sil,x0=fx(y0)*s,x1=fx(y1)*s,q=[[x0,y0,a],[x0,y0,b],[x1,y1,b],[x1,y1,a]],uv=[a*.5,y0*.5,b*.5,y0*.5,b*.5,y1*.5,a*.5,y1*.5];
     s<0?B.quad(...q,uv):B.quad(q[1],q[0],q[3],q[2],[uv[2],uv[3],uv[0],uv[1],uv[6],uv[7],uv[4],uv[5]])}
   // panel seams, sill rail and drip rail
-  /* the trim along the side stops at every doorway: it used to run straight across the open doors */const strip=(x,y,w,h)=>{let a=-(CAR-.9)/2+.2;const end=-a;for(const d of[...DOORS].sort((p,q)=>p-q)){const b=d-DW;if(b>a)sil.box(w,h,b-a,M(x,y,(a+b)/2));a=Math.max(a,d+DW)}if(end>a)sil.box(w,h,end-a,M(x,y,(a+end)/2))};for(const s of[-1,1]){strip(s*1.555,1.65,.03,.035);sil.box(.045,.04,CAR-1.3,M(s*1.475,3.17,0));sil.box(.03,.05,CAR-1.3,M(s*1.5,.86,0));
-    for(const z of Z.seams)blk.box(.012,2.1,.012,M(s*(fx(2)-.002),2.05,z,0,0,0),[.7,.7,.7])}
+  /* the trim along the side stops at every doorway: it used to run straight across the open doors */const strip=(x,y,w,h)=>{let a=-(CAR-.9)/2+.2;const end=-a;for(const d of[...DOORS].sort((p,q)=>p-q)){const b=d-DW;if(b>a)sil.box(w,h,b-a,M(x,y,(a+b)/2));a=Math.max(a,d+DW)}if(end>a)sil.box(w,h,end-a,M(x,y,(a+end)/2))};for(const s of[-1,1]){strip(s*1.555,1.65,.03,.035);sil.box(.045,.04,CAR-1.3,M(s*1.497,3.235,0));sil.box(.03,.05,CAR-1.3,M(s*1.5,.86,0));
+    for(const z of Z.seams)for(const[a,b]of[[.94,1.15],[1.15,1.65],[1.67,2.2],[2.2,2.6],[2.6,3.0],[3.0,3.2]])blk.box(.008,(b-a)*1.01,.010,M(s*(fx((a+b)/2)-.001),(a+b)/2,z,0,0,Math.atan((fx(a)-fx(b))/(b-a))*s),[.7,.7,.7])}
   // window units: rounded black gasket, tinted glass
   const frame=(z,w,y0,y1,s,sliding,sign)=>{const sh=rr(-w/2-.045,w/2+.045,y0-.045,y1+.045,.11);sh.holes.push(rr(-w/2+.03,w/2-.03,y0+.03,y1-.03,.085,T.Path));const g=new T.ExtrudeGeometry(sh,{depth:.035,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:6}),yc=(y0+y1)/2,tilt=(fx(y1)-fx(y0))/(y1-y0);
     const m=M(s*(fx(yc)-.012),yc,z,s*Math.PI/2).multiply(M(0,-yc,0)),k=new T.Matrix4().makeRotationX(0);blk.add(g,m.multiply(k));
@@ -77,29 +79,29 @@ export function cabGlow(E,X,Y,p,wins,k=1){const c=(r,g,b)=>`rgb(${r*k|0},${g*k|0
     const m=X(-.86);E.fillStyle=c(9,9,11);E.beginPath();E.roundRect(m-.2*p,Y(2.42),.4*p,p,30);E.fill();E.fillStyle=c(30,34,44);E.beginPath();E.roundRect(m-.24*p,Y(2.30),.48*p,p,46);E.fill();E.fillStyle=c(120,92,14);E.fillRect(m-.15*p,Y(2.27),.07*p,p);E.fillRect(m+.08*p,Y(2.27),.07*p,p);E.fillStyle=c(74,50,36);E.beginPath();E.ellipse(m,Y(2.46),.085*p,.115*p,0,0,7);E.fill();E.fillStyle=c(12,12,14);E.beginPath();E.ellipse(m,Y(2.525),.095*p,.06*p,0,3.1,6.3);E.fill();E.fillRect(m-.1*p,Y(2.53),.2*p,.018*p);
     E.fillStyle=c(16,17,18);E.fillRect(X(-1.4),Y(1.98),.95*p,p);E.fillStyle=c(20,60,84);E.fillRect(X(-1.12),Y(1.97),.2*p,.02*p);E.fillStyle=c(28,26,23);E.fillRect(X(.78),Y(2.7),.34*p,p*.5);E.restore()}}
 // The glass of the front: the two big windows [inner edge, outer edge, bottom, top], the door's [half its width, bottom, top], the sign's
-const CW=[.69,1.325,1.90,3.04],CD=[.315,1.87,3.0],CS=[.70,3.15,3.455];
+const CW=[.615,1.335,1.95,3.085],CD=[.335,1.95,3.085],CS=[.665,3.205,3.53],BOWC=.24,RIM=.958;
 function cabEnd(){
   const red=new Builder(),chr=new Builder(),blk=new Builder(),lit=new Builder(),tail=new Builder(),F=-HL;
   // loft rings: [scale, z]
-  const rings=[[1,F+NOSE],[1.004,F+NOSE-.02],[1.0,F+.34],[.985,F+.17],[.955,F+.075],[.915,F+.055]],O=rings.map(([k,z])=>outline(k,k<1?1-(1-k)*.8:k).map(([x,y])=>[x,y,z+.30*Math.pow(Math.abs(x)/1.56,2.4)*(z<F+.4?1:0)])),n=O[0].length;
+  /* a crisp fold round the front, and only a thin rim of colour outside the black */const rings=[[1,F+NOSE],[1.004,F+NOSE-.02],[1.002,F+.26],[.998,F+.15],[.988,F+.085],[.972,F+.060],[RIM-.006,F+.055]],O=rings.map(([k,z])=>outline(k,k<1?1-(1-k)*.8:k).map(([x,y])=>[x,y,z+BOWC*Math.pow(Math.abs(x)/1.56,2.4)*(z<F+.3?1:0)])),n=O[0].length;
   const P=[],I=[],C=[],U=[];O.forEach((o,i)=>o.forEach((q,k)=>{P.push(...q);C.push(1,1,1);U.push(k/n,i/6)}));for(let i=0;i<O.length-1;i++)for(let k=0;k<n-1;k++){const a=i*n+k,b=a+n;I.push(a,a+1,b,a+1,b+1,b)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();red.add(g,M());
   // mask: polar grid, bowed back toward the corners
-  const zf=(x)=>F+.055+.30*Math.pow(Math.abs(x)/1.56,2.4),mask=(()=>{const o=outline(.918,.934),p=[],u=[],ix=[],R=12,cy=2.05,c=o.concat([o[0]]),m=c.length;for(let r=0;r<=R;r++)for(const[x0,y0]of c){const t=r/R,x=x0*t,y=cy+(y0-cy)*t;p.push(x,y,zf(x));u.push(.5-x/3.12,(y-.75)/3.05)}for(let r=0;r<R;r++)for(let k=0;k<m-1;k++){const a=r*m+k,b=a+m;ix.push(a,a+1,b,a+1,b+1,b)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];q.setIndex(ix);q.computeVertexNormals();return q})();
+  const zf=(x)=>F+.055+BOWC*Math.pow(Math.abs(x)/1.56,2.4),mask=(()=>{const o=outline(RIM,1-(1-RIM)*.8),p=[],u=[],ix=[],R=12,cy=2.05,c=o.concat([o[0]]),m=c.length;for(let r=0;r<=R;r++)for(const[x0,y0]of c){const t=r/R,x=x0*t,y=cy+(y0-cy)*t;p.push(x,y,zf(x));u.push(.5-x/3.12,(y-.75)/3.05)}for(let r=0;r<R;r++)for(let k=0;k<m-1;k++){const a=r*m+k,b=a+m;ix.push(a,a+1,b,a+1,b+1,b)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];q.setIndex(ix);q.computeVertexNormals();return q})();
   const K=noseKit({blk,chr,F,zf,kb:115,kc:1.5}),{on,mb,mc}=K,G=[.42,.42,.44];
   // rounded rubber round the big windows, the door's and the sign, held by a row of screws
   for(const g of[-1,1]){const x0=g>0?CW[0]:-CW[1],x1=g>0?CW[1]:-CW[0];ring(blk,zf,x0,x1,CW[2],CW[3],.12,.052,.026,G);ring(blk,zf,x0+.012,x1-.012,CW[2]+.012,CW[3]-.012,.11,.014,.034,[1.1,1.1,1.14]);for(let i=0;i<5;i++)for(const y of[CW[2]-.026,CW[3]+.026])K.bolt(x0+.10+i*(x1-x0-.20)/4,y,.030,.007,mc(.16));for(let i=0;i<7;i++)for(const x of[x0-.026,x1+.026])K.bolt(x,CW[2]+.12+i*(CW[3]-CW[2]-.24)/6,.030,.007,mc(.16));K.bolt((x0+x1)/2,CW[3]-.05,.012,.022,mc(.55))}
   ring(blk,zf,-CD[0],CD[0],CD[1],CD[2],.10,.045,.032,[1.0,1.0,1.02]);ring(blk,zf,-CS[0],CS[0],CS[1],CS[2],.05,.045,.028,[.6,.6,.62]);ring(blk,zf,-CS[0]-.05,CS[0]+.05,CS[1]-.05,CS[2]+.05,.08,.012,.012,[1.5,1.5,1.5]);
   // the door: its joints, two levers, hinges, handrails
-  for(const x of[-.455,.455])blk.box(.026,2.10,.04,on(x,2.03),[.35,.35,.36]);for(const x of[-.438,.438])blk.box(.008,2.08,.03,on(x,2.03,.026),[3,3,3.1]);blk.box(.90,.030,.04,on(0,3.085),[.5,.5,.5]);
+  for(const x of[-.455,.455])blk.box(.026,2.17,.04,on(x,2.065),[.35,.35,.36]);for(const x of[-.438,.438])blk.box(.008,2.15,.03,on(x,2.065,.026),[3,3,3.1]);blk.box(.90,.030,.04,on(0,3.150),[.5,.5,.5]);
   for(const y of[1.70,2.66]){chr.box(.052,.115,.020,on(.392,y,.020),mc(.72));chr.add(new T.CylinderGeometry(.008,.019,.17,10),on(.300,y,.060).multiply(M(0,0,0,0,0,Math.PI/2)),mc(.78));chr.add(new T.CylinderGeometry(.018,.018,.05,10),on(.388,y,.038).multiply(M(0,0,0,0,Math.PI/2)),mc(.70))}
   for(const y of[1.25,2.05,2.85]){blk.box(.050,.15,.030,on(-.455,y,.018),[2.2,2.2,2.3]);for(const e of[-.05,.05])K.bolt(-.455,y+e,.036,.007,mc(.30))}
-  for(const s of[-1,1]){K.rail(s*.528,1.08,2.56,.0165,mc(.74),mb(.045,.048,.055));
-    // lamps: a round cluster in a polished dish, red bars above it and beside the sign
-    chr.add(new T.CylinderGeometry(.138,.146,.030,36),on(s*1.02,1.17,.008).multiply(M(0,0,0,0,Math.PI/2)),mc(.62));K.lamp(lit,s*1.02,1.17,.088,{c:mc(.80),w:.016,screws:0,flat:.35,out:.020});for(let i=0;i<8;i++){const a=i*.785;chr.add(new T.SphereGeometry(.0085,7,5),on(s*1.02,1.17,.026).multiply(M(Math.cos(a)*.122,Math.sin(a)*.122,0)),mc(.30))}
-    K.bars(tail,s*.965,1.765);K.bars(tail,s*.985,3.235);K.gateNew(s);K.stepNew(s)}
+  for(const s of[-1,1]){K.rail(s*.522,1.24,2.64,.0165,mc(.74),mb(.045,.048,.055));
+    // lamps: a round cluster in a polished dish, red bars outside of it and beside the sign
+    chr.add(new T.CylinderGeometry(.138,.146,.030,36),on(s*.775,1.285,.008).multiply(M(0,0,0,0,Math.PI/2)),mc(.62));K.lamp(lit,s*.775,1.285,.088,{c:mc(.80),w:.016,screws:0,flat:.35,out:.020});for(let i=0;i<8;i++){const a=i*.785;chr.add(new T.SphereGeometry(.0085,7,5),on(s*.775,1.285,.026).multiply(M(Math.cos(a)*.122,Math.sin(a)*.122,0)),mc(.30))}
+    K.bars(tail,s*1.055,1.290);K.bars(tail,s*1.020,3.300);K.gateNew(s);K.stepNew(s)}
   K.wiper(.765,1.815,1.02,.02,-1);
-  lit.box(.155,.034,.03,on(0,3.575,.012),[.9,.42,.05]);chr.add(new T.TorusGeometry(.03,.006,6,20),on(0,3.575,.014).multiply(new T.Matrix4().makeScale(3.1,1,1)),mc(.45));
+  lit.box(.155,.034,.03,on(0,3.640,.012),[.9,.42,.05]);chr.add(new T.TorusGeometry(.03,.006,6,20),on(0,3.640,.014).multiply(new T.Matrix4().makeScale(3.1,1,1)),mc(.45));
   // the ribbed step across the front, grey as a tyre, with the painted corners showing on either side; the coupler
   for(let k=0;k<4;k++){const q=new T.Shape(),w=1.17-k*.012;q.moveTo(-w,.16);q.quadraticCurveTo(0,-.56,w,.16);q.lineTo(w,.5);q.lineTo(-w,.5);blk.add(new T.ExtrudeGeometry(q,{depth:.040,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:1,curveSegments:26}),M(0,.958-k*.062,F+.10,0,Math.PI/2),mb(.070,.074,.082))}blk.box(1.7,.20,.10,M(0,.84,F+.12),mb(.02));K.tread(.968,.46,-.02,.14);K.coupler({crrc:true});for(const x of[-.86,.86])blk.box(.22,.24,.20,M(x,.60,F+.14),mb(.05));
   // the end that meets the other car of the pair looks just the same, with its lamps out
@@ -110,15 +112,15 @@ const ORNG=[.98,.50,2.16,2.84];
 function maskMaps(dest,num,Z=STD){
   const W=1024,H=1000,[a,A]=cv(W,H),[e,E]=cv(W,H),[o,O]=cv(W,H),X=x=>(x/3.12+.5)*W,Y=y=>H-(y-.75)/3.05*H,p=W/3.12;A.fillStyle='#0b0c0e';A.fillRect(0,0,W,H);O.fillStyle='rgb(0,46,20)';O.fillRect(0,0,W,H);E.fillStyle='#000';E.fillRect(0,0,W,H);
   const box=(g,x0,x1,y0,y1,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(X(x0),Y(y1),(x1-x0)*p,(y1-y0)*H/3.05,r);g.fill()};
-  /* the red comes round the lower corners */for(const q of[[-1.6,-1.16],[1.16,1.6]]){box(A,q[0],q[1],.70,1.10,10,Z.css);box(O,q[0],q[1],.70,1.10,10,'rgb(0,80,10)')}box(A,-.42,.42,.98,3.08,8,'#131518');box(O,-.42,.42,.98,3.08,8,'rgb(0,95,30)');
+  /* the red comes round the lower corners */for(const q of[[-1.6,-1.16],[1.16,1.6]]){box(A,q[0],q[1],.70,1.10,10,Z.css);box(O,q[0],q[1],.70,1.10,10,'rgb(0,80,10)')}box(A,-.42,.42,.98,3.145,8,'#131518');box(O,-.42,.42,.98,3.145,8,'rgb(0,95,30)');
   for(const q of[[-CW[1]-.03,-CW[0]+.03,CW[2]-.03,CW[3]+.03],[CW[0]-.03,CW[1]+.03,CW[2]-.03,CW[3]+.03],[-CD[0]-.025,CD[0]+.025,CD[1]-.025,CD[2]+.025]]){box(A,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'#040405');box(O,q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,34,'rgb(0,170,0)');box(A,...q,28,'#0f161a');box(O,...q,28,'rgb(0,8,110)')}
   const FW=[[-CW[1],-CW[0],CW[2],CW[3],38],[CW[0],CW[1],CW[2],CW[3],38]],FD=[-CD[0],CD[0],CD[1],CD[2],32];cabGlow(E,X,Y,p,FW,.62);const gr=E.createLinearGradient(0,Y(CD[2]),0,Y(CD[1]));gr.addColorStop(0,'#4a463e');gr.addColorStop(1,'#14120f');box(E,...FD,gr);
   // stickers, latch plates and panel joints on the black mask
-  A.strokeStyle='#26282b';A.lineWidth=3;for(const x of[-.47,.47]){A.beginPath();A.moveTo(X(x),Y(3.12));A.lineTo(X(x),Y(1.0));A.stroke()}A.beginPath();A.moveTo(0,Y(3.115));A.lineTo(W,Y(3.115));A.moveTo(0,Y(1.03));A.lineTo(W,Y(1.03));A.stroke();
-  exitSign(A,E,X,Y,p,0,2.915,.20);sticker(A,X,Y,p,0,1.792,.19,.030,'#2a6b52',['PUSH DOOR TO OPEN']);sticker(A,X,Y,p,.80,1.835,.07,.05,'#c8c8c4',['','']);sticker(A,X,Y,p,.33,2.35,.05,.10,'#b9b9b4',[]);
-  tlogo(A,X(0),Y(1.475),62,Z.logo,'#131518');A.fillStyle='#d9d9d6';A.textAlign='center';A.font='600 42px Helvetica,Arial';A.fillText(num,X(0),Y(1.125));
+  A.strokeStyle='#26282b';A.lineWidth=3;for(const x of[-.47,.47]){A.beginPath();A.moveTo(X(x),Y(3.17));A.lineTo(X(x),Y(1.0));A.stroke()}A.beginPath();A.moveTo(0,Y(3.165));A.lineTo(W,Y(3.165));A.moveTo(0,Y(1.03));A.lineTo(W,Y(1.03));A.stroke();
+  exitSign(A,E,X,Y,p,0,3.000,.20);sticker(A,X,Y,p,0,1.875,.19,.030,'#2a6b52',['PUSH DOOR TO OPEN']);sticker(A,X,Y,p,.80,1.835,.07,.05,'#c8c8c4',['','']);sticker(A,X,Y,p,.33,2.35,.05,.10,'#b9b9b4',[]);
+  tlogo(A,X(0),Y(1.56),62,Z.logo,'#131518');A.fillStyle='#d9d9d6';A.textAlign='center';A.font='600 42px Helvetica,Arial';A.fillText(num,X(0),Y(1.125));
   {const g=A.createLinearGradient(0,Y(1.55),0,H);g.addColorStop(0,'rgba(96,88,78,0)');g.addColorStop(1,'rgba(96,88,78,.26)');A.fillStyle=g;A.fillRect(0,Y(1.55),W,H)}
-  box(A,-CS[0]-.02,CS[0]+.02,CS[1]-.02,CS[2]+.02,12,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.66),Y(3.445),1.32*p,.285*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[...FW,FD],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.66),Y(3.445),1.32*p,.285*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
+  box(A,-CS[0]-.02,CS[0]+.02,CS[1]-.02,CS[2]+.02,12,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.66),Y(3.512),1.32*p,.290*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[...FW,FD],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.66),Y(3.512),1.32*p,.290*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
 }
 let TX;export const tx=()=>TX||(TX={brush:(()=>{const f=fbm(6,4,3),g=fbm(64,3,8);const s=surface((x,y)=>{const n=f(x,y),q=g(x*.06,y);return[q*.35+n*.1,.78+.1*q+.06*n,.79+.1*q+.06*n,.8+.1*q+.06*n,.20+.16*q+.22*n,1]},{bump:.18});for(const k of['map','normalMap','roughnessMap'])s[k].repeat.set(.5,1);return s})(),
   ribs:(()=>{const s=surface((x,y)=>{const w=y*30%1,r=w<.55?1:0,k=.74*(.8+.2*r);return[r*.6+Math.sin(w*6.28)*.12,k,k*1.01,k*1.03,.5,1]},{size:512,bump:1.1});return s})()});
@@ -196,11 +198,11 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
 }
 // The holiday lights of 2026: nothing but strings of red and green bulbs, along the edge of the roof of every car and round the front of the first (after press photos). No wrap, no wreath, no pictures.
 // kx, kz: how much narrower and shorter the car is than a Red Line one; old: the flat fronts; w(y): half the width at height y; top: height of the string; half: half a car's length; F: where the front is
-export function string(cars,{kx=1,kz=1,old=false,top=old?3.0:3.2,half=10.1*kz,F=-10.68*kz,w=()=>(old?1.51:1.5)*kx,door=.46*kx}={}){
+export function string(cars,{kx=1,kz=1,old=false,top=old?3.0:3.2,half=10.1*kz,F=-10.68*kz,w=()=>(old?1.51:1.5)*kx,door=.46*kx,bow=0/* how far the front curves back at the corners */}={}){
   const g=new T.SphereGeometry(.026,8,6),C=[[4.2,.10,.07],[.12,3.2,.35]],m=new T.MeshBasicMaterial(),sets=[];
   cars.forEach((c,i)=>{const p=[],n=Math.round(half*2/.34);for(const s of[-1,1])for(let j=0;j<=n;j++){const z=-half+half*2*j/n;p.push([s*(w(top)+.01),top-.035*Math.abs(Math.sin(z*3)),z,C[j%2]])}
-    if(i==0&&old){const line=(x,y,X,Y,k)=>{const n=Math.round(Math.hypot(X-x,Y-y)/.17);for(let j=0;j<=n;j++)p.push([x+(X-x)*j/n,y+(Y-y)*j/n,F,k<2?C[k]:C[j%2]])};for(const s of[-1,1]){line(s*(w(1.2)-.11),1.2,s*(w(1.9)-.09),1.9,0);line(s*(w(1.9)-.09),1.9,s*(w(top)-.13),top,0);line(s*door,1.2,s*door,top,1)}line(-w(top)+.2,top+.08,w(top)-.2,top+.08,2)}
-    else if(i==0){const o=outline(.95,.955);for(let k=1;k<o.length-1;k++){const[x,y]=o[k],[a,b]=o[k+1];for(const t of[0,.5]){const X=x+(a-x)*t,Y=y+(b-y)*t;p.push([X*kx,Y,(-10.63+.3*Math.pow(Math.abs(X)/1.56,2.4))*kz,C[0]])}}for(const x of[-.44,.44])for(let y=1.1;y<3.1;y+=.2)p.push([x*kx,y,-10.62*kz,C[1]])}
+    if(i==0&&old){const line=(x,y,X,Y,k)=>{const n=Math.round(Math.hypot(X-x,Y-y)/.17);for(let j=0;j<=n;j++)p.push([x+(X-x)*j/n,y+(Y-y)*j/n,F+bow*Math.pow(Math.abs(x+(X-x)*j/n)/(1.55*kx),2.6),k<2?C[k]:C[j%2]])};for(const s of[-1,1]){line(s*(w(1.2)-.11),1.2,s*(w(1.9)-.09),1.9,0);line(s*(w(1.9)-.09),1.9,s*(w(top)-.13),top,0);line(s*door,1.2,s*door,top,1)}line(-w(top)+.2,top+.08,w(top)-.2,top+.08,2)}
+    else if(i==0){const o=outline(.95,.955);for(let k=1;k<o.length-1;k++){const[x,y]=o[k],[a,b]=o[k+1];for(const t of[0,.5]){const X=x+(a-x)*t,Y=y+(b-y)*t;p.push([X*kx,Y,(-10.63+BOWC*Math.pow(Math.abs(X)/1.56,2.4))*kz,C[0]])}}for(const x of[-.44,.44])for(let y=1.1;y<3.1;y+=.2)p.push([x*kx,y,-10.62*kz,C[1]])}
     const q=new T.InstancedMesh(g,m,p.length),col=new T.Color();p.forEach(([x,y,z,k],j)=>{q.setMatrixAt(j,M(x,y,z));q.setColorAt(j,col.setRGB(...k))});q.userData={p};c.add(q);sets.push(q)});
   const col=new T.Color();return{set:v=>sets.forEach(q=>q.visible=v),tick:t=>sets.forEach((q,i)=>{if(!q.visible)return;q.userData.p.forEach((k,j)=>{const w=.45+.75*Math.pow(.5+.5*Math.sin(t*2.2+j*1.7+i),2);q.setColorAt(j,col.setRGB(k[3][0]*w,k[3][1]*w,k[3][2]*w))});q.instanceColor.needsUpdate=true})};
 }

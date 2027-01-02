@@ -3,7 +3,7 @@ import{Builder,M,rng}from './geo.js';
 import{patch,dynU}from './light.js';
 import{crowdMesh,personShader}from './people.js';
 import{CAR,GAP,cv,ctex,rr,tlogo,ledTexture,shared,tx,rig,ride,poleZ,ring as frame,cabGlow,string,seatAt}from './train.js';
-import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';
+import{halfOf}from'./cabskin.js';import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';
 import{noseKit,exitSign,sticker,runs}from'./noses.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,fabric,railShader}from './interior.js';
 // The older Red Line cars, each modelled from photos:
 //  1500/1600 Pullman-Standard 1969 · 1700 UTDC 1987 · 1800 Bombardier 1993
@@ -16,6 +16,7 @@ const SPEC={
   1700:{prof:[[.86,1.50],[1.0,1.52],[1.5,1.525],[1.9,1.525],[2.6,1.515],[3.06,1.48]],roof:[[1.48,3.06],[1.44,3.2],[1.33,3.35],[1.1,3.48],[.78,3.57],[.4,3.62],[0,3.63]],split:1.88,up:0xf0efe9,low:0xc0161f,met:.05,ro:.3,roof0:0x9b9b97,ribs:false,sign:'roll',bow:.13,win:[1.99,2.88],rad:.16,name:'0',gate:0xa7a6a2},
   1800:{prof:[[.86,1.50],[1.0,1.52],[1.5,1.525],[1.9,1.525],[2.6,1.515],[3.06,1.48]],roof:[[1.48,3.06],[1.44,3.2],[1.34,3.34],[1.12,3.47],[.8,3.56],[.4,3.61],[0,3.62]],split:1.56,up:0xc9ccce,low:0xa6171d,met:.78,ro:.34,roof0:0xc4c7c9,ribs:true,sign:'led',bow:.13,win:[1.96,2.88],rad:.13,name:'0',gate:0xc8cacc},
 };
+export const halfOld=k=>{const h=halfOf(SPEC[k].prof,SPEC[k].roof);return k==1200?y=>h(y)*lean(y):h};
 const WINS4=[[-9.15,.98],[-5.10,.98],[-3.65,.98],[-.45,.98],[1.0,.98],[4.2,.98],[5.65,.98],[9.25,.80]],WINS3=[[-9.15,.98],[-7.62,.98],[-3.42,.98],[-2.08,.98],[2.88,.98],[4.22,.98],[8.35,.80],[9.45,.80]];
 const BEN3={benches:[[-2.75,4.75],[3.55,4.75],[8.82,2.55]]},BEN4={benches:[[-4.375,2.85],[.275,2.85],[4.925,2.85],[9.13,1.42]]},IN={
   // brown wood panels, cream doors and window frames, a terracotta floor (from photos)
@@ -172,6 +173,6 @@ float ru=smoothstep(.50,.76,run*.72+seam*.30+.10*rn(q*2.3)),pit=smoothstep(.63,.
     for(const s of[-1,1]){const n=add(new T.PlaneGeometry(.5,.82),pm,inner,false);n.position.set(s*1.532,2.58,series==1800?-7.72:-7.62);n.position.y=series==1800?2.35:2.63;n.rotation.y=s*Math.PI/2;n.renderOrder=2;const t=add(new T.PlaneGeometry(.56,.56),lm,inner,false);t.position.set(s*(series==1200?1.528:1.562),series==1800?2.25:series==1200?2.42:1.42,series==1800?-8.4:series==1200?-8.385:-7.62);if(series==1200)t.scale.setScalar(.86);t.rotation.y=s*Math.PI/2;t.renderOrder=2;if(series==1200)for(const e of[n,t]){const y=e.position.y;e.position.x=s*(1.516*lean(y)+.012);e.rotateOnWorldAxis(new T.Vector3(0,0,1),s*Math.atan(-leanD(y)*1.516))}}
     ride(inner,rm,r,seats(BEN),seed*90+i*7,i==2,seatAt(series),6,1.115,.895,poleZ(BEN.benches,series==1800?1:0));
     root.add(c);list.push(c)}
-  return{group:root,cars:list,...rig(track,list,U,DZ,.60,{x:series==1200?1.28:1.385,top:2.985,style:0,dw:DW},kz,series==1200),wreck:series==1200,holiday(on){if(on&&!root.userData.x)root.userData.x=string(list,{old:true,kx,kz,w:y=>1.51*kx*(series==1200?lean(y):1)});root.userData.x?.set(on)},twinkle(t){root.userData.x?.tick(t)},// the lights inside: 1 on, near 0 out
+  return{group:root,cars:list,...rig(track,list,U,DZ,.60,{x:series==1200?1.28:1.385,top:2.985,style:0,dw:DW},kz,series==1200),wreck:series==1200,holiday(on){if(on&&!root.userData.x)root.userData.x=string(list,{old:true,kx,kz,bow:SPEC[series].bow*kz,w:y=>1.51*kx*(series==1200?lean(y):1)});root.userData.x?.set(on)},twinkle(t){root.userData.x?.tick(t)},// the lights inside: 1 on, near 0 out
     power(k){if(POW.value==k)return;POW.value=k;mt.lit.color.setScalar(k)},len:cars*(CAR*kz+GAP)-GAP,series,mats:mt};
 }
