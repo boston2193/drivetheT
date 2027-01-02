@@ -28,7 +28,7 @@ export class Track{
     return(2*t3-3*t2+1)*ya+(t3-2*t2+t)*h*this.m[i]+(-2*t3+3*t2)*yb+(t3-t2)*h*this.m[i+1]}
   sep(s){if(this.more&&s>this.more.s0)return this.list(this.more.sep,s);let i=0;while(i<SEP.length-2&&s>SEP[i+1][0])i++;const[a,A]=SEP[i],[b,B]=SEP[i+1],t=Math.min(1,Math.max(0,(s-a)/(b-a)));return A+(B-A)*t*t*(3-2*t)}
   // how much higher the northbound track lies (only where the Braintree track dives under its sister)
-  up(s){return this.more?.up&&s>this.more.s0?this.list(this.more.up,s):0}
+  /* up the ramp out of the tunnel both tracks climb together: the list starts with the map's guess of level ground there, and a northbound train floated over the ramp (a player, 1 Jan 2027) */up(s){return this.more?.up&&s>this.more.s0+68?this.list(this.more.up,s):0}
   xz(s){if(s<this.step){/* the tail tracks behind Alewife, dead straight as far as anyone can see */const[x,z]=this.xz(this.step),[X,Z]=this.xz(this.step*2),q=(s-this.step)/this.step;return[x+(X-x)*q,z+(Z-z)*q]}const f=Math.min(this.n-2.001,Math.max(1,s/this.step)),i=Math.floor(f),t=f-i,a=this.a,o=[];
     for(let k=0;k<2;k++){const p=a[i*2-2+k],q=a[i*2+k],r=a[i*2+2+k],w=a[i*2+4+k];o.push(.5*(2*q+(r-p)*t+(2*p-5*q+4*r-w)*t*t+(3*q-p-3*r+w)*t*t*t))}return o}
   frame(s){const[x,z]=this.xz(s),[x0,z0]=this.xz(s-1.5),[x1,z1]=this.xz(s+1.5),l=Math.hypot(x1-x0,z1-z0),tx=(x1-x0)/l,tz=(z1-z0)/l;

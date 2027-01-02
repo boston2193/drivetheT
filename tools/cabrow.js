@@ -1,0 +1,5 @@
+// What the driver sees at a row of places. Green: cab(name,[tunnel meters]) ; Orange/Blue: cab(name,[map meters])
+export async function cab(name,list,cols=3,w=560,h=400){const c=document.createElement('canvas');c.width=cols*w;c.height=Math.ceil(list.length/cols)*h;const g=c.getContext('2d'),B=window.B,O=window.O;
+  for(let i=0;i<list.length;i++){const s=list[i];if(B){const r=B.kit.run,u=(B.U||(x=>x))(s-B.deep.OFF);B.G.mode='ride';r.put(u,0);B.G.look=[0,0];B.deep.flush?.(s-B.deep.OFF);await B.deep.settle?.(s-B.deep.OFF);B.G.jump=1;for(let k=0;k<5;k++)B.draw(.03)}else{O.G.mode='run';O.G.hold=1;O.D.v=0;O.D.at=null;O.D.s=O.wo?O.wo(s):s;O.draw(.03);await O.ends?.settle?.(900);for(let k=0;k<4;k++)O.draw(.03)}
+    const q=document.querySelector('canvas#view')||[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0],W=q.width,H=q.height,k=Math.max(w/W,h/H);g.drawImage(q,i%cols*w+(w-W*k)/2*0,(i/cols|0)*h,W*k,H*k);g.fillStyle='#ff0';g.font='700 20px Arial';g.fillText(s,i%cols*w+8,(i/cols|0)*h+22)}
+  await fetch('/shot/'+name,{method:'POST',body:c.toDataURL('image/png')});return name}

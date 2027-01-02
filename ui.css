@@ -89,3 +89,5 @@ button,.link{border-radius:4px}button:active,.link:active{transform:none}
 :is(.levels,#menu .levels,#hello .levels) button[aria-pressed=true]{background:none;box-shadow:none}
 .seg,#menu .cells{display:flex;gap:0;padding:0;border-radius:3px;background:none;border:1px solid #6b7278;overflow:hidden}.seg button,.seg button:is(:first-child,:last-child){flex:1 1 auto;border-radius:0;border-left:1px solid #6b7278;padding:10px 8px}.seg button:first-child{border-left:0}
 .scenes button,#stops button{border-radius:3px!important}#gallery img,#loadArt img{border-radius:3px!important}}
+/* Green Line: somebody pressed the button */
+#nextLab.req{color:#ffb52e;font-weight:700}#nextLab.req::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffb52e;margin-right:7px;vertical-align:.02em}

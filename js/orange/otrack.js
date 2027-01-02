@@ -41,4 +41,4 @@ export const NORTH=[{name:'State',s:6087,d:3.6},{name:'Downtown Crossing',s:6477
 // here the northbound track has a tube of its own, below the southbound one (js/orange/oway.js)
 export const LOW=[6024.5,6640];
 // speed limits. Up to Sullivan they are the posted ones; the rest is an estimate from the curves
-export const CODES=[[-4200,25],[-3190,40],[600,45],[1880,45],[2929,40],[4440,40],[4480,25],[4640,40],[5180,25],[5400,40],[5500,20],[5700,25],[6120,15],[6290,25],[6700,20],[6900,25],[7120,20],[7280,25],[7420,25],[7760,40],[8120,25],[8330,25],[8480,40],[9100,25],[9430,40],[14180,25],[14330,15],[14582,0]];
+export const CODES=[[-4200,25],/* 55 between Oak Grove and North Station since the fall of 2026, but not round the bends by Community College */[-3190,55],[2960,40],[4440,40],[4480,25],[4640,40],[5180,25],[5400,40],[5500,20],[5700,25],[6120,15],[6290,25],[6700,20],[6900,25],[7120,20],[7280,25],[7420,25],[7760,40],[8120,25],[8330,25],[8480,40],[9100,25],[9430,40],[14180,25],[14330,15],[14582,0]];
