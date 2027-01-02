@@ -1,0 +1,4 @@
+// await seats(name, [types], street metre): inside every kind of trolley, forward and sideways
+export async function seats(n,types=[7,8,9,10],s=1200){while(!(window.B&&B.kit&&document.getElementById('loading').hidden))await new Promise(r=>setTimeout(r,300));const K=document.createElement('canvas');K.width=1400;K.height=420*types.length;const g=K.getContext('2d');B.R3.setPixelRatio(1);B.R3.setSize(1050,630);B.post.size(1050,630,1);B.cam.aspect=1.667;B.cam.updateProjectionMatrix();let i=0;
+  for(const t of types){B.kit.pick(t,true,true);B.kit.run.put(B.U?B.U(s):s,0);B.G.view='seat';for(const l of[[0,0],[-1.2,0]]){for(let k=0;k<20;k++){B.step(.016);B.draw(.016)}B.G.look=l;B.draw(.016);B.draw(.016);g.drawImage(B.R3.domElement,i%2*700,(i/2|0)*420,700,420);i++;await new Promise(r=>setTimeout(r,60))}}
+  await fetch('/shot/'+n,{method:'POST',body:K.toDataURL()});return n}
