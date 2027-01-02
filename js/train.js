@@ -1,4 +1,4 @@
-import{dayGlass}from'./dayglass.js';import * as T from 'three';
+import{crrc}from'./rollsign.js';import{dayGlass}from'./dayglass.js';import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
 import{surface,fbm}from './textures.js';
 import{patch,dynU,sample}from './light.js';
@@ -118,9 +118,9 @@ function maskMaps(dest,num,Z=STD){
   // stickers, latch plates and panel joints on the black mask
   A.strokeStyle='#26282b';A.lineWidth=3;for(const x of[-.47,.47]){A.beginPath();A.moveTo(X(x),Y(3.17));A.lineTo(X(x),Y(1.0));A.stroke()}A.beginPath();A.moveTo(0,Y(3.165));A.lineTo(W,Y(3.165));A.moveTo(0,Y(1.03));A.lineTo(W,Y(1.03));A.stroke();
   exitSign(A,E,X,Y,p,0,3.000,.20);sticker(A,X,Y,p,0,1.875,.19,.030,'#2a6b52',['PUSH DOOR TO OPEN']);sticker(A,X,Y,p,.80,1.835,.07,.05,'#c8c8c4',['','']);sticker(A,X,Y,p,.33,2.35,.05,.10,'#b9b9b4',[]);
-  tlogo(A,X(0),Y(1.56),62,Z.logo,'#131518');A.fillStyle='#d9d9d6';A.textAlign='center';A.font='600 42px Helvetica,Arial';A.fillText(num,X(0),Y(1.125));
+  tlogo(A,X(0),Y(1.56),62,Z.logo,'#131518');box(A,-.235,.235,1.115,1.305,4,'#050506');A.fillStyle='#f4f4f1';A.textAlign='center';A.font='700 58px Helvetica,Arial';A.fillText(num,X(0),Y(1.148));
   {const g=A.createLinearGradient(0,Y(1.55),0,H);g.addColorStop(0,'rgba(96,88,78,0)');g.addColorStop(1,'rgba(96,88,78,.26)');A.fillStyle=g;A.fillRect(0,Y(1.55),W,H)}
-  box(A,-CS[0]-.02,CS[0]+.02,CS[1]-.02,CS[2]+.02,12,'#020202');const l=ledTexture(dest,640,140,20).image;E.drawImage(l,X(-.66),Y(3.512),1.32*p,.290*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[...FW,FD],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.66),Y(3.512),1.32*p,.290*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
+  box(A,-CS[0]-.02,CS[0]+.02,CS[1]-.02,CS[2]+.02,12,'#020202');const l=crrc(dest);E.drawImage(l,X(-.66),Y(3.512),1.32*p,.290*H/3.05);const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[...FW,FD],mode=='pax'?.42:.62,mode,Z==STD?'#4a0d10':'#6a3408');if(mode=='cab')D.drawImage(l,X(-.66),Y(3.512),1.32*p,.290*H/3.05);return ctex(d)};return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:Z.pax??=dim('pax')};
 }
 let TX;export const tx=()=>TX||(TX={brush:(()=>{const f=fbm(6,4,3),g=fbm(64,3,8);const s=surface((x,y)=>{const n=f(x,y),q=g(x*.06,y);return[q*.35+n*.1,.78+.1*q+.06*n,.79+.1*q+.06*n,.8+.1*q+.06*n,.20+.16*q+.22*n,1]},{bump:.18});for(const k of['map','normalMap','roughnessMap'])s[k].repeat.set(.5,1);return s})(),
   ribs:(()=>{const s=surface((x,y)=>{const w=y*30%1,r=w<.55?1:0,k=.74*(.8+.2*r);return[r*.6+Math.sin(w*6.28)*.12,k,k*1.01,k*1.03,.5,1]},{size:512,bump:1.1});return s})()});
@@ -169,8 +169,8 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     gls:dayGlass(st({depthWrite:false,color:0x1b2526,roughness:.03,metalness:0,transparent:true,opacity:.42,side:T.DoubleSide,envMapIntensity:1.6})),inn:P(new T.MeshStandardMaterial({roughness:.7,vertexColors:true,emissive:0xffffff,envMapIntensity:.1})),
     lit:new T.MeshBasicMaterial({vertexColors:true}),und:st({color:0x1c1b1a,roughness:.82,metalness:.25,vertexColors:true}),whl:st({color:0xa5a3a0,roughness:.35,metalness:.9,vertexColors:true}),
     roof:st({map:B.ribs.map,normalMap:B.ribs.normalMap,color:0x7d8084,roughness:.6,metalness:.5,vertexColors:true}),chr:st({color:0xd4d6d8,roughness:.3,metalness:.85,vertexColors:true}),
-    mask:st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:mm.em,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3}),maskC:0,maskP:0,scr:new T.MeshBasicMaterial({map:ledTexture(dest)}),
-    head:new T.MeshBasicMaterial({color:new T.Color(9,8.7,8)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(2.5,.030,.022)}),tailOff:st({color:0x4a0a08,roughness:.25})};
+    mask:st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:mm.em,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3}),maskC:0,maskP:0,scr:new T.MeshBasicMaterial({map:ctex(crrc(dest,98,21,8,true))}),
+    head:new T.MeshBasicMaterial({color:new T.Color(9,8.7,8)}),tailOn:new T.MeshBasicMaterial({color:new T.Color(2.5,.030,.022)}),tailOff:st({color:0x4a0a08,roughness:.25}),/* the bars of the leading car burn too (every photo of the user's) */markOn:new T.MeshBasicMaterial({color:new T.Color(1.9,.028,.020)})};
   mats.stl=P(new T.MeshStandardMaterial({roughness:.35,metalness:.1,vertexColors:true,envMapIntensity:.3}),railShader);mats.stl.customProgramCacheKey=()=>'rail';
   for(const[k,m]of[['maskC',mm.cab],['maskP',mm.pax]])mats[k]=st({map:mm.map,roughnessMap:mm.orm,metalnessMap:mm.orm,roughness:1,metalness:1,emissiveMap:m,emissive:0xffffff,emissiveIntensity:2.2,envMapIntensity:1.3});
   mats.scr.color.setScalar(1.8);mats.lit.color.setScalar(1);
@@ -185,7 +185,7 @@ export function makeTrain(track,{dest='ASHMONT',cars=6,first=1904,riders=true,se
     for(const k of['sil','red','blk','roof','und','whl','inn','stl']){const e=add(S[k],mats[k]);e.name=k;if(k=='whl')e.scale.x=1/Z.kx/* the rails are as far apart as ever */}for(const[g,m]of[[S.lit,mats.lit],[S.card,cardMaterial()],[S.scr,mats.scr]])add(g,m,inner,false).name='trimmings';const gl=add(S.gls,mats.gls,inner,false);gl.renderOrder=4;
     q.leaves={};for(const s of[-1,1]){q.leaves[s]=[-1,1].map((e,k)=>{const g=new T.Group();inner.add(g);S.leaves[s][k].forEach((x,j)=>{const m=add(x,[mats.sil,mats.blk,mats.gls][j],g,j==0);if(j==2)m.renderOrder=4});return g})}q.flip=flip;
     add(S.cab.red,mats.red);add(S.cab.mask,A?mats.mask:mats.maskC);add(S.cab.mask,mats.maskP).rotation.y=Math.PI;{const w=ORNG;add(endPanes(Z==STD?1900:1400,i,{z0:-8.55,z1:HL-.45,a:w,b:w}),endMat(Z==STD?1900:1400),inner,false).name='trimmings'}add(S.cab.chr,mats.chr);add(S.cab.blk,mats.blk);const lead=A&&!flip,rear=END&&flip;
-    const lamp=add(S.cab.lit,lead?mats.head:mats.blk,inner,false);lamp.visible=true;add(S.cab.tail,rear?mats.tailOn:mats.tailOff,inner,false);
+    const lamp=add(S.cab.lit,lead?mats.head:mats.blk,inner,false);lamp.visible=true;add(S.cab.tail,rear?mats.tailOn:lead?mats.markOn:mats.tailOff,inner,false);
     // fleet number and T roundel on each flank
     const[pc,pg]=cv(256,420);pg.clearRect(0,0,256,420);pg.fillStyle='#0c0d0e';pg.fillRect(40,8,176,72);pg.fillStyle='#f2f2ef';pg.font='700 62px Helvetica,Arial';pg.textAlign='center';pg.fillText(String(first+i),128,66);tlogo(pg,128,270,118,Z==STD?'#a3101b':'#17181a','#c9cbcd');const pm=st({map:ctex(pc),transparent:true,roughness:.4,metalness:.3});
     for(const s of[-1,1]){const e=add(new T.PlaneGeometry(.52,.853),pm,inner,false);e.position.set(s*1.562,2.56,Z==STD?-8.0:-8.08);e.rotation.y=s*Math.PI/2;e.renderOrder=2}
