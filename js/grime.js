@@ -50,8 +50,8 @@ const KIND={
     vec2 fq=vec2(vG.x*15.,v*1.9+gt*1.1);float fl=rn(fq)-rn(fq+vec2(.5,0.));normal=normalize(mix(normal,normalize(vNormal)*faceDirection,.8*wetm)+(viewMatrix*vec4(fl*GN.z,.0,-fl*GN.x,0.)).xyz*.30*wetm*(1.-smoothstep(14.,40.,far)));roughnessFactor=mix(mix(.86,.62,md),.42,wetm);`,
   // painted marks and running rails: no extra dirt, only the light
   mark:``,rail:`C=vec3(.52,.50,.47)*(.7+.35*q1);roughnessFactor=.26+.2*q1;metalnessFactor=.9;`,
-  // the board over the third rail: cream, with brake dust, grease and boot marks on it (made lighter so that you see it, the user, 1 Jan 2027)
-  cover:`float a=rn(vec2(vG.x*.9,vG.y*9.)),b2=rn(vec2(vG.x*5.,vG.y*30.)),jt=1.-smoothstep(.0,.012,abs(fract(vG.x/3.05)-.5)*3.05);C=mix(vec3(.165,.140,.095),vec3(.430,.385,.270),smoothstep(.22,.80,a*.45+b2*.55))*(.75+.45*q1);C*=1.-.75*jt;normal=relief(normal,b2*.004);roughnessFactor=.8;`,
+  // the board over the third rail: rusty brown like the rails, never pale or silver (the user, 1 Jan 2027), a little lighter than the ties so that you see it
+  cover:`float a=rn(vec2(vG.x*.9,vG.y*9.)),b2=rn(vec2(vG.x*5.,vG.y*30.)),jt=1.-smoothstep(.0,.012,abs(fract(vG.x/3.05)-.5)*3.05);C=mix(vec3(.115,.060,.032),vec3(.330,.180,.100),smoothstep(.22,.80,a*.45+b2*.55))*(.75+.45*q1);C*=1.-.75*jt;normal=relief(normal,b2*.004);roughnessFactor=.8;`,
   // station tiles: some gone, some replaced with ones that never matched, grey film, brown runs
   tile:`vec2 t=vMapUv*vec2(7.,14.);float row=floor(t.y),id=rh(vec2(floor(t.x+mod(row,2.)*.5),row));vec2 tu=vec2(fract(t.x+mod(row,2.)*.5),fract(t.y));float r1=rn(vec2(vG.x*4.3,v*.5)),r2=rn(vec2(vG.x*15.,v*.9+3.)),L=sd,e=L*1.25-r1*.45-r2*.25,wetm=smoothstep(.12,.36,e);
     C*=mix(vec3(1.),vec3(.80,.74,.62),.25+.6*q0);C*=.72+.42*q1;C*=1.-.30*smoothstep(.54,.76,r1*.6+r2*.4);C*=mix(vec3(1.),vec3(.52,.47,.40),(1.-smoothstep(1.15,2.0,vG.z))*(.35+.6*q1));C*=id>.955?vec3(.80,.86,.74):vec3(1.);
@@ -86,6 +86,7 @@ KIND.sqv=KIND.sq.replace('vec2(8.,8.)','vec2(8.,4.)').replace('.006+.16*','.0015
 const RIP=`vec3 ripple(){vec2 r=vec2(0.);float ds=length(vViewPosition);if(ds<30.)for(int k=0;k<2;k++){vec2 q=vG.xy*(2.4+float(k)*1.3)+float(k)*7.3,i=floor(q);float w=gt*1.3+rh(i+3.7);vec3 h=rh3(i+floor(w));vec2 d=fract(q)-(.3+.4*h.xy);float a=fract(w),l=length(d),e=l-a*.42;r+=d/(l+1e-3)*sin(e*62.)*exp(-e*e*190.)*(1.-a);}return vec3(r.x*.30,1.,r.y*.30);}`;
 const REL=`vec3 relief(vec3 n,float h){vec3 p=-vViewPosition,sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(dt)*n-g);}`;
 export const newTo=s=>{NEWER.value=s};
+const DUSTY={wall:1,brick:1,ceil:.95,soot:1,bore:1,tile:1.1,dust:1,cover:1,floor:1.05,bed:1.05,mark:1.25,lime:1.1};
 export function grimy(m,kind){const more=s=>{Object.assign(s.uniforms,U,TU);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aG;varying vec3 vG;varying vec3 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;vWp=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('reflectedLight.indirectDiffuse+=vQL*.2*dc;','reflectedLight.indirectDiffuse+=vQL*.2*dc;'+TUBELIGHT);
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+HEAD+TUBEHEAD+RIP+REL).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 #ifdef PLAIN
@@ -94,7 +95,8 @@ export function grimy(m,kind){const more=s=>{Object.assign(s.uniforms,U,TU);s.ve
 {${PRE}${KIND[kind]}diffuseColor.rgb=max(mix(C,diffuseColor.rgb*.95,nt*.62),vec3(.0015));roughnessFactor=clamp(roughnessFactor,.05,1.);
 // light from the train's own windows sliding along the walls
 float bk=trn.x-vG.x;if(bk>1.5&&bk<trn.y-1.){float d=max(0.,abs(vG.y-2.1)-1.6),u=mod(bk,21.75),w=smoothstep(.6,1.6,u)*smoothstep(21.2,20.2,u)*(.72+.28*sin(u*2.6)),hh=(vG.z-2.15)/(.75+.8*d);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*w*exp(-hh*hh)*1.7/(1.+1.6*d*d)*(1.-up);}}
-#endif`)};
+#endif${DUSTY[kind]?`
+/* brake dust: one even brown film over everything between the stations. Where the platform lamps shine somebody has washed it, once */{float st=smoothstep(.04,.30,dot(vQL,vec3(.34)));vec3 film=mix(vec3(.62,.50,.40),vec3(.52,.41,.32),smoothstep(3.4,.3,vG.z));diffuseColor.rgb*=mix(film*${DUSTY[kind].toFixed(2)},vec3(1.),st);roughnessFactor=mix(max(roughnessFactor,.55),roughnessFactor,st);}`:''}`)};
   const q=patch(m.clone(),null,more);q.customProgramCacheKey=()=>'grime-'+kind;q.userData={grime:kind};return q}
 // tells every vertex where it is along the line, so the dirt follows the tunnel and not the texture
 export function*survey(root,track,sOf){const F=new Map(),fr=s=>F.get(s)||F.set(s,Object.assign(track.frame(s),{c:track.sep(s)/2})).get(s);

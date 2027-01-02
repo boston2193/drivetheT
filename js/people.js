@@ -74,6 +74,8 @@ export function wear(m,i,o){const A=m.geometry.attributes;(m.userData.kept??=new
 // potato graphics: everybody one step plainer
 const plain=(m,on)=>{if(!m.userData.copy)shape(m.geometry,m.seated,on&&m.lv<3?m.lv+1:m.lv)};
 export const plainer=on=>{for(const m of ALL)plain(m,on)};
+// somebody who was only there for a moment (js/traincheck.js)
+export const retire=m=>{ALL.delete(m);m.geometry.dispose();m.dispose()};
 export function crowdMesh(n,mat,seed=5,seated=false,q=1,hold=0){
   const g=personGeometry(seated,q),at={},C={};
   for(const k of['aC','aB'])g.setAttribute(k,C[k]=new T.InstancedBufferAttribute(new Float32Array(n*4),4));

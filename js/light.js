@@ -1,4 +1,4 @@
-import * as T from 'three';import{MAXU}from'./shine.js';
+import * as T from 'three';import{MAXU}from'./shine.js';import{GLOOM}from'./tubes.js';
 // Underground lighting. Hundreds of tunnel lamps are too many for live lights, so each vertex stores the light that
 // reaches it plus its main direction (static scenery), or a whole car shares one sample (moving things).
 export const NS=12;
@@ -22,7 +22,7 @@ export function patch(m,dyn,more){
     // Max graphics: walls, floors and steel that stay where they are show their grain up close
     if(!dyn&&more?.name!='personShader'){s.uniforms.uMax=MAXU;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMax;float gh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float gn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z);}')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-if(uMax>.5){float up=dot(normal,vec3(viewMatrix[1]));roughnessFactor*=mix(1.,.50,smoothstep(.93,.99,up)*(1.-vQS));float gl=length(vViewPosition),gk=smoothstep(16.,3.,gl);if(gk>.01){vec3 gp=cameraPosition-vViewPosition*mat3(viewMatrix);float a0=gn(gp*46.)*.6+gn(gp*131.)*.4,a1=gn(gp*46.+vec3(.35,0.,0.))*.6+gn(gp*131.+vec3(1.,0.,0.))*.4,a2=gn(gp*46.+vec3(0.,.35,0.))*.6+gn(gp*131.+vec3(0.,1.,0.))*.4,a3=gn(gp*46.+vec3(0.,0.,.35))*.6+gn(gp*131.+vec3(0.,0.,1.))*.4;normal=normalize(normal-mat3(viewMatrix)*vec3(a1-a0,a2-a0,a3-a0)*.30*gk*(1.-metalnessFactor*.6));float gs=gn(gp*3.1)*.65+gn(gp*9.)*.35;roughnessFactor=clamp(roughnessFactor*mix(1.,.55+.80*gs,gk),.05,1.);diffuseColor.rgb*=1.+(a0-.5)*.16*gk;}}`)}
+if(uMax>.5){float up=dot(normal,vec3(viewMatrix[1]));/* floors used to get twice as smooth here; the user, twice: no MBTA floor is shiny */roughnessFactor=max(roughnessFactor,.72*smoothstep(.93,.99,up)*(1.-vQS));float gl=length(vViewPosition),gk=smoothstep(16.,3.,gl);if(gk>.01){vec3 gp=cameraPosition-vViewPosition*mat3(viewMatrix);float a0=gn(gp*46.)*.6+gn(gp*131.)*.4,a1=gn(gp*46.+vec3(.35,0.,0.))*.6+gn(gp*131.+vec3(1.,0.,0.))*.4,a2=gn(gp*46.+vec3(0.,.35,0.))*.6+gn(gp*131.+vec3(0.,1.,0.))*.4,a3=gn(gp*46.+vec3(0.,0.,.35))*.6+gn(gp*131.+vec3(0.,0.,1.))*.4;normal=normalize(normal-mat3(viewMatrix)*vec3(a1-a0,a2-a0,a3-a0)*.30*gk*(1.-metalnessFactor*.6));float gs=gn(gp*3.1)*.65+gn(gp*9.)*.35;roughnessFactor=clamp(roughnessFactor*mix(1.,.85+.30*gs,gk),.05,1.);diffuseColor.rgb*=1.+(a0-.5)*.16*gk;}}`)}
     more&&more(s);
   };
   m.customProgramCacheKey=()=>'q'+(dyn?'d':'b')+(more?more.toString().length:'');return m;
@@ -36,7 +36,7 @@ const R=17,CELL=17;
 export class Lamps{
   constructor(sky){this.g=new Map();this.sky=sky;this.n=0;this.tubes=[]}
   // a light tube on a tunnel wall: moving things take it from the grid like any lamp, walls and track from the table in tubes.js
-  tube(t,off){this.tubes.push(t);const f=[-Math.sin(t.yaw),-Math.cos(t.yaw)];for(const z of[-.4,.4])this.add([t.p[0]+f[0]*z+off[0],t.p[1]-.15,t.p[2]+f[1]*z+off[1]],t.c.map(v=>Math.abs(v)*(t.c[2]<0?.3:.5)),1)}
+  tube(t,off){this.tubes.push(t);const f=[-Math.sin(t.yaw),-Math.cos(t.yaw)];for(const z of[-.4,.4])this.add([t.p[0]+f[0]*z+off[0],t.p[1]-.15,t.p[2]+f[1]*z+off[1]],t.c.map(v=>Math.abs(v)*(t.c[2]<0?.3:.5)*GLOOM*1.25),1)}
   add(p,c,tube=0){const k=Math.floor(p[0]/CELL)+','+Math.floor(p[2]/CELL);(this.g.get(k)||this.g.set(k,[]).get(k)).push([p[0],p[1],p[2],c[0],c[1],c[2],tube]);this.n++}
   at(x,y,z,o=[0,0,0,0,0,0],skip=false){let r=0,g=0,b=0,X=0,Y=0,Z=0,W=0;const i=Math.floor(x/CELL),j=Math.floor(z/CELL);
     for(let a=i-1;a<=i+1;a++)for(let c=j-1;c<=j+1;c++){const l=this.g.get(a+','+c);if(l)for(const q of l){if(skip&&q[6])continue;const dx=q[0]-x,dy=q[1]-y,dz=q[2]-z,d2=dx*dx+dy*dy+dz*dz;if(d2>R*R)continue;const f=1-d2/(R*R),k=f*f/(d2+1.2),d=Math.sqrt(d2)+.01,w=k*(q[3]+q[4]+q[5]);r+=q[3]*k;g+=q[4]*k;b+=q[5]*k;X+=dx/d*w;Y+=dy/d*w;Z+=dz/d*w;W+=w}}

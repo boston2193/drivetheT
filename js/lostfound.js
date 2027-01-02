@@ -1,0 +1,13 @@
+import*as T from'three';import{M}from'./geo.js';import{cv,ctex}from'./train.js';
+// What people leave behind at the last stop, and the letters over whoever slept through it (js/turnback.js). b = something with add(geometry, matrix, color); everything stands on (0,0,0)
+const C=(r0,r1,h,n=14)=>new T.CylinderGeometry(r0,r1,h,n),B=(w,h,d)=>new T.BoxGeometry(w,h,d);
+const MAKE={
+  bag(b){const N=[.030,.045,.10],D=[.018,.022,.045];b.add(new T.CapsuleGeometry(.15,.20,6,12),M(0,.25,0),N);b.add(B(.30,.34,.17),M(0,.20,.01),N);b.add(B(.22,.17,.06),M(0,.14,.11),D);b.add(B(.20,.012,.065),M(0,.225,.112),[.35,.34,.30]);b.add(new T.TorusGeometry(.045,.011,6,12),M(0,.43,0),D);for(const g of[-1,1])b.add(new T.TorusGeometry(.13,.016,6,14,3.2),M(g*.09,.21,-.07,Math.PI/2,0,-Math.PI/2),D)},
+  coffee(b){b.add(C(.046,.034,.15),M(0,.075,0),[.20,.10,.045]);b.add(C(.047,.0415,.055),M(0,.082,0),[.75,.20,.05]);b.add(C(.050,.050,.012),M(0,.155,0),[.62,.62,.60]);b.add(C(.005,.005,.13,6),M(.012,.205,0,0,0,-.16),[.75,.20,.05]);b.add(C(.09,.09,.002,18),M(.02,.002,.02),[.12,.07,.04])},
+  umbrella(b){b.add(C(.034,.010,.62,10),M(0,.05,0,.3,0,Math.PI/2),[.022,.022,.026]);b.add(C(.007,.007,.86,6),M(0,.05,0,.3,0,Math.PI/2),[.30,.30,.31]);b.add(new T.TorusGeometry(.045,.011,6,12,3.3),M(.41,.05,-.13,.3,Math.PI/2,0),[.16,.07,.03])},
+  cone(b){b.add(B(.36,.03,.36),M(0,.015,0,.4),[.60,.11,.015]);b.add(C(.030,.135,.62,20),M(0,.34,0),[.72,.13,.015]);b.add(C(.068,.094,.15,20),M(0,.42,0),[.72,.72,.70]);b.add(C(.041,.054,.075,20),M(0,.565,0),[.72,.72,.70])},
+  pizza(b){const K=[.42,.29,.16];b.add(B(.42,.045,.42),M(0,.024,0,.25),K);b.add(B(.42,.006,.42),M(-.03,.21,-.175,.25,1.05),K);b.add(C(.11,.11,.002,16),M(.02,.049,.03),[.24,.13,.06]);b.add(B(.14,.018,.03),M(-.1,.056,.1,.9),[.50,.32,.13])},
+  boot(b){const K=[.10,.055,.028];b.add(C(.058,.052,.24,12),M(0,.18,-.05),K);b.add(new T.CapsuleGeometry(.052,.13,6,10),M(0,.065,.02,0,Math.PI/2),K);b.add(B(.108,.026,.27),M(0,.013,.01),[.018,.018,.020]);b.add(new T.TorusGeometry(.06,.016,6,14),M(0,.30,-.05,0,Math.PI/2),[.5,.46,.38])}};
+export const thing=(what,b)=>{MAKE[what](b);return b};
+let tx=null;export function zzz(){if(!tx){const[c,g]=cv(256,160);g.textBaseline='alphabetic';g.fillStyle='#fff';g.strokeStyle='#15181ccc';g.lineWidth=9;g.lineJoin='round';for(const[x,y,s]of[[22,142,58],[92,104,78],[168,82,104]]){g.font=`900 ${s}px Helvetica,Arial,sans-serif`;g.strokeText('z',x,y);g.fillText('z',x,y)}tx=ctex(c)}
+  const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false}));s.scale.set(.34,.21,1);s.renderOrder=6;return s}

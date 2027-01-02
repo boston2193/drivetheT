@@ -15,4 +15,6 @@ export function clatter(c,out){
     hit(real,t,v*2.2,.92+R()*.16,Math.min(f,7000),pan,x[0],x[1]);hit(real,t+(big?.026:.015),v*.5,.86+R()*.12,Math.min(f,7000),-pan,y[0],y[1]);hit(real,t,v*(big?.3:.13),(big?.45:.58)+R()*.06,Math.min(f,1100),0,x[0],x[1]);
     // under the hits, the same crossovers as one unbroken stretch, for as long as wheels keep landing near you
     if(near>.3){const p=bed.gain;p.cancelScheduledValues(t);p.setTargetAtTime(g*1.3*near,t,.05);p.setTargetAtTime(0,t+.34,.22)}};
+  // one knock by itself (js/knocks.js): a wheel bang through the floor, lo = slowed down, so it comes from deeper
+  play.knock=(t,g,lo)=>{if(!real)return;const y=CUT['thud'+Math.floor(R()*5)],r=(lo?.52:.8)+R()*.26,p=(R()-.5)*.5;hit(real,t,g*(lo?1.5:1.05),r,lo?900:1500+R()*2600,p,y[0],y[1]);if(lo||R()<.5)hit(real,t+.008,g*.5,.42+R()*.1,500,-p,y[0],y[1])};
   play.use=b=>{real=b;const s=c.createBufferSource(),lp=c.createBiquadFilter(),[a,l]=CUT.xbed;bed=c.createGain();bed.gain.value=0;s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+l;lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=.3;s.connect(lp).connect(bed).connect(bus);s.start(0,a)};return play}
