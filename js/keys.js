@@ -3,7 +3,7 @@
 const KEY='drivet.keys';
 // name for it, what the settings call it, the usual key ('' = none), and which lines have it, if not all
 export const ACTS=[['up','More power','KeyW'],['down','Less power, then brake','KeyS'],['auto','Drive for me','KeyA'],['ack','ACK: silence the alarm','KeyK'],['pa','P.A. announcement','KeyT'],['horn','Horn','KeyH'],['gong','Gong','KeyG','Green Line'],['sand','Sand, while held','KeyX'],['fog','Defogger','KeyF'],
-  ['panto','Pantographs up or down','KeyU','Blue Line, at Airport'],['door','Doors','','the door panel in the cab always works'],['cam','Camera','KeyC'],['lean','Lean out of the window','KeyL'],['wide','Door panel view','KeyV'],['rain','Rain','KeyR'],['snow','Snow','KeyN'],['mute','Sound','KeyM'],['pause','Pause','KeyP']];
+  ['panto','Pantographs up or down','KeyU','Blue Line, at Airport'],['door','Doors','','the door panel in the cab always works'],['cam','Camera','KeyC'],['lean','Lean out of the window','KeyL'],['wide','Door panel view','KeyV'],['rain','Rain','KeyR'],['snow','Snow','KeyN'],['mute','Sound','KeyM'],['full','Fullscreen','','F11 works too'],['pause','Pause','KeyP']];
 const usual=Object.fromEntries(ACTS.map(a=>[a[0],a[2]])),FIXED=/^(Arrow|Escape|Enter|NumpadEnter|Tab|F\d|Shift|Control|Alt|Meta|OS|Caps|ContextMenu|Unidentified|$)/;
 export const free=c=>!!c&&!FIXED.test(c);
 let own={};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}'),seen=new Set;for(const[id]of ACTS)if(typeof o[id]=='string'&&(o[id]==''||free(o[id])))own[id]=o[id];/* two on one key, from a damaged list: back to the usual ones */for(const[id]of ACTS){const c=own[id]??usual[id];if(c&&seen.has(c)){own={};break}seen.add(c)}}catch{own={}}
@@ -26,7 +26,8 @@ const FEET=/^(Key[WASDEQ]|Space|Enter)$/,afoot=()=>document.body.classList.conta
 const down=new Map;let ask=null;
 const swap=e=>{if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey&&e.type=='keydown')return;/* the phone buttons press the usual keys */const c=e.code;let to;/* the space bar does nothing while driving (the user: no key for the emergency brake), so it must not press the button clicked last either */if(c=='Space'&&actOf(c)==null&&!afoot()&&document.getElementById('hud')?.hidden===false&&document.getElementById('pause')?.hidden!==false&&/^(BUTTON|BODY|CANVAS)$/.test(e.target?.tagName)){e.preventDefault();return}
   if(e.type=='keyup'){if(!down.has(c))return;to=down.get(c);down.delete(c)}else if(e.repeat&&down.has(c))to=down.get(c);
-  else{if(!free(c)||!changed()&&!codeOf('door')||afoot()&&FEET.test(c)||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName))return;const id=actOf(c);to=id=='door'?'door':id?usual[id]:'none';down.set(c,to)}
+  else{if(!free(c)||!changed()||afoot()&&FEET.test(c)||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName))return;const id=actOf(c);to=id=='door'||id=='full'?id:id?usual[id]:'none';down.set(c,to)}
+  if(to=='full'){e.preventDefault();e.stopImmediatePropagation();if(e.type=='keydown'&&!e.repeat)import('./full.js').then(m=>m.toggleFull());return}
   if(to=='door'){e.preventDefault();e.stopImmediatePropagation();const b=document.getElementById('doorBtn');if(e.type=='keydown'&&!e.repeat&&b&&document.getElementById('hud')?.hidden===false&&document.getElementById('pause')?.hidden!==false&&!afoot())b.click();return}
   if(to!=c)Object.defineProperty(e,'code',{value:to})};
 const hear=e=>{if(!ask)return;e.preventDefault();e.stopImmediatePropagation();if(e.type=='keyup'||e.repeat)return;const{id,done}=ask;if(e.code=='Escape'||e.code=='Tab'){ask=null;return done('')}if(e.code=='Backspace'&&!usual[id]){ask=null;bind(id,'');return done('No key for it any more')}
