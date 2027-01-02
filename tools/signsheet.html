@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><title>Signs</title><body style="background:#555;margin:10px;font:12px sans-serif;color:#fff"><script type=module>
+import*as R from'../js/rollsign.js';const a=(t,c,w)=>{const d=document.createElement('div');d.style.cssText='display:inline-block;margin:6px';d.append(t,document.createElement('br'),c);c.style.width=w+'px';document.body.append(d)};
+a('7',R.new7('B','BOSTON COLLEGE'),440);a('7',R.new7('C','CLEVELAND CIRCLE'),440);a('7',R.new7('E','MEDFORD/TUFTS'),440);a('9',R.nine('D','RIVERSIDE'),440);a('9',R.nine('D','GOVERNMENT CENTER'),440);a('9',R.nine('C','CLEVELAND CIRCLE'),440);
+a('1900',R.crrc('ALEWIFE'),440);a('1900',R.crrc('BRAINTREE'),440);a('1400',R.crrc('FOREST HILLS'),440);a('side',R.crrc('ALEWIFE',96,21,8,true),440);a('1800',R.flip('ALEWIFE'),440);a('1800',R.flip('BRAINTREE'),440);a('1800 side',R.old7('C','ALEWIFE'),440);a('1800 side',R.old7('B','BRAINTREE'),440);
+a('roll',R.roll('ALEWIFE',{w:940,h:210,face:'Helvetica,Arial',size:.78}),440);a('side roll',R.roll('BRAINTREE',{w:820,h:140,size:1.0}),440);a('plate',R.plate('01500'),300)</script>
