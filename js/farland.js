@@ -1,0 +1,8 @@
+import*as T from'three';import{belts}from'./woods.js';import{earthMat}from'./earth.js';import{locator}from'./brt/way.js';import{PHONE}from'./phone.js';
+// The land beyond the pieces that are built in detail: for the two ends of the Orange Line (js/orx/open.js) and the way to Medford/Tufts (js/green/med/mopen.js).
+// treetops all over the land further out
+export function canopy(f,way,off=620){const L=locator(way),B=[],h=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};for(let j=1;j<f.nz-1;j++)for(let i=1;i<f.nx-1;i++){const y=f.v[j*f.nx+i]/10,x=f.x+i*f.g,z=f.z+j*f.g;if(y<1.6)continue;for(let k=0;k<(PHONE?1:2);k++){const a=h(i,j+k*200),b=h(i+300,j+k*200),c=h(i,j+500+k*200);if(c<.16)continue;const px=x+(a-.5)*f.g,pz=z+(b-.5)*f.g,q=L(px,pz,16);if(q&&Math.abs(q[1])<off)continue;B.push([px,pz,y-1,110+50*a,11+7*c])}}const m=belts(B,9);m.receiveShadow=false;return m}
+// the shape of the land further out, one point every 120 m. It lies lower under the pieces, which bring their own ground, and under the rest of the line
+export function land(f,mats){const P=[],I=[],C=[];for(let j=0;j<f.nz;j++)for(let i=0;i<f.nx;i++){P.push(f.x+i*f.g,f.v[j*f.nx+i]/10,f.z+j*f.g);C.push(1,1,1)}
+  for(let j=0;j<f.nz-1;j++)for(let i=0;i<f.nx-1;i++){const q=j*f.nx+i;if([q,q+1,q+f.nx,q+f.nx+1].every(k=>f.v[k]<15))continue;I.push(q,q+f.nx,q+1,q+1,q+f.nx,q+f.nx+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,earthMat(mats.ground,{green:.95,key:'far'}));m.name='far';m.receiveShadow=false;return m}

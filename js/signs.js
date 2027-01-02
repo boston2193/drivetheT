@@ -44,7 +44,8 @@ export const posterRow=(()=>{const M={};return(n=0)=>M[n]??=(()=>{const[c,g]=cv(
 // ---- the Green Line. Under the name: which way these trains go
 const GW={'Government Center':'COPLEY & WEST','Park Street':'COPLEY & WEST',Boylston:'COPLEY & WEST',Arlington:'COPLEY & WEST',Copley:'KENMORE & WEST','Hynes Convention Center':'KENMORE & WEST',Kenmore:'B, C & D WEST',Haymarket:'COPLEY & WEST','North Station':'COPLEY & WEST','Science Park/West End':'COPLEY & WEST',Lechmere:'COPLEY & WEST','Union Square':'COPLEY & WEST'},GE={'Government Center':'NORTH STATION & NORTH','Park Street':'GOV CTR & NORTH',Haymarket:'NORTH STATION & NORTH','North Station':'LECHMERE & NORTH','Science Park/West End':'LECHMERE & NORTH',Lechmere:'UNION SQUARE & MEDFORD','Union Square':'THIS IS AS FAR AS IT GOES'},DN=LD;
 const WEST={Arlington:'COPLEY & WEST',Copley:'B, C, D, E: READ THE TRAIN',Prudential:'HEATH STREET'};
-export const greenWay=(n,out)=>'GREEN LINE - '+(out?GW[n]||(ELINE&&WEST[n])||'RIVERSIDE':GE[n]||'PARK ST & NORTH');
+const GLX=['Medford/Tufts','Ball Square','Magoun Square','Gilman Square','East Somerville'];
+export const greenWay=(n,out)=>'GREEN LINE - '+(GLX.includes(n)?out?n==GLX[0]?'ALL TRAINS':'HEATH STREET':n==GLX[0]?'THE END SINCE 2022':'MEDFORD/TUFTS':out?GW[n]||(ELINE&&WEST[n])||'RIVERSIDE':GE[n]||'PARK ST & NORTH');
 const ELINE=typeof location!='undefined'&&/eline/.test(location.pathname);
 const GAT={'Government Center':[258,214],'Park Street':[240,234],Boylston:[222,252],Arlington:[208,262],Copley:[192,262],'Hynes Convention Center':[170,262],Prudential:[178,276],Kenmore:[150,262],Haymarket:[262,190],'North Station':[262,168],'Science Park/West End':[252,138],Lechmere:[238,118],'Union Square':[222,96]};
 export const greenPlate=(n,out)=>plate(n.toUpperCase(),greenWay(n,out),GRN);

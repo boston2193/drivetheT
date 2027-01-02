@@ -55,7 +55,8 @@ export function buildLine(track,ug,scene){
     const WS=nt?BACK:WAYS,B={},S={},more=[],b=k=>B[k]||(B[k]=new Builder()),sg=k=>S[k]||(S[k]=new Builder()),em=new Builder(),r=rng(Math.round(c.a)),{k}=c,both=k!='tube'&&k!='harvard'&&k!='porter',far=s=>-sep(s),zero=()=>0;
     // a flat board on the wall: g = 1 on the right, -1 on the left; part = which slice of the picture
     const board=(t,s,l,y,w,h,g,u0=0,u1=1)=>{let v0=0,v1=1;if(t=='poster'){h*=1.12;w=Math.min(w,h*.70);const row=Math.floor(s/9)&1;v0=row*.5;v1=v0+.5;[u0,u1]=u0<u1?[Math.round(u0*6)/6,Math.round(u0*6)/6+1/6]:[u0,u1]}sg(t).quad(track.point(s+g*w/2,l,y-h/2),track.point(s-g*w/2,l,y-h/2),track.point(s-g*w/2,l,y+h/2),track.point(s+g*w/2,l,y+h/2),[u0,v0,u1,v0,u1,v1,u0,v1])};
-    // track
+    // track; where the two lie further apart their beds do not meet, and there is gravel between them too (the sky shone up through the gap before Ashmont)
+    if(both&&Math.max(sep(a),sep(z))>4.02){const w=Math.max(sep(a),sep(z))/2-1.95;b('ballast').sweep(track,[[-w,-.215,.7],[w,-.215,.7]],a,z,4,{lat:s=>-sep(s)/2,uv:.45})}
     for(const lt of both?[zero,far]:[zero]){b('ballast').sweep(track,[[-2.05,-.2,.7],[-1.2,-.165,.9],[-.5,-.185,.8],[.5,-.185,.8],[1.2,-.165,.9],[2.05,-.2,.7]],a,z,2.4,{lat:lt,uv:.45,smooth:true});
       for(const q of[-.7525,.7525]){b('rust').sweep(track,[[q-.07,-.17],[q-.012,-.13],[q-.012,-.04],[q-.034,-.03],[q-.034,-.004]],a,z,3,{lat:lt});b('rust').sweep(track,[[q+.034,-.004],[q+.034,-.03],[q+.012,-.04],[q+.012,-.13],[q+.07,-.17]],a,z,3,{lat:lt});b('steel').sweep(track,[[q-.034,-.004],[q-.026,0],[q+.026,0],[q+.034,-.004]],a,z,3,{lat:lt,smooth:true})}
       const e=(lt==zero&&k!='harvard')!=(c.a>17000/* platforms outside, so the power rails lie between the tracks */)?1:-1,P3={ru:b('rust'),st:b('steel'),pa:b('paint')};powerRail(track,P3,at,a,z,e,{lat:lt});yield;
