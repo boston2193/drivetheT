@@ -18,7 +18,7 @@ FIX.forEach((f,i)=>{if(f[3])return;f[0]=f[0]||FIX[i-1][1];f[1]=f[1]||FIX[i+1][0]
 export const PIECES=[];for(const[a,b,k,p]of FIX){if(p){PIECES.push({a,b,k,p,st:true});continue}const n=Math.max(1,Math.round((b-a)/110));for(let i=0;i<n;i++)PIECES.push({a:a+(b-a)*i/n,b:a+(b-a)*(i+1)/n,k})}
 // where the other track runs in a tube of its own and cannot be seen
 export const apart=s=>s>1716&&s<4650;
-export const LSIGNS=IN?[[2892,40],[3618,25],[3864,40],[3928,25],[7996,25],[8190,40],[9652,25],[10300,40],[11568,25],[820,40],[1270,25],[1470,40],[2660,25],[-4315,40],[11570,40],[12362,25],[13130,40],[13780,25]]:[[640,40],[1290,25],[2060,40],[2630,25],[2850,40],[4118,25],[4768,40],[6228,25],[6424,40],[7400,25],[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[18690,25]].filter(q=>!BRT||q[0]<14000);
+export const LSIGNS=IN?[[2892,40],[3618,25],[3864,40],[3928,25],[4650,15],[4812,25],[7996,25],[8190,40],[9652,25],[10300,40],[11568,25],[820,40],[1270,25],[1470,40],[2660,25],[-4315,40],[11570,40],[12362,25],[13130,40],[13780,25]]:[[640,40],[1290,25],[2060,40],[2630,25],[2850,40],[4118,25],[4768,40],[6228,25],[6424,40],[7400,25],[9748,15],[9942,25],[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[18690,25]].filter(q=>!BRT||q[0]<14000);
 const sub=(p,d=.9)=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/d));for(let k=1;k<=n;k++)o.push([0,1,2].map(q=>(a[q]??1)+((b[q]??1)-(a[q]??1))*k/n))}return o};
 // the signs that say how far it is to the next way out
 const WAYS=redWays(PLAT),BACK=IN?backWays(turnStops(PLAT)):null;
