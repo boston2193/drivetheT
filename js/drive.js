@@ -1,8 +1,8 @@
 // How the train moves and what the signals allow. The train looks after its own speed and station stops:
 // ask for power and it stays under the limit and pulls up at the marker by itself. With `raw` (js/manual.js) it does none of that. No graphics in here, so it can be tested alone.
 export const MPH=2.23694,LEN=130;
-import{nostop}from'./nostop.js';import{turnCodes}from'./flip.js';import{BRT,CODE}from'./branch.js';
-const RED=[[0,25],[640,40],[1290,25],[2060,40],[2630,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[13600,25],[13830,40],[14130,25],[14487,40],[16330,25],[16700,40],[16870,25],[16960,40],[18770,25],[19001,0]];export const CODES=turnCodes(BRT?[...RED.filter(c=>c[0]<13600),...CODE]:RED);export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
+import{nostop}from'./nostop.js';import{turnCodes,IN}from'./flip.js';import{BRT,CODE}from'./branch.js';
+const RED=[[0,25],[640,40],[1290,25],[2060,40],[2630,25],[2850,40],[4120,25],[4770,40],[6230,25],[6424,40],[7400,25],[7600,40],[7790,25],[9030,40],[9470,25],/* 205 metres from one platform to the next, really: a crawl, so that there is time to say what comes (the user, 2 Jan 2027) */...(IN?[[9620,15],[9785,25]]:[[9735,15],[9940,25]]),[10492,40],[10556,25],[10802,40],[11528,25],[11762,40],[12950,25],[13150,40],[13600,25],[13830,40],[14130,25],[14487,40],[16330,25],[16700,40],[16870,25],[16960,40],[18770,25],[19001,0]];export const CODES=turnCodes(BRT?[...RED.filter(c=>c[0]<13600),...CODE]:RED);export const codeAt=s=>{let l=0;for(const[p,c]of CODES)if(s>=p)l=c;return l}; // cab-signal speed codes by position (mph)
 export const STOP_AT=65.2; // front of the train stops this far past the middle of the platform (a stop with its own `at` has a different spot)
 export const stopAt=p=>p.at??STOP_AT;
 const POWER=[0,.28,.5,.72,.92,1.1],BRAKE=[0,.3,.55,.8,1.05,1.3];

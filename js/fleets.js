@@ -16,7 +16,7 @@ const SPEC={
   1700:{prof:[[.86,1.50],[1.0,1.52],[1.5,1.525],[1.9,1.525],[2.6,1.515],[3.06,1.48]],roof:[[1.48,3.06],[1.44,3.2],[1.33,3.35],[1.1,3.48],[.78,3.57],[.4,3.62],[0,3.63]],split:1.88,up:0xf0efe9,low:0xc0161f,met:.05,ro:.3,roof0:0x9b9b97,ribs:false,sign:'roll',bow:.13,win:[1.99,2.71],rad:.14,name:'0',gate:0xa7a6a2},
   1800:{prof:[[.86,1.50],[1.0,1.52],[1.5,1.525],[1.9,1.525],[2.6,1.515],[3.06,1.48]],roof:[[1.48,3.06],[1.44,3.2],[1.34,3.34],[1.12,3.47],[.8,3.56],[.4,3.61],[0,3.62]],split:1.56,up:0xc9ccce,low:0xa6171d,met:.78,ro:.34,roof0:0xc4c7c9,ribs:true,sign:'led',bow:.13,win:[1.96,2.88],rad:.13,name:'0',gate:0xc8cacc},
 };
-export const halfOld=k=>{const h=halfOf(SPEC[k].prof,SPEC[k].roof);return k==1200?y=>h(y)*lean(y):h};
+export{doorsOf};export const halfOld=k=>{const h=halfOf(SPEC[k].prof,SPEC[k].roof);return k==1200?y=>h(y)*lean(y):h};
 const WINS4=[[-9.15,.98],[-5.10,.98],[-3.65,.98],[-.45,.98],[1.0,.98],[4.2,.98],[5.65,.98],[9.25,.80]],WINS3=[[-9.15,.98],[-7.62,.98],[-3.42,.98],[-2.08,.98],[2.88,.98],[4.22,.98],[8.35,.80],[9.45,.80]];
 const BEN3={benches:[[-2.75,4.75],[3.55,4.75],[8.82,2.55]]},BEN4={benches:[[-4.375,2.85],[.275,2.85],[4.925,2.85],[9.13,1.42]]},IN={
   // brown wood panels, cream doors and window frames, a terracotta floor (from photos)
