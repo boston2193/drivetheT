@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Sketch samples</title><body style="margin:0;background:#15161a;color:#eee;font:600 17px Helvetica,Arial"><div id="w" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px"></div>
 <script type="module">
-import{sheet}from'./sketches.js';import{D3}from'./sketches3.js?4';
+import{sheet}from'./sketches.js';import{D3}from'./sketches3.js?7';
 // all of them on one sheet; sk.shot(name, [which]) sends it to shots/, sk.save() writes each one on its own
 const url=a=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheet(a)),img=a=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url(a)});
 for(const[k,f,a,t]of D3){const d=document.createElement('div'),i=await img(a);i.style.width='100%';d.append(i,t);w.append(d)}
