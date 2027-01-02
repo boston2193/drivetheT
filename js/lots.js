@@ -1,0 +1,28 @@
+import*as T from'three';import{Builder,M}from'./geo.js';import{PHONE}from'./phone.js';
+// Parking lots and sports courts along the long stretches (tools/add_parking.py). The ground map carries their color (landMat); here come the white lines, the rows of stalls, the lamps, hoops and nets.
+const insideP=(p,x,z)=>{let c=false;for(let i=1,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>z)!=(p[j+1]>z)&&x<(p[j]-p[i])*(z-p[i+1])/(p[j+1]-p[i+1])+p[i])c=!c;return c};
+const look=p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,l=0,e=0;for(let i=1,j=p.length-2;i<p.length;j=i,i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+1]);z1=Math.max(z1,p[i+1]);const h=Math.hypot(p[i]-p[j],p[i+1]-p[j+1]);if(h>l){l=h;e=Math.atan2(p[i+1]-p[j+1],p[i]-p[j])}}return{x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,e}};
+const COURT={tennis:['#47696e','#3d6a86'],basketball:['#7c4034','#3f5f86','#6b6f72']},pick=(c,i)=>{const k=COURT[c[0]]||COURT.basketball;return k[i%k.length]};
+// what is paved and not for trees
+export function lotMap(d){const L=[...d.flat.filter(f=>f[0]),...(d.court||[])].map(f=>[f,look(f)]);return(x,z)=>L.some(([f,b])=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&insideP(f,x,z))}
+// the colors of the courts on the map of the ground; path(polygon,first,step) draws the outline
+export function paintCourts(d,g,path){(d.court||[]).forEach((c,i)=>{path(c,1,2);g.closePath();g.fillStyle=pick(c,i);g.fill()})}
+// fills L with the places of cars; yields the meshes of lines, lamps and courts
+export function*parkLots({d,ground,near,r,blocked=()=>false,L,lamps,U,MAX=PHONE?240:760}){
+  const ln=new Builder(),ir=new Builder(),em=new Builder(),W=[.52,.52,.50],far=PHONE?130:230;let posts=0;
+  const line=(a,b,w,c=W)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2,n=Math.max(1,Math.round(l/3)),V=(t,s)=>{const x=a[0]+dx*t+nx*s,z=a[1]+dz*t+nz*s;return[x,ground(x,z)+.055,z]};for(let i=0;i<n;i++)ln.quad(V(i/n,1),V((i+1)/n,1),V((i+1)/n,-1),V(i/n,-1),[0,0,0,0,0,0,0,0],c)};
+  const LOT=d.flat.filter(f=>f[0]).map(f=>{const b=look(f);let n=1e9;for(let i=1;i<f.length;i+=2)n=Math.min(n,near(f[i],f[i+1],9));b.n=Math.min(n,near(b.cx,b.cz,9));return[f,b]}).filter(q=>q[1].n<far).sort((a,b)=>a[1].n-b[1].n);yield;
+  for(const[f,b]of LOT){const c=Math.cos(b.e),s=Math.sin(b.e),D=Math.hypot(b.x1-b.x0,b.z1-b.z0)/2,at=(u,v)=>[b.cx+c*u-s*v,b.cz+s*u+c*v],full=.45+.45*r();let row=0,k=0;
+    for(let v=-D;v<D;v+=row++%2?11.6:5.2){let last=false;for(let u=-D,i=0;u<D;u+=2.75,i++){const[x,z]=at(u,v),ok=[[0,2.3],[0,-2.3],[1.1,0],[-1.1,0]].every(o=>{const p=at(u+o[0],v+o[1]);return insideP(f,...p)}),n=ok?near(x,z):0;
+        if(!ok||n<7||blocked(x,z)){last=false;continue}if(n<75&&!PHONE){const q=w=>line(at(u+w,v-2.4),at(u+w,v+2.4),.11);if(!last)q(-1.375);q(1.375);last=true}
+        if(row%2==0&&i%10==5&&posts<(PHONE?16:70)&&n<170){const[px,pz]=at(u+1.37,v+2.6);if(insideP(f,px,pz)&&near(px,pz)>8){const y=ground(px,pz);ir.add(new T.CylinderGeometry(.07,.10,8.2,7),M(px,y+4.1,pz),[.05,.05,.055]);ir.add(new T.CylinderGeometry(.27,.27,.8,9),M(px,y+.4,pz),[.52,.50,.45]);for(const e of[-1,1]){const[hx,hz]=[px-s*e*.9,pz+c*e*.9];ir.box(.30,.09,.9,M(hx,y+8.15,hz,-b.e),[.05,.05,.055]);em.box(.22,.03,.7,M(hx,y+8.09,hz,-b.e),[1,.93,.80])}lamps?.push([px,y+7.9,pz,1,7.9]);posts++}}
+        if(r()<full&&L.length<MAX)L.push(M(x,ground(x,z)+.05,z,-b.e+(r()<.5?0:Math.PI)+(r()-.5)*.05))}
+      if(++k%3==0)yield}}
+  // ---- courts: lines, hoops, nets, and a high fence round them
+  for(const q of d.court||[]){const b=look(q);if(near(b.cx,b.cz,9)>190)continue;const c=Math.cos(b.e),s=Math.sin(b.e),at=(u,v)=>[b.cx+c*u-s*v,b.cz+s*u+c*v];let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let i=1;i<q.length;i+=2){const x=q[i]-b.cx,z=q[i+1]-b.cz,u=x*c+z*s,v=-x*s+z*c;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}const um=(u0+u1)/2,vm=(v0+v1)/2,ten=q[0]=='tennis',hl=Math.min((u1-u0)/2-.8,ten?11.9:13),hw=Math.min((v1-v0)/2-.8,ten?5.5:7.4);if(hl<5||hw<3)continue;
+    const P=(u,v)=>at(um+u,vm+v),R=(a,e,f,g)=>{line(P(a,f),P(e,f),.10);line(P(a,g),P(e,g),.10);line(P(a,f),P(a,g),.10);line(P(e,f),P(e,g),.10)},y=(u,v)=>{const p=P(u,v);return[p[0],ground(...p),p[1]]},box=(w,h,l,u,v,Y,col)=>{const p=y(u,v);ir.box(w,h,l,M(p[0],p[1]+Y,p[2],-b.e),col)};R(-hl,hl,-hw,hw);
+    if(ten){R(-hl,hl,-hw*.75,hw*.75);line(P(-hl*.54,-hw*.75),P(-hl*.54,hw*.75),.10);line(P(hl*.54,-hw*.75),P(hl*.54,hw*.75),.10);line(P(-hl*.54,0),P(hl*.54,0),.10);box(.03,.9,hw*2+1,0,0,.47,[.03,.05,.04]);box(.05,.07,hw*2+1,0,0,.94,[.75,.75,.73]);for(const e of[-1,1])box(.1,1.1,.1,0,e*(hw+.5),.55,[.05,.10,.08])}
+    else{line(P(0,-hw),P(0,hw),.10);let l=null;for(let i=0;i<=16;i++){const t=i/16*Math.PI*2,p=P(Math.cos(t)*1.8,Math.sin(t)*1.8);if(l)line(l,p,.10);l=p}for(const e of[-1,1]){R(Math.min(e*hl,e*(hl-5.6)),Math.max(e*hl,e*(hl-5.6)),-2.4,2.4);box(.14,3.6,.14,e*(hl+.5),0,1.8,[.10,.10,.11]);box(1.1,.10,.10,e*(hl-.05),0,3.5,[.10,.10,.11]);box(.05,1.05,1.8,e*(hl-.6),0,3.35,[.72,.72,.70]);const p=y(e*(hl-.9),0);ir.add(new T.TorusGeometry(.23,.02,5,12).rotateX(Math.PI/2),M(p[0],p[1]+3.05,p[2]),[.55,.12,.02])}}
+    for(let u=u0;u<=u1+.1;u+=(u1-u0)/6)for(const v of[v0,v1]){const p=at(u,v);ir.box(.06,3,.06,M(p[0],ground(...p)+1.5,p[1]),[.06,.10,.08])}yield}
+  const std=o=>new T.MeshStandardMaterial({vertexColors:true,...o});if(ln.i.length){const m=ln.mesh(std({roughness:.8,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),false);yield m}if(ir.i.length)yield ir.mesh(std({roughness:.55,metalness:.3}));
+  if(em.i.length){const k=new T.MeshBasicMaterial({vertexColors:true}),m=em.mesh(k,false,false);if(U)m.onBeforeRender=()=>k.color.setScalar(U.lit.value>.2?6:.7);yield m}}

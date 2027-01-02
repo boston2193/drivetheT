@@ -32,10 +32,10 @@ export function noseKit({blk,chr,F,zf,kb=1,kc=1}){
       for(const i of[.26,.52,.80])chr.add(new T.SphereGeometry(.010,7,5),M(s*x,y0+(y1-y0)*i,z-.036),D);
       const W=mc(.66),r=.008;pipe([[s*(x-.02),b-.17,z+.03],[s*1.18,b-.17,z+.03],[s*1.18,b-.04,z+.02]],r,W);pipe([[s*(x-.02),a+.17,z+.03],[s*1.18,a+.17,z+.03],[s*1.18,a+.04,z+.02]],r,W)},
     // the gate of the CRRC cars: a broad plate of brushed steel at the corner, two short bars closed at the end, and bent tubes
-    gateNew(s){const z=F-.13,C=mc(.60),D=mc(.40),x=1.485;chr.box(.13,1.42,.030,M(s*x,1.445,z),C);chr.box(.030,1.42,.10,M(s*(x+.05),1.445,z+.055),mc(.48));for(const y of[1.592,1.372]){chr.box(.70,.092,.034,M(s*1.125,y,z-.012),C);chr.box(.66,.010,.012,M(s*1.125,y+(y>1.5?-.05:.05),z-.02),D)}chr.box(.225,.312,.030,M(s*.885,1.482,z-.016),C);chr.box(.018,.312,.10,M(s*.777,1.482,z+.035),D);
-      for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]])chr.add(new T.SphereGeometry(.010,7,5),M(s*.885+i*.085,1.482+j*.125,z-.034),D);for(const y of[.86,1.10,1.90,2.06])chr.add(new T.SphereGeometry(.011,7,5),M(s*x,y,z-.018),D);
-      const T0=mc(.66);pipe([[s*1.46,1.80,z+.03],[s*1.33,1.80,z+.03],[s*1.285,1.755,z+.03],[s*1.285,1.62,z+.02]],.015,T0);pipe([[s*1.285,1.34,z+.02],[s*1.285,1.16,z+.03],[s*1.33,1.115,z+.03],[s*1.46,1.115,z+.03]],.015,T0);
-      for(const y of[1.40,1.60])for(const X of[.86,1.40])chr.box(.05,.05,Math.abs(zf(X)-z)+.05,M(s*X,y,(z+zf(X))/2+.01),D)},
+    gateNew(s){const z=F-.13,C=mc(.60),D=mc(.40),x=1.485;chr.box(.13,1.42,.030,M(s*x,1.60,z),C);chr.box(.030,1.42,.10,M(s*(x+.05),1.60,z+.055),mc(.48));for(const y of[1.700,1.520]){chr.box(.70,.092,.034,M(s*1.125,y,z-.012),C);chr.box(.66,.010,.012,M(s*1.125,y+(y>1.6?-.05:.05),z-.02),D)}chr.box(.045,.272,.030,M(s*.795,1.610,z-.016),C);chr.box(.018,.272,.10,M(s*.777,1.610,z+.035),D);
+      for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]])chr.add(new T.SphereGeometry(.010,7,5),M(s*.865+i*.055,1.610+j*.090,z-.034),D);for(const y of[1.00,1.24,2.05,2.22])chr.add(new T.SphereGeometry(.011,7,5),M(s*x,y,z-.018),D);
+      const T0=mc(.66);pipe([[s*1.46,1.95,z+.03],[s*1.33,1.95,z+.03],[s*1.285,1.905,z+.03],[s*1.285,1.73,z+.02]],.015,T0);pipe([[s*1.285,1.49,z+.02],[s*1.285,1.31,z+.03],[s*1.33,1.265,z+.03],[s*1.46,1.265,z+.03]],.015,T0);
+      for(const y of[1.53,1.69])for(const X of[.86,1.40])chr.box(.05,.05,Math.abs(zf(X)-z)+.05,M(s*X,y,(z+zf(X))/2+.01),D)},
     // the cast coupler: a hollow square with a tongue in it, a box of electric contacts on either side. crrc: the contacts sit below, under a tin cover
     coupler({y=.56,z=F-.40,crrc=false}={}){const I=mb(.12,.105,.09),R=mb(.075,.062,.050),K=mb(.012);blk.box(.24,.22,1.0,M(0,y,z+.56),mb(.03));for(const[w,h,X,Y]of[[.40,.075,0,.140],[.40,.075,0,-.140],[.085,.21,-.158,0],[.085,.21,.158,0]])blk.box(w,h,.17,M(X,y+Y,z),I);blk.box(.24,.21,.02,M(0,y,z+.055),K);
       // the hook in its hole, and the pin of the other one

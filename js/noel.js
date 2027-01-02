@@ -34,7 +34,7 @@ export function holidayTrolley(t){if(t.noel)return t.noel;/* a trolley the light
       // along the eaves, along the skirt, and up both sides of every door
       for(let d=F0+.25,j=0;d<L;d+=.30,j++){D.bulb(P(g,d,2.90,.035),j%2,.034);if(!doors.some(q=>d>q.a&&d<q.b)&&!(cab&&d>S.notch[0]-.1&&d<S.notch[1]+.1))D.bulb(P(g,d,.52,.035),j%2,.032)}for(const q of doors)for(let y=.6,j=0;y<2.7;y+=.30,j++)for(const e of[q.a-.03,q.b+.03])D.bulb(P(g,e,y,.03),j%2,.028)}
     // and all the way round the two ends of the train
-    if(cab&&(front||back||k==0||k==per-1)){const X=p.type==7?1.02:.92,F=(x,y,o=.035)=>[x,y,frontAt(p.type,x,y)-h-o];for(let j=0;j<=14;j++){const x=-X+2*X*j/14;D.bulb(F(x,2.92),j%2,.034);D.bulb(F(x,.66),j%2,.032)}for(const g of[1,-1])for(let y=.85,j=0;y<2.9;y+=.26,j++)D.bulb(F(g*(X+.07),y),j%2,.034)}
+    if(cab&&(front||back||k==0||k==per-1)){const X=p.type==7?.94:.92,F=(x,y,o=.035)=>[x,y,frontAt(p.type,x,y)-h-o];for(let j=0;j<=14;j++){const x=-X+2*X*j/14;D.bulb(F(x,2.92),j%2,.034);D.bulb(F(x,.66),j%2,.032)}for(const g of[1,-1])for(let y=.85,j=0;y<2.9;y+=.26,j++)D.bulb(F(g*(X+.07),y),j%2,.034)}
     G.add(D.mesh());if(p.type<9)G.add(wrap(S,L,F0,cab,P,p.at,!!p.flip));p.o.add(G);all.push(G)});
   let on=true;return t.noel={set(v){if(v==on)return;on=v;for(const g of all)g.visible=v}}}
 // the cab: a string of lights across the top of the windshield . Origin = the operator's eyes

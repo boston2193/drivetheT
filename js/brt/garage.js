@@ -1,4 +1,4 @@
-import*as T from'three';import{Builder,M}from'../geo.js';import{carGeometry,PAINT}from'../outdoor.js';import{PHONE}from'../phone.js';
+import{carMeshes}from'../lowcar.js';import*as T from'three';import{Builder,M}from'../geo.js';import{}from'../outdoor.js';import{PHONE}from'../phone.js';
 // Parking garages: open decks one above the other, with a parapet round each, columns, a core with the stairs, and the cars on them. looks: how they differ
 // list: [height, levels, x, z, …]. A garage under GROUND is never closed: you look right into it from the train
 const area=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return a/2},ins=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!=(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
@@ -22,4 +22,4 @@ export function*garages({list,ground,mats,lamps,r,U,looks}){
     if(n>1&&!k.plain){const p=P[0],q=P[Math.floor(P.length/2)],l=Math.hypot(q[0]-p[0],q[1]-p[1]),x=p[0]+(q[0]-p[0])/l*4.5,z=p[1]+(q[1]-p[1])/l*4.5,e=Math.atan2(P[1][0]-p[0],P[1][1]-p[1]);con.box(5.6,g[0]+3.4,5.6,M(x,y0+(g[0]+3.4)/2-.3,z,e),k.core||k.wall.map(v=>v*.92));con.box(6.1,.3,6.1,M(x,y0+g[0]+3.2,z,e),k.wall)}}
   yield con.mesh(mats.concrete,true);if(pnt.i.length)yield pnt.mesh(mats.paint,false);
   if(em.i.length){const m=new T.MeshBasicMaterial({vertexColors:true}),o=em.mesh(m,false,false);o.onBeforeRender=()=>m.color.setScalar(U.lit.value>.2?5:1.1);yield o}
-  if(cars.length){const m=new T.InstancedMesh(carGeometry(),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.3}),cars.length),c=new T.Color();cars.forEach((q,i)=>{m.setMatrixAt(i,q);m.setColorAt(i,c.setHex(PAINT[r()*PAINT.length|0]))});m.receiveShadow=true;m.computeBoundingSphere();yield m}}
+  if(cars.length){for(const m of carMeshes(cars,r,false))yield m}}

@@ -76,7 +76,7 @@ export function makeMaterials(){
   return{
     granite:std({defines:{STANDARD:'',ARCHLIT:''},...surface((x,y)=>{const[e,id]=gb(x,y),n=f2(x,y),g=f4(x,y),s=f1(x,y),k=mix(.22,(.40+id*.13)*(.72+.56*n)*(.86+.3*g)*(.8+.4*s),e);return[e*.5+n*.28+g*.07,k*1.03,k*.985,k*.9,.86-.1*g]},{bump:1.6})}),
     concrete:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),s=ss(.5,.75,f3(x,y*.35)),k=(.44+.16*n+.05*g)*(1-.25*s);return[n*.25+g*.05,k*1.02,k*.98,k*.91,.88]},{bump:.4})),
-    asphalt:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.075+.05*n+.045*g*g;return[g*.12+c*.05,k,k*.99,k*.97,.86-.12*n]},{bump:1.4})),
+    asphalt:std(surface((x,y)=>{const n=f1(x,y),g=f4(x,y),c=f2(x,y),k=.075+.05*n+.045*g*g;return[g*.12+c*.05,k,k*.99,k*.97,.86-.12*n]},{bump:.8})),
     paving:std(surface((x,y)=>{const[e,id]=pv(x,y),n=f1(x,y),g=f4(x,y),k=mix(.24,.42+.1*id+.12*n+.05*g,e);return[e*.2+g*.04,k*1.03,k*.98,k*.88,.85]},{bump:1.2})),
     // crushed stone: every one its own colour, tilted its own way, small ones wedged between
     ballast:std({defines:{STANDARD:'',STONES:''},...ULTRA.boot?surface(heap(),{size:2048,bump:1.7}):surface((x,y)=>{const[a,b,id,dx,dy]=st(x,y),[a2,b2,i2,ex,ey]=st2(x,y),q=k=>((Math.sin(id*k)*4375.5)%1+1)%1,p=k=>((Math.sin(i2*k)*4375.5)%1+1)%1,e=ss(.02,.16,b-a),e2=ss(.03,.22,b2-a2),n=f1(x,y),g=f4(x,y),big=id>.30?1:0;

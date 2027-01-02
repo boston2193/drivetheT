@@ -1,5 +1,5 @@
 import{earthMat}from'../earth.js';import{weeds}from'../weeds.js';import{closeUp}from'../closeup.js';import{buildSights,keep}from'./osights.js';import{scrub}from'./oopen.js';import*as T from'three';import{Builder,M,rng,loft}from'../geo.js';import{buildBuildings,buildLandmarks,buildTrees,buildWater}from'../city.js';import{surface,fbm}from'../textures.js';import{rest,calmly}from'../rest.js';import{pairs,flat,lay,groundMap,roadwork,railways,fencing,parkedCars,helpers,Pieces,POWER,trackPiece}from'../outdoor.js';import{PHONE}from'../phone.js';import{crossover,ORANGE_X}from'../switchwork.js';
-import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,END,MYSTIC,FLY,PLAT,inside}from'./otrack.js';import{clip}from'../brt/way.js';import{inside as within}from'../brt/ground.js';import{outline,humps,buildSouth,Traffic,highwayLanes,pikeLanes,carGeometry,PAINT}from'./osouth.js';
+import{GROUND,PORTAL,OUT0,OUT1,OUT2,LAST,END,MYSTIC,FLY,PLAT,inside}from'./otrack.js';import{clip}from'../brt/way.js';import{inside as within}from'../brt/ground.js';import{outline,humps,buildSouth,Traffic,highwayLanes,pikeLanes}from'./osouth.js';
 // Everything outdoors along the Orange Line: the Mystic and its bridge, I-93 overhead, the yards, the flyover at Sullivan, and the city around it all.
 export{helpers,Pieces,POWER,trackPiece};
 export async function buildOutside({track,d,w,b,mats,U,pieces}){
