@@ -4,12 +4,12 @@ import{M,rng}from '../geo.js';
 import{cv,ctex,ledTexture,tlogo}from '../train.js';import{carDoors}from'../green/doors.js';import{cave}from'../cave.js';import{detail10}from'../green/ten.js';import{TEN,CHAIN,GAP}from'../green/tenspec.js';import{detail,detailMats,frontAt,CAR}from './trolley3d.js';
 // The three kinds of Green Line trolley, shaped after the user's own video: Type 7 (1986, boxy, two sections), Type 8 (1998, silver with a teal
 // skirt, three sections) and Type 9 (2018, green over white, three sections). Local -Z is forward.
-const GRN=[.008,.20,.062],TEAL=[.0,.135,.10],SIL=[.33,.34,.345],WHT=[.78,.79,.77],SLV=[.40,.415,.415],GRY=[.34,.35,.35],DK=[.018,.020,.021],MASK=[.07,.075,.08];
+const GRN=[.008,.20,.062],G7=[.007,.150,.040],TEAL=[.0,.135,.10],SIL=[.33,.34,.345],WHT=[.78,.79,.77],SLV=[.40,.415,.415],GRY=[.34,.35,.35],DK=[.018,.020,.021],MASK=[.07,.075,.08];
 const side=[[1.22,.34],[1.30,.62],[1.32,.80],[1.32,1.25],[1.32,1.5],[1.32,2.5],[1.31,2.75],[1.27,2.95],[1.12,3.15],[.80,3.30],[0,3.36]];
 // body colour by height, windows [bottom, top, width, gap], doors [middle, width, leaves] from the front (f) or the joint (j), rings of the nose [from the tip, width, shrink]
 const SPEC={
-  7:{L:10.9,mid:0,first:3600,body:y=>y<1.5?GRN:y<2.64?WHT:GRY,win:[1.62,2.48,1.21,.06],doors:h=>[[-h+1.74,1.08,4],[-h+7.49,1.38,4]],nose:[[.75,1,0],[.50,.93,0],[.27,.80,.005],[.09,.55,.01],[0,.25,.02]],
-    face:(y,q)=>y<.62?['dark',[.02,.02,.02]]:y<1.5?['body',GRN]:y<2.5?q>0?['glass',DK]:['body',WHT]:y<2.75?['body',q>1?DK:WHT]:y<2.95?['body',WHT]:['body',GRY]},
+  7:{L:10.9,mid:0,first:3600,body:y=>y<1.5?G7:y<2.64?WHT:GRY,win:[1.62,2.48,1.21,.06],doors:h=>[[-h+1.74,1.08,4],[-h+7.49,1.38,4]],nose:[[1.15,1,0],[.72,.90,0],[.36,.77,.005],[.11,.55,.01],[0,.25,.02]],
+    face:(y,q)=>y<.62?['dark',[.02,.02,.02]]:y<1.5?['body',G7]:y<2.5?q>0?['glass',DK]:['body',WHT]:y<2.75?['body',q>1?DK:WHT]:y<2.95?['body',WHT]:['body',GRY]},
   8:{L:9.6,mid:3,first:3800,body:y=>y<.8?TEAL:SIL,win:[1.63,2.56,1.58,.28],doors:h=>[[-h+1.40,1.04,4],[-h+6.52,1.44,4]],nose:[[1.5,1,0],[1.05,.975,0],[.6,.91,.02],[.27,.81,.04],[.07,.69,.07],[0,.60,.10]],
     face:(y,q)=>y<.62?['dark',[.03,.03,.03]]:y<1.25?['body',q>1?MASK:y<.8?TEAL:SIL]:y<2.5?q>0?['glass',DK]:['body',MASK]:y<2.75?['body',q>0?MASK:SIL]:['body',SIL]},
   9:{L:9.6,mid:3,first:3900,body:y=>y<1.5?SLV:y<2.75?GRN:y<3.15?SLV:GRY,win:[1.74,2.54,1.52,.32],doors:h=>[[-h+1.38,1.0,1],[-h+6.93,1.63,2]],nose:[[1.25,1,0],[.85,.985,0],[.45,.93,.015],[.18,.83,.04],[.04,.71,.07],[0,.63,.10]],
