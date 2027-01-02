@@ -1,6 +1,6 @@
 // Where the E and the cars use the same lane (Brigham Circle to Heath Street). The cars in it drive ahead of the trolleys and behind them; now and then one wants to turn left and stands on the rails until somebody rings at it.
 // Nobody may pass a trolley with open doors, so the lane beside it stops too.
-const CAR=2.4,pick=a=>a[Math.floor(Math.random()*a.length)],SAY=['They had their blinker on. That makes it legal','Moved over. Took it personally','"Where did YOU come from?" From the rails','They will mention this at dinner'],JUMP=['They saw you in the mirror. In the last possible second','Close. Everybody involved is awake now','A swerve, a honk, a gesture. Boston'];
+import{stuck}from'../stuck.js';const CAR=2.4,pick=a=>a[Math.floor(Math.random()*a.length)],SAY=['They had their blinker on. That makes it legal','Moved over. Took it personally','"Where did YOU come from?" From the rails','They will mention this at dinner'],JUMP=['They saw you in the mirror. In the last possible second','Close. Everybody involved is awake now','A swerve, a honk, a gesture. Boston'];
 export class Share{
   constructor({R,cars,IN}){this.R=R;this.cars=cars;this.g=IN?-1:1;this.T=[];this.seen=0;this.turnT=12;this.n={in:0,out:0,dbl:0};this.was=null;for(const m of cars.moving)m.home=m.lane}
   // the next thing in the way of car m: a trolley's tail, or in the kerb lane a trolley with its doors open
@@ -21,12 +21,14 @@ export class Share{
   // cars that have had enough of following a trolley: out from behind it, past, and in again right in front of its nose, with the horn. And somebody always double-parks
   rude(dt,mine,horns){if(!mine||!this.R.street(mine.s))return;const{R}=this,M=this.cars.moving,t=this.T[this.T.length-1],g=this.g;this.hk=(this.hk??4)-dt;this.cut=(this.cut??5)-dt;
     for(const m of M){if(m.dbl>0){m.held=1;if((m.dbl-=dt)<=0)m.held=0;continue}if(m.g!=g||m.off||!R.street(m.s))continue;const d=(m.s-mine.s)*g;
-      if(m.pass){m.pass-=dt;/* past the nose by a car and a bit */if(d>CAR+4.2+Math.max(0,mine.v-m.v)*1.5&&d<40&&m.v>mine.v+.8&&this.free(m,0)){this.n.in++;m.lane=0;m.dodge=1.1;m.pass=0;m.vt=Math.max(m.vt,11);m.back=14;if(Math.random()<.75)horns?.blow(m,1)}else if(m.pass<=0||d>60)m.pass=0}
-      else if(this.cut<0&&!t.open&&d<-t.L-CAR-1&&d>-t.L-34&&m.lane==0&&this.free(m,1)){/* out from behind */this.n.out++;m.lane=1;m.pass=26;m.vt=Math.max(m.vt,mine.v+4.5,10);this.cut=7+Math.random()*9;horns?.blow(m,Math.random()<.5?1:2)}
-      else if(this.cut<0&&!t.open&&mine.v>1&&m.lane==1&&d<-4&&d>-t.L-20&&m.v>mine.v-1){m.pass=24;m.vt=Math.max(m.vt,mine.v+4,10);this.cut=9+Math.random()*10}
+      if(m.pass){m.pass-=dt;/* past the nose by a car and a bit *//* rude, but not so close that the brakes have no chance (player, 2 Jan: five emergency stops in one trip) */if(d>CAR+8+mine.v*.9&&d<60&&m.v>mine.v+.8&&this.free(m,0)){this.n.in++;m.lane=0;m.dodge=3.2;m.pass=0;m.vt=Math.max(m.vt,11,mine.v+2.5);m.back=14;if(Math.random()<.75)horns?.blow(m,1)}else if(m.pass<=0||d>60)m.pass=0}
+      else if(this.cut<0&&!t.open&&d<-t.L-CAR-1&&d>-t.L-34&&m.lane==0&&this.free(m,1)){/* out from behind */this.n.out++;m.lane=1;m.pass=26;m.vt=Math.max(m.vt,mine.v+4.5,10);this.cut=this.often(7,16);horns?.blow(m,Math.random()<.5?1:2)}
+      else if(this.cut<0&&!t.open&&mine.v>1&&m.lane==1&&d<-4&&d>-t.L-20&&m.v>mine.v-1){m.pass=24;m.vt=Math.max(m.vt,mine.v+4,10);this.cut=this.often(9,19)}
       /* behind somebody who has stopped in the kerb lane: round them over the tracks, if no trolley is near */if(m.lane==1&&m.v<2.5&&!this.T.some(q=>q.g==g&&(q.s-m.s)*g>-14&&(q.s-m.s)*g<q.L+8)&&M.some(q=>q.dbl>0&&q.g==g&&(q.s-m.s)*g>0&&(q.s-m.s)*g<16)&&this.free(m,0)){m.lane=0;m.back=7}}
     /* a queue behind a trolley that is not moving */if(this.hk<0){this.hk=3.5+Math.random()*7;const b=M.filter(m=>m.g==g&&!m.off&&m.v<1&&(m.s-mine.s)*g<-4&&(m.s-mine.s)*g>-t.L-40);if(b.length&&mine.v<1&&Math.random()<(t.open?.35:.7))horns?.blow(b[Math.floor(Math.random()*b.length)],Math.random()<.3?2:1)}
     /* hazard lights make it a parking space */if((this.dp=(this.dp??6)-dt)<0){this.dp=35+Math.random()*40;const b=M.filter(m=>m.lane==1&&m.l>.9&&!m.pass&&R.street(m.s)&&!R.gap?.(m.s,12)&&(m.s-mine.s)*g>110&&(m.s-mine.s)*g<420);if(b.length&&M.filter(m=>m.dbl>0).length<2){this.n.dbl++;b[0].dbl=60+Math.random()*60}}}
+  // every half minute or so; every few seconds for those who want it (the setting for more cars stuck on the tracks)
+  often(a,b){const k=stuck.more?1:4;return k*(a+Math.random()*(b-a))}
   // the first car ahead on your rails: where to stop for it, and where it is
   ahead(s,v){let b=null;for(const m of this.cars.moving){if(m.g!=this.g||m.l>.72||m.off||m.dodge>0||!this.R.street(m.s))continue;const d=(m.s-s)*this.g;if(d>0&&d<140&&(!b||d<b.d))b={d,m}}if(!b)return null;const tail=b.d-CAR,roll=b.m.v*b.m.v/(2*2.2);if(tail-3.5+roll>110)return null;return{stop:s+this.g*Math.max(-.2,tail-3.5+roll),hit:s+this.g*Math.max(.05,tail)}}
   // for the other trolleys: how far t may go before it meets a car
