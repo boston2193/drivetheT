@@ -41,11 +41,25 @@ def loc(p,D=5):
   if k is None:return None
   a=C[max(0,k-1)];e=C[min(N-1,k+1)];l=math.dist(a,e);tx,tz=(e[0]-a[0])/l,(e[1]-a[1])/l;dx,dz=p[0]-C[k][0],p[1]-C[k][1];return S0+k*4+dx*tx+dz*tz,-dx*tz+dz*tx
 # rail heights as in js/green/north/ntrack.js
-H=[(-3800,2.9),(-3560,2.95),(-3330,4.0),(-3240,4.8),(-3150,4.0),(-3000,3.05),(-2945,3.05),(-2896,4.0),(-2690,9.7),(-2640,10.4),(-2400,10.4),(-2090,9.8),(-1985,9.8),(-1700,9.6),(-1240,9.0),(-1165,8.9),(-1047,3.4),(-916,-3.4)]
-def hy(s):
-  for(a,p),(b,q) in zip(H,H[1:]):
+# (the survey of 2021, NAVD88, plus 0.2 m for the rail): the outbound track, and the inbound one, which dives under the branch to Medford
+H=[(-3800,2.67),(-3768,2.67),(-3460,3.74),(-3268,5.06),(-3208,4.99),(-3012,3.76),(-2988,3.85),(-2932,4.48),(-2916,4.77),(-2900,5.35),(-2828,9.08),(-2804,10.16),(-2784,10.78),(-2736,11.8),(-2716,12.39),(-2696,13.29),(-2640,16.34),(-2628,16.72),(-2616,16.81),(-2544,16.31),(-2500,15.64),(-2460,14.8),(-2356,13.19),(-2308,12.7),(-2232,12.48),(-1988,12.51),(-1828,12.34),(-1556,12.53),(-1252,12.53),(-1176,12.39),(-1156,12.14),(-1136,11.45),(-1116,10.33),(-1060,6.78),(-1044,6.25),(-916,-3.4)]
+HI=[(-3800,2.71),(-3768,2.71),(-3472,3.67),(-3300,4.9),(-3256,5.08),(-3204,4.95),(-2924,3.25),(-2880,3.24),(-2840,3.54),(-2740,4.83),(-2712,5.61),(-2692,6.62),(-2672,8.1),(-2648,10.13),(-2620,12.98),(-2608,13.84),(-2596,14.51),(-2576,15.31),(-2564,15.62),(-2548,15.77),(-2488,15.38),(-2348,13.08),(-2316,12.68),(-2284,12.5),(-2020,12.51),(-1940,12.71),(-1884,12.41),(-1268,12.51),(-1172,12.35),(-1152,12.07),(-1136,11.5),(-1116,10.41),(-1060,6.85),(-1044,6.33),(-916,-3.4)]
+def hy(s,inn=False):
+  L=HI if inn else H
+  for(a,p),(b,q) in zip(L,L[1:]):
     if s<=b:return p+(q-p)*max(0,(s-a)/(b-a))
   return -9
+# the two tracks to Medford, with their own measured heights (medford.json and medford-way.json next to the map packs)
+MED=[]
+if os.path.exists(S+'medford.json'):
+  _m=json.load(open(S+'medford.json'));_w=json.load(open(S+'medford-way.json'))['railHeights']
+  for _c,_h in((_m['c'],_w['outbound']),(_m['inbound'],_w['inbound'])):MED.append([(_c[2*i]-OX,_c[2*i+1]-OZ,_h[min(i,len(_h)-1)]+.2) for i in range(len(_c)//2)])
+def medh(p):
+  b=(3.0,None)
+  for L in MED:
+    for q in L:
+      if abs(q[0]-p[0])<3.2 and abs(q[1]-p[1])<3.2:b=min(b,(math.dist(q[:2],p),q[2]))
+  return b[1]
 OPEN=C[0:(-930-S0)//4:5]
 OP=collections.defaultdict(list)
 for c in OPEN:OP[int(c[0]//200),int(c[1]//200)].append(c)
@@ -116,19 +130,22 @@ for e in RAIL.values():
   if e['id'] in MINE or t.get('railway') not in('rail','light_rail') or t.get('tunnel') not in(None,'no'):continue
   o=[];lead=None
   g=dense([P(v) for v in e['geometry']],2.5 if t['railway']=='light_rail' else 5);up=t.get('bridge') not in(None,'no') and t['railway']=='light_rail'
+  main=t['railway']=='light_rail' and sum(medh(v) is not None for v in g)>.6*len(g)
   for v in g+[None]:
     ok=v and far(v)<620 and not wet(v)
     if ok:
       l=loc(v);y=RY
       if t['railway']=='light_rail' and l and abs(l[1])<70:
-        y=max(RY,hy(l[0])) if l[0]>-2900 else hy(l[0])# sidings and the Medford branch stay level with our own tracks where they leave them
+        di=min(math.dist(v,q) for q in inn[max(0,(int(l[0])+3768)//4-90):(int(l[0])+3768)//4+180]) if l[0]>-3768 else 99;near=min(abs(l[1]),di)
+        # the branch to Medford has its own heights; what lies close to our tracks starts level with them
+        y=(medh(v) or hy(l[0])) if main else hy(l[0],di<abs(l[1])) if near<4.4 and not -2900<l[0]<-2560 else RY
         # a connecting track runs on until it lies on ours; from there on it is ours
         do,q=own(v)
         if do<.22:
           if o and own(o[-1][:2])[0]>.22:o.append((*q,y));nx+=1
           elif not o:lead=(*q,y)
           ok=False
-      elif t['railway']=='light_rail' and up:y=9.6
+      elif main:y=medh(v) or RY
     if ok:
       if not o and lead:o.append(lead);nx+=1
       lead=None;o.append((*v,y));pts.append((*v,(l or(0,0))[0],(l or(0,0))[1]))
@@ -140,6 +157,17 @@ for e in RAIL.values():
           if abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/L>.06 or abs(b[2]-(a[2]+(c[2]-a[2])*math.dist(a[:2],b[:2])/L))>.05 or math.dist(a[:2],b[:2])>30:m.append(b)
         m.append(o[-1]);rails.append([1 if t['railway']=='light_rail' else 0]+[round(c,2) for q in m for c in q])
       o=[]
+# the leads to the yard come down from the tracks they leave; the yard itself is on the ground and passes under the viaducts
+for r in rails:
+  if not r[0] or max(r[3::3])>RY+2:continue
+  n=(len(r)-1)//3
+  for e in(0,n-1):
+    j=lambda i:1+(n-1-i if e else i)*3;m=medh((r[j(0)],r[j(0)+1]))
+    if m is None or m<6 or m>10:continue
+    u=0
+    for i in range(n):
+      if i:u+=math.dist(r[j(i)-0:j(i)+2],r[j(i-1):j(i-1)+2])
+      r[j(i)+2]=round(max(r[j(i)+2],RY+(m-.02-RY)*max(0,1-u/110)),2)
 pts+=[(*c,S0+4*i,0) for i,c in enumerate(C) if S0+4*i<-930]+[(*p,*l) for p in inn if (l:=loc(p)) and l[0]<-930]
 G5=collections.defaultdict(list)
 for q in pts:G5[int(q[0]//12),int(q[1]//12)].append(q)
@@ -328,5 +356,15 @@ def ease(R,top=.09):
       for j in range(2,len(r),3):h=round(node[key(r[j],r[j+1])],1);n+=h!=r[j+2];r[j+2]=h
   steep=sum(1 for r in R if r[1] for j in range(2,len(r)-3,3) if abs(r[j+5]-r[j+2])>.15*max(4,math.hypot(r[j+3]-r[j],r[j+4]-r[j+1])));print('road points eased',n,'still steep',steep)
 ease(roads);cliff=lambda r:r[1] and any(abs(r[j+5]-r[j+2])>max(2,.4*math.hypot(r[j+3]-r[j],r[j+4]-r[j+1])) for j in range(2,len(r)-3,3));print('no room for',sum(map(cliff,roads)));roads=[r for r in roads if not cliff(r)]
+if 'rails' in sys.argv[2:]:# only the railways (the streets in the file were mended by hand afterwards), and McGrath Highway a little higher, where our outbound track now climbs under it
+  g=json.load(open(D+'glx.json'));g['rails']=rails;c=at(OUT,QO,ZERO-2975);e=lambda d:(lambda u:1-u*u*(3-2*u))(max(0,min(1,(d-70)/190)));n=0
+  if not g.get('lift'):
+    for r in g['roads']:
+      if r[1]:
+        for j in range(2,len(r),3):
+          k=.8*e(math.dist(r[j:j+2],c))*min(1,r[j+2]/6)
+          if k>.02:r[j+2]=round(r[j+2]+k,2);n+=1
+    g['lift']=1
+  json.dump(g,open(D+'glx.json','w'),separators=(',',':'));print('rails',len(rails),'road points lifted',n);sys.exit()
 json.dump(dict(box=BOX,o=[round(OX,3),round(OZ,3)],s0=S0,out=J([(x+OX,z+OZ) for x,z in out]),inn=J([(x+OX,z+OZ) for x,z in inn]),water=[[round(v,1) for q in r for v in q] for r in water],rails=rails,roads=roads,own=own,red=red,houses=houses,flat=flat,trees=trees,scrub=scrub),open(D+'glx.json','w'),separators=(',',':'))
 print(cnt,'roads',len(roads),'rails',len(rails),'own',len(own),'red',len(red),'houses',len(houses),'flat',len(flat),'trees',len(trees)//2,'scrub',len(scrub)//2,os.path.getsize(D+'glx.json'),'offset',OX,OZ)
