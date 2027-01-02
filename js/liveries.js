@@ -32,3 +32,7 @@ export const WIDES=[
 export const PROPS=[
 {n:'Cape Err',ink:'#1f4f93',c1:'#1f4f93',c2:'#5aa9dc',base:'#f7f8f8',belly:'#f0f2f3',stripe:'#1f4f93',eng:'#f0f2f3',f:[700,40,.335,0,SANS],tail(g,w,h){all(g,'#1f4f93',w,h);wave(g,'#5aa9dc',w,h*.18,h*.34,.12,1);wave(g,'#f4f6f7',w,h*.44,h*.54,.12,1)}},
 {n:'CAPE, WEATHER PERMITTING',ink:'#1d4e89',c1:'#1d4e89',c2:'#f0b429',base:'#f6f6f4',belly:'#a9afb5',stripe:'#f0b429',eng:'#1d4e89',f:[800,30,.33,0,SANS],tail(g,w,h){all(g,'#1d4e89',w,h);fill(g,'#f0b429',[[0,h*.8],[w,h*.8],[w,h+1],[0,h+1]])}}];
+// the ones with four engines: once in a while, and always worth looking up for
+export const JUMBOS=[WIDES[0],WIDES[1],
+{n:'CARGOLOOSE',ink:'#c0202c',c1:'#c0202c',c2:'#4a5156',base:'#eceeef',belly:'#d9dcde',eng:'#e4e7e9',tip:'#c0202c',f:[900,44,.36,.02,SANS],
+ tail(g,w,h){all(g,'#eceeef',w,h);/* three boxes, one of them already on its way */g.lineWidth=.30;g.strokeStyle='#c0202c';const q=h*.17;for(const[x,y,a]of[[w*.58,h*.24,0],[w*.74,h*.46,.1],[w*.90,h*.80,.55]]){g.save();g.translate(x,y);g.rotate(a);g.strokeRect(-q/2,-q/2,q,q);g.restore()}}}];

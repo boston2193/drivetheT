@@ -1,4 +1,4 @@
-import{PHONE}from'./phone.js';import{MAXU}from'./shine.js';import{ULTRA,UU,install}from'./ultra.js';
+import{PHONE}from'./phone.js';import{MAXU}from'./shine.js';import{ULTRA,install}from'./ultra.js';
 // Max graphics: its own switch, off unless somebody turns it on, for strong computers only. If the page dies or crawls while it is on, it is off the next time.
 const KEY='redline.max',RUN='redline.maxrun',get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const mine={get:()=>{try{return sessionStorage.getItem(RUN)}catch{return null}},set:v=>{try{v?sessionStorage.setItem(RUN,v):sessionStorage.removeItem(RUN)}catch{}}};
@@ -12,7 +12,7 @@ const ID=Math.random().toString(36).slice(2),T0=Date.now();
 const beat=()=>{if(max.on&&!document.hidden){set(RUN,JSON.stringify({id:ID,t0:T0,t:Date.now()}));mine.set(ID)}else if(mine.get()){set(RUN,null);mine.set(0)}};
 let shown=0;/* when the page last came into view: a computer that just woke up is slow for a moment */
 beat();setInterval(beat,2000);addEventListener('pagehide',()=>{if(mine.get()){set(RUN,null);mine.set(0)}});document.addEventListener('visibilitychange',()=>{shown=performance.now();beat()});addEventListener('focus',()=>shown=performance.now());
-MAXU.value=max.on?1:0;const ult=()=>{ULTRA.on=max.ultra;UU.x=max.ultra?1:0};ult();if(max.ultra)install();const L=[];
+MAXU.value=max.on?1:0;const ult=()=>{ULTRA.on=max.ultra};ult();if(max.ultra)install();const L=[];
 // Ultra needs a page that started with it. True if this one has to be opened again
 export const fresh=()=>max.ultra&&!ULTRA.boot;
 export const onMax=f=>L.push(f);
