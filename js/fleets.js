@@ -2,7 +2,7 @@ import{dayGlass}from'./dayglass.js';import * as T from 'three';
 import{Builder,M,rng}from './geo.js';
 import{patch,dynU}from './light.js';
 import{crowdMesh,personShader}from './people.js';
-import{flip,old7,roll,plate,LETTER}from'./rollsign.js';import{CAR,GAP,cv,ctex,rr,tlogo,shared,tx,rig,ride,poleZ,ring as frame,cabGlow,string,seatAt}from './train.js';
+import{flip,old7,roll,plate,cloth,LETTER}from'./rollsign.js';import{CAR,GAP,cv,ctex,rr,tlogo,shared,tx,rig,ride,poleZ,ring as frame,cabGlow,string,seatAt}from './train.js';
 import{halfOf}from'./cabskin.js';import{mark,turn,endGlow,endMat,endPanes}from'./ends.js';
 import{noseKit,exitSign,sticker,runs}from'./noses.js';import{wear}from'./beacon/wear.js';import{cabin,cardMaterial,seats,fabric,railShader}from './interior.js';
 // The older Red Line cars, each modelled from photos:
@@ -147,7 +147,7 @@ function face(k,dest,num){
   cabGlow(E,X,Y,p,FW,.8);const g=E.createLinearGradient(0,Y(N.d[2]),0,Y(N.d[1]));g.addColorStop(0,'#4c493e');g.addColorStop(1,'#13120e');box(E,...FD,g);
   if(k==1500||k==1800)exitSign(A,E,X,Y,p,0,N.d[2]-.075,k==1800?.19:.17);if(k!=1200){sticker(A,X,Y,p,-.02,N.d[1]+.075,.15,.066,'#b3202a',['NO RIDING','BETWEEN CARS']);sticker(A,X,Y,p,.095,N.d[1]+.075,.06,.066,'#e6e6e2',['','T'],'#222')}
   if(k==1700)sticker(A,X,Y,p,-1.02,1.225,.075,.10,'#d9b21c',['CAUTION','LAMP','HOT'],'#1a1a1a');if(k==1500)sticker(A,X,Y,p,-1.30,1.22,.07,.12,'#d8d6cd',['CAR','1504','SEE','LOG'],'#333');
-  box(A,-N.s[0]-.01,N.s[0]+.01,N.s[1]-.01,N.s[2]+.01,k==1800?10:26,'#0a0a0a');if(S.sign=='led'){E.globalAlpha=.66;E.drawImage(flip(dest,660,150),X(-.50),Y(3.36),1.0*p,.22*H/3.05);E.globalAlpha=1}else if(k!=1200){E.save();E.beginPath();E.roundRect(X(-.47),Y(3.34),.94*p,.21*H/3.05,24);E.clip();E.globalAlpha=.44;E.drawImage(roll(dest,{w:940,h:210,face:'Helvetica,Arial',size:.84}),X(-.47),Y(3.34),.94*p,.21*H/3.05);E.restore()}else{box(E,-.47,.47,3.13,3.34,16,k==1200?'#100d06':'#2a2418');E.fillStyle=k==1200?'#f0c02c':'#fff1cf';E.font='700 46px Helvetica,Arial';E.textAlign='center';E.fillText(dest,X(0),Y(3.18))}
+  box(A,-N.s[0]-.01,N.s[0]+.01,N.s[1]-.01,N.s[2]+.01,k==1800?10:26,'#0a0a0a');if(S.sign=='led'){E.globalAlpha=.66;E.drawImage(flip(dest,660,150),X(-.50),Y(3.36),1.0*p,.22*H/3.05);E.globalAlpha=1}else if(k!=1200){E.save();E.beginPath();E.roundRect(X(-.47),Y(3.34),.94*p,.21*H/3.05,24);E.clip();E.globalAlpha=.44;E.drawImage(roll(dest,{w:940,h:210,face:'Helvetica,Arial',size:.84}),X(-.47),Y(3.34),.94*p,.21*H/3.05);E.restore()}else{E.save();E.beginPath();E.roundRect(X(-.47),Y(3.34),.94*p,.21*H/3.05,30);E.clip();E.globalAlpha=.60;E.drawImage(cloth(dest),X(-.47),Y(3.34),.94*p,.21*H/3.05);E.restore();/* the run number in the operator's window */E.fillStyle='#8d8a78';E.font='600 21px Helvetica,Arial';E.textAlign='center';[...String(200+num%97)].forEach((c,i)=>E.fillText(c,X(-1.13+i*.075),Y(2.765)))}
   {const[c,f,x,y]={1200:['#b9b6a8',26,-1.0,2.83],1500:['#262b33',44,-1.120,3.085],1700:['#17181c',44,-1.120,3.110],1800:['#eef0ef',44,-1.130,3.085]}[k];A.fillStyle=c;A.font=`700 ${f}px Helvetica,Arial`;A.textAlign='center';A.fillText('0'+num,X(x),Y(y))}
   const dim=mode=>{const[d,D]=cv(W/2,H/2);D.scale(.5,.5);D.fillStyle='#000';D.fillRect(0,0,W,H);endGlow(D,X,Y,p,[...FW,FD],mode=='pax'?.5:.8,mode,k==1200?'#4a2a12':'#4a0d10');if(mode=='cab')D.drawImage(e,0,0,W,Y(3.10),0,0,W,Y(3.10));return ctex(d)};
   return{map:ctex(a),em:ctex(e),orm:new T.CanvasTexture(o),cab:dim('cab'),pax:PX[k]??=dim('pax')};

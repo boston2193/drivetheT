@@ -1,21 +1,19 @@
 import*as T from'three';
 // Ultra: the graphics level above Max, for a gaming PC. Everything in here costs nothing unless it is on: the extra shader code is only put in when the page starts with Ultra on (install),
 // so nobody else compiles or downloads more of anything that matters. What it adds:
-//   the picture drawn larger than the screen and shrunk · shadows that are sharp where they touch and soft further away · sunlight you can see in the air, cut by whatever stands in it
-//   reflections, bounced light and contact shadows at full sharpness · clouds with a real volume · ballast with depth · motion blur outside the cab
-class Live extends T.Vector4{clone(){return this}}
-export const ULTRA={on:false,boot:false/* the shaders of this page know about it */,blur:0/* 1 = sitting in the cab, moving */},UU=new Live(0,0,0,0);
+//   sunlight you can see in the air, cut by whatever stands in it · dust in the headlights · glare and glow · clouds with a real volume · shadows that go soft with distance · motion blur outside the cab
+// The rule (the user, 2 Jan 2027): an effect stays only if you see it at once. Nothing heavy for a few leaves: the blades of grass, the heap of stones and the extra weeds are gone again
+export const ULTRA={on:false,boot:false/* the shaders of this page know about it */,blur:0/* 1 = sitting in the cab, moving */};
 // the same for every surface, whoever made it
 export function install(){if(ULTRA.boot)return;ULTRA.boot=true;const C=T.ShaderChunk,sub=(k,a,b)=>{if(!C[k].includes(a))return console.warn('ultra: '+k);C[k]=C[k].replace(a,b)};
-  C.common='#define ULTRA\n'+C.common;for(const k of['standard','physical'])T.ShaderLib[k].uniforms.uUltra={value:UU};
-  // The sun is not a point. Four looks along the light tell how far away the thing is that throws the shadow; the further, the softer the edge. radius = 100 + dots of the shadow picture per meter (Env.focus)
+  // The sun is not a point. Three looks along the light tell how far away the thing is that throws the shadow; the further, the softer the edge. radius = 100 + dots of the shadow picture per meter (Env.focus)
   sub('shadowmap_pars_fragment','if ( frustumTest ) {',`if ( frustumTest && shadowRadius > 50.0 ) {
 				float uM = shadowRadius - 100.0, uP = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, uW = 1.15 / uM; vec2 uT = uM / shadowMapSize;
-				for ( int j = 0; j < 4; j ++ ) { float dz = j == 0 ? 0.8 : j == 1 ? 3.5 : j == 2 ? 13.0 : 42.0, w = dz * 0.0085, o = 0.0;
-					for ( int i = 0; i < 5; i ++ ) o += textureLod( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 5, uP + float( j ) ) * w * uT, shadowCoord.z - dz / 899.0 ), 0.0 );
-					uW = max( uW, w * smoothstep( 0.0, 0.7, 1.0 - o * 0.2 ) ); }
-				float uS = 0.0; for ( int i = 0; i < 18; i ++ ) uS += textureLod( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 18, uP ) * uW * uT, shadowCoord.z - uW * 0.35 / 899.0 ), 0.0 );
-				shadow = uS / 18.0;
+				for ( int j = 0; j < 3; j ++ ) { float dz = j == 0 ? 1.0 : j == 1 ? 6.0 : 30.0, w = dz * 0.0085, o = 0.0;
+					for ( int i = 0; i < 3; i ++ ) o += textureLod( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 3, uP + float( j ) ) * w * uT, shadowCoord.z - dz / 899.0 ), 0.0 );
+					uW = max( uW, w * smoothstep( 0.0, 0.7, 1.0 - o / 3.0 ) ); }
+				float uS = 0.0; for ( int i = 0; i < 11; i ++ ) uS += textureLod( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 11, uP ) * uW * uT, shadowCoord.z - uW * 0.35 / 899.0 ), 0.0 );
+				shadow = uS / 11.0;
 			} else if ( frustumTest ) {`)}
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',v=value=>({value});
 // ---- the clouds: a layer a kilometer and a half thick, marched through once for the whole sky and kept as a picture of it. A new picture is painted in the background, a tile at a time, and faded in, so they drift and boil slowly for next to nothing
@@ -27,13 +25,13 @@ float dens(vec3 p,float hh,int q){if(hh<0.||hh>1.)return 0.;vec3 w=p+vec3(tm*.01
   vec3 s=w*.95+vec3(0.,tm*.004,0.);float a=.5*n3(s);s=M*s*2.03;a+=.25*n3(s);s=M*s*2.11;a+=.125*n3(s);if(q>0){s=M*s*2.17;a+=.0625*n3(s);s=M*s*2.23;a+=.034*n3(s);s=M*s*2.3;a+=.018*n3(s);}else a+=.056;
   float top=mix(.28,1.,big),prof=smoothstep(0.,.05,hh)*(1.-smoothstep(top*.45,top,hh));return clamp((a-.5+.34*big*prof-(1.-prof)*.34)*7.,0.,1.)*prof;}
 void main(){float y=u.y*u.y,az=(u.x-.5)*6.2831853,r=sqrt(max(0.,1.-y*y));vec3 d=vec3(cos(az)*r,y,sin(az)*r);const float H0=1.15,H1=2.75;float ry=RE*y,A=2.*RE*H0+H0*H0,B=2.*RE*H1+H1*H1,t0=A/(ry+sqrt(ry*ry+A)),t1=B/(ry+sqrt(ry*ry+B));t1=min(t1,t0+14.);
-  const int N=136;float dt=(t1-t0)/float(N),T_=1.,mu=dot(d,sun);vec3 L=vec3(0.);float ph=mix(.0796*(1.-.36)/pow(1.36-1.2*mu,1.5),.0796*(1.-.7225)/pow(1.7225-1.7*mu,1.5),.35)*4.2+.35,dist=0.,ws=0.;
+  const int N=60;float dt=(t1-t0)/float(N),T_=1.,mu=dot(d,sun);vec3 L=vec3(0.);float ph=mix(.0796*(1.-.36)/pow(1.36-1.2*mu,1.5),.0796*(1.-.7225)/pow(1.7225-1.7*mu,1.5),.35)*4.2+.35,dist=0.,ws=0.;
   for(int i=0;i<N;i++){float t=t0+(float(i)+.5+.6*(h3(vec3(gl_FragCoord.xy,float(i)))-.5))*dt;vec3 p=d*t;float h=t*y+t*t*(1.-y*y)/(2.*RE),hh=(h-H0)/(H1-H0),q=dens(p,hh,1);if(q<.004)continue;
-    float od=0.,s=.045;vec3 l=p;float lh=h;for(int k=0;k<7;k++){l+=sun*s;lh+=sun.y*s;od+=dens(l,(lh-H0)/(H1-H0),k<3?1:0)*s;s*=1.55;}
+    float od=0.,s=.045;vec3 l=p;float lh=h;for(int k=0;k<5;k++){l+=sun*s;lh+=sun.y*s;od+=dens(l,(lh-H0)/(H1-H0),k<1?1:0)*s;s*=1.95;}
     od*=17.;float be=exp(-od)+.42*exp(-od*.35)+.20*exp(-od*.10),pw=1.-.65*exp(-q*9.);vec3 c=sc*be*ph*pw+mix(low,amb,smoothstep(0.,.8,hh))*(.55+.45*hh);float st=exp(-q*dt*17.);L+=T_*(1.-st)*c;dist+=T_*(1.-st)*t;ws+=T_*(1.-st);T_*=st;if(T_<.01)break;}
   float far=exp(-(ws>0.?dist/ws:0.)*.030)*smoothstep(.0,.045,y);/* the far ones sink into the haze */gl_FragColor=vec4(L*far,mix(1.,T_,far));}`;
 export class Clouds{
-  constructor(r,FullScreenQuad,w=6144,h=1024){this.r=r;const o={type:T.HalfFloatType,depthBuffer:false,wrapS:T.RepeatWrapping,magFilter:T.LinearFilter,minFilter:T.LinearFilter};this.rt=[0,1,2].map(()=>new T.WebGLRenderTarget(w,h,o));this.w=w;this.h=h;this.NX=24;this.NY=8;
+  constructor(r,FullScreenQuad,w=3072,h=576){this.r=r;const o={type:T.HalfFloatType,depthBuffer:false,wrapS:T.RepeatWrapping,magFilter:T.LinearFilter,minFilter:T.LinearFilter};this.rt=[0,1,2].map(()=>new T.WebGLRenderTarget(w,h,o));this.w=w;this.h=h;this.NX=24;this.NY=8;
     this.q=new FullScreenQuad(new T.ShaderMaterial({vertexShader:VS,fragmentShader:CLOUD,depthTest:false,depthWrite:false,uniforms:{sun:v(new T.Vector3()),sc:v(new T.Color()),amb:v(new T.Color()),low:v(new T.Color()),cov:v(.4),tm:v(0)}}));this.i=0;this.k=1;this.a=0;this.ready=false;
     this.out={cl0:v(this.rt[0].texture),cl1:v(this.rt[0].texture),clk:v(0),clon:v(0)}}
   tile(rt,i){const{r,w,h,NX,NY}=this,a=w/NX,b=h/NY;rt.scissorTest=true;rt.scissor.set(i%NX*a,Math.floor(i/NX)*b,a,b);r.setRenderTarget(rt);this.q.render(r)}
@@ -53,25 +51,14 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 export const BEAMS=HEAD+`uniform highp sampler2DShadow sm;uniform mat4 S;uniform vec3 sun,col;uniform float R,den,gy,tm;
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){vec3 p=pos(u);float D=length(p),z=-p.z,L=min(D,R),j=ign(gl_FragCoord.xy),a=0.,pt=0.;vec3 o=cw[3].xyz,r=normalize((cw*vec4(p,0.)).xyz);
-  for(int i=0;i<48;i++){float f=(float(i)+j)/48.,t=L*f*sqrt(f),dt=t-pt;pt=t;vec3 w=o+r*t;vec4 q=S*vec4(w,1.);float s=1.;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&q.z<1.)s=textureLod(sm,q.xyz,0.);a+=s*dt*exp(-max(0.,w.y-gy)*.022)*(.55+.9*n3(w*vec3(.09,.16,.09)+vec3(tm*.12,0.,tm*.07)))*exp(-t*den*1.5);}
-  float mu=dot(r,sun),g=.76,ph=.0796*(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)+.016;gl_FragColor=vec4(col*min(a*den*ph,.30),z);}`;
+  for(int i=0;i<20;i++){float f=(float(i)+j)/20.,t=L*f*sqrt(f),dt=t-pt;pt=t;vec3 w=o+r*t;vec4 q=S*vec4(w,1.);float s=1.;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&q.z<1.)s=textureLod(sm,q.xyz,0.);a+=s*dt*exp(-max(0.,w.y-gy)*.022)*(.55+.9*n3(w*vec3(.09,.16,.09)+vec3(tm*.12,0.,tm*.07)))*exp(-t*den*1.5);}
+  float mu=dot(r,sun),g=.76,ph=.0796*(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)+.016;gl_FragColor=vec4(col*min(a*den*ph,.42),z);}`;
 export const MOVE=HEAD+`uniform mat4 pv;uniform float k,near;void main(){vec4 c=texture2D(t,u);vec3 p=pos(u);float z=-p.z;vec4 w=pv*(cw*vec4(p,1.));vec2 q=w.xy/w.w*.5+.5,m=(u-q)*k;float l=length(m);if(z<near||l<.0006||w.w<=0.){gl_FragColor=c;return;}m*=min(1.,.030/l);float j=ign(gl_FragCoord.xy)-.5,W=1.;vec3 s=min(c.rgb,vec3(12.));
-  for(int i=0;i<12;i++){vec2 e=u+m*((float(i)+.5+j)/12.-.5);if(e.x<0.||e.x>1.||e.y<0.||e.y>1.)continue;float y=lin(e),x=step(near,y)*smoothstep(.25,.6,y/z);s+=min(texture2D(t,e).rgb,vec3(12.))*x;W+=x;}gl_FragColor=vec4(s/W,c.a);}`;
+  for(int i=0;i<8;i++){vec2 e=u+m*((float(i)+.5+j)/8.-.5);if(e.x<0.||e.x>1.||e.y<0.||e.y>1.)continue;float y=lin(e),x=step(near,y)*smoothstep(.25,.6,y/z);s+=min(texture2D(t,e).rgb,vec3(12.))*x;W+=x;}gl_FragColor=vec4(s/W,c.a);}`;
+// The headlights in the dust: every look through the dark adds up how much of the beam it crosses. Cheap, because nothing has to be looked up
+export const DUST=HEAD+`uniform vec3 lp,ld,col;uniform float den,tm;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 p=pos(u);float D=length(p),L=min(D,75.),j=ign(gl_FragCoord.xy),a=0.,pt=0.;vec3 o=cw[3].xyz,r=normalize((cw*vec4(p,0.)).xyz);
+  for(int i=0;i<12;i++){float f=(float(i)+j)/12.,t=L*f*f,dt=t-pt;pt=t;vec3 w=o+r*t,q=w-lp;float d=length(q)+.01,c=dot(q/d,ld);a+=dt*smoothstep(.90,1.,c)*smoothstep(.90,1.,c)/(1.+d*d*.004)*(.35+1.3*n3(w*.55+vec3(tm*.25,tm*-.08,tm*.16)));}
+  gl_FragColor=vec4(col*min(a*den,.13),-p.z);}`;
 // how thick the air is, by time of day
-export const haze=(t,name='')=>t.storm?(t.dens>.003?.0010:t.dens>.0006?.0005:.0003):t.dawn?.00075:t.night?.00022:/sunset|dusk/.test(name)||t.el<14?.00050:.00020;
-// ---- grass. Over every lawn lie twenty thin layers, each showing one slice through the blades: seen together they are blades, as long as you are near. They lean with the wind and take the color, the bare spots and the season of the ground they grow on
-const LAY=20,made=new WeakMap();
-function blades(m){if(made.has(m))return made.get(m);const g=m.clone(),old=m.onBeforeCompile,key=m.customProgramCacheKey?.()||'';g.defines={...m.defines};g.userData={...m.userData,turfy:0,blades:1};g.uTT=v(0);g.polygonOffset=false;
-  g.onBeforeCompile=function(s,r){old.call(m,s,r);s.uniforms.uTT=GT;s.uniforms.uHi=v(m.userData.turfy);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uHi;flat varying float vLay;').replace('#include <begin_vertex>',`#include <begin_vertex>\nvLay=(float(gl_InstanceID)+1.)/${LAY}.;transformed+=normal*uHi*vLay;`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform float uTT;flat varying float vLay;
-float gH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}`)
-     .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfloat gD=length(vViewPosition);if(gD>42.||uSnow.x>.25)discard;')
-     .replace('#include <roughnessmap_fragment>',`{vec3 c=diffuseColor.rgb;float gr=smoothstep(.10,.34,(c.g-max(c.r,c.b))/max(c.g,.004));vec2 p=(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz).xz;gr*=(.45+.75*gN(p*.9)+.35*gN(p*4.1))*smoothstep(42.,24.,gD);vec2 wi=vec2(sin(uTT*1.7+p.x*.5+p.y*.3),cos(uTT*1.3+p.y*.6))*.10+vec2(sin(uTT*4.1+p.x*3.),cos(uTT*3.7+p.y*3.))*.03;bool hit=false;float sh=0.;
-      for(int k=0;k<2;k++){vec2 q=p*(k==0?44.:31.)+float(k)*7.3,i=floor(q);float a=gH(i+float(k)*3.1),b=gH(i+11.7),len=gr*(.45+.65*a);if(vLay>len)continue;float h=vLay/len;vec2 o=vec2(.5)+(vec2(b,gH(i+5.3))-.5)*.5+((vec2(gH(i+2.9),gH(i+8.1))-.5)*.9+wi*3.)*h*h*.5;vec2 e=fract(q)-o;float an=b*6.283;e=mat2(cos(an),-sin(an),sin(an),cos(an))*e;if(length(e*vec2(1.,2.1))<.40*(1.-h*.82)*(1.+gD*.02)){hit=true;sh=.80+.55*a;}}
-      if(!hit)discard;diffuseColor.rgb=c*(.38+1.15*vLay/max(gr,.2))*sh*mix(vec3(1.),vec3(1.14,1.08,.72),vLay*.6);}\n#include <roughnessmap_fragment>`)};
-  g.customProgramCacheKey=()=>key+'blades';made.set(m,g);return g}
-const GT=v(0);
-export function sward(scene){if(!ULTRA.boot)return;const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material?.userData?.turfy&&!o.userData.sward)L.push(o)});for(const o of L){o.userData.sward=1;const g=new T.InstancedBufferGeometry(),s=o.geometry;g.index=s.index;for(const k in s.attributes){const a=s.attributes[k];g.setAttribute(k,a.isInstancedBufferAttribute?new T.InstancedBufferAttribute(new Float32Array(LAY*a.itemSize).map((_,i)=>a.array[i%a.itemSize]),a.itemSize):a)}g.instanceCount=LAY;if(!s.boundingSphere)s.computeBoundingSphere();g.boundingSphere=s.boundingSphere;const m=new T.Mesh(g,blades(o.material));m.receiveShadow=true;m.castShadow=false;m.userData={k:'blades',sward:1};m.matrixAutoUpdate=o.matrixAutoUpdate;m.onBeforeRender=()=>{GT.value=performance.now()/1e3%1e4};m.raycast=()=>{};
-    /* a level of graphics below takes them away again */BL.push(m);m.visible=ULTRA.on;o.add(m)}}
-const BL=[];export const mow=on=>{for(const m of BL)m.visible=on};
+export const haze=(t,name='')=>t.storm?(t.dens>.003?.0010:t.dens>.0006?.0005:.0003):t.dawn?.00105:t.night?.00030:/sunset|dusk/.test(name)||t.el<14?.00085:.00036;
