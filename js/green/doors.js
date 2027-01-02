@@ -10,7 +10,7 @@ export const blink={c:false,f:false,c2:false,f2:false};/* c2, f2: the other side
 // when the three beeps sound in sounds/greendoor.wav, seconds from the start
 const BEEPS=[[.06,.46],[.76,1.14],[1.46,1.74]];// the 9s and 10s alternate a high and a low one (sounds/shut9.m4a)
 const BEEPS9=[[.1,.5],[1.3,1.7],[2.6,3.05],[3.85,4.25],[4.85,5.35]];export const beeping=(t,type)=>(type>=9?BEEPS9:BEEPS).some(([a,b])=>t>=a&&t<b);
-const glow=(...c)=>{const m=new T.MeshBasicMaterial();m.color.setRGB(...c);return m},UNLIT=glow(.11,.022,.008),LIT=glow(2.0,.11,.008),BULB=new T.SphereGeometry(.022,14,7,0,Math.PI*2,Math.PI/2,Math.PI/2);
+const glow=(...c)=>{const m=new T.MeshBasicMaterial();m.color.setRGB(...c);return m},UNLIT=glow(.11,.022,.008),LIT=glow(2.0,.11,.008),BULB=new T.SphereGeometry(.022,14,7,0,Math.PI*2,Math.PI/2,Math.PI/2);BULB.userData.packed=true;/* every trolley has the same one: phones must not throw its corners away (js/phone.js), or the next trolley you pick cannot be drawn */
 const under=type=>type==7?2.405:type==10?2.28:2.345;// the underside of that box
 const top=type=>type==7?2.41:type==10?2.42:2.35;// they fold under the boxes over the doorways
 // one panel: its hinge edge at z = 0, reaching to z = s*w; g is the side of the car, so +g is the street side. b: {inn, out, dark, pane}

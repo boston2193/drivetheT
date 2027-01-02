@@ -1,4 +1,4 @@
-import*as T from'three';import{scrap,Outdoors}from'../rlx/open.js';import{earthMat}from'../earth.js';import{rest}from'../rest.js';import{snowy}from'../snow.js';import{belts}from'../woods.js';import{locator}from'../brt/way.js';import{PHONE}from'../phone.js';import{END}from'../orange/otrack.js';
+import*as T from'three';import{scrap,Outdoors}from'../rlx/open.js';import{rest}from'../rest.js';import{snowy}from'../snow.js';import{land,canopy}from'../farland.js';import{PHONE}from'../phone.js';import{END}from'../orange/otrack.js';
 // The two ends of the Orange Line, in the open: three pieces of about a mile to Oak Grove, four to Forest Hills.
 // One is built at a time, long before the train gets there, and thrown away again when it lies far behind (like js/brt/open.js).
 const CUT=[[-3700,-2440],[-2440,-1220],[-1220,0],[END,11180],[11180,12420],[12420,13580],[13580,14840]],get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
@@ -23,9 +23,3 @@ export class Ends{
   flush(){for(const p of this.near_())if(p.it||p.done)p.flush();else p.begin()}
   async settle(m=500){for(const p of this.near_(m)){await p.settle();await rest()}}
 }
-// treetops all over the land further out
-function canopy(f,way){const L=locator(way),B=[],h=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};for(let j=1;j<f.nz-1;j++)for(let i=1;i<f.nx-1;i++){const y=f.v[j*f.nx+i]/10,x=f.x+i*f.g,z=f.z+j*f.g;if(y<1.6)continue;for(let k=0;k<(PHONE?1:2);k++){const a=h(i,j+k*200),b=h(i+300,j+k*200),c=h(i,j+500+k*200);if(c<.16)continue;const px=x+(a-.5)*f.g,pz=z+(b-.5)*f.g,q=L(px,pz,16);if(q&&Math.abs(q[1])<620)continue;B.push([px,pz,y-1,110+50*a,11+7*c])}}const m=belts(B,9);m.receiveShadow=false;return m}
-// the shape of the land further out, one point every 120 m. It lies lower under the pieces, which bring their own ground, and under the rest of the line
-function land(f,mats){const P=[],I=[],C=[];for(let j=0;j<f.nz;j++)for(let i=0;i<f.nx;i++){P.push(f.x+i*f.g,f.v[j*f.nx+i]/10,f.z+j*f.g);C.push(1,1,1)}
-  for(let j=0;j<f.nz-1;j++)for(let i=0;i<f.nx-1;i++){const q=j*f.nx+i;if([q,q+1,q+f.nx,q+f.nx+1].every(k=>f.v[k]<15))continue;I.push(q,q+f.nx,q+1,q+1,q+f.nx,q+f.nx+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,earthMat(mats.ground,{green:.95,key:'far'}));m.name='far';m.receiveShadow=false;return m}
